@@ -7,12 +7,10 @@ export const league = {
   layouts: {
     table: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["Standings"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented" },
         { id: "s2", c: "Standings" },
       ],
@@ -22,13 +20,11 @@ export const league = {
         'Make the final List a ranking with lead "number" and trail "value". Each row needs a title and one value, with no row trail override.',
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Fixtures"], required: true },
         { allow: ["SectionTitle"], required: true },
         { allow: ["List"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "f1", c: "Fixtures" },
         { id: "s1", c: "SectionTitle" },
         { id: "l1", c: "List", lead: "number", trail: "value" },

@@ -10,14 +10,12 @@ export const queue = {
         "Chips.filter can only target a List, not RequestQueue. Keep the requested chip labels, set filter:null and view:null on every chip, and leave ticket status and urgency in RequestQueue.",
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["RequestQueue"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "c1", c: "Chips" },
         { id: "q1", c: "RequestQueue" },
@@ -26,13 +24,11 @@ export const queue = {
     },
     requests_triage: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Card"], required: true },
         { allow: ["RequestTriage"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "d1", c: "Card" },
         { id: "t1", c: "RequestTriage" },
         { id: "n1", c: "Note" },
@@ -43,7 +39,6 @@ export const queue = {
         'Use two Field lines with kind "time" for start and end. Match both values to the WorkOrder window; the button saves assignment, not completion.',
       ],
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Field"], required: true, variant: "choice" },
         { allow: ["Field"], required: true, variant: "date" },
         { allow: ["Field"], required: true, variant: "time" },
@@ -52,7 +47,6 @@ export const queue = {
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "f1", c: "Field", kind: "choice", options: [placeholderTitle(0), placeholderTitle(1)] },
         { id: "f2", c: "Field", kind: "date" },
         { id: "f3", c: "Field", kind: "time" },

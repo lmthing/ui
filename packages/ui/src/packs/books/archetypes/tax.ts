@@ -10,14 +10,12 @@ export const tax = {
         'Use Amount emphasis "hero". Include Progress only when the host provides a positive target; do not invent a target or supply zero as "of".',
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Amount"], required: true },
         { allow: ["Progress"], required: false },
         { allow: ["Note"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "a1", c: "Amount", emphasis: "hero" },
         { id: "n1", c: "Note" },
         { id: "b1", c: "Button" },
@@ -25,13 +23,11 @@ export const tax = {
     },
     books_vat_period: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["VatReturn"], required: true },
         { allow: ["Note"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "v1", c: "VatReturn" },
         { id: "n1", c: "Note" },
         { id: "b1", c: "Button" },

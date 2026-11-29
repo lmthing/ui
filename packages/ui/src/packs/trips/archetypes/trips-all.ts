@@ -7,12 +7,10 @@ export const trips_all = {
   layouts: {
     list: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["List"], required: true, variant: "cards" },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "l1", c: "List", style: "cards" },
         { id: "b1", c: "Button" },
       ],

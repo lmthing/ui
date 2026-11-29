@@ -7,13 +7,11 @@ export const checkin = {
   layouts: {
     quick: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Scale"], required: true, variant: "mood" },
         { allow: ["Factors"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Scale", style: "mood" },
         { id: "f1", c: "Factors" },
         { id: "b1", c: "Button" },
@@ -21,7 +19,6 @@ export const checkin = {
     },
     full: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Scale"], required: true, variant: "mood" },
         { allow: ["Feelings"], required: true },
         { allow: ["Factors"], required: true },
@@ -29,7 +26,6 @@ export const checkin = {
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Scale", style: "mood" },
         { id: "f1", c: "Feelings" },
         { id: "f2", c: "Factors" },

@@ -161,7 +161,7 @@ export function defaultLines(
     counts: Record<string, number> = {};
   const grouped = coreLayout && meta.id === "list" && layout === "grouped" ? groupedRecords(cast) : [];
   if (grouped.length)
-    recipe = [{ c: "Header" }, ...grouped.flatMap(() => [{ c: "SectionTitle" }, { c: "List" }])];
+    recipe = [{ c: "Note" }, ...grouped.flatMap(() => [{ c: "SectionTitle" }, { c: "List" }])];
   let fieldIndex = 0,
     groupIndex = -1;
   const components = recipe.map((line) => {

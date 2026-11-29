@@ -177,10 +177,10 @@ A field-by-field local PDF or administrative form completion panel displaying na
 
 | Archetype  | Job                                  | Layouts                                      | Recipe                                                                                                                                                                |
 | ---------- | ------------------------------------ | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `vault`    | Keep and open life-admin files       | `vault_all`, `vault_record`, `vault_capture` | `vault_all`: Header, Search, Chips, Documents, Button · `vault_record`: Header[back], KeyValue, Documents, Note · `vault_capture`: Header, Camera[scan], Note, Button |
-| `due_soon` | Act before paperwork deadlines       | `paperwork_due`, `paperwork_renewal`         | `paperwork_due`: Header, Calendar[week], Renewals, Button · `paperwork_renewal`: Header[back], Renewals[cards], Field[date], Note, Button                             |
-| `sign`     | Review and sign one personal form    | `paperwork_sign`, `paperwork_signed`         | `paperwork_sign`: Header[back], Steps, Note, Signature · `paperwork_signed`: Header[back], Success, Documents, Button                                                 |
-| `tax_prep` | Collect evidence for a filing period | `tax_evidence`, `tax_receipts`, `tax_tasks`  | `tax_evidence`: Header, TaxYear, Note, Button · `tax_receipts`: Header, Search, Receipts, Button · `tax_tasks`: Header, Steps, Checklist, Button                      |
+| `vault`    | Keep and open life-admin files       | `vault_all`, `vault_record`, `vault_capture` | `vault_all`: Search, Chips, Documents, Button · `vault_record`: KeyValue, Documents, Note · `vault_capture`: Camera[scan], Note, Button |
+| `due_soon` | Act before paperwork deadlines       | `paperwork_due`, `paperwork_renewal`         | `paperwork_due`: Calendar[week], Renewals, Button · `paperwork_renewal`: Renewals[cards], Field[date], Note, Button                             |
+| `sign`     | Review and sign one personal form    | `paperwork_sign`, `paperwork_signed`         | `paperwork_sign`: Steps, Note, Signature · `paperwork_signed`: Success, Documents, Button                                                 |
+| `tax_prep` | Collect evidence for a filing period | `tax_evidence`, `tax_receipts`, `tax_tasks`  | `tax_evidence`: TaxYear, Note, Button · `tax_receipts`: Search, Receipts, Button · `tax_tasks`: Steps, Checklist, Button                      |
 
 The first layout in each row is its `defaultLayout`. Layout ids are unique across the catalog, not bare
 `list`, `form` or `summary`. Recipes use only core and this pack, stay within weight 12 and two weight-3

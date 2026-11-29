@@ -149,9 +149,9 @@ A pinned workplace announcement or safety and policy bulletin displaying its tit
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `team` | My shift today | `today` | Header, TimeClock, Shift, Handover, Checklist |
-| `rota` | The week's shifts | `week`, `open` | `week`: Header, Segmented, Roster, People[stack] · `open`: Header, Banner, OpenShift |
-| `approvals` | Requests and hours | `requests`, `hours`, `request` | `requests`: Header, Segmented, Approval · `hours`: Header, Timesheet, Bars · `request`: Header, Choice, Field[date], Field[date], Composer[entry], Button |
+| `team` | My shift today | `today` | TimeClock, Shift, Handover, Checklist |
+| `rota` | The week's shifts | `week`, `open` | `week`: Segmented, Roster, People[stack] · `open`: Banner, OpenShift |
+| `approvals` | Requests and hours | `requests`, `hours`, `request` | `requests`: Segmented, Approval · `hours`: Timesheet, Bars · `request`: Choice, Field[date], Field[date], Composer[entry], Button |
 
 ## Worked example: Grind
 

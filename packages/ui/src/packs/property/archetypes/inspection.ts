@@ -7,24 +7,20 @@ export const inspection = {
   layouts: {
     property_inspection_rooms: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Inspections"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "i1", c: "Inspections" },
         { id: "n1", c: "Note" },
       ],
     },
     property_inspection_report: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Inspections"], required: true, variant: "report" },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "i1", c: "Inspections", style: "report" },
         { id: "n1", c: "Note" },
       ],

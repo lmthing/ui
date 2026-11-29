@@ -132,11 +132,11 @@ describe("Profile fallback and metadata", () => {
     expect(meta).not.toHaveProperty("items");
     expect(meta.realPath).not.toBe("");
     expect(meta.purpose.split(/\s+/).length).toBeLessThanOrEqual(16);
-    expect(meta.pick).toContain("Header");
+    expect(meta.pick).toContain("host-drawn screen title");
     expect(meta.pick).toContain("Card");
     expect(probes.filter((probe) => probe.kind === "choose")).toHaveLength(2);
     expect(probes.find((probe) => probe.kind === "choose" && probe.expect === "Profile")).toBeDefined();
-    expect(probes.find((probe) => probe.kind === "choose" && probe.expect === "Header")).toBeDefined();
+    expect(probes.find((probe) => probe.kind === "choose" && probe.expect === "Card")).toBeDefined();
     expect(probes.filter((probe) => probe.kind === "write")).toHaveLength(2);
     expect(probes.find((probe) => probe.kind === "write")).toMatchObject({ expect: "Profile" });
     expect(props.parse(examples[1])).not.toHaveProperty("align");

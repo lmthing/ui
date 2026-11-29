@@ -7,13 +7,11 @@ export const feed = {
   layouts: {
     posts: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Stories"], required: true },
         { allow: ["Feed"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Stories" },
         { id: "f1", c: "Feed" },
         { id: "b1", c: "Button" },
@@ -21,12 +19,10 @@ export const feed = {
     },
     poll: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Poll"], required: true },
         { allow: ["Feed"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "p1", c: "Poll" },
         { id: "f1", c: "Feed" },
       ],

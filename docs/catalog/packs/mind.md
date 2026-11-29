@@ -107,13 +107,13 @@ A structured CBT reflection card guiding the person through the triggering situa
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `checkin` | How I am today | `quick`, `full` | `quick`: Header, Scale[mood], Factors, Button · `full`: Header, Scale[mood], Feelings, Factors, Composer[entry], Button |
-| `settle` | Settle down now | `breathe`, `sounds` | `breathe`: Header, Breathe, Note · `sounds`: Header, Soundscape, Note |
-| `insights` | What I have learned | `week` | Header, SleepLog, Patterns, Stats |
-| `sleep` | Log a night | `log` | Header, Field[time], Field[time], Scale, Button |
+| `checkin` | How I am today | `quick`, `full` | `quick`: Scale[mood], Factors, Button · `full`: Scale[mood], Feelings, Factors, Composer[entry], Button |
+| `settle` | Settle down now | `breathe`, `sounds` | `breathe`: Breathe, Note · `sounds`: Soundscape, Note |
+| `insights` | What I have learned | `week` | SleepLog, Patterns, Stats |
+| `sleep` | Log a night | `log` | Field[time], Field[time], Scale, Button |
 
-With `mind` loaded, the core `journal` archetype uses `Entries` in place of `Card` (`entries`: Header,
-Streak, Entries, Button) and gains `month`: Header, Calendar[month], Entries.
+With `mind` loaded, the core `journal` archetype uses `Entries` in place of `Card` (`entries`:
+Streak, Entries, Button) and gains `month`: Calendar[month], Entries.
 
 ## Worked example: Tide
 

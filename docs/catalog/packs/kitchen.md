@@ -117,11 +117,11 @@ Per-serving nutritional composition for one food item or recipe displaying a ser
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `recipe` | One recipe | `overview`, `nutrition`, `cook` | `overview`: Header[back], Hero[photo], KeyValue[grid], Ingredients, Button · `nutrition`: Header[back], NutritionFacts, Note · `cook`: Header[back], CookSteps, KitchenTimers |
-| `mealweek` | The week's meals | `week` | Header, MealPlan, Button |
-| `groceries` | Buying food | `list`, `pantry` | `list`: Header, GroceryList, Button · `pantry`: Header, Segmented, Pantry, Button |
-| `food` | What I ate | `day`, `item`, `add` | `day`: Header, Progress, FoodLog · `item`: Header[back], NutritionFacts, List[expand], Button · `add`: Header, Search, List, Button |
-| `recipes` | My recipe box | `browse` | Header, Search, Chips, List[cards] |
+| `recipe` | One recipe | `overview`, `nutrition`, `cook` | `overview`: Hero[photo], KeyValue[grid], Ingredients, Button · `nutrition`: NutritionFacts, Note · `cook`: CookSteps, KitchenTimers |
+| `mealweek` | The week's meals | `week` | MealPlan, Button |
+| `groceries` | Buying food | `list`, `pantry` | `list`: GroceryList, Button · `pantry`: Segmented, Pantry, Button |
+| `food` | What I ate | `day`, `item`, `add` | `day`: Progress, FoodLog · `item`: NutritionFacts, List[expand], Button · `add`: Search, List, Button |
+| `recipes` | My recipe box | `browse` | Search, Chips, List[cards] |
 
 ## Worked example: Supper
 

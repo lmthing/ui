@@ -27,11 +27,12 @@ const frame = (id: string) => page.locator(`[data-look-frame="${prefix}${id}"]`)
 
 it("registers and dispatches Back and two stable action slots by pointer and keyboard", async () => {
   const view = frame("page");
+  await expect.poll(() => view.getByRole("heading", { name: "Watering schedule" }).count()).toBe(1);
   for (const [part, name] of [
     ["back", "Back"],
     ["action/0", "Change date"],
     ["action/1", "Add reminder"],
-  ]) {
+  ] as const) {
     const address = `${prefix}page/shell/${part}`;
     const button = view.getByRole("button", { name, exact: true });
     await expect.poll(() => button.getAttribute("data-testid")).toBe(address);
@@ -56,12 +57,22 @@ it("selects a place tab using its destination and sends sheet Close to the host"
   await today.press("Space");
   expect(await today.getAttribute("aria-selected")).toBe("true");
   expect(await plants.getAttribute("aria-selected")).toBe("false");
-  expect(await place.getAttribute("data-shell-tap")).toBe(`${prefix}place/shell/r1`);
+  expect(await place.getAttribute("data-shell-tap")).toBe(`${prefix}place/shell/r1/root`);
   expect(await place.getAttribute("data-shell-registered")).toBe("true");
   const sheet = frame("sheet");
   expect(await sheet.getByRole("tablist").count()).toBe(0);
   await sheet.getByRole("button", { name: "Close", exact: true }).click();
   expect(await sheet.getAttribute("data-shell-tap")).toBe(`${prefix}sheet/shell/close`);
   expect(await sheet.getAttribute("data-shell-registered")).toBe("true");
+  expect(errors).toEqual([]);
+});
+
+it("offers all three gallery cases in light and dark for both presets", async () => {
+  await page.goto(`${server.resolvedUrls!.local[0]}?c=ScreenShell`);
+  await expect.poll(() => page.locator("[data-look-frame]").count()).toBe(12);
+  for (const preset of ["calm", "paper"])
+    for (const mode of ["light", "dark"])
+      for (const id of ["page", "place", "sheet"])
+        expect(await page.locator(`[data-look-frame="shell_${preset}_${mode}_${id}"]`).count()).toBe(1);
   expect(errors).toEqual([]);
 });

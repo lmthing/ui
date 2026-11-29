@@ -207,10 +207,10 @@ gaps. An enrollment view exposes organization certificate metadata and a confirm
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `sec_auth` | Live 2FA codes, push MFA and QR enrollment | `security_codes`, `security_push`, `security_enroll` | `security_codes`: Header, Search, AuthTokens, Button · `security_push`: Header[back], Banner, PushChallenge, Note · `security_enroll`: Header[back], Steps, Camera[scan], Note, Button |
-| `sec_vault` | Encrypted vault, password generator and backup codes | `security_items`, `security_gen`, `security_recovery` | `security_items`: Header, Search, Chips, CredentialVault, Button · `security_gen`: Header, PasswordGen, Note, Button · `security_recovery`: Header[back], Banner, RecoveryCodes, Note |
-| `sec_vpn` | VPN shield status and exit server selection | `security_status`, `security_servers` | `security_status`: Header, VpnTunnel[shield], KeyValue, Note · `security_servers`: Header[back], Search, Chips, VpnTunnel[servers] |
-| `sec_audit` | Vault hygiene audit and device posture check | `security_health`, `security_device` | `security_health`: Header, SecurityAudit, Note, Button · `security_device`: Header[back], DeviceTrust, KeyValue, Note |
+| `sec_auth` | Live 2FA codes, push MFA and QR enrollment | `security_codes`, `security_push`, `security_enroll` | `security_codes`: Search, AuthTokens, Button · `security_push`: Banner, PushChallenge, Note · `security_enroll`: Steps, Camera[scan], Note, Button |
+| `sec_vault` | Encrypted vault, password generator and backup codes | `security_items`, `security_gen`, `security_recovery` | `security_items`: Search, Chips, CredentialVault, Button · `security_gen`: PasswordGen, Note, Button · `security_recovery`: Banner, RecoveryCodes, Note |
+| `sec_vpn` | VPN shield status and exit server selection | `security_status`, `security_servers` | `security_status`: VpnTunnel[shield], KeyValue, Note · `security_servers`: Search, Chips, VpnTunnel[servers] |
+| `sec_audit` | Vault hygiene audit and device posture check | `security_health`, `security_device` | `security_health`: SecurityAudit, Note, Button · `security_device`: DeviceTrust, KeyValue, Note |
 
 The first listed layout is each archetype's `defaultLayout`; every layout id is `security_`-prefixed and
 unique across the catalog. Recipes use only core components plus `security` pack components, keep at most

@@ -29,17 +29,17 @@ const ids = [
 ] as const;
 const scoped = createRegistry({ packs: ["requests"], includeDrafts: true });
 const recipes = {
-  "report_issue/requests_intake": ["Header", "Field", "Field", "Choice", "Composer", "Button"],
-  "report_issue/requests_evidence": ["Header", "Field", "Note", "Button"],
-  "report_issue/requests_submitted": ["Header", "Success", "Card", "Button"],
-  "queue/requests_active": ["Header", "Search", "Chips", "RequestQueue", "Button"],
-  "queue/requests_triage": ["Header", "Card", "RequestTriage", "Note"],
-  "queue/requests_dispatch": ["Header", "Field", "Field", "Field", "Field", "WorkOrder", "Button"],
-  "request_detail/requests_overview": ["Header", "Card", "KeyValue", "List", "Button"],
-  "request_detail/requests_updates": ["Header", "Card", "RequestThread"],
-  "request_detail/requests_work": ["Header", "KeyValue", "WorkOrder", "Note"],
-  "request_detail/requests_resolution": ["Header", "RequestResolution", "Note"],
-  "request_detail/requests_feedback": ["Header", "Scale", "Composer", "Button"],
+  "report_issue/requests_intake": ["Field", "Field", "Choice", "Composer", "Button"],
+  "report_issue/requests_evidence": ["Field", "Note", "Button"],
+  "report_issue/requests_submitted": ["Success", "Card", "Button"],
+  "queue/requests_active": ["Search", "Chips", "RequestQueue", "Button"],
+  "queue/requests_triage": ["Card", "RequestTriage", "Note"],
+  "queue/requests_dispatch": ["Field", "Field", "Field", "Field", "WorkOrder", "Button"],
+  "request_detail/requests_overview": ["Card", "KeyValue", "List", "Button"],
+  "request_detail/requests_updates": ["Card", "RequestThread"],
+  "request_detail/requests_work": ["KeyValue", "WorkOrder", "Note"],
+  "request_detail/requests_resolution": ["RequestResolution", "Note"],
+  "request_detail/requests_feedback": ["Scale", "Composer", "Button"],
 };
 
 it("registers only core and Requests drafts until the whole pack is ready", () => {

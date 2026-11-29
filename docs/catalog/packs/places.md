@@ -110,9 +110,9 @@ Displays live fuel grade prices (Regular, Midgrade, Premium, Diesel) or EV charg
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `places` | Places near me | `map`, `list` | `map`: Header, Search, Chips, MapList · `list`: Header, Search, Chips, List |
-| `place` | One place | `venue`, `walk` | `venue`: Header[back], Gallery[carousel], PlaceCard, Hours, Address, Button · `walk`: Header[back], Route, List |
-| `tracking` | Something on its way | `delivery`, `departures` | `delivery`: Header, DeliveryTracker, KeyValue · `departures`: Header, Search, Departures |
+| `places` | Places near me | `map`, `list` | `map`: Search, Chips, MapList · `list`: Search, Chips, List |
+| `place` | One place | `venue`, `walk` | `venue`: Gallery[carousel], PlaceCard, Hours, Address, Button · `walk`: Route, List |
+| `tracking` | Something on its way | `delivery`, `departures` | `delivery`: DeliveryTracker, KeyValue · `departures`: Search, Departures |
 
 ## Worked example: Sniff
 

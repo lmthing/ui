@@ -7,12 +7,10 @@ export const board = {
   layouts: {
     kanban: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["FilterBar"], required: true },
         { allow: ["Board"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "f1", c: "FilterBar" },
         { id: "b1", c: "Board" },
       ],

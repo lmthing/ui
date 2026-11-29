@@ -198,9 +198,9 @@ confirm-delete past sessions.
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `ai_chat` | Multi-turn AI chat and artifact inspection | `assistant_turn`, `assistant_artifact` | `assistant_turn`: Header, AiThread, ToolStep, PromptComposer · `assistant_artifact`: Header[back], ArtifactCard, Note, PromptComposer |
-| `ai_search` | Grounded AI answers and cited sources | `assistant_cited`, `assistant_sources` | `assistant_cited`: Header, Search, AiThread, CitationCards · `assistant_sources`: Header[back], CitationCards[list], Note, Button |
-| `ai_prompts` | Starter prompts, voice mode and history | `assistant_explore`, `assistant_voice`, `assistant_archive` | `assistant_explore`: Header, PromptStarters, Chips, PromptComposer · `assistant_voice`: Header[back], VoiceOrb, Note · `assistant_archive`: Header, Search, Chips, ChatArchive, Button |
+| `ai_chat` | Multi-turn AI chat and artifact inspection | `assistant_turn`, `assistant_artifact` | `assistant_turn`: AiThread, ToolStep, PromptComposer · `assistant_artifact`: ArtifactCard, Note, PromptComposer |
+| `ai_search` | Grounded AI answers and cited sources | `assistant_cited`, `assistant_sources` | `assistant_cited`: Search, AiThread, CitationCards · `assistant_sources`: CitationCards[list], Note, Button |
+| `ai_prompts` | Starter prompts, voice mode and history | `assistant_explore`, `assistant_voice`, `assistant_archive` | `assistant_explore`: PromptStarters, Chips, PromptComposer · `assistant_voice`: VoiceOrb, Note · `assistant_archive`: Search, Chips, ChatArchive, Button |
 
 The first listed layout is each archetype's `defaultLayout`; all layout ids are `assistant_`-prefixed and
 unique across the catalog. Recipes use only core components plus `assistant` pack components, contain at

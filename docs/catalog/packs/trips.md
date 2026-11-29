@@ -131,11 +131,11 @@ Interactive aircraft or train cabin seat grid laid out in numbered rows and lett
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `trips_all` | All my trips | `list` | Header, List[cards], Button |
-| `trip` | One trip at a glance | `overview` | Header, Timer[until], Weather, Itinerary, Button |
-| `day` | One day of the trip | `today` | Header[back], Timeline[day], MapPins, Reservation |
-| `bookings` | Confirmations and documents | `list`, `docs`, `pass` | `list`: Header, Segmented (Bookings, Documents), List · `docs`: Header, Segmented, TravelDocs · `pass`: Header[back], Reservation[pass], KeyValue |
-| `prep` | Getting ready | `packing`, `tools` | `packing`: Header, Timer[until], PackingList · `tools`: Header, Converter, Clocks |
+| `trips_all` | All my trips | `list` | List[cards], Button |
+| `trip` | One trip at a glance | `overview` | Timer[until], Weather, Itinerary, Button |
+| `day` | One day of the trip | `today` | Timeline[day], MapPins, Reservation |
+| `bookings` | Confirmations and documents | `list`, `docs`, `pass` | `list`: Segmented (Bookings, Documents), List · `docs`: Segmented, TravelDocs · `pass`: Reservation[pass], KeyValue |
+| `prep` | Getting ready | `packing`, `tools` | `packing`: Timer[until], PackingList · `tools`: Converter, Clocks |
 
 ## Worked example: Wander
 

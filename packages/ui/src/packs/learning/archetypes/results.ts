@@ -23,12 +23,10 @@ export const results = {
         'Leave each List row mark null or "none"; use rank numbers, not row highlights.',
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Achievements"], required: true },
         { allow: ["List"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "a1", c: "Achievements" },
         { id: "l1", c: "List", lead: "number", trail: "value" },
       ],
@@ -39,13 +37,11 @@ export const results = {
         "Keep rank and roster rows unhighlighted; rank numbers alone indicate placing.",
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["People"], required: true },
         { allow: ["Progress"], required: true },
         { allow: ["List"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "p1", c: "People" },
         { id: "p2", c: "Progress" },
         { id: "l1", c: "List", lead: "number", trail: "value" },

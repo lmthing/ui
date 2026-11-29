@@ -82,10 +82,10 @@ Subscribed and downloaded series grid or list showing cover art, title, unread c
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `comic_discover` | Browse weekly drop calendar and curated shelves | `comics_daily`, `comics_browse` | `comics_daily`: Header, Chips, ReleaseSchedule, Note · `comics_browse`: Header, Search, Chips, List[shelf], Note |
-| `comic_series` | Inspect one series and unlock episodes | `comics_episodes` | `comics_episodes`: Header[back], SeriesHeader, EpisodeGate, Note |
-| `comic_read` | Read vertical webtoons or RTL/LTR manga | `comics_strip`, `comics_paged` | `comics_strip`: Header[back], ComicReader[strip], Note · `comics_paged`: Header[back], ComicReader[paged], Button |
-| `comic_shelf` | Track subscriptions, unread badges and coins | `comics_subscribed`, `comics_passes` | `comics_subscribed`: Header, Segmented, ComicShelf, Stats · `comics_passes`: Header[back], ChapterWallet, KeyValue, Button |
+| `comic_discover` | Browse weekly drop calendar and curated shelves | `comics_daily`, `comics_browse` | `comics_daily`: Chips, ReleaseSchedule, Note · `comics_browse`: Search, Chips, List[shelf], Note |
+| `comic_series` | Inspect one series and unlock episodes | `comics_episodes` | `comics_episodes`: SeriesHeader, EpisodeGate, Note |
+| `comic_read` | Read vertical webtoons or RTL/LTR manga | `comics_strip`, `comics_paged` | `comics_strip`: ComicReader[strip], Note · `comics_paged`: ComicReader[paged], Button |
+| `comic_shelf` | Track subscriptions, unread badges and coins | `comics_subscribed`, `comics_passes` | `comics_subscribed`: Segmented, ComicShelf, Stats · `comics_passes`: ChapterWallet, KeyValue, Button |
 
 The first listed layout is each `defaultLayout`; all layout ids are `comics_`-prefixed and unique. Recipes use only core plus `comics`, keep every screen at 3–5 components, total weight at most 7, and at most one dense/weight-3 component per screen.
 

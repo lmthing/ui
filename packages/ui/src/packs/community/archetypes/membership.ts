@@ -7,13 +7,11 @@ export const membership = {
   layouts: {
     community_register: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["Members"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "c1", c: "Chips" },
         { id: "m1", c: "Members" },
@@ -21,24 +19,20 @@ export const membership = {
     },
     community_dues: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Dues"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "d1", c: "Dues" },
         { id: "n1", c: "Note" },
       ],
     },
     community_mod: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["ModQueue"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "m1", c: "ModQueue" },
         { id: "n1", c: "Note" },
       ],

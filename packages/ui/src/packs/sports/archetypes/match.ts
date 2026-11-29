@@ -10,24 +10,20 @@ export const match = {
         "Each seeded score must equal its side's count of goal events. Keep goal events even when another incident is more recent.",
       ],
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Scoreboard"], required: true },
         { allow: ["MatchFeed"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "s1", c: "Scoreboard" },
         { id: "m1", c: "MatchFeed" },
       ],
     },
     lineup: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Scoreboard"], required: true },
         { allow: ["Lineup"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "s1", c: "Scoreboard" },
         { id: "l1", c: "Lineup" },
       ],

@@ -135,10 +135,10 @@ A client's prepaid bundle of appointments showing the bundle title, credits rema
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `book` | Choose a service and a time | `service`, `time`, `confirm` | `service`: Header, ServiceMenu, Note · `time`: Header, StaffPicker, Calendar[week], Slots, Button · `confirm`: Header, Appointment[summary], Field[repeat], Button |
-| `appointments` | My upcoming and past bookings | `upcoming`, `history`, `packs` | `upcoming`: Header, Segmented, Appointment, List · `history`: Header, Segmented, Timeline[history] · `packs`: Header, Segmented, SessionPack, List |
-| `schedule` | The provider's day | `day`, `class` | `day`: Header, Calendar[week], Timeline[hours], Stats · `class`: Header[back], KeyValue, Progress[compact], ClassRoster, Waitlist |
-| `hours` | When I take bookings | `simple` | Header, Availability, Button |
+| `book` | Choose a service and a time | `service`, `time`, `confirm` | `service`: ServiceMenu, Note · `time`: StaffPicker, Calendar[week], Slots, Button · `confirm`: Appointment[summary], Field[repeat], Button |
+| `appointments` | My upcoming and past bookings | `upcoming`, `history`, `packs` | `upcoming`: Segmented, Appointment, List · `history`: Segmented, Timeline[history] · `packs`: Segmented, SessionPack, List |
+| `schedule` | The provider's day | `day`, `class` | `day`: Calendar[week], Timeline[hours], Stats · `class`: KeyValue, Progress[compact], ClassRoster, Waitlist |
+| `hours` | When I take bookings | `simple` | Availability, Button |
 
 ## Worked example: Trot
 

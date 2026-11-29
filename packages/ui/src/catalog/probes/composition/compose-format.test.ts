@@ -4,7 +4,7 @@ import { archetypes, components, composeFormat, createRegistry, scoreComposition
 it("forces recipe-scoped component ids and required instance ids", () => {
   const format = composeFormat(archetypes.chat.meta, "thread", components);
   const branches = format.json_schema.schema.properties?.components?.items?.anyOf!;
-  expect(branches.map((branch) => branch.properties?.c?.const)).toEqual(["Header", "Bubbles", "Composer"]);
+  expect(branches.map((branch) => branch.properties?.c?.const)).toEqual(["Bubbles", "Composer"]);
   expect(branches.every((branch) => branch.required?.includes("id"))).toBe(true);
   expect(format.json_schema.schema.additionalProperties).toBe(false);
 });
@@ -39,11 +39,20 @@ it("validates strict optional nulls and still rejects cross-field violations", (
     title: null,
     components: screen.components.map((entry) => ({
       ...entry,
-      ...(entry.c === "Header" ? { sub: null } : {}),
+      ...(entry.c === "Composer" ? { replyingTo: null } : {}),
     })),
   };
   const result = scoreComposition(JSON.stringify(strict), meta, "thread", components);
   expect(result.issues).toEqual([]);
   expect(result.screen).not.toHaveProperty("title");
-  expect(result.screen?.components[0]).not.toHaveProperty("sub");
+  expect(result.screen?.components[1]).not.toHaveProperty("replyingTo");
+});
+
+it.each(["Header", "TabBar"] as const)("rejects host-only %s in a Writer reply", (c) => {
+  const meta = archetypes.chat.meta;
+  const screen = createRegistry().defaultLines("chat", "thread", { things: [], items: [] });
+  screen.components.unshift({ id: "chrome", c, ...components[c].examples[0] });
+  expect(scoreComposition(JSON.stringify(screen), meta, "thread", components).issues).toEqual([
+    `${c} is code-owned, not writable`,
+  ]);
 });

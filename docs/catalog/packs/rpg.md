@@ -148,9 +148,9 @@ automatically.
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `rpg_character` | Manage character sheet, spells, and gear | `rpg_sheet`, `rpg_spells`, `rpg_gear` | `rpg_sheet`: Header, StatBlock, CombatTrack, Note · `rpg_spells`: Header[back], ResourceSlots, TraitList, Note · `rpg_gear`: Header, GearPack, Note, Button |
-| `rpg_encounter` | Run combat turn order and live rolls | `rpg_combat`, `rpg_round` | `rpg_combat`: Header, Initiative, Note · `rpg_round`: Header[back], CombatTrack, TraitList, Actions |
-| `rpg_campaign` | Track party members and session notes | `rpg_party`, `rpg_notes` | `rpg_party`: Header, People, KeyValue, GearPack[coins] · `rpg_notes`: Header, Search, List, Composer[entry] |
+| `rpg_character` | Manage character sheet, spells, and gear | `rpg_sheet`, `rpg_spells`, `rpg_gear` | `rpg_sheet`: StatBlock, CombatTrack, Note · `rpg_spells`: ResourceSlots, TraitList, Note · `rpg_gear`: GearPack, Note, Button |
+| `rpg_encounter` | Run combat turn order and live rolls | `rpg_combat`, `rpg_round` | `rpg_combat`: Initiative, Note · `rpg_round`: CombatTrack, TraitList, Actions |
+| `rpg_campaign` | Track party members and session notes | `rpg_party`, `rpg_notes` | `rpg_party`: People, KeyValue, GearPack[coins] · `rpg_notes`: Search, List, Composer[entry] |
 
 Defaults: `rpg_character/rpg_sheet`, `rpg_encounter/rpg_combat`, `rpg_campaign/rpg_party`. Layout ids are
 `rpg_`-prefixed and unique across the catalog. Recipes use only core plus `rpg`, stay within weight 12, and

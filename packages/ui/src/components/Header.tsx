@@ -1,6 +1,5 @@
 import { z } from "zod";
 import {
-  probesFor,
   clip,
   icon,
   placeholderTitle,
@@ -24,7 +23,7 @@ export const meta = {
   group: "structure",
   purpose: prompt.purpose,
   pick: prompt.pick,
-  writeHints: prompt.writeHints,
+  codeOwned: true,
   region: "top",
   weight: 1,
   tier: "phone",
@@ -94,19 +93,7 @@ export const examples = [
   },
 ] satisfies z.input<typeof props>[];
 
-const { choose, write, read } = probesFor("Header");
-export const probes = [
-  choose("Put the name of this screen at the top with a shortcut to add a plant"),
-  choose("Put a short label just above the group of plants that need water", "SectionTitle"),
-  write("Name this screen My plants, with a shortcut to add a plant"),
-  {
-    ...write(
-      "At the top show My plants. Keep the subtitle Watering schedule in the data, but show just the title for now.",
-    ),
-    variant: { axis: "detail", value: "brief" },
-  },
-  read("Add a plant", { address: "h1/action", action: "press" }),
-] satisfies Probe[];
+export const probes: Probe[] = [];
 
 export function Header(input: Props<typeof props, typeof meta>) {
   const { style, title, sub, action, emphasis } = input;

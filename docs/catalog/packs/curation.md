@@ -128,9 +128,9 @@ grading answers right or wrong.
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `curation_inspire` | Browse visual inspiration and inspect pins | `curation_feed`, `curation_pin` | `curation_feed`: Header, Search, Chips, PinGrid · `curation_pin`: Header[back], PinDetail, SectionTitle, PinGrid[compact] |
-| `curation_boards` | Organize moodboards and flatlay collages | `curation_all`, `curation_collage` | `curation_all`: Header, Search, IdeaBoards, Button · `curation_collage`: Header[back], CollageLayout, Note, Button |
-| `curation_taste` | Calibrate visual aesthetic preferences | `curation_quiz` | `curation_quiz`: Header[back], Steps, StyleQuiz, Note, Button |
+| `curation_inspire` | Browse visual inspiration and inspect pins | `curation_feed`, `curation_pin` | `curation_feed`: Search, Chips, PinGrid · `curation_pin`: PinDetail, SectionTitle, PinGrid[compact] |
+| `curation_boards` | Organize moodboards and flatlay collages | `curation_all`, `curation_collage` | `curation_all`: Search, IdeaBoards, Button · `curation_collage`: CollageLayout, Note, Button |
+| `curation_taste` | Calibrate visual aesthetic preferences | `curation_quiz` | `curation_quiz`: Steps, StyleQuiz, Note, Button |
 
 Defaults: `curation_inspire/curation_feed`, `curation_boards/curation_all`, `curation_taste/curation_quiz`.
 Layout ids are `curation_`-prefixed and unique across the catalog. Recipes use only core plus `curation`, stay

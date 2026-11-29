@@ -7,14 +7,12 @@ export const team = {
   layouts: {
     today: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["TimeClock"], required: true },
         { allow: ["Shift"], required: true },
         { allow: ["Handover"], required: true },
         { allow: ["Checklist"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "t1", c: "TimeClock" },
         { id: "s1", c: "Shift" },
         { id: "h2", c: "Handover" },

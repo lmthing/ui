@@ -86,7 +86,7 @@ export const examples = [
 const { choose, write } = probesFor("Profile");
 export const probes = [
   choose("At the top of my dog's page, show her picture, name and breed so I know whose page this is"),
-  choose("Put the name of my plants screen at the top with a shortcut to add a plant", "Header"),
+  choose("Show a short tappable summary of one plant so I can open its details", "Card"),
   write(
     "Introduce Clover at the top of her page with her picture above her name and Beagle · 4 years underneath",
   ),

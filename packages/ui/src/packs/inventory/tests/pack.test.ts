@@ -25,18 +25,18 @@ const scoped = createRegistry({ packs: ["inventory"], includeDrafts: true });
 const defs: Record<string, Definition> = Object.fromEntries(scoped.defs.map((def) => [def.meta.id, def]));
 const ids = ["Things", "Storage", "Loans", "Warranties", "Wishlist", "Listing", "Request", "Lease"] as const;
 const recipes = {
-  "things/grid": ["Header", "Search", "Chips", "Things", "Button"],
-  "things/low": ["Header", "Segmented", "Things", "Button"],
-  "things/add": ["Header", "Field", "Field", "Field", "Button"],
-  "thing/detail": ["Header", "Gallery", "KeyValue", "Amount", "Warranties"],
-  "storage/browse": ["Header", "Search", "Storage"],
-  "storage/loans": ["Header", "Segmented", "Loans"],
-  "storage/wants": ["Header", "Chips", "Wishlist", "Button"],
-  "rentals/listings": ["Header", "Chips", "List"],
-  "rentals/listing": ["Header", "Gallery", "Listing"],
-  "rentals/lease": ["Header", "Lease", "Timeline"],
-  "rentals/repairs": ["Header", "Segmented", "List", "Button"],
-  "rentals/repair": ["Header", "Request", "Photo"],
+  "things/grid": ["Search", "Chips", "Things", "Button"],
+  "things/low": ["Segmented", "Things", "Button"],
+  "things/add": ["Field", "Field", "Field", "Button"],
+  "thing/detail": ["Gallery", "KeyValue", "Amount", "Warranties"],
+  "storage/browse": ["Search", "Storage"],
+  "storage/loans": ["Segmented", "Loans"],
+  "storage/wants": ["Chips", "Wishlist", "Button"],
+  "rentals/listings": ["Chips", "List"],
+  "rentals/listing": ["Gallery", "Listing"],
+  "rentals/lease": ["Lease", "Timeline"],
+  "rentals/repairs": ["Segmented", "List", "Button"],
+  "rentals/repair": ["Request", "Photo"],
 };
 const neutral: CastLike = { things: [], items: [] };
 const cast: CastLike = {
@@ -95,7 +95,7 @@ it("fills every layout with neutral defaults and supplies exactly one compose pr
       scoreComposition(JSON.stringify(screen), scoped.archetypes[archetype]!.meta, layout, defs).issues,
       path,
     ).toEqual([]);
-    if (path === "things/low") expect(screen.components[2]).toMatchObject({ filter: "low" });
+    if (path === "things/low") expect(screen.components[1]).toMatchObject({ c: "Things", filter: "low" });
   }
 });
 

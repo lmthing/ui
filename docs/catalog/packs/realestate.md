@@ -182,10 +182,10 @@ public records for past sales and property-tax assessments. Horizon chips switch
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `home_explore` | Price-pin map search and side-by-side home comparison | `realestate_search`, `realestate_compare` | `realestate_search`: Header, FilterBar, PropertySearch · `realestate_compare`: Header[back], HomeCompare, Note |
-| `home_detail` | Listing photos, specs, valuation history, and disclosures | `realestate_listing`, `realestate_history` | `realestate_listing`: Header[back], Gallery[carousel], HomeListing, KeyValue[grid], Note · `realestate_history`: Header[back], ValueHistory, FileList, Note |
-| `home_affordability` | Interactive PITI mortgage calculator and rate context | `realestate_calculator`, `realestate_rates` | `realestate_calculator`: Header, MortgageCalc, Note · `realestate_rates`: Header[back], Stats, Note, Button |
-| `tours_alerts` | Saved homes, search alerts, and tour booking | `realestate_alerts`, `realestate_tour`, `realestate_saved` | `realestate_alerts`: Header, Segmented, SavedSearches, Note · `realestate_tour`: Header[back], TourBooking, Note · `realestate_saved`: Header, Segmented, List[cards], Button |
+| `home_explore` | Price-pin map search and side-by-side home comparison | `realestate_search`, `realestate_compare` | `realestate_search`: FilterBar, PropertySearch · `realestate_compare`: HomeCompare, Note |
+| `home_detail` | Listing photos, specs, valuation history, and disclosures | `realestate_listing`, `realestate_history` | `realestate_listing`: Gallery[carousel], HomeListing, KeyValue[grid], Note · `realestate_history`: ValueHistory, FileList, Note |
+| `home_affordability` | Interactive PITI mortgage calculator and rate context | `realestate_calculator`, `realestate_rates` | `realestate_calculator`: MortgageCalc, Note · `realestate_rates`: Stats, Note, Button |
+| `tours_alerts` | Saved homes, search alerts, and tour booking | `realestate_alerts`, `realestate_tour`, `realestate_saved` | `realestate_alerts`: Segmented, SavedSearches, Note · `realestate_tour`: TourBooking, Note · `realestate_saved`: Segmented, List[cards], Button |
 
 The first listed layout is each archetype's `defaultLayout`; all layout ids carry the `realestate_` prefix
 and are unique across the catalog. Recipes use only Core (including `FilterBar` and `FileList`) plus

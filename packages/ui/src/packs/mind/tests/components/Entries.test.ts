@@ -186,14 +186,14 @@ it("composes both journal overrides only for registries with an active Mind pack
   expect(Object.keys(override.layouts)).toEqual(["entries", "month"]);
   expect(Object.hasOwn(live.archetypes.journal!.meta.layouts, "month")).toBe(packReady("mind"));
   const orderOf = (screen: ReturnType<typeof core.defaultLines>) => screen.components.map(({ c }) => c);
-  expect(orderOf(core.defaultLines("journal", "entries", cast))).toEqual(["Header", "Card", "Button"]);
+  expect(orderOf(core.defaultLines("journal", "entries", cast))).toEqual(["Card", "Button"]);
   for (const [layout, order] of [
-    ["entries", ["Header", "Streak", "Entries", "Button"]],
-    ["month", ["Header", "Calendar", "Entries"]],
+    ["entries", ["Streak", "Entries", "Button"]],
+    ["month", ["Calendar", "Entries"]],
   ] as const) {
     const screen = mind.defaultLines("journal", layout, cast);
     expect(orderOf(screen)).toEqual(order);
-    if (layout === "month") expect(screen.components[1]).toMatchObject({ c: "Calendar", style: "month" });
+    if (layout === "month") expect(screen.components[0]).toMatchObject({ c: "Calendar", style: "month" });
     expect(scoreComposition(JSON.stringify(screen), override, layout, defs).issues).toEqual([]);
   }
 });

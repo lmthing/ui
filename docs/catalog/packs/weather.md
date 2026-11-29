@@ -187,10 +187,10 @@ locally from calendar date and city coordinates.
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `weather_forecast` | Live conditions, hourly curve, week outlook, and sun arc | `weather_today`, `weather_outlook`, `weather_air_uv` | `weather_today`: Header, WeatherHero, HourlyForecast, AirQuality, AstroSun · `weather_outlook`: Header[back], WeatherHero[compact], DailyForecast, Note · `weather_air_uv`: Header[back], AirQuality, UvPollen, Note |
-| `storm_alert` | Severe weather warnings and safety guidance | `weather_alerts`, `weather_alert_detail` | `weather_alerts`: Header, SevereAlert, RadarMap, Note · `weather_alert_detail`: Header[back], SevereAlert, Checklist, Note |
-| `weather_radar` | Stepped radar/wind/temp layers and MinuteCast rain | `weather_radar_layers`, `weather_minutecast` | `weather_radar_layers`: Header, RadarMap[layers], Note · `weather_minutecast`: Header[back], HourlyForecast[minutecast], UvPollen, Note |
-| `saved_cities` | Saved weather cities list and location search | `weather_city_list`, `weather_city_add` | `weather_city_list`: Header, Search, WeatherHero[compact], SectionTitle, List[cards], Button · `weather_city_add`: Header[back], Search, List, Note |
+| `weather_forecast` | Live conditions, hourly curve, week outlook, and sun arc | `weather_today`, `weather_outlook`, `weather_air_uv` | `weather_today`: WeatherHero, HourlyForecast, AirQuality, AstroSun · `weather_outlook`: WeatherHero[compact], DailyForecast, Note · `weather_air_uv`: AirQuality, UvPollen, Note |
+| `storm_alert` | Severe weather warnings and safety guidance | `weather_alerts`, `weather_alert_detail` | `weather_alerts`: SevereAlert, RadarMap, Note · `weather_alert_detail`: SevereAlert, Checklist, Note |
+| `weather_radar` | Stepped radar/wind/temp layers and MinuteCast rain | `weather_radar_layers`, `weather_minutecast` | `weather_radar_layers`: RadarMap[layers], Note · `weather_minutecast`: HourlyForecast[minutecast], UvPollen, Note |
+| `saved_cities` | Saved weather cities list and location search | `weather_city_list`, `weather_city_add` | `weather_city_list`: Search, WeatherHero[compact], SectionTitle, List[cards], Button · `weather_city_add`: Search, List, Note |
 
 The first listed layout is each archetype's `defaultLayout`; all layout ids carry the `weather_` prefix and
 are unique across the catalog. Recipes use only Core plus `weather`'s 8 components (superseding

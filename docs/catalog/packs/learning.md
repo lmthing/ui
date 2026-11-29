@@ -138,10 +138,10 @@ A speaking and pronunciation drill showing a target phrase with an optional phon
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `course` | Where I am | `path`, `list` | Header, Streak, Path \| List, Button |
-| `lesson` | Learn then practise | `teach`, `quiz`, `cards` | `teach`: Header, Steps, Lesson · `quiz`: Header, Steps, Quiz · `cards`: Header, Streak, Flashcard |
-| `results` | How it went | `result`, `badges`, `class` | `result`: Result, Streak, Button · `badges`: Header, Achievements, List[ranked] · `class`: Header, People, Progress, List[ranked] |
-| `planner` | My classes and homework | `week` | Header, Timetable, SectionTitle, Assignments |
+| `course` | Where I am | `path`, `list` | Streak, Path \| List, Button |
+| `lesson` | Learn then practise | `teach`, `quiz`, `cards` | `teach`: Steps, Lesson · `quiz`: Steps, Quiz · `cards`: Streak, Flashcard |
+| `results` | How it went | `result`, `badges`, `class` | `result`: Result, Streak, Button · `badges`: Achievements, List[ranked] · `class`: People, Progress, List[ranked] |
+| `planner` | My classes and homework | `week` | Timetable, SectionTitle, Assignments |
 
 ## Worked example: Kanji Drop
 

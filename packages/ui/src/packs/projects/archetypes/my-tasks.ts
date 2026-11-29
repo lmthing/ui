@@ -10,13 +10,11 @@ export const my_tasks = {
         'Set Tasks.group to "sections" for the required grouping by project. Dependencies go only in after; leave parentRef null unless the brief explicitly names a subtask and its parent.',
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["Tasks"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "c1", c: "Chips" },
         { id: "t1", c: "Tasks", group: "sections" },
         { id: "b1", c: "Button" },
@@ -24,7 +22,6 @@ export const my_tasks = {
     },
     projects_task_edit: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Field"], required: true, variant: "text" },
         { allow: ["Field"], required: true, variant: "date" },
         { allow: ["Field"], required: true, variant: "choice" },
@@ -32,7 +29,6 @@ export const my_tasks = {
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "f1", c: "Field", kind: "text" },
         { id: "f2", c: "Field", kind: "date" },
         { id: "f3", c: "Field", kind: "choice", options: [placeholderTitle(0), placeholderTitle(1)] },

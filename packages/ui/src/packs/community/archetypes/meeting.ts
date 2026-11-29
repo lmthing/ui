@@ -7,24 +7,20 @@ export const meeting = {
   layouts: {
     community_motion: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Vote"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "v1", c: "Vote" },
         { id: "n1", c: "Note" },
       ],
     },
     community_record: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Minutes"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "m1", c: "Minutes" },
         { id: "n1", c: "Note" },
       ],

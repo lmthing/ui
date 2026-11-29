@@ -8,14 +8,12 @@ export const noticeboard = {
     community_board: {
       writeHints: ['Use List style "expand" and give each notice row a body.'],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Card"], required: true },
         { allow: ["SectionTitle"], required: true },
         { allow: ["List"], required: true, variant: "expand" },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "c1", c: "Card" },
         { id: "s1", c: "SectionTitle" },
         {
@@ -29,12 +27,10 @@ export const noticeboard = {
     },
     community_contributions: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["SignUpSheet"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "SignUpSheet" },
         { id: "n1", c: "Note" },
       ],

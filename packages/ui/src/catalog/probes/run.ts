@@ -42,7 +42,7 @@ async function runOne(
   callModel: ProbeCall,
 ): Promise<ProbeResult> {
   const base = { component: def.meta.id, probe, prompt: "", reply: "" };
-  // The model never sees code-owned components (TabBar) as choices.
+  // Host-owned chrome is readable where mounted, but not a Writer choice.
   const offered = defs.filter((entry) => !entry.meta.codeOwned);
   const ids = offered.map((entry) => entry.meta.id);
   if (probe.kind === "read") {

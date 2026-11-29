@@ -11,14 +11,12 @@ export const sleep = {
         "For both time Fields, set repeat and options to literal null. They are individual times, not recurring schedules or menus.",
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Field"], required: true, variant: "time" },
         { allow: ["Field"], required: true, variant: "time" },
         { allow: ["Scale"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "f1", c: "Field", kind: "time" },
         { id: "f2", c: "Field", kind: "time" },
         { id: "s1", c: "Scale" },

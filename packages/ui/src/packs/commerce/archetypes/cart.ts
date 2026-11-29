@@ -7,12 +7,10 @@ export const cart = {
   layouts: {
     simple: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Cart"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "c1", c: "Cart" },
         { id: "b1", c: "Button" },
       ],

@@ -7,13 +7,11 @@ export const tax_prep = {
   layouts: {
     tax_evidence: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["TaxYear"], required: true },
         { allow: ["Note"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "t1", c: "TaxYear" },
         { id: "n1", c: "Note" },
         { id: "b1", c: "Button" },
@@ -21,13 +19,11 @@ export const tax_prep = {
     },
     tax_receipts: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["Receipts"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "r1", c: "Receipts" },
         { id: "b1", c: "Button" },
@@ -35,13 +31,11 @@ export const tax_prep = {
     },
     tax_tasks: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Steps"], required: true },
         { allow: ["Checklist"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Steps" },
         { id: "c1", c: "Checklist" },
         { id: "b1", c: "Button" },

@@ -92,10 +92,10 @@ Cinema auditorium seat grid positioned under a curved Screen header bar, renderi
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `stream_home` | Explore shelves, resume queue and live TV | `watch_discover`, `watch_live` | `watch_discover`: Header, Search, Chips, WatchQueue[rail], SectionTitle, List[shelf] · `watch_live`: Header, Chips, ChannelGuide, Note |
-| `show_detail` | Inspect one series or movie and episodes | `watch_series`, `watch_movie` | `watch_series`: Header[back], TitleHero, SeasonEpisodes, Note · `watch_movie`: Header[back], TitleHero, KeyValue, Review, Button |
-| `cinema_book` | Pick showtimes and auditorium seats | `watch_times`, `watch_seats` | `watch_times`: Header[back], Calendar[week], Showtimes, Note · `watch_seats`: Header[back], SeatPicker, Note, Button |
-| `tv_remote` | Control paired smart TVs and queues | `watch_pad` | `watch_pad`: Header, RemoteControl, WatchQueue[list], Note |
+| `stream_home` | Explore shelves, resume queue and live TV | `watch_discover`, `watch_live` | `watch_discover`: Search, Chips, WatchQueue[rail], SectionTitle, List[shelf] · `watch_live`: Chips, ChannelGuide, Note |
+| `show_detail` | Inspect one series or movie and episodes | `watch_series`, `watch_movie` | `watch_series`: TitleHero, SeasonEpisodes, Note · `watch_movie`: TitleHero, KeyValue, Review, Button |
+| `cinema_book` | Pick showtimes and auditorium seats | `watch_times`, `watch_seats` | `watch_times`: Calendar[week], Showtimes, Note · `watch_seats`: SeatPicker, Note, Button |
+| `tv_remote` | Control paired smart TVs and queues | `watch_pad` | `watch_pad`: RemoteControl, WatchQueue[list], Note |
 
 The first listed layout is each `defaultLayout`; all layout ids are `watch_`-prefixed and unique. Recipes use only core (including Wave 6 core `Review`) plus `watch`, keep every screen at 4–6 components, total weight at most 8, and at most one heavy component per screen.
 

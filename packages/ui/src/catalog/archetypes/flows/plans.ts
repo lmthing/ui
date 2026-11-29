@@ -4,7 +4,7 @@ export const meta = createMeta(
   "plans",
   "Compare plans and choose an upgrade",
   {
-    plans: "Header Hero Choice:prices Note Button",
+    plans: "Hero Choice:prices Note Button",
   },
   {
     plans: [

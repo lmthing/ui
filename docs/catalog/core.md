@@ -2,8 +2,9 @@
 
 The core is the set of components every app can use. The catalog also includes two newer entries
 not described below, `FileList` and `PassCard`. The standalone `Ring` has been folded into
-`Progress[ring]`, and `DayTimeline` into `Timeline[hours]`; `Sparkline` stays separate. `TabBar` is
-code-owned and stays out of choose and write prompts. Entry format and tier names: [README](README.md).
+`Progress[ring]`, and `DayTimeline` into `Timeline[hours]`; `Sparkline` stays separate.
+The host draws navigation with `ScreenShell`; title, Back, toolbar actions and place tabs are not
+content components. Entry format and tier names: [README](README.md).
 Built behavior follows `packages/ui/src/components/*.tsx` as of 2026-11-18; the files win if they change.
 
 ## Status
@@ -106,7 +107,7 @@ data 9, input 8, action 4, beyond phone 4, signature 3, escape 1 = **44**. Each 
 | Carousel | `List` style `shelf` (cards with titles), `Gallery` style `carousel` (photos) |
 | Rating display | `Scale` style `stars` with `readonly` |
 | Leaderboard | `List` style `ranked`: four packs need it, so it is a core option, not a pack component |
-| Overflow menu | `Sheet` style `menu`, opened from the `Header` action |
+| Overflow menu | `Sheet` style `menu`, opened from an addressed content control |
 | Countdown to a date | `Timer` style `until` |
 | Repeat or reminder picker | `Field` kind `repeat` |
 | Error with retry, offline | `Empty` kind `error` and `offline` |
@@ -139,7 +140,7 @@ components, only its own items, so screens stay flat.
 - **Parts → actions:** `close dismiss`; detail `action press`; picker items `root select`; menu items
   `root press`.
 - **Opening it:** `goto` gains the value `sheet` (this screen's sheet) everywhere a screen id is allowed:
-  the `Header` action, `Button`, `List` rows, `Card`. A flow step can open it too.
+  for example `Button`, `List` rows and `Card`. A flow step can open it too.
 - **States:** filled. · **Real path:** a local overlay on the current screen.
 - **Read:** printed under the screen only while open, with the runtime mark `open` (plan 4.12 `marks`):
   `s1 Sheet[picker] "Repeat"`.
@@ -275,30 +276,22 @@ values; there is no `Stats[trend]` style.
 
 ## 4. The full core
 
-### Structure (4)
+### Structure (2 Writer choices)
 
-### `Header` · built · structure · phone · top · weight 1
-The screen's name at the top, as a large title, an inline title, or a back arrow with a title, with at most
-one corner action.
-- Pick: every screen that needs a name. Not the label of one group inside the screen (`SectionTitle`).
-- Writes: `title` text(28), `sub` text(40) optional, `action` (icon, label text(16), `goto`) optional.
-- Styles: `large`, `inline`, `back`. · States: filled. · Parts → actions: `action press` (may open `sheet`).
+`ScreenShell` is a kit view, not a catalog id. The host supplies the screen id and title, Back for a
+non-place screen, up to two labeled icon actions, and the current role’s place tabs. A screen presented
+as a sheet gets a grabber and Close. `Header` and `TabBar` are host-only: the internal `PhoneScreen`
+previews that still mount them are renderable, but recipes, Writer schemas and choice blocks omit them.
 
 ### `SectionTitle` · built · structure · phone · body · weight 1
 A small heading above a group of content, with one optional link on the right ("See all").
-- Pick: label a group so the screen scans; names a `List` `shelf`. Not the screen's name (`Header`).
+- Pick: label a group so the screen scans; names a `List` `shelf`. Not the host-drawn screen title.
 - Writes: `text` text(32), `link` (label text(16), `goto`) optional. · Parts → actions: `link press`.
 
 ### `Steps` · built · structure · phone · top · weight 1
 Where the person is in a short sequence: dots, a segmented bar or numbered circles, with an optional label.
 - Pick: a flow of 2 to 6 screens. Not progress toward an amount (`Progress`).
 - Writes: `count` 2–6, `at` 1–6, `label` text(32) optional. · Styles: `dots`, `bar`, `numbered`.
-
-### `TabBar` · built · structure · phone · bottom · weight 1 · code-owned
-Bottom navigation with 2 to 5 tabs, built by code from sections marked `nav`; never written by a model.
-- Writes (code): `tabs` of icon, label text(12), `goto`, optional `count` int 0–9999, 2–5; `at`.
-  Code supplies unread/due counts, never the model.
-- Parts → actions: items `root select`.
 
 ### Content (11)
 
@@ -637,14 +630,14 @@ The recipes affected by the added components are:
 
 | Archetype | Built use | Recipe |
 | --- | --- | --- |
-| `chat` | Uses `Composer` | Header, Bubbles, Composer[reply] |
-| `journal` | Layout `write` | `entries`: Header, Card, Button · `write`: Header, Field[date], Scale[mood], Composer[entry], Button |
+| `chat` | Uses `Composer` | Bubbles, Composer[reply] |
+| `journal` | Layout `write` | `entries`: Card, Button · `write`: Field[date], Scale[mood], Composer[entry], Button |
 | `onboarding` | May ask a question | Hero, Note, Steps, Choice \| Button |
-| `plans` | Pricing and upgrade | Header, Hero, Choice (with `value`), Note, Button |
-| `browse` | Shelves to explore | Header, Search, Chips, SectionTitle, List[shelf], SectionTitle, List[shelf] |
-| `signin` | `credentials`: log in to an account | Header or Hero, Field[email], Field[password], primary Button (Log in), Note or quiet Button (Forgot password?), optional SignInOptions |
-| `signup` | `credentials`: create an account | Header, Field[text], Field[email], Field[password], Note (terms), primary Button (Create account), optional SignInOptions, quiet Button (Log in) |
-| `verify` | `code`: enter a one-time code | Header, Note (where the code went), Field[code], primary Button (Verify), quiet Button (Resend code) |
+| `plans` | Pricing and upgrade | Hero, Choice (with `value`), Note, Button |
+| `browse` | Shelves to explore | Search, Chips, SectionTitle, List[shelf], SectionTitle, List[shelf] |
+| `signin` | `credentials`: log in to an account | Field[email], Field[password], primary Button (Log in), Note or quiet Button (Forgot password?), optional SignInOptions |
+| `signup` | `credentials`: create an account | Field[text], Field[email], Field[password], Note (terms), primary Button (Create account), optional SignInOptions, quiet Button (Log in) |
+| `verify` | `code`: enter a one-time code | Note (where the code went), Field[code], primary Button (Verify), quiet Button (Resend code) |
 
 ## 6. Built screen rules
 

@@ -7,36 +7,30 @@ export const lesson = {
   layouts: {
     teach: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Steps"], required: true },
         { allow: ["Lesson"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Steps" },
         { id: "l1", c: "Lesson" },
       ],
     },
     quiz: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Steps"], required: true },
         { allow: ["Quiz"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Steps" },
         { id: "q1", c: "Quiz" },
       ],
     },
     cards: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Streak"], required: true },
         { allow: ["Flashcard"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Streak" },
         { id: "f1", c: "Flashcard" },
       ],

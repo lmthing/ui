@@ -21,23 +21,14 @@ import {
 const ids = ["Tasks", "Milestones", "Gantt", "TimeLog", "Scope", "ProjectStatus", "ProjectBrief"];
 const scoped = createRegistry({ packs: ["projects"], includeDrafts: true });
 const recipes = {
-  "project/projects_overview": ["Header", "Card", "KeyValue", "Progress", "Milestones", "Button"],
-  "project/projects_scope": ["Header", "Scope", "Note", "Button"],
-  "my_tasks/projects_assigned": ["Header", "Chips", "Tasks", "Button"],
-  "my_tasks/projects_task_edit": ["Header", "Field", "Field", "Field", "Composer", "Button"],
-  "plan/projects_gates": ["Header", "Milestones", "Note", "Button"],
-  "plan/projects_ranges": ["Header", "Gantt", "Note", "Button"],
-  "timesheet_week/projects_time_week": ["Header", "TimeLog", "Bars", "Note"],
-  "timesheet_week/projects_time_entry": [
-    "Header",
-    "Field",
-    "Field",
-    "Field",
-    "Field",
-    "Field",
-    "Composer",
-    "Button",
-  ],
+  "project/projects_overview": ["Card", "KeyValue", "Progress", "Milestones", "Button"],
+  "project/projects_scope": ["Scope", "Note", "Button"],
+  "my_tasks/projects_assigned": ["Chips", "Tasks", "Button"],
+  "my_tasks/projects_task_edit": ["Field", "Field", "Field", "Composer", "Button"],
+  "plan/projects_gates": ["Milestones", "Note", "Button"],
+  "plan/projects_ranges": ["Gantt", "Note", "Button"],
+  "timesheet_week/projects_time_week": ["TimeLog", "Bars", "Note"],
+  "timesheet_week/projects_time_entry": ["Field", "Field", "Field", "Field", "Field", "Composer", "Button"],
 };
 
 it("excludes Projects from core and gates explicitly selected live access on pack readiness", () => {

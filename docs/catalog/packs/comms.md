@@ -238,10 +238,10 @@ entries offer SMS invites. A blocked view lets the user inspect or unblock restr
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `comms_inbox` | Multi-thread chats and contact directory | `comms_chats`, `comms_contacts` | `comms_chats`: Header, Search, People[rail], Chips, Inbox[chat], Button · `comms_contacts`: Header, Search, Contacts, Button |
-| `comms_channels` | Team server channels and message streams | `comms_server`, `comms_channel_chat` | `comms_server`: Header, Search, ChannelSpace, Note · `comms_channel_chat`: Header[back], ChannelFeed, Composer[reply] |
-| `comms_calls` | Dialing, call history, live calls and recaps | `comms_dialer`, `comms_call_log`, `comms_active_call`, `comms_recap` | `comms_dialer`: Header, Dialer · `comms_call_log`: Header, Search, Chips, CallLog, Button · `comms_active_call`: Header[back], ActiveCall, Note · `comms_recap`: Header[back], Player[audio], MeetingRecap, Button |
-| `comms_mail` | Email inbox, collapsed threads and composing | `comms_mail_box`, `comms_mail_thread`, `comms_compose_mail` | `comms_mail_box`: Header, Search, Chips, Inbox[mail], Button · `comms_mail_thread`: Header[back], MailThread, FileList, Button · `comms_compose_mail`: Header[back], Field, Field, Composer[entry], FileList, Button |
+| `comms_inbox` | Multi-thread chats and contact directory | `comms_chats`, `comms_contacts` | `comms_chats`: Search, People[rail], Chips, Inbox[chat], Button · `comms_contacts`: Search, Contacts, Button |
+| `comms_channels` | Team server channels and message streams | `comms_server`, `comms_channel_chat` | `comms_server`: Search, ChannelSpace, Note · `comms_channel_chat`: ChannelFeed, Composer[reply] |
+| `comms_calls` | Dialing, call history, live calls and recaps | `comms_dialer`, `comms_call_log`, `comms_active_call`, `comms_recap` | `comms_dialer`: Dialer · `comms_call_log`: Search, Chips, CallLog, Button · `comms_active_call`: ActiveCall, Note · `comms_recap`: Player[audio], MeetingRecap, Button |
+| `comms_mail` | Email inbox, collapsed threads and composing | `comms_mail_box`, `comms_mail_thread`, `comms_compose_mail` | `comms_mail_box`: Search, Chips, Inbox[mail], Button · `comms_mail_thread`: MailThread, FileList, Button · `comms_compose_mail`: Field, Field, Composer[entry], FileList, Button |
 
 The first listed layout is each archetype's `defaultLayout`; every layout id is `comms_`-prefixed and
 unique across the catalog. Recipes use only core components (including Wave 6 `FileList` and

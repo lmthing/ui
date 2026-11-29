@@ -41,14 +41,14 @@ const malformedCast: CastLike = {
   items: [{ id: "recording_1", type: "recording", sample: true, name: 7, summary: " " }],
 };
 const recipes = {
-  "library/covers": ["Header", "Segmented", "Library"],
-  "library/home": ["Header", "Stats", "SectionTitle", "List", "SectionTitle", "List"],
-  "collection/episodes": ["Header", "Collection", "Playlist"],
-  "reader/article": ["Header", "Article", "SectionTitle", "List"],
-  "reader/listen": ["Header", "Player", "ChapterList"],
-  "reader/transcript": ["Header", "Player", "Transcript"],
-  "reader/identify": ["Header", "AudioMatch", "Note"],
-  "reader/highlights": ["Header", "Search", "Highlights"],
+  "library/covers": ["Segmented", "Library"],
+  "library/home": ["Stats", "SectionTitle", "List", "SectionTitle", "List"],
+  "collection/episodes": ["Collection", "Playlist"],
+  "reader/article": ["Article", "SectionTitle", "List"],
+  "reader/listen": ["Player", "ChapterList"],
+  "reader/transcript": ["Player", "Transcript"],
+  "reader/identify": ["AudioMatch", "Note"],
+  "reader/highlights": ["Search", "Highlights"],
 };
 
 it("offers Media when selected and ready, with MiniPlayer kept out of the Writer", () => {
@@ -184,7 +184,7 @@ it("preserves cast titles and fills missing cover rows in shelf defaults", () =>
   }
 });
 
-it("validates every Pew line with the real registry, one count-up signature and no host-owned lines", () => {
+it("validates every Pew line with the real registry, one count-up signature and no host playback controls", () => {
   const source = readFileSync(new URL("../example.jsonl", import.meta.url), "utf8");
   expect(packExamples.media).toBe(source);
   const lines = source
@@ -195,6 +195,6 @@ it("validates every Pew line with the real registry, one count-up signature and 
   for (const { c, id, ...props } of lines)
     expect(scoped.schema(c)?.safeParse(props).success, `${id}/${c}`).toBe(true);
   expect(lines.map(({ c }) => c)).toEqual(expect.arrayContaining(["Article", ...workedExampleIds]));
-  expect(lines.some(({ c }) => defs[c]?.meta.codeOwned)).toBe(false);
+  expect(lines.some(({ c }) => c === "MiniPlayer")).toBe(false);
   expect(lines.flatMap(({ c }) => defs[c]?.meta.signature ?? [])).toEqual(["count_up"]);
 });

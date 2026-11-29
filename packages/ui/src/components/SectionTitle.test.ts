@@ -112,10 +112,10 @@ describe("SectionTitle fallback and metadata", () => {
     expect(meta.actions).toEqual({ parts: { link: ["press"] } });
     expect(meta.realPath).not.toBe("");
     expect(meta.purpose.split(/\s+/).length).toBeLessThanOrEqual(16);
-    expect(meta.pick).toContain("Header");
+    expect(meta.pick).toContain("The host draws the screen title");
     expect(meta.pick).toContain("Hero");
     expect(probes.filter((probe) => probe.kind === "choose")).toHaveLength(2);
-    expect(probes.find((probe) => probe.kind === "choose" && probe.expect === "Header")).toBeDefined();
+    expect(probes.find((probe) => probe.kind === "choose" && probe.expect === "Hero")).toBeDefined();
     expect(probes.find((probe) => probe.kind === "write")).toMatchObject({ expect: "SectionTitle" });
     expect(probes.find((probe) => probe.kind === "read")).toMatchObject({
       screen: 0,

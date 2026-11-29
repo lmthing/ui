@@ -128,9 +128,9 @@ three shade chips from the closed `Swatch` enum, and save or copy-formula action
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `beauty_routine` | Follow daily routines and check ingredients | `beauty_today`, `beauty_ingredients` | `beauty_today`: Header, Segmented, Regimen, Streak · `beauty_ingredients`: Header[back], Search, IngredientCheck, Note |
-| `vanity_shelf` | Track opened PAO shelf life and lookbooks | `beauty_shelf`, `beauty_looks` | `beauty_shelf`: Header, ShelfLife, Note, Button · `beauty_looks`: Header, Chips, Lookbook |
-| `beauty_match` | Set personal skin, hair, and undertone profile | `beauty_profile` | `beauty_profile`: Header, BeautyProfile, Note, Button |
+| `beauty_routine` | Follow daily routines and check ingredients | `beauty_today`, `beauty_ingredients` | `beauty_today`: Segmented, Regimen, Streak · `beauty_ingredients`: Search, IngredientCheck, Note |
+| `vanity_shelf` | Track opened PAO shelf life and lookbooks | `beauty_shelf`, `beauty_looks` | `beauty_shelf`: ShelfLife, Note, Button · `beauty_looks`: Chips, Lookbook |
+| `beauty_match` | Set personal skin, hair, and undertone profile | `beauty_profile` | `beauty_profile`: BeautyProfile, Note, Button |
 
 Defaults: `beauty_routine/beauty_today`, `vanity_shelf/beauty_shelf`, `beauty_match/beauty_profile`. Layout
 ids are `beauty_`-prefixed and unique across the catalog. Recipes use only core plus `beauty` and stay

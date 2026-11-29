@@ -25,16 +25,16 @@ const exampleIds = ["PlaceCard", "Address", "Hours", "DeliveryTracker", "MapList
 const ids = [...exampleIds, "StationRates"] as const;
 const recipes = {
   places: {
-    map: ["Header", "Search", "Chips", "MapList"],
-    list: ["Header", "Search", "Chips", "List"],
+    map: ["Search", "Chips", "MapList"],
+    list: ["Search", "Chips", "List"],
   },
   place: {
-    venue: ["Header", "Gallery", "PlaceCard", "Hours", "Address", "Button"],
-    walk: ["Header", "Route", "List"],
+    venue: ["Gallery", "PlaceCard", "Hours", "Address", "Button"],
+    walk: ["Route", "List"],
   },
   tracking: {
-    delivery: ["Header", "DeliveryTracker", "KeyValue"],
-    departures: ["Header", "Search", "Departures"],
+    delivery: ["DeliveryTracker", "KeyValue"],
+    departures: ["Search", "Departures"],
   },
 };
 const cast = { things: [], items: [] };

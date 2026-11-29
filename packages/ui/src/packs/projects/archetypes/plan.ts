@@ -7,13 +7,11 @@ export const plan = {
   layouts: {
     projects_gates: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Milestones"], required: true, variant: "cards" },
         { allow: ["Note"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "m1", c: "Milestones", style: "cards" },
         { id: "n1", c: "Note" },
         { id: "b1", c: "Button" },
@@ -21,13 +19,11 @@ export const plan = {
     },
     projects_ranges: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Gantt"], required: true },
         { allow: ["Note"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "g1", c: "Gantt" },
         { id: "n1", c: "Note" },
         { id: "b1", c: "Button" },

@@ -21,15 +21,15 @@ import {
 const ids = ["Units", "RentRoll", "Viewings", "Inspections", "Meters", "RentalApplication", "LeaseRenewal"];
 const scoped = createRegistry({ packs: ["property"], includeDrafts: true });
 const recipes = {
-  "portfolio_units/property_register": ["Header", "Search", "Chips", "Units", "Stats"],
-  "portfolio_units/property_viewings": ["Header", "Calendar", "Viewings", "Button"],
-  "unit/property_unit_detail": ["Header", "Gallery", "KeyValue", "Units"],
-  "unit/property_unit_tenants": ["Header", "List", "Note", "Button"],
-  "unit/property_unit_meters": ["Header", "Meters", "Note", "Button"],
-  "rent_month/property_rent_ledger": ["Header", "RentRoll", "Note"],
-  "rent_month/property_rent_receipt": ["Header", "Field", "Field", "Field", "Button"],
-  "inspection/property_inspection_rooms": ["Header", "Inspections", "Note"],
-  "inspection/property_inspection_report": ["Header", "Inspections", "Note"],
+  "portfolio_units/property_register": ["Search", "Chips", "Units", "Stats"],
+  "portfolio_units/property_viewings": ["Calendar", "Viewings", "Button"],
+  "unit/property_unit_detail": ["Gallery", "KeyValue", "Units"],
+  "unit/property_unit_tenants": ["List", "Note", "Button"],
+  "unit/property_unit_meters": ["Meters", "Note", "Button"],
+  "rent_month/property_rent_ledger": ["RentRoll", "Note"],
+  "rent_month/property_rent_receipt": ["Field", "Field", "Field", "Button"],
+  "inspection/property_inspection_rooms": ["Inspections", "Note"],
+  "inspection/property_inspection_report": ["Inspections", "Note"],
 };
 
 it("keeps the default catalog core-only and exposes Property only when requested and eligible", () => {

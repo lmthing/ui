@@ -165,10 +165,10 @@ confirm-delete local files.
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `util_calc` | Arithmetic, scientific math and offline units | `utilities_standard`, `utilities_units` | `utilities_standard`: Header, Segmented, Calculator · `utilities_units`: Header, Segmented, UnitConverter, Note |
-| `util_translate` | Live translation and saved phrasebook | `utilities_text`, `utilities_phrases` | `utilities_text`: Header, Translator, Note · `utilities_phrases`: Header, Search, Chips, List, Button |
-| `util_scan` | Scan and generate QR or barcodes | `utilities_scan`, `utilities_create` | `utilities_scan`: Header, Camera[scan], QrStudio[decoded] · `utilities_create`: Header, QrStudio[create], Note, Button |
-| `util_system` | Network speed tests and local storage | `utilities_speed`, `utilities_files` | `utilities_speed`: Header, SpeedGauge, KeyValue, Note · `utilities_files`: Header, Search, Chips, FileBrowser |
+| `util_calc` | Arithmetic, scientific math and offline units | `utilities_standard`, `utilities_units` | `utilities_standard`: Segmented, Calculator · `utilities_units`: Segmented, UnitConverter, Note |
+| `util_translate` | Live translation and saved phrasebook | `utilities_text`, `utilities_phrases` | `utilities_text`: Translator, Note · `utilities_phrases`: Search, Chips, List, Button |
+| `util_scan` | Scan and generate QR or barcodes | `utilities_scan`, `utilities_create` | `utilities_scan`: Camera[scan], QrStudio[decoded] · `utilities_create`: QrStudio[create], Note, Button |
+| `util_system` | Network speed tests and local storage | `utilities_speed`, `utilities_files` | `utilities_speed`: SpeedGauge, KeyValue, Note · `utilities_files`: Search, Chips, FileBrowser |
 
 The first listed layout is each archetype's `defaultLayout`; every layout id is `utilities_`-prefixed and
 unique across the catalog. Recipes use only core components plus `utilities` pack components, keep at

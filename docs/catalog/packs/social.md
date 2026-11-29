@@ -158,11 +158,11 @@ A live audio or broadcast stage displaying the room topic, host and speaker avat
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `feed` | What people shared | `posts`, `poll` | `posts`: Header, Stories, Feed, Button · `poll`: Header, Poll, Feed |
-| `post` | One post and its replies | `thread`, `compose` | `thread`: Header[back], Post, Comments, Composer[reply] (Sheet[menu] for more) · `compose`: Header, Composer[entry], Field[photo], Button |
-| `event` | One gathering or challenge | `event`, `challenge` | `event`: Header[back], EventCard, Comments, Composer[reply] · `challenge`: Header, Challenge, List[ranked] |
-| `members` | Who is here | `list`, `member`, `invite` | `list`: Header, Search, People · `member`: Header[back], Profile, Stats[inline], Button, Feed · `invite`: Header, Invite, People |
-| `swap` | Offers to keep or skip | `deck` | Header, SwipeStack, Button |
+| `feed` | What people shared | `posts`, `poll` | `posts`: Stories, Feed, Button · `poll`: Poll, Feed |
+| `post` | One post and its replies | `thread`, `compose` | `thread`: Post, Comments, Composer[reply] (Sheet[menu] for more) · `compose`: Composer[entry], Field[photo], Button |
+| `event` | One gathering or challenge | `event`, `challenge` | `event`: EventCard, Comments, Composer[reply] · `challenge`: Challenge, List[ranked] |
+| `members` | Who is here | `list`, `member`, `invite` | `list`: Search, People · `member`: Profile, Stats[inline], Button, Feed · `invite`: Invite, People |
+| `swap` | Offers to keep or skip | `deck` | SwipeStack, Button |
 
 ## Worked example: Fernpost
 

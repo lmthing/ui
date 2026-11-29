@@ -9,36 +9,30 @@ export const bookings = {
   layouts: {
     list: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["List"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented", options, at: 0 },
         { id: "l1", c: "List" },
       ],
     },
     docs: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["TravelDocs"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented", options, at: 1 },
         { id: "t1", c: "TravelDocs" },
       ],
     },
     pass: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Reservation"], required: true, variant: "pass" },
         { allow: ["KeyValue"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "r1", c: "Reservation", style: "pass", code: true },
         { id: "k1", c: "KeyValue" },
       ],
@@ -66,6 +60,6 @@ export const probes = [
     archetype: "bookings",
     layout: "pass",
     brief:
-      "Back header, full-width Shinkansen pass with scannable code, and plain key/value facts about the boarding gate.",
+      "A full-width Shinkansen pass with scannable code, and plain key/value facts about the boarding gate.",
   },
 ] satisfies ComposeProbe[];

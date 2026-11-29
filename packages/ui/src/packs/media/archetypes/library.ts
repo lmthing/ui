@@ -7,12 +7,10 @@ export const library = {
   layouts: {
     covers: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["Library"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented" },
         { id: "l1", c: "Library" },
       ],
@@ -22,7 +20,6 @@ export const library = {
         'Each horizontal shelf uses List with style "shelf" and at least two photo rows. Leave each row mark null unless the brief expressly asks to highlight a specific row; a Latest heading alone does not highlight a row.',
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Stats"], required: true },
         { allow: ["SectionTitle"], required: true },
         { allow: ["List"], required: true, variant: "shelf" },
@@ -30,7 +27,6 @@ export const library = {
         { allow: ["List"], required: true, variant: "shelf" },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Stats" },
         { id: "t1", c: "SectionTitle" },
         { id: "l1", c: "List", style: "shelf" },

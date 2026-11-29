@@ -100,13 +100,12 @@ describe("events archetypes", () => {
       c: "Hero",
       media: "cover",
     });
-    expect(draft.defaultLines("plan_event", "overview", cast).components[1]).toMatchObject({
+    expect(draft.defaultLines("plan_event", "overview", cast).components[0]).toMatchObject({
       c: "Timer",
       style: "until",
     });
     expect(draft.defaultLines("on_the_day", "ticket", cast).components[0]).toMatchObject({
-      c: "Header",
-      style: "back",
+      c: "Ticket",
     });
   });
 });

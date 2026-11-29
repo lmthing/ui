@@ -10,49 +10,41 @@ export const rentals = {
         'For All and Available chips, use style "choose". Only bind them to the List if availability is supplied: set filter.field to "category", tag each known row, and set view.panel:null on both items, view.match:null for All and view.match:"available" for Available. Without availability data, set filter:null and view:null on every item. Do not infer availability from names or links.',
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["List"], required: true, variant: "cards" },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "c1", c: "Chips" },
         { id: "l1", c: "List", style: "cards" },
       ],
     },
     listing: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Gallery"], required: true, variant: "carousel" },
         { allow: ["Listing"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "g1", c: "Gallery", style: "carousel" },
         { id: "l1", c: "Listing" },
       ],
     },
     lease: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Lease"], required: true },
         { allow: ["Timeline"], required: true, variant: "history" },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "l1", c: "Lease" },
         { id: "t1", c: "Timeline", style: "history" },
       ],
     },
     repairs: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["List"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented" },
         { id: "l1", c: "List" },
         { id: "b1", c: "Button" },
@@ -60,12 +52,10 @@ export const rentals = {
     },
     repair: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Request"], required: true },
         { allow: ["Photo"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "r1", c: "Request" },
         { id: "p1", c: "Photo" },
       ],

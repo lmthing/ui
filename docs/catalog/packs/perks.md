@@ -97,8 +97,8 @@ meet or exceed the chosen tier's threshold.
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `perks_deals` | Browse offerwalls and multi-store coupons | `perks_offers`, `perks_coupons` | `perks_offers`: Header, Chips, OfferWall, Note · `perks_coupons`: Header, Search, CouponFeed |
-| `perks_cashout` | Track points toward cash redemptions | `perks_redeem` | `perks_redeem`: Header, CashoutGoal, Stats, Note |
+| `perks_deals` | Browse offerwalls and multi-store coupons | `perks_offers`, `perks_coupons` | `perks_offers`: Chips, OfferWall, Note · `perks_coupons`: Search, CouponFeed |
+| `perks_cashout` | Track points toward cash redemptions | `perks_redeem` | `perks_redeem`: CashoutGoal, Stats, Note |
 
 Defaults: `perks_deals/perks_offers`, `perks_cashout/perks_redeem`. Layout ids are `perks_`-prefixed and
 unique across the catalog. Recipes use only core plus `perks` and stay within weight 12.

@@ -124,10 +124,10 @@ A multi-track schedule for one event showing stage or room filter chips and chro
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `plan_event` | The event at a glance | `overview` | Header, Timer[until], Checklist, Button |
-| `guests` | Who is coming and where they sit | `list`, `seating`, `reply` | `list`: Header, Chips, GuestList · `seating`: Header, Stats, Seating · `reply`: Hero[photo], KeyValue, MapPins, RSVP |
-| `suppliers` | Who supplies what | `vendors`, `gifts` | `vendors`: Header, Vendors, Button · `gifts`: Header, Note, Registry |
-| `on_the_day` | Running it | `door`, `ticket`, `sessions`, `date` | `door`: Header, Door, Note · `ticket`: Header[back], Ticket, MapPins · `sessions`: Header, Sessions, Note · `date`: Header, FindDate, Button |
+| `plan_event` | The event at a glance | `overview` | Timer[until], Checklist, Button |
+| `guests` | Who is coming and where they sit | `list`, `seating`, `reply` | `list`: Chips, GuestList · `seating`: Stats, Seating · `reply`: Hero[photo], KeyValue, MapPins, RSVP |
+| `suppliers` | Who supplies what | `vendors`, `gifts` | `vendors`: Vendors, Button · `gifts`: Note, Registry |
+| `on_the_day` | Running it | `door`, `ticket`, `sessions`, `date` | `door`: Door, Note · `ticket`: Ticket, MapPins · `sessions`: Sessions, Note · `date`: FindDate, Button |
 
 ## Worked example: Vows
 

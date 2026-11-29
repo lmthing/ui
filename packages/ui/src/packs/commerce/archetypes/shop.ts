@@ -8,7 +8,6 @@ export const shop = {
     grid: {
       writeHints: ['Use arrange "grid" on ProductGrid. Omit sub on every item.'],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["Promo"], required: true },
@@ -16,7 +15,6 @@ export const shop = {
         { allow: ["CartBar"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "c1", c: "Chips" },
         { id: "p1", c: "Promo" },
@@ -27,7 +25,6 @@ export const shop = {
     menu: {
       writeHints: ['Use arrange "rows" on ProductGrid for menu rows; sub is optional.'],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["Promo"], required: true },
@@ -35,7 +32,6 @@ export const shop = {
         { allow: ["CartBar"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "c1", c: "Chips" },
         { id: "p1", c: "Promo" },
@@ -45,12 +41,10 @@ export const shop = {
     },
     saved: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["SavedList"], required: true },
         { allow: ["CartBar"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "SavedList" },
         { id: "c1", c: "CartBar" },
       ],

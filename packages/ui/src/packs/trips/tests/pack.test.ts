@@ -32,14 +32,14 @@ const ids = [
   "CabinSeats",
 ];
 const packLayouts = {
-  "trips_all/list": ["Header", "List", "Button"],
-  "trip/overview": ["Header", "Timer", "Weather", "Itinerary", "Button"],
-  "day/today": ["Header", "Timeline", "MapPins", "Reservation"],
-  "bookings/list": ["Header", "Segmented", "List"],
-  "bookings/docs": ["Header", "Segmented", "TravelDocs"],
-  "bookings/pass": ["Header", "Reservation", "KeyValue"],
-  "prep/packing": ["Header", "Timer", "PackingList"],
-  "prep/tools": ["Header", "Converter", "Clocks"],
+  "trips_all/list": ["List", "Button"],
+  "trip/overview": ["Timer", "Weather", "Itinerary", "Button"],
+  "day/today": ["Timeline", "MapPins", "Reservation"],
+  "bookings/list": ["Segmented", "List"],
+  "bookings/docs": ["Segmented", "TravelDocs"],
+  "bookings/pass": ["Reservation", "KeyValue"],
+  "prep/packing": ["Timer", "PackingList"],
+  "prep/tools": ["Converter", "Clocks"],
 };
 
 it("isolates Trips and scopes Writer choices until the pack is complete", () => {

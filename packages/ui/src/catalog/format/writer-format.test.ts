@@ -53,7 +53,7 @@ it("includes one const/enum branch per writable registry id, generated from Zod 
   expect(branches.map((branch) => branch.properties?.c?.const)).toEqual(
     coreDefs.filter((def) => !def.meta.codeOwned).map((def) => def.meta.id),
   );
-  expect(branches).toHaveLength(52);
+  expect(branches).toHaveLength(51);
   expect(branches.map((branch) => branch.properties?.c?.const)).toEqual(
     expect.arrayContaining(["WorkQueueRow", "RollupRows"]),
   );
@@ -63,6 +63,7 @@ it("includes one const/enum branch per writable registry id, generated from Zod 
   expect(line.properties?.c).toEqual({ type: "string", const: "List", enum: ["List"] });
   expect(line.properties?.rows).toMatchObject({ type: "array", minItems: 1, maxItems: 6 });
   expect(() => writerFormatFor(components.TabBar)).toThrow("code-owned");
+  expect(() => writerFormatFor(components.Header)).toThrow("code-owned");
   expect(() => writerFormat({ ids: [], defs: [] })).toThrow("no writable");
 });
 it("exports auth components and bounds through the scoped Writer format", () => {
@@ -99,8 +100,8 @@ it.each(["booking", "customers", "money", "places"] satisfies PackId[])(
     const defs = { ...Object.fromEntries(coreDefs.map((def) => [def.meta.id, def])), ...fixture };
     const absent = writerFormat(registryOf(defs, { includeDrafts: true }, packOf));
     const included = writerFormat(registryOf(defs, { packs: [pack], includeDrafts: true }, packOf));
-    expect(absent.json_schema.schema.anyOf).toHaveLength(52);
-    expect(included.json_schema.schema.anyOf).toHaveLength(62);
+    expect(absent.json_schema.schema.anyOf).toHaveLength(51);
+    expect(included.json_schema.schema.anyOf).toHaveLength(61);
     const text = JSON.stringify(included.json_schema.schema);
     expect(estimateTokens(text)).toBe(Math.ceil(Array.from(text).length / 4));
     expect(text.length).toBeGreaterThan(JSON.stringify(absent.json_schema.schema).length);

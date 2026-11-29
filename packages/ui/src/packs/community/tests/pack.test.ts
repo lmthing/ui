@@ -21,17 +21,17 @@ const ids = ["Members", "Dues", "Vote", "SignUpSheet", "Minutes", "ModQueue"] as
 const cast = { things: [], items: [] };
 const layouts = {
   noticeboard: {
-    community_board: ["Header", "Card", "SectionTitle", "List", "Button"],
-    community_contributions: ["Header", "SignUpSheet", "Note"],
+    community_board: ["Card", "SectionTitle", "List", "Button"],
+    community_contributions: ["SignUpSheet", "Note"],
   },
   meeting: {
-    community_motion: ["Header", "Vote", "Note"],
-    community_record: ["Header", "Minutes", "Note"],
+    community_motion: ["Vote", "Note"],
+    community_record: ["Minutes", "Note"],
   },
   membership: {
-    community_register: ["Header", "Search", "Chips", "Members"],
-    community_dues: ["Header", "Dues", "Note"],
-    community_mod: ["Header", "ModQueue", "Note"],
+    community_register: ["Search", "Chips", "Members"],
+    community_dues: ["Dues", "Note"],
+    community_mod: ["ModQueue", "Note"],
   },
 };
 
@@ -73,13 +73,12 @@ it("validates all pack references and builds each neutral layout in order", () =
       ).toHaveLength(1);
     }
   }
-  expect(draft.defaultLines("noticeboard", "community_board", cast).components[3]).toMatchObject({
+  expect(draft.defaultLines("noticeboard", "community_board", cast).components[2]).toMatchObject({
     c: "List",
     style: "expand",
   });
   expect(draft.defaultLines("meeting", "community_record", cast).components[0]).toMatchObject({
-    c: "Header",
-    style: "back",
+    c: "Minutes",
   });
 });
 
@@ -90,7 +89,7 @@ it("validates the worked Patch example and its linked seeds", () => {
     .trimEnd()
     .split("\n")
     .map((line) => JSON.parse(line) as ExampleLine);
-  expect(lines.map(({ c }) => c)).toEqual(
+  expect(lines.map(({ c }) => c).filter((c) => c !== "Header")).toEqual(
     Object.values(layouts).flatMap((plan) => Object.values(plan).flat()),
   );
   expect(new Set(lines.map(({ id }) => id)).size).toBe(lines.length);

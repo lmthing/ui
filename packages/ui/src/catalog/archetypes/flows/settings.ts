@@ -4,7 +4,7 @@ export const meta = createMeta(
   "settings",
   "Choices about the app",
   {
-    simple: "Header List:toggle Note",
+    simple: "List:toggle Note",
   },
   {
     simple: [

@@ -173,12 +173,12 @@ A consumer credit score summary displaying the numeric score on a 300–850 band
 
 | Archetype | Job                             | Layouts                      | Recipe                                                                                                                                   |
 | --------- | ------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `wallet`  | My money now                    | `accounts`, `goal`           | `accounts`: Header, Amount[large], AccountCard, Transactions · `goal`: Header, Ring, Amount, Transactions                                |
-| `budget`  | This month against the plan     | `categories`, `share`        | `categories`: Header, Segmented, Amount, SectionTitle, Progress, SectionTitle, Progress · `share`: Header, Segmented, Bars[share], Bills |
-| `entry`   | Log an expense or income        | `quick`                      | Header, AmountPad, Chips, Field[date], Button                                                                                            |
-| `split`   | A shared pot                    | `group`                      | Header, Split, Button                                                                                                                    |
-| `invest`  | A holding                       | `simple`                     | Header, PriceChart, KeyValue, List                                                                                                       |
-| `debt`    | Understand and clear what I owe | `money_loan`, `money_payoff` | `money_loan`: Header[back], Loan[schedule], Note, Button · `money_payoff`: Header, Payoff, Note, Button                                  |
+| `wallet`  | My money now                    | `accounts`, `goal`           | `accounts`: Amount[large], AccountCard, Transactions · `goal`: Ring, Amount, Transactions                                |
+| `budget`  | This month against the plan     | `categories`, `share`        | `categories`: Segmented, Amount, SectionTitle, Progress, SectionTitle, Progress · `share`: Segmented, Bars[share], Bills |
+| `entry`   | Log an expense or income        | `quick`                      | AmountPad, Chips, Field[date], Button                                                                                            |
+| `split`   | A shared pot                    | `group`                      | Split, Button                                                                                                                    |
+| `invest`  | A holding                       | `simple`                     | PriceChart, KeyValue, List                                                                                                       |
+| `debt`    | Understand and clear what I owe | `money_loan`, `money_payoff` | `money_loan`: Loan[schedule], Note, Button · `money_payoff`: Payoff, Note, Button                                  |
 
 The `categories` layout splits a budget over five categories into two `Progress` blocks under section
 titles ("Needs", "Wants"), because two of one id may not touch.

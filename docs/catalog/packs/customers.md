@@ -128,10 +128,10 @@ A reusable rate card of billable services, products and tax defaults for fast qu
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `clients` | All my clients | `list`, `queue` | `list`: Header, Search, Chips, List, Button · `queue`: Header, Segmented, FollowUpQueue, Note |
-| `client` | One client fully | `overview`, `history`, `waiver` | `overview`: Header[back], ClientCard, KeyValue, List, Loyalty · `history`: Header[back], ClientCard, ClientHistory · `waiver`: Header[back], Agreement, Button |
-| `invoice` | Bill or quote a client | `edit`, `status`, `items` | `edit`: Header, Invoice, Button (save) · `status`: Header[back], PaymentStatus, Invoice · `items`: Header[back], SavedItems, Button |
-| `reputation` | What clients say | `reviews` | Header, Review[summary], SectionTitle, Review[list] (a title between them, as two of one id may not touch) |
+| `clients` | All my clients | `list`, `queue` | `list`: Search, Chips, List, Button · `queue`: Segmented, FollowUpQueue, Note |
+| `client` | One client fully | `overview`, `history`, `waiver` | `overview`: ClientCard, KeyValue, List, Loyalty · `history`: ClientCard, ClientHistory · `waiver`: Agreement, Button |
+| `invoice` | Bill or quote a client | `edit`, `status`, `items` | `edit`: Invoice, Button (save) · `status`: PaymentStatus, Invoice · `items`: SavedItems, Button |
+| `reputation` | What clients say | `reviews` | Review[summary], SectionTitle, Review[list] (a title between them, as two of one id may not touch) |
 
 ## Worked example: Trot (client side)
 

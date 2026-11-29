@@ -14,6 +14,7 @@ import {
   type PackId,
   type PackMeta,
   type ComposeProbe,
+  type Definition,
 } from "@lmthing/ui/catalog";
 
 import { probeModels, replayCall } from "../scripts";
@@ -57,7 +58,9 @@ describe.each(required)("shared variant probes on $id", (model) => {
 });
 
 describe.each(required)("probes on $id", (model) => {
-  it.each(selectedIds(registry.ids, suite))("%s passes its probes", async (id) => {
+  const defs: readonly Definition[] = registry.defs;
+  const ids = defs.filter((def) => !def.meta.codeOwned || def.probes.length).map((def) => def.meta.id);
+  it.each(selectedIds(ids, suite))("%s passes its probes", async (id) => {
     const results = await runProbes({
       defs: registry.defs,
       callModel: replayCall(id, model.id),

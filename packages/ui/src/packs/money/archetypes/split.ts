@@ -7,12 +7,10 @@ export const split = {
   layouts: {
     group: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Split"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Split" },
         { id: "b1", c: "Button" },
       ],

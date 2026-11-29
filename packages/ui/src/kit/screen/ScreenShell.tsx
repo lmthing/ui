@@ -6,6 +6,7 @@ import { PartScope } from "../part";
 import { KitHostChrome, useKit, useKitStyle, useWords } from "../provider";
 
 const actionSlots = ["action/0", "action/1"] as const;
+const placeTabLimit = 5;
 
 export type ScreenShellAction = {
   label: string;
@@ -70,12 +71,13 @@ export function ScreenShell({
   const sheet = present === "sheet";
   const corner = radius[frame.corner];
   const bottom = keyboardHeight ? 0 : insets.bottom;
+  const placeTabs = !sheet && tabs?.length ? tabs.slice(0, placeTabLimit) : undefined;
   return (
     <YStack
       flex={1}
       minHeight={0}
       overflow="hidden"
-      backgroundColor="$bg"
+      backgroundColor={sheet ? "$surface" : "$bg"}
       {...(sheet ? { borderTopLeftRadius: corner, borderTopRightRadius: corner } : {})}
     >
       <PartScope screen={screen} component="shell" rev={1} state="filled">
@@ -93,7 +95,7 @@ export function ScreenShell({
                 width={component.base.grabberWidth}
                 height={space.xs}
                 borderRadius={radius.pill}
-                backgroundColor="$line"
+                backgroundColor="$muted"
                 aria-hidden
                 accessibilityElementsHidden
               />
@@ -106,7 +108,7 @@ export function ScreenShell({
               {...horizontal}
             >
               {back && <ShellButton address="back" icon="chevron_left" label={words.backLabel} />}
-              <YStack flex={1} minWidth={0}>
+              <YStack flex={1} minWidth={0} accessibilityRole="header">
                 <KitText role="heading" part="title" breakLongWords>
                   {title}
                 </KitText>
@@ -120,14 +122,14 @@ export function ScreenShell({
           </YStack>
         </KitHostChrome>
       </PartScope>
-      <YStack flex={1} minHeight={0} paddingBottom={tabs?.length && !sheet ? 0 : bottom}>
+      <YStack flex={1} minHeight={0} paddingBottom={placeTabs ? 0 : bottom}>
         {children}
       </YStack>
-      {!sheet && Boolean(tabs?.length) && (
+      {placeTabs && (
         <YStack flexShrink={0} backgroundColor="$surface" paddingBottom={bottom} {...horizontal}>
           <PartScope screen={screen} component="shell" rev={1} state="filled">
             <KitHostChrome onLink={onTap && ((goto, address) => onTap(address, goto))}>
-              <KitTabBar at={at} tabs={tabs!.map((tab, index) => ({ ...tab, id: `r${index + 1}` }))} />
+              <KitTabBar at={at} tabs={placeTabs.map((tab, index) => ({ ...tab, id: `r${index + 1}` }))} />
             </KitHostChrome>
           </PartScope>
         </YStack>

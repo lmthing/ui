@@ -7,12 +7,10 @@ export const kids = {
   layouts: {
     jar: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Rewards"], required: true },
         { allow: ["Chores"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "r1", c: "Rewards" },
         { id: "c1", c: "Chores" },
       ],

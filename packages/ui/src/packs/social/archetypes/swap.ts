@@ -7,12 +7,10 @@ export const swap = {
   layouts: {
     deck: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["SwipeStack"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "SwipeStack" },
         { id: "b1", c: "Button" },
       ],

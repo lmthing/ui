@@ -139,10 +139,10 @@ next due, the deposit held, and the renewal date flagged as it nears.
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `things` | Everything I have | `grid`, `low`, `add` | `grid`: Header, Search, Chips, Things, Button · `low`: Header, Segmented, Things (`filter: low`), Button · `add`: Header, Field[photo], Field, Field[number], Button |
-| `thing` | One thing | `detail` | Header[back], Gallery, KeyValue, Amount, Warranties |
-| `storage` | Where things are | `browse`, `loans`, `wants` | `browse`: Header, Search, Storage · `loans`: Header, Segmented, Loans · `wants`: Header, Chips, Wishlist, Button |
-| `rentals` | My rental places | `listings`, `listing`, `lease`, `repairs`, `repair` | `listings`: Header, Chips, List[cards] · `listing`: Header[back], Gallery[carousel], Listing · `lease`: Header[back], Lease, Timeline[history] · `repairs`: Header, Segmented, List, Button · `repair`: Header[back], Request, Photo |
+| `things` | Everything I have | `grid`, `low`, `add` | `grid`: Search, Chips, Things, Button · `low`: Segmented, Things (`filter: low`), Button · `add`: Field[photo], Field, Field[number], Button |
+| `thing` | One thing | `detail` | Gallery, KeyValue, Amount, Warranties |
+| `storage` | Where things are | `browse`, `loans`, `wants` | `browse`: Search, Storage · `loans`: Segmented, Loans · `wants`: Chips, Wishlist, Button |
+| `rentals` | My rental places | `listings`, `listing`, `lease`, `repairs`, `repair` | `listings`: Chips, List[cards] · `listing`: Gallery[carousel], Listing · `lease`: Lease, Timeline[history] · `repairs`: Segmented, List, Button · `repair`: Request, Photo |
 
 ## Worked example: Boxes
 

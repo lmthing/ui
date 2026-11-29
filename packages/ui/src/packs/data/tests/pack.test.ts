@@ -107,10 +107,10 @@ it("validates all six layouts, their defaults, and compose coverage", () => {
       .map(({ archetype, layout }) => `${archetype}/${layout}`)
       .sort(),
   ).toEqual(layouts);
-  expect(draft.defaultLines("admin_list", "table", empty).components[3]).toMatchObject({
+  expect(draft.defaultLines("admin_list", "table", empty).components[2]).toMatchObject({
     selectable: true,
   });
-  expect(draft.defaultLines("report", "charts", empty).components[4]).toMatchObject({ style: "share" });
+  expect(draft.defaultLines("report", "charts", empty).components[3]).toMatchObject({ style: "share" });
 });
 it.each(ids)("%s validates examples and fallbacks and has well-formed probes", (id) => {
   const def: Definition = components[id];

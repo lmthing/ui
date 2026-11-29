@@ -10,12 +10,10 @@ export const checkout = {
         "Use unique modes and methods and select a value from each list. Do not supply a basket total on Checkout.",
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Checkout"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "c1", c: "Checkout" },
         { id: "n1", c: "Note" },
       ],
@@ -25,12 +23,10 @@ export const checkout = {
         "OrderStatus uses seller false, 3–5 steps, and zero-based at. For the OrderSummary, use unit prices and short names; do not write a total.",
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["OrderStatus"], required: true },
         { allow: ["OrderSummary"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "o1", c: "OrderStatus", seller: false },
         { id: "o2", c: "OrderSummary" },
       ],

@@ -7,12 +7,10 @@ export const hours = {
   layouts: {
     simple: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Availability"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "a1", c: "Availability" },
         { id: "b1", c: "Button" },
       ],

@@ -98,11 +98,11 @@ describe("paperwork archetypes and worked example", () => {
     expect(packComposeProbes.paperwork.map((p) => `${p.archetype}/${p.layout}`).sort()).toEqual(
       addresses.sort(),
     );
-    expect(draft.defaultLines("vault", "vault_capture", cast).components[1]).toMatchObject({
+    expect(draft.defaultLines("vault", "vault_capture", cast).components[0]).toMatchObject({
       c: "Camera",
       kind: "scan",
     });
-    expect(draft.defaultLines("due_soon", "paperwork_renewal", cast).components[1]).toMatchObject({
+    expect(draft.defaultLines("due_soon", "paperwork_renewal", cast).components[0]).toMatchObject({
       c: "Renewals",
       style: "cards",
     });
@@ -126,7 +126,7 @@ describe("paperwork archetypes and worked example", () => {
     for (const [index, [archetype, layout]] of exampleLayouts.entries()) {
       const components = screens[index]!;
       expect(checkScreen({ id: layout, components }, draft)).toEqual([]);
-      expect(components.map(({ c }) => c)).toEqual(
+      expect(components.map(({ c }) => c).filter((c) => c !== "Header")).toEqual(
         draft.defaultLines(archetype, layout, cast).components.map(({ c }) => c),
       );
     }

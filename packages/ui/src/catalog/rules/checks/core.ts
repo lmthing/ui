@@ -1,4 +1,4 @@
-import type { ScreenLike } from "../../agent";
+import { emptyDeviceData, type ScreenLike } from "../../agent";
 import type { Definition } from "../../probes";
 import { at, regionOf, resolveDefinition, type Issue } from "../shared";
 function containsSheetLink(value: unknown): boolean {
@@ -11,11 +11,25 @@ function containsSheetLink(value: unknown): boolean {
   );
 }
 
-function checkSheetLinks(screen: ScreenLike, flowOpensSheet: boolean): Issue[] {
+function hasDerivedSheetLink(screen: ScreenLike, defs: Record<string, Definition>) {
+  return screen.components.some(({ id, c, state: _state, ...input }) => {
+    const def = resolveDefinition(defs, c);
+    const derive = def?.meta.live?.derive;
+    if (!derive) return false;
+    const parsed = def.props.safeParse(input);
+    return parsed.success && containsSheetLink(derive(parsed.data, id, emptyDeviceData));
+  });
+}
+
+function checkSheetLinks(
+  screen: ScreenLike,
+  defs: Record<string, Definition>,
+  flowOpensSheet: boolean,
+): Issue[] {
   const issues: Issue[] = [];
   const sheets = screen.components.filter((entry) => entry.c === "Sheet");
   const linked = screen.components.some(containsSheetLink);
-  if (sheets.length && !linked && !flowOpensSheet)
+  if (sheets.length && !linked && !flowOpensSheet && !hasDerivedSheetLink(screen, defs))
     issues.push({
       code: "S.sheet_without_trigger",
       address: at(screen, sheets[0]),
@@ -45,7 +59,7 @@ export function checkCore(
         message: `At most one ${c} is allowed`,
       });
   }
-  issues.push(...checkSheetLinks(screen, flowOpensSheet));
+  issues.push(...checkSheetLinks(screen, defs, flowOpensSheet));
   const body = screen.components.filter(
     (entry) => resolveDefinition(defs, entry.c) && regionOf(entry, defs) === "body",
   );

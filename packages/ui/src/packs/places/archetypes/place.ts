@@ -8,7 +8,6 @@ export const place = {
     venue: {
       writeHints: ["Leave the venue card's photo null; the gallery already shows the venue."],
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Gallery"], required: true, variant: "carousel" },
         { allow: ["PlaceCard"], required: true },
         { allow: ["Hours"], required: true },
@@ -16,7 +15,6 @@ export const place = {
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "g1", c: "Gallery", style: "carousel" },
         { id: "p1", c: "PlaceCard" },
         { id: "h2", c: "Hours" },
@@ -26,12 +24,10 @@ export const place = {
     },
     walk: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Route"], required: true },
         { allow: ["List"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "r1", c: "Route" },
         { id: "l1", c: "List" },
       ],

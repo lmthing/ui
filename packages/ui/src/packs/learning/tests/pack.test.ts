@@ -32,18 +32,18 @@ const ids = [
   "SpeechCheck",
 ] as const;
 const layouts = {
-  course: { path: ["Header", "Streak", "Path", "Button"], list: ["Header", "Streak", "List", "Button"] },
+  course: { path: ["Streak", "Path", "Button"], list: ["Streak", "List", "Button"] },
   lesson: {
-    teach: ["Header", "Steps", "Lesson"],
-    quiz: ["Header", "Steps", "Quiz"],
-    cards: ["Header", "Streak", "Flashcard"],
+    teach: ["Steps", "Lesson"],
+    quiz: ["Steps", "Quiz"],
+    cards: ["Streak", "Flashcard"],
   },
   results: {
     result: ["Result", "Streak", "Button"],
-    badges: ["Header", "Achievements", "List"],
-    class: ["Header", "People", "Progress", "List"],
+    badges: ["Achievements", "List"],
+    class: ["People", "Progress", "List"],
   },
-  planner: { week: ["Header", "Timetable", "SectionTitle", "Assignments"] },
+  planner: { week: ["Timetable", "SectionTitle", "Assignments"] },
 };
 const empty: CastLike = { things: [], items: [] };
 const draft = createRegistry({ packs: ["learning"], includeDrafts: true });

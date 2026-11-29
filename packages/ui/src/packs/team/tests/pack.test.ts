@@ -51,12 +51,12 @@ const malformed: CastLike = {
 };
 
 const recipes = {
-  "team/today": ["Header", "TimeClock", "Shift", "Handover", "Checklist"],
-  "rota/week": ["Header", "Segmented", "Roster", "People"],
-  "rota/open": ["Header", "Banner", "OpenShift"],
-  "approvals/requests": ["Header", "Segmented", "Approval"],
-  "approvals/hours": ["Header", "Timesheet", "Bars"],
-  "approvals/request": ["Header", "Choice", "Field", "Field", "Composer", "Button"],
+  "team/today": ["TimeClock", "Shift", "Handover", "Checklist"],
+  "rota/week": ["Segmented", "Roster", "People"],
+  "rota/open": ["Banner", "OpenShift"],
+  "approvals/requests": ["Segmented", "Approval"],
+  "approvals/hours": ["Timesheet", "Bars"],
+  "approvals/request": ["Choice", "Field", "Field", "Composer", "Button"],
 };
 
 describe("team pack scaffold", () => {

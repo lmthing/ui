@@ -4,7 +4,7 @@ Switch between two to four views of the same screen.
 
 ## Pick
 
-One active view of the same screen, such as today or week. Prefer Segmented over Chips for a one-of-two or one-of-three choice. Not independently combinable filters (Chips) or navigation between screens (TabBar).
+One active view of the same screen, such as today or week. Prefer Segmented over Chips for a one-of-two or one-of-three choice. Not independently combinable filters (Chips) or host-owned navigation between screens.
 
 ## Writer
 

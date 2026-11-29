@@ -7,14 +7,12 @@ export const thing = {
   layouts: {
     detail: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Gallery"], required: true },
         { allow: ["KeyValue"], required: true },
         { allow: ["Amount"], required: true },
         { allow: ["Warranties"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "g1", c: "Gallery" },
         { id: "k1", c: "KeyValue" },
         { id: "a1", c: "Amount" },

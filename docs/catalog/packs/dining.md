@@ -171,10 +171,10 @@ Pastry`, `600 pts Entrée`) with Redeem triggers (pairs alongside core `PassCard
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `dining_menu` | Browse calorie/allergen menus and customize meals or drinks | `dining_menu`, `dining_customize` | `dining_menu`: Header, Search, Chips, MenuBoard, Note · `dining_customize`: Header[back], DishCustomizer, Note, Button |
-| `qsr_pickup` | Earn/redeem consumer points rewards and check in at pickup bays | `dining_rewards`, `dining_checkin` | `dining_rewards`: Header, PassCard, RewardsWallet, Note · `dining_checkin`: Header[back], PickupCheckIn, KeyValue, Note |
-| `dine_in` | Book a dining table or join a walk-in waitlist or rescue window | `dining_reserve`, `dining_waitlist`, `dining_rescue` | `dining_reserve`: Header[back], TableBooking, Note, Button · `dining_waitlist`: Header, Search, DiningQueue[waitlist], Note · `dining_rescue`: Header, Chips, DiningQueue[rescue], Note |
-| `food_delivery` | Discover restaurant dishes and track active pickup handoffs | `dining_discover`, `dining_track` | `dining_discover`: Header, FilterBar, MenuBoard[cards], Note · `dining_track`: Header[back], Steps, PickupCheckIn[handoff], KeyValue, Note |
+| `dining_menu` | Browse calorie/allergen menus and customize meals or drinks | `dining_menu`, `dining_customize` | `dining_menu`: Search, Chips, MenuBoard, Note · `dining_customize`: DishCustomizer, Note, Button |
+| `qsr_pickup` | Earn/redeem consumer points rewards and check in at pickup bays | `dining_rewards`, `dining_checkin` | `dining_rewards`: PassCard, RewardsWallet, Note · `dining_checkin`: PickupCheckIn, KeyValue, Note |
+| `dine_in` | Book a dining table or join a walk-in waitlist or rescue window | `dining_reserve`, `dining_waitlist`, `dining_rescue` | `dining_reserve`: TableBooking, Note, Button · `dining_waitlist`: Search, DiningQueue[waitlist], Note · `dining_rescue`: Chips, DiningQueue[rescue], Note |
+| `food_delivery` | Discover restaurant dishes and track active pickup handoffs | `dining_discover`, `dining_track` | `dining_discover`: FilterBar, MenuBoard[cards], Note · `dining_track`: Steps, PickupCheckIn[handoff], KeyValue, Note |
 
 Each archetype's `defaultLayout` is its first listed layout; all layout ids are `dining_`-prefixed and
 unique. Recipes use only core (including wave 6 core `PassCard` and `FilterBar`) plus `dining`, stay

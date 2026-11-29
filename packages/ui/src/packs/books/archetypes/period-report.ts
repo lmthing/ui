@@ -7,7 +7,6 @@ export const period_report = {
   layouts: {
     books_statement: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["ProfitLoss"], required: true },
         { allow: ["Bars"], required: true },
@@ -15,7 +14,6 @@ export const period_report = {
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented" },
         { id: "p1", c: "ProfitLoss" },
         { id: "b1", c: "Bars", style: "share" },
@@ -25,13 +23,11 @@ export const period_report = {
     },
     books_pay_run: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Payroll"], required: true },
         { allow: ["Note"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "p1", c: "Payroll" },
         { id: "n1", c: "Note" },
         { id: "b1", c: "Button" },

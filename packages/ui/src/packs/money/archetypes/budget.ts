@@ -7,7 +7,6 @@ export const budget = {
   layouts: {
     categories: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["Amount"], required: true },
         { allow: ["SectionTitle"], required: true },
@@ -16,7 +15,6 @@ export const budget = {
         { allow: ["Progress"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented" },
         { id: "a1", c: "Amount" },
         { id: "s2", c: "SectionTitle" },
@@ -27,13 +25,11 @@ export const budget = {
     },
     share: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["Bars"], required: true, variant: "share" },
         { allow: ["Bills"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented" },
         { id: "b1", c: "Bars", style: "share" },
         { id: "b2", c: "Bills" },

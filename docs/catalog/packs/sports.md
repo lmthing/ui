@@ -154,10 +154,10 @@ A live win-probability curve or minute-by-minute attack momentum graph centered 
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `club` | Our next match | `next` | Header, Fixtures[next], Squad, Button |
-| `match` | One match | `live`, `lineup` | `live`: Header[back], Scoreboard, MatchFeed · `lineup`: Header[back], Scoreboard, Lineup |
-| `league` | The season | `table`, `results` | `table`: Header, Segmented, Standings · `results`: Header, Fixtures, SectionTitle, List[ranked] |
-| `cup` | A tournament | `bracket` | Header, Bracket, Fixtures |
+| `club` | Our next match | `next` | Fixtures[next], Squad, Button |
+| `match` | One match | `live`, `lineup` | `live`: Scoreboard, MatchFeed · `lineup`: Scoreboard, Lineup |
+| `league` | The season | `table`, `results` | `table`: Segmented, Standings · `results`: Fixtures, SectionTitle, List[ranked] |
+| `cup` | A tournament | `bracket` | Bracket, Fixtures |
 
 ## Worked example: Sunday Kickers
 
