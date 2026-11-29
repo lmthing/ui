@@ -13,6 +13,7 @@ export {
   partTierAt,
   type Affordance,
 } from "../affordances";
+export { actionOptions, type ActionOption, type ActionDescription } from "../action-options";
 export {
   checkDriveDeclaration,
   driveAffordances,

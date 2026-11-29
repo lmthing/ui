@@ -16,7 +16,7 @@ import { captureAccess } from "./capture";
 import { registerHoldPart } from "./hold";
 import { driveRefresh, registerEntry, registerPart } from "./part-registration";
 import { driveAccess } from "./planning";
-import { actionsAt, numericControlAt, offersMicCapture } from "./offers";
+import { actionsAt, describeActionsAt, numericControlAt, offersMicCapture } from "./offers";
 import { commandForConfirmation } from "./host";
 import { isKeypad, readControls } from "./read-controls";
 type Act = ReturnType<typeof createAct>;
@@ -155,6 +155,7 @@ export function createAccess(ctx: ControllerContext, act: Act, currency?: AppCur
     hostCopiedAt: ctx.clipboard.hostCopiedAt,
     actionsAt: (address: string, options?: { ignoreDisabledPart?: boolean }) =>
       actionsAt(ctx, address, false, options?.ignoreDisabledPart),
+    describeActionsAt: (address: string) => describeActionsAt(ctx, address),
     numericControl: (address: string) => numericControlAt(ctx, address),
     press: (address: string) => press(ctx, act, address),
     read: () => read(ctx, currency),

@@ -24,6 +24,7 @@ import { itemEditAt, reportEditWire } from "../report-edits";
 import { credentialToggleOn } from "../private-controls";
 import type { HostActionPolicy } from "../host-commands";
 import type { ChoiceOption } from "../validate-value";
+import { fieldActionOptions } from "../action-options";
 
 const risks: Record<string, string> = {
   ok: " !needs-ok",
@@ -104,7 +105,15 @@ function credentialDetail(meta: Meta, props: Values, offer: Affordance, target: 
 }
 
 /** Describe the offered controls using live values and choices. */
-function offeredChoices(meta: Meta, props: Values, target: string) {
+function offeredChoices(meta: Meta, props: Values, target: string, lang?: string) {
+  if (meta.id === "Field" && target === "field") {
+    const options = fieldActionOptions(props, lang);
+    if (options)
+      return {
+        choices: readChoices(options, false),
+        selected: options.find(({ selected }) => selected)?.label,
+      };
+  }
   const options = choiceOptions(meta, props, target);
   if (!options) return;
   const item = itemEditAt(meta, props, target);
@@ -147,6 +156,7 @@ export function readAffordances(
   props: Values,
   instance: string,
   session?: SessionState,
+  lang?: string,
 ) {
   const { meta } = def;
   props = sessionActionProps(meta, props, session);
@@ -165,7 +175,7 @@ export function readAffordances(
     const choice = a.nestedChoice
       ? nestedChoices(a.nestedChoice)
       : a.action === "select"
-        ? offeredChoices(meta, props, target)
+        ? offeredChoices(meta, props, target, lang)
         : undefined;
     const item = itemEditAt(meta, props, target);
     const set = a.action === "set" && (a.numeric ?? setAt(meta, props, target));

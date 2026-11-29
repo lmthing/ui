@@ -1,4 +1,7 @@
 import {
+  actionOptions,
+  type ActionDescription,
+  type ActionOption,
   atDeviceTime,
   declaresNumericLimits,
   driveAffordances,
@@ -40,7 +43,8 @@ export function offersAt(
   includeBlocked = false,
   ignoreDisabledPart = false,
   captureOnly = false,
-): Affordance[] {
+  describe = false,
+): (Affordance & { options?: ActionOption[] })[] {
   const local = ctx.relative(address),
     id = local.split("/")[0]!;
   if (ctx.status.disposed || (!ignoreDisabledPart && ctx.disabledParts.has(local))) return [];
@@ -72,16 +76,31 @@ export function offersAt(
       canDrive,
     });
     if (hostOnlyAddresses(def, id, offered)?.has(local)) return [];
-    return driveAffordances(def.meta, props, id, offered, target).filter(
-      (item) =>
-        item.address === local &&
-        (item.action !== "copy" || item.hostSecret === "copy" || ctx.clipboard.available()) &&
-        (!isLocalAnchorAction(item.action) || canDrive(local, undefined, item.action)) &&
-        (!captureOnly || captureStart(item, def.meta, props)),
-    );
+    return driveAffordances(def.meta, props, id, offered, target)
+      .filter(
+        (item) =>
+          item.address === local &&
+          (item.action !== "copy" || item.hostSecret === "copy" || ctx.clipboard.available()) &&
+          (!isLocalAnchorAction(item.action) || canDrive(local, undefined, item.action)) &&
+          (!captureOnly || captureStart(item, def.meta, props)),
+      )
+      .map((offer) => {
+        if (!describe) return offer;
+        const options = actionOptions(def.meta, props, offer, id, ctx.options.lang);
+        return options === undefined ? offer : { ...offer, options };
+      });
   } catch {
     return [];
   }
+}
+
+/** Full addresses and exact dispatch values, without exposing internal offer/runtime fields. */
+export function describeActionsAt(ctx: ControllerContext, address: string): ActionDescription[] {
+  return offersAt(ctx, address, false, false, false, true).map(({ address: local, action, options }) => ({
+    address: `${ctx.screen.id}/${local}`,
+    action,
+    ...(options === undefined ? {} : { options }),
+  }));
 }
 
 /** Null is a declared numeric control without an admitted edit; undefined is legacy. */
