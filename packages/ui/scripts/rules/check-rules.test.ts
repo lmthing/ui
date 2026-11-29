@@ -49,14 +49,11 @@ it("reports file and folder warnings without counting them as violations", async
   expect(output).toContain("All rules pass.");
   expect(countViolations(issues)).toBe(0);
 
-  const fn = (lines: number) => `function work() {\n${"  // comment\n".repeat(lines - 2)}}\n`;
-  await writeFile(join(src, "file-1.ts"), fn(60));
-  expect(countViolations(await checkRules(root))).toBe(0);
-  await writeFile(join(src, "file-1.ts"), fn(61));
+  await writeFile(join(src, "file-1.ts"), "export const layer = { zIndex: 3 };\n");
   const mixed = await checkRules(root);
   expect(countViolations(mixed)).toBe(1);
   const mixedOutput = formatRules(root, mixed);
-  expect(mixedOutput).toContain("function-lines: 1 violation(s)\n  src/file-1.ts:1: work: 61 lines > 60");
+  expect(mixedOutput).toContain("numeric-zIndex: 1 violation(s)\n  src/file-1.ts:1: raw numeric zIndex");
   expect(mixedOutput).toContain("2 rule warning(s).");
   expect(mixedOutput).toContain("1 rule violation(s).");
   expect(mixedOutput).not.toContain("All rules pass.");
