@@ -22,6 +22,10 @@ describe("address grammar", () => {
       }
     }
   });
+  it.each(["back", "close", "action/0", "action/1", "r1"])("round-trips the shell part %s", (part) => {
+    const value = `home/shell/${part}`;
+    expect(formatAddress(parseAddress(value)!)).toBe(value);
+  });
   it.each([
     "",
     "/home",
@@ -32,6 +36,8 @@ describe("address grammar", () => {
     "home/~after:",
     "home/~after:l1/title",
     "home/l1/title/root",
+    "home/l1/action/0",
+    "home/shell/action/2",
     "home/l1/r_notes_/root",
     "home/l1/r_notes_a__b/root",
     "home//title",

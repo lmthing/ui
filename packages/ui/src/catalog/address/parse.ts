@@ -11,6 +11,8 @@ export function parseAddress(value: string): Address | null {
   if (!slugPattern.test(component)) return null;
   const address: Address = { screen, component };
   if (third === undefined) return address;
+  if (component === "shell" && third === "action" && (fourth === "0" || fourth === "1"))
+    return { ...address, part: `action/${fourth}` };
   if (!slugPattern.test(third)) return null;
   if (!itemPattern.test(third)) {
     return fourth === undefined ? { ...address, part: third } : null;
