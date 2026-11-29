@@ -282,6 +282,8 @@ values; there is no `Stats[trend]` style.
 non-place screen, up to two labeled icon actions, and the current role’s place tabs. A screen presented
 as a sheet gets a grabber and Close. `Header` and `TabBar` are host-only: the internal `PhoneScreen`
 previews that still mount them are renderable, but recipes, Writer schemas and choice blocks omit them.
+The component address segment `shell` is reserved. The host may use the shell's `titleFocusRef` as
+the focus target on arrival or when Back cannot restore the original trigger.
 
 ### `SectionTitle` · built · structure · phone · body · weight 1
 A small heading above a group of content, with one optional link on the right ("See all").

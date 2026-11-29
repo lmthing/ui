@@ -56,3 +56,12 @@ it.each(["Header", "TabBar"] as const)("rejects host-only %s in a Writer reply",
     `${c} is code-owned, not writable`,
   ]);
 });
+
+it("rejects a Writer reply that takes the shell part namespace", () => {
+  const meta = archetypes.chat.meta;
+  const screen = createRegistry().defaultLines("chat", "thread", { things: [], items: [] });
+  screen.components[0]!.id = "shell";
+  expect(scoreComposition(JSON.stringify(screen), meta, "thread", components).issues).toEqual([
+    "S.duplicate_id: Component id shell is reserved for screen chrome",
+  ]);
+});

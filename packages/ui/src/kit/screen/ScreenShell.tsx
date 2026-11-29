@@ -1,18 +1,25 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { XStack, YStack } from "tamagui";
-import { component, radius, size, space, type IconName } from "../../catalog";
+import {
+  component,
+  radius,
+  shellActionSlots,
+  shellComponentId,
+  size,
+  space,
+  type IconName,
+} from "../../catalog";
 import { KitAction, KitTabBar, KitText } from "../base";
 import { PartScope } from "../part";
 import { KitHostChrome, useKit, useKitStyle, useWords } from "../provider";
 
-const actionSlots = ["action/0", "action/1"] as const;
 const placeTabLimit = 5;
 
 export type ScreenShellAction = {
   label: string;
   icon: IconName;
   /** Relative to `${screen}/shell`; a slot keeps its address when the other slot is absent. */
-  address: (typeof actionSlots)[number];
+  address: (typeof shellActionSlots)[number];
 };
 export type ScreenShellTab = {
   label: string;
@@ -23,6 +30,8 @@ export type ScreenShellTab = {
 export type ScreenShellProps = {
   screen: string;
   title: string;
+  /** For the host to focus on arrival or when the original Back target no longer exists. */
+  titleFocusRef?: Ref<{ focus(): void }> | undefined;
   back: boolean;
   actions?: readonly ScreenShellAction[];
   present: "page" | "sheet";
@@ -52,6 +61,7 @@ function ShellButton({ address, icon, label }: { address: string; icon: IconName
 export function ScreenShell({
   screen,
   title,
+  titleFocusRef,
   back,
   actions,
   present,
@@ -80,7 +90,7 @@ export function ScreenShell({
       backgroundColor={sheet ? "$surface" : "$bg"}
       {...(sheet ? { borderTopLeftRadius: corner, borderTopRightRadius: corner } : {})}
     >
-      <PartScope screen={screen} component="shell" rev={1} state="filled">
+      <PartScope screen={screen} component={shellComponentId} rev={1} state="filled">
         <KitHostChrome onLink={onTap && ((_target, address) => onTap(address))}>
           <YStack
             flexShrink={0}
@@ -109,11 +119,16 @@ export function ScreenShell({
             >
               {back && <ShellButton address="back" icon="chevron_left" label={words.backLabel} />}
               <YStack flex={1} minWidth={0} accessibilityRole="header">
-                <KitText role="heading" part="title" breakLongWords>
+                <KitText
+                  role="heading"
+                  part="title"
+                  {...(titleFocusRef ? { focusRef: titleFocusRef } : {})}
+                  breakLongWords
+                >
                   {title}
                 </KitText>
               </YStack>
-              {actionSlots.map((address) => {
+              {shellActionSlots.map((address) => {
                 const action = actions?.find((entry) => entry.address === address);
                 return action && <ShellButton key={address} {...action} />;
               })}
@@ -127,7 +142,7 @@ export function ScreenShell({
       </YStack>
       {placeTabs && (
         <YStack flexShrink={0} backgroundColor="$surface" paddingBottom={bottom} {...horizontal}>
-          <PartScope screen={screen} component="shell" rev={1} state="filled">
+          <PartScope screen={screen} component={shellComponentId} rev={1} state="filled">
             <KitHostChrome onLink={onTap && ((goto, address) => onTap(address, goto))}>
               <KitTabBar at={at} tabs={placeTabs.map((tab, index) => ({ ...tab, id: `r${index + 1}` }))} />
             </KitHostChrome>

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Meta } from "../meta";
-import { collectionItem, collectionPrefixPattern, isCollectionItem } from "../address";
+import { collectionItem, collectionPrefixPattern, isCollectionItem, shellComponentId } from "../address";
 import type { Definition } from "../probes";
 import type { Component } from "../types";
 import type { LineRegistry, PendingComponent } from "./repair-component";
@@ -379,7 +379,7 @@ export function stampIdsWithCounters(
   const counts = new Map(Object.entries(previous?.components ?? {}));
   const rows = new Map(Object.entries(previous?.items ?? {}));
   const reserved = reserveComponentIds(components, counts);
-  const taken = new Set<string>();
+  const taken = new Set<string>([shellComponentId]);
   const items = new Map<string, string[]>();
   const defs = new Map(registry.defs.map((def) => [def.meta.id, def]));
   const stamped = components.map((component) => {

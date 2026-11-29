@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { TamaguiProvider, Text, XStack, YStack } from "tamagui";
 import { component, space, themeName, type ThemeChoice } from "@lmthing/ui/catalog";
 import { KitProvider, KitText, PartScope, ScreenShell, type ScreenShellProps } from "@lmthing/ui/kit";
@@ -57,11 +57,13 @@ function ShellExample({
 }) {
   const [at, setAt] = useState(1);
   const [tap, setTap] = useState<{ address: string; registered: boolean }>();
+  const titleFocusRef = useRef<{ focus(): void }>(null);
   const screen = `shell_${theme.preset}_${theme.mode}_${id}`;
   const onTap: ScreenShellProps["onTap"] = (address, goto) => {
     const part = galleryParts.snapshot().find((entry) => entry.address === address);
     setTap({ address, registered: Boolean(part?.rect.width && part.rect.height) });
     if (goto && "tabs" in shell) setAt(shell.tabs.findIndex((tab) => tab.goto === goto));
+    if (address.endsWith("/back")) titleFocusRef.current?.focus();
   };
   return (
     <YStack gap={space.xs}>
@@ -76,7 +78,7 @@ function ShellExample({
           data-shell-registered={tap?.registered}
         >
           {shell.present === "sheet" && <YStack flex={1} />}
-          <ScreenShell screen={screen} {...shell} at={at} onTap={onTap}>
+          <ScreenShell screen={screen} {...shell} at={at} onTap={onTap} titleFocusRef={titleFocusRef}>
             <PartScope screen={screen} component="example" rev={1} state="filled">
               <YStack padding={space.gutter} gap={space.sm}>
                 <KitText part={null} role="label">

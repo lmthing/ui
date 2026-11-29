@@ -43,6 +43,10 @@ it("registers and dispatches Back and two stable action slots by pointer and key
     else await button.click();
     await expect.poll(() => view.getAttribute("data-shell-tap")).toBe(address);
     expect(await view.getAttribute("data-shell-registered")).toBe("true");
+    if (part === "back") {
+      const title = view.getByTestId(`${prefix}page/shell/title`);
+      expect(await title.evaluate((node) => document.activeElement === node)).toBe(true);
+    }
   }
   expect(await view.getByRole("tablist").count()).toBe(0);
   expect(errors).toEqual([]);

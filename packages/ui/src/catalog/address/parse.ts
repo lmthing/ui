@@ -1,4 +1,4 @@
-import { itemPattern, slugPattern, type Address } from "./grammar";
+import { itemPattern, shellActionSlots, shellComponentId, slugPattern, type Address } from "./grammar";
 
 export function parseAddress(value: string): Address | null {
   const [screen, component, third, fourth, ...extra] = value.split("/");
@@ -11,8 +11,10 @@ export function parseAddress(value: string): Address | null {
   if (!slugPattern.test(component)) return null;
   const address: Address = { screen, component };
   if (third === undefined) return address;
-  if (component === "shell" && third === "action" && (fourth === "0" || fourth === "1"))
-    return { ...address, part: `action/${fourth}` };
+  if (component === shellComponentId && fourth !== undefined) {
+    const part = shellActionSlots.find((slot) => slot === `${third}/${fourth}`);
+    if (part) return { ...address, part };
+  }
   if (!slugPattern.test(third)) return null;
   if (!itemPattern.test(third)) {
     return fourth === undefined ? { ...address, part: third } : null;
