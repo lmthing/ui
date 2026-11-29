@@ -7,17 +7,33 @@ import { setAt } from "./clocks";
 import { pickerAt } from "./live-inputs";
 import { itemEditAt } from "./report-edits";
 import { selectionAt } from "./selection";
-import { choiceOptions, normalizeChoices, selectionOffer, type ChoiceOption } from "./validate-value";
+import {
+  choiceOptions,
+  normalizeChoices,
+  resolveChoice,
+  selectionOffer,
+  type ChoiceOption,
+} from "./validate-value";
 
 export type ActionOption = { value: string | number; label: string; selected: boolean };
 export type ActionDescription = { address: string; action: string; options?: ActionOption[] };
 
-function describe(options: ChoiceOption[], current: unknown): ActionOption[] {
-  return options.map(({ value, label }) => ({
-    value,
-    label: label ?? String(value),
-    selected: value === current,
-  }));
+function describe(options: ChoiceOption[], current: unknown, preferLabel = false): ActionOption[] {
+  return options.flatMap(({ value, label }) => {
+    // Pickers accept labels first. A colliding canonical value must use its own label instead.
+    const payload = preferLabel
+      ? [value, label].find((candidate) => resolveChoice(options, candidate, true)?.value === value)
+      : value;
+    return payload === undefined
+      ? []
+      : [
+          {
+            value: payload,
+            label: label ?? String(value),
+            selected: value === current,
+          },
+        ];
+  });
 }
 
 /** Field predates selection declarations; preserve its label-valued dispatch contract. */
@@ -57,7 +73,7 @@ export function actionOptions(
       : item?.spec.action === "select"
         ? item.row[item.spec.prop]
         : props[selectionOffer(meta, target)!.prop];
-    return describe(options, current);
+    return describe(options, current, !!picker);
   }
   const selected = selectionAt(meta, props, target);
   if (!selected || !["string", "number"].includes(typeof selected.value)) return;
@@ -69,6 +85,6 @@ export function actionOptions(
       ? row?.[meta.select.prop] === true
         ? value
         : undefined
-      : props[meta.select!.prop];
+      : (props[meta.select!.prop] ?? (meta.id === "Choice" && row?.on === true ? value : undefined));
   return describe([{ value, ...(typeof label === "string" ? { label } : {}) }], current);
 }

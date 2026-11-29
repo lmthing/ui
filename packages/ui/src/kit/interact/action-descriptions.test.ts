@@ -114,3 +114,47 @@ it("keeps unavailable and non-choice actions out of the option contract", () => 
   controller.dispose();
   expect(controller.describeActionsAt("f1/field")).toEqual([]);
 });
+
+it("preserves seeded Choice flags before selection and after reset", () => {
+  const { controller, agent } = setup([
+    { id: "c1", c: "Choice", options: [{ title: "Standard" }, { title: "VIP", on: true }] },
+  ]);
+  const selected = () =>
+    ["c1/r1", "c1/r2"].map((at) => controller.describeActionsAt(at)[0]?.options?.[0]?.selected);
+  expect(selected()).toEqual([false, true]);
+  expect(agent.act({ address: "c1/r1", action: "select", value: 0 }).ok).toBe(true);
+  expect(selected()).toEqual([true, false]);
+  agent.reset();
+  expect(selected()).toEqual([false, true]);
+  controller.dispose();
+});
+
+it("round-trips picker payloads when a value collides with another visible label", () => {
+  const { controller, agent } = setup([
+    {
+      id: "q1",
+      c: "ModQueue",
+      rules: ["Spam", "a:Spam"],
+      items: [
+        {
+          id: "a",
+          kind: "join",
+          author: "Applicant",
+          summary: "Join request",
+          submittedAt: "2026-11-29T00:00:00Z",
+          status: "pending",
+        },
+      ],
+    },
+  ]);
+  const target = "q1/r1/reason";
+  const choices = controller.describeActionsAt(target)[0]!.options!;
+  expect(choices.map(({ label }) => label)).toEqual(["Spam", "a:Spam"]);
+  for (const choice of choices) {
+    expect(agent.act({ address: target, action: "select", value: choice.value }).ok).toBe(true);
+    expect(controller.describeActionsAt(target)[0]?.options?.filter(({ selected }) => selected)).toEqual([
+      { ...choice, selected: true },
+    ]);
+  }
+  controller.dispose();
+});
