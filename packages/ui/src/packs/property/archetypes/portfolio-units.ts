@@ -6,6 +6,9 @@ export const portfolio_units = {
   defaultLayout: "property_register",
   layouts: {
     property_register: {
+      writeHints: [
+        "Units is not a List filter target. For All and Vacant chips, use choose style and set filter and all views to null. Entries retain their supplied occupancy records.",
+      ],
       recipe: [
         { allow: ["Search"], required: true },
         { allow: ["Chips"], required: true },

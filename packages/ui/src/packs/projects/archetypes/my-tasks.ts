@@ -7,7 +7,7 @@ export const my_tasks = {
   layouts: {
     projects_assigned: {
       writeHints: [
-        'Set Tasks.group to "sections" for the required grouping by project. Dependencies go only in after; leave parentRef null unless the brief explicitly names a subtask and its parent.',
+        'Set Tasks.group to "sections" for grouping by project. Dependencies go only in after; leave parentRef null unless a parent is named. Keep chips unbound (filter:null and view:null): Tasks is not a List filter target.',
       ],
       recipe: [
         { allow: ["Chips"], required: true },

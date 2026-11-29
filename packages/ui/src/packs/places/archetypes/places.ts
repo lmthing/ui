@@ -6,6 +6,9 @@ export const places = {
   defaultLayout: "map",
   layouts: {
     map: {
+      writeHints: [
+        "Keep the amenity chips and the MapList's own list-only control separate. MapList is not a List filter target; use null for Chips.filter and every item view. Keep each venue's supplied fact in its MapList row.",
+      ],
       recipe: [
         { allow: ["Search"], required: true },
         { allow: ["Chips"], required: true },

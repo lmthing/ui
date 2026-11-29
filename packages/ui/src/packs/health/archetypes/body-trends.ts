@@ -6,6 +6,9 @@ export const body_trends = {
   defaultLayout: "measure",
   layouts: {
     measure: {
+      writeHints: [
+        "Keep both Measurements and Stats with an empty cast: use the neutral Measurements default and an empty tiles array. Do not copy the sample weight observations as real data.",
+      ],
       recipe: [
         { allow: ["Measurements"], required: true },
         { allow: ["Stats"], required: true },

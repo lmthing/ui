@@ -23,6 +23,9 @@ export const care = {
       ],
     },
     all: {
+      writeHints: [
+        "A CareSchedule cannot be bound as a List filter: keep Chips.filter and every item view null, and record the category on the corresponding task when supplied.",
+      ],
       recipe: [
         { allow: ["Chips"], required: true },
         { allow: ["CareSchedule"], required: true },

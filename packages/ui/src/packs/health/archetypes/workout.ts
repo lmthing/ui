@@ -37,6 +37,9 @@ export const workout = {
       ],
     },
     exercise: {
+      writeHints: [
+        'Stats tile value is one numeric measurement string, e.g. "8" with unit "reps". Never put combined sets, weight and reps in one tile. Use tiles:[] when no actual performance figures are supplied.',
+      ],
       recipe: [
         { allow: ["Exercise"], required: true },
         { allow: ["Stats"], required: true },

@@ -6,7 +6,9 @@ export const approvals = {
   defaultLayout: "requests",
   layouts: {
     requests: {
-      writeHints: ["Use the Requests and Hours labels without option views; each tab has a separate layout."],
+      writeHints: [
+        "Use Requests and Hours, with Requests selected. Set filter:null and view:null on both options. Hours has a separate layout, so do not invent a panel id for either option.",
+      ],
       recipe: [
         { allow: ["Segmented"], required: true },
         { allow: ["Approval"], required: true },

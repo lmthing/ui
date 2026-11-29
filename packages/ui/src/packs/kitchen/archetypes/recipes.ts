@@ -7,8 +7,8 @@ export const recipes = {
   layouts: {
     browse: {
       writeHints: [
-        'List uses style "cards" for one card per recipe, with no numbered lead. Omit or null body; me is false or null. Photos are optional catalog references such as "lib:food".',
-        'When binding named categories to the List, give it an explicit id and use Chips.filter with that id and field:"category". Use style "choose" when there is an explicit All chip: every chip needs view.panel:null and view.empty, with view.match:null for All and an exact row category for the others. For independent filters use style "filter" and real category chips only; no selection means All.',
+        'List uses style "cards", one card per recipe. Leave lead, row mark, body and me null. Photos are optional catalog references such as "lib:food".',
+        'Bind named categories only if the brief supplies them. Use Chips.filter pointing to the List id, field:"category", and the exact category as view.match. In choose style an All chip has view.match:null; use view.panel:null and a nonempty view.empty on every chip. With no supplied categories leave both filter and every view null.',
       ],
       recipe: [
         { allow: ["Search"], required: true },

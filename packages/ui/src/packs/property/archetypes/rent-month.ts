@@ -6,6 +6,9 @@ export const rent_month = {
   defaultLayout: "property_rent_ledger",
   layouts: {
     property_rent_ledger: {
+      writeHints: [
+        "Return compact JSON with just the RentRoll and one Note. Keep references, dates and amounts exactly as supplied; account totals come from the charges and allocated receipts.",
+      ],
       recipe: [
         { allow: ["RentRoll"], required: true },
         { allow: ["Note"], required: true },

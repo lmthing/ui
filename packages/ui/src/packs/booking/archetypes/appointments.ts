@@ -23,7 +23,7 @@ export const appointments = {
     },
     history: {
       writeHints: [
-        'Timeline must use style: "history", at most six items. End, tone and goto must be omitted or null in history; they belong only to hours.',
+        'Write one Segmented (Past selected), followed by one Timeline, style "history", with at most six items. The Past option points to that Timeline; Upcoming has panel:null and its own empty message, not a second Timeline. Leave filter and both view.match fields null. Timeline item end, tone and goto are null in history.',
       ],
       recipe: [
         { allow: ["Segmented"], required: true },

@@ -6,6 +6,9 @@ export const things = {
   defaultLayout: "grid",
   layouts: {
     grid: {
+      writeHints: [
+        "Keep Search, Chips, Things and Button even for a single record. Things is not a List filter target; use null filter and null views on the chips. Keep the record's storage location in Things.",
+      ],
       recipe: [
         { allow: ["Search"], required: true },
         { allow: ["Chips"], required: true },
@@ -20,7 +23,9 @@ export const things = {
       ],
     },
     low: {
-      writeHints: ['Set Things.filter to "low". Keep the full item records and their min values.'],
+      writeHints: [
+        'Write one Things with filter "low"; keep the full records and their min values. Low is the selected segment; leave Segmented.filter and all option views null rather than writing a second Things.',
+      ],
       recipe: [
         { allow: ["Segmented"], required: true },
         { allow: ["Things"], required: true },

@@ -39,6 +39,9 @@ export const rentals = {
       ],
     },
     repairs: {
+      writeHints: [
+        "Without supplied repair statuses, retain both segment labels but set filter and both views to null. Do not invent a category for a fault just to make a filter match.",
+      ],
       recipe: [
         { allow: ["Segmented"], required: true },
         { allow: ["List"], required: true },

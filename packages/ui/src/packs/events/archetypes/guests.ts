@@ -8,6 +8,9 @@ export const guests = {
   defaultLayout: "list",
   layouts: {
     list: {
+      writeHints: [
+        "GuestList is not a List filter target. Use All and Waiting chips in choose style with filter and every item view null; the GuestList rows carry their actual reply statuses.",
+      ],
       recipe: [
         { allow: ["Chips"], required: true },
         { allow: ["GuestList"], required: true },
