@@ -1,4 +1,5 @@
 export { createScreenController, type ScreenController } from "./controller";
+export type { ActionDescription, ActionOption } from "../../catalog";
 export {
   type AuthenticateReveal,
   type PrivateValuesHost,

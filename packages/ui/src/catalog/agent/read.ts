@@ -124,7 +124,7 @@ export function readComponent(
   const options = { addresses, deviceData, target, host };
   const offered = readOffers(def, migrated, instance, props, state, values, options);
   const operations = readHostOperations(meta, props, instance, host, get("more") === true);
-  const affordances = readAffordances(offered, values, def, props, instance, session);
+  const affordances = readAffordances(offered, values, def, props, instance, session, lang);
   const optedIn = (state === "empty" || state === "success") && meta.readInState?.(props, state);
   const content = {
     props,
