@@ -40,7 +40,7 @@ function componentEntry(defs: Entries["defs"]) {
 function catalogLines(hasFlows: boolean) {
   return [
     "import { registryOf, packReady as packReadyOf, buildPackIndex as packIndexOf, " +
-      'type RegistryOptions, type PackId } from "../catalog";',
+      'slotsOfDefinition, partsOfDefinition, type Definition, type RegistryOptions, type PackId } from "../catalog";',
     ...(hasFlows
       ? [
           `import { archetypes, builtInFlowTemplates, flowTemplateRegistryOf, type FlowTemplateRegistry } from "../catalog";`,
@@ -56,6 +56,13 @@ function catalogLines(hasFlows: boolean) {
     "export const components: typeof coreComponents & typeof packComponents & typeof surfaceComponents = " +
       "{ ...coreComponents, ...packComponents, ...surfaceComponents };",
     "export type ComponentName = keyof typeof components;",
+    "function graphDefinition(component: string | Definition): Definition {",
+    '  if (typeof component !== "string") return component;',
+    "  if (!Object.hasOwn(components, component)) throw new Error(`Unknown catalog component: ${component}`);",
+    "  return (components as Record<string, Definition>)[component]!;",
+    "}",
+    "export const slotsOf = (component: string | Definition) => slotsOfDefinition(graphDefinition(component));",
+    "export const partsOf = (component: string | Definition) => partsOfDefinition(graphDefinition(component));",
     ...(hasFlows
       ? [
           `export const flowTemplates: FlowTemplateRegistry = flowTemplateRegistryOf(builtInFlowTemplates, {`,
