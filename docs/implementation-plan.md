@@ -945,6 +945,33 @@ Verification requires six sample digits; it never sends or saves them. The playe
 focus to the opened frame, and Inspect can reopen the request step without committing anything.
 Steps are not separate browser history entries.
 
+### 4.16 App graph slots, parts and notification surfaces
+
+A level-3 Screen binds graph values and intents after its catalog lines validate. `slotsOf(component)`
+lists wire prop paths and collection paths with typed row fields. Paths are relative to the line;
+row field keys are relative to a row (dot separated for nested objects). A row can have nested
+rows or lists; `one-of` describes the supported scalar alternatives in lists such as table cells.
+For slots whose type depends on authored props, select the descriptor whose `when` matches the
+validated line. `wire` describes an encoding when the semantic value is stored as a string.
+Add the line instance id to make a `CatalogSlot`. Types come from the input schema; semantic money fields are declared
+explicitly. Convert graph money from minor units to the units declared by the destination.
+Keep row identity separate from display fields. Do not bind variants, navigation slugs or secrets.
+
+`partsOf(component)` lists component controls (`item: "none"`) and repeated control patterns
+(`item: "each"` with a collection and, for nested controls, a child collection). Add the line
+instance id to make a `CatalogPartRef`. An offer identifies its graph action, source kit action,
+pick/type input kind and declared gate. An `item` pick uses the addressed record as its subject.
+The planner checks the live part and its enabled state at dispatch. Existing non-graph gestures
+remain separately identifiable for code-generated local intents; they are not Writer choices.
+Trusted host-only controls retain metadata but are not available for graph-authored dispatch.
+
+Push banners, inbox rows, unread badges and email/SMS mock sheets are kit surfaces drawn by code.
+The host supplies the current delivery content, a shell tab's `count` badge and any allowed open
+callback keyed by delivery id; the kit neither delivers messages nor decides a landing. Mount the
+surfaces under the host's `KitProvider` and `PartScope`; push and message overlays use the positioned
+phone frame. They do not animate or steal focus on arrival. The Writer may not emit
+notification surfaces or slot/part metadata as catalog lines.
+
 ## 5. The kit entry (`@lmthing/ui/kit`)
 
 ### 5.1 Peer dependencies

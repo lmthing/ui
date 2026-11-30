@@ -42,6 +42,8 @@ export {
   credentialToggleOn,
   hostOnlyParts,
   hostOnlyAddresses,
+  isHostOnlyPart,
+  privateOffer,
   privateMarkKey,
   redactPrivateMarks,
   secretRevealKey,

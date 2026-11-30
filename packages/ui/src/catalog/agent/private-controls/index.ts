@@ -9,6 +9,7 @@ export {
   createPrivateMarks,
   hostOnlyParts,
   hostOnlyAddresses,
+  isHostOnlyPart,
   isPrivateMark,
   privateMarkKey,
   redactPrivateMarks,

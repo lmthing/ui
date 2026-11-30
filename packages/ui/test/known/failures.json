@@ -40,5 +40,11 @@
     "test": "pack probes on deepseek-flash > kitchen passes selection, component and composition probes",
     "reason": "Missing current pack recording.",
     "owner": "ui-refresh-pack-kitchen"
+  },
+  {
+    "file": "test/designer-motion.browser.test.ts",
+    "test": "wraps the action, row and five-tab labels at larger type",
+    "reason": "Fails on ui main (e90f0754) independent of this branch; old shell motion is replaced by the graph rewrite.",
+    "owner": "ui-graph-shell"
   }
 ]

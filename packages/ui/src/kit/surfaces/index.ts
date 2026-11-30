@@ -1,5 +1,12 @@
 export { OutsideSurface, type OutsideSurfaceProps } from "./OutsideSurface";
 export {
+  KitNotificationPush,
+  KitNotificationInbox,
+  KitNotificationMessage,
+  type NotificationContent,
+  type NotificationRow,
+} from "./Notifications";
+export {
   outsideSurfaceContent,
   outsideSurfaceKinds,
   outsideSurfaceMeta,
