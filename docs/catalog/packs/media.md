@@ -91,13 +91,13 @@ pressing one seeks the screen's `Player` there.
 
 ### `MiniPlayer` · planned · action · phone · code-owned
 A slim bar above the tab bar while something plays: artwork, title, a thin progress line and play or pause,
-opening the full player on tap. Like `TabBar`, the host adds it to every screen while something plays; a
+opening the full player on tap. The host adds it to every screen while something plays; a
 model never writes it.
 - Pick: never chosen by a model. It is the persistent bar, not `Player` style `compact`, which is a row on
   one screen.
 - Writes (code): `title`, `photo`, `at`, `seconds`, `playing`, `goto`.
 - Parts → actions: `root press`, `play play`, `play pause`. · Region: bottom, between the primary `Button`
-  and the `TabBar`; hidden on a screen that has a `Player`.
+  and the place tabs; hidden on a screen that has a `Player`.
 - Real path: the device's current playback.
 
 ### `Highlights` · planned · content · phone
@@ -133,9 +133,9 @@ A tap-to-listen ambient music recognition card that triggers microphone matching
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `library` | My things to read or hear | `covers`, `home` | `covers`: Header, Segmented, Library · `home`: Header, Stats, SectionTitle, List[shelf], SectionTitle, List[shelf] |
-| `collection` | One show, album or book | `episodes` | Header[back], Collection, Playlist |
-| `reader` | Reading, playing, saved | `article`, `listen`, `highlights` | `article`: Header[back], Article, SectionTitle, List[shelf] · `listen`: Header[back], Player, ChapterList · `highlights`: Header, Search, Highlights |
+| `library` | My things to read or hear | `covers`, `home` | `covers`: Segmented, Library · `home`: Stats, SectionTitle, List[shelf], SectionTitle, List[shelf] |
+| `collection` | One show, album or book | `episodes` | Collection, Playlist |
+| `reader` | Reading, playing, saved | `article`, `listen`, `highlights` | `article`: Article, SectionTitle, List[shelf] · `listen`: Player, ChapterList · `highlights`: Search, Highlights |
 
 ## Worked example: Pew
 

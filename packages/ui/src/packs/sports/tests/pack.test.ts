@@ -68,12 +68,12 @@ it("validates the generated contracts and every line of Sunday Kickers", () => {
 
 it("completes each documented layout from neutral cast defaults and has one compose probe each", () => {
   const recipes = {
-    "club/next": ["Header", "Fixtures", "Squad", "Button"],
-    "match/live": ["Header", "Scoreboard", "MatchFeed"],
-    "match/lineup": ["Header", "Scoreboard", "Lineup"],
-    "league/table": ["Header", "Segmented", "Standings"],
-    "league/results": ["Header", "Fixtures", "SectionTitle", "List"],
-    "cup/bracket": ["Header", "Bracket", "Fixtures"],
+    "club/next": ["Fixtures", "Squad", "Button"],
+    "match/live": ["Scoreboard", "MatchFeed"],
+    "match/lineup": ["Scoreboard", "Lineup"],
+    "league/table": ["Segmented", "Standings"],
+    "league/results": ["Fixtures", "SectionTitle", "List"],
+    "cup/bracket": ["Bracket", "Fixtures"],
   };
   expect(packComposeProbes.sports.map(({ archetype, layout }) => `${archetype}/${layout}`).sort()).toEqual(
     Object.keys(recipes).sort(),
@@ -91,7 +91,10 @@ it("completes each documented layout from neutral cast defaults and has one comp
     ).toEqual([]);
     expect(checkMatchScore(screen), path).toEqual([]);
   }
-  expect(scoped.defaultLines("club", "next", cast).components[1]).toMatchObject({ style: "next" });
+  expect(scoped.defaultLines("club", "next", cast).components[0]).toMatchObject({
+    c: "Fixtures",
+    style: "next",
+  });
   expect(scoped.defaultLines("league", "results", cast).components.at(-1)).toMatchObject({
     lead: "number",
     trail: "value",

@@ -10,7 +10,7 @@ import {
 import { appointments } from "./appointments";
 
 describe("appointments/upcoming", () => {
-  it("retains all four required slots and valid defaults with and without past records", () => {
+  it("retains all three required slots and valid defaults with and without past records", () => {
     const registry = createRegistry({ packs: ["booking"] });
     const casts: CastLike[] = [
       { things: [], items: [] },
@@ -23,7 +23,7 @@ describe("appointments/upcoming", () => {
     ];
     for (const cast of casts) {
       const screen = registry.defaultLines("appointments", "upcoming", cast);
-      expect(screen.components.map(({ c }) => c)).toEqual(["Header", "Segmented", "Appointment", "List"]);
+      expect(screen.components.map(({ c }) => c)).toEqual(["Segmented", "Appointment", "List"]);
       expect(checkScreen(screen, registry)).toEqual([]);
       expect(
         scoreComposition(JSON.stringify(screen), packComposition(appointments), "upcoming", components)

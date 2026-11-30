@@ -244,10 +244,10 @@ masked on read unless explicitly revealed by the user.
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `auto_garage` | Vehicles, service intervals, and fuel logs | `auto_garage_overview`, `auto_service_log`, `auto_fuel_log` | `auto_garage_overview`: Header, Garage, Stats, Actions · `auto_service_log`: Header[back], ServiceLog, Note, Button · `auto_fuel_log`: Header[back], FuelLog, Note, Button |
-| `auto_control` | Connected vehicle controls and OBD diagnostics | `auto_remote_controls`, `auto_obd_diagnostics` | `auto_remote_controls`: Header, VehicleControl, Note · `auto_obd_diagnostics`: Header[back], Diagnostics, Note, Button |
-| `auto_park_fuel` | Parking meters, stations, and pump/EV sessions | `auto_parking_meter`, `auto_station_finder`, `auto_charge_session` | `auto_parking_meter`: Header, ParkingMeter, Note · `auto_station_finder`: Header, Search, Chips, ChargePump[stations] · `auto_charge_session`: Header[back], ChargePump[session], KeyValue, Note |
-| `auto_market` | Car search, listing details, and VIN reports | `auto_car_search`, `auto_car_detail`, `auto_vin_report` | `auto_car_search`: Header, FilterBar, List[cards] · `auto_car_detail`: Header[back], Gallery[carousel], VehicleListing, KeyValue, Note · `auto_vin_report`: Header[back], VinReport, Note |
+| `auto_garage` | Vehicles, service intervals, and fuel logs | `auto_garage_overview`, `auto_service_log`, `auto_fuel_log` | `auto_garage_overview`: Garage, Stats, Actions · `auto_service_log`: ServiceLog, Note, Button · `auto_fuel_log`: FuelLog, Note, Button |
+| `auto_control` | Connected vehicle controls and OBD diagnostics | `auto_remote_controls`, `auto_obd_diagnostics` | `auto_remote_controls`: VehicleControl, Note · `auto_obd_diagnostics`: Diagnostics, Note, Button |
+| `auto_park_fuel` | Parking meters, stations, and pump/EV sessions | `auto_parking_meter`, `auto_station_finder`, `auto_charge_session` | `auto_parking_meter`: ParkingMeter, Note · `auto_station_finder`: Search, Chips, ChargePump[stations] · `auto_charge_session`: ChargePump[session], KeyValue, Note |
+| `auto_market` | Car search, listing details, and VIN reports | `auto_car_search`, `auto_car_detail`, `auto_vin_report` | `auto_car_search`: FilterBar, List[cards] · `auto_car_detail`: Gallery[carousel], VehicleListing, KeyValue, Note · `auto_vin_report`: VinReport, Note |
 
 The first listed layout is each archetype's `defaultLayout`; all layout ids carry the `auto_` prefix and are
 unique across the catalog. Recipes use only Core (including `FilterBar`) plus `auto`, keep at most one dense

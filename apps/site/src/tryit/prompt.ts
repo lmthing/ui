@@ -4,7 +4,7 @@ import type { Scope } from "./scope";
 export function writePrompt(scope: Scope, request: string): string {
   return [
     'You write one phone app screen as JSON: {"lines":[...]}. Each line is one component from the list, in screen order.',
-    "Start with a Header. Use 3 to 7 lines. Write short, concrete text about the request. Never use any component not listed.",
+    "Write 3 to 7 content lines, with short, concrete text about the request. The host draws the screen chrome. Never use any component not listed.",
     "",
     "Components:",
     scope.entries,

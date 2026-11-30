@@ -9,6 +9,7 @@ import { MotionLab } from "./MotionLab";
 import { ThemeReference } from "./ThemeReference";
 import { ArtStyles } from "./ArtStyles";
 import { NavigationShell } from "./NavigationShell";
+import { ScreenShellGallery } from "./ScreenShellGallery";
 import { ComponentTitle, Overview, SharedVariants, VariantGrid } from "./overview";
 import { FlowGallery, FlowLook } from "./flows";
 import { SurfaceGallery } from "./surfaces";
@@ -24,6 +25,14 @@ export function Gallery() {
   if (query.has("surfaces")) return <SurfaceGallery reduced={query.get("surfaces") === "reduced"} />;
   if (query.has("flows")) return <FlowGallery id={query.get("flows")!} />;
   if (only === "FlowTemplates" && width) return <FlowLook width={width} />;
+  if (only === "ScreenShell")
+    return (
+      <ScreenShellGallery
+        width={width || component.Gallery.flowWidth}
+        {...(mode === "light" || mode === "dark" ? { mode } : {})}
+        presetIds={query.getAll("preset")}
+      />
+    );
   if (query.has("nav-shell")) return <NavigationShell start={query.get("nav-shell") ?? ""} />;
   if (query.has("theme-reference"))
     return <ThemeReference mode={mode === "dark" ? "dark" : "light"} screenId={query.get("screen")} />;

@@ -10,13 +10,11 @@ export const plan_event = {
     overview: {
       writeHints: ['Use Timer with style "until" and an ISO date in until. Leave seconds null.'],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Timer"], required: true, variant: "until" },
         { allow: ["Checklist"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "t1", c: "Timer", style: "until", until: previewUntil, seconds: undefined },
         { id: "c1", c: "Checklist" },
         { id: "b1", c: "Button" },

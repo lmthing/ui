@@ -6,15 +6,16 @@ export const things = {
   defaultLayout: "grid",
   layouts: {
     grid: {
+      writeHints: [
+        "Keep Search, Chips, Things and Button even for a single record. Things is not a List filter target; use null filter and null views on the chips. Keep the record's storage location in Things.",
+      ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["Things"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "c1", c: "Chips" },
         { id: "t1", c: "Things" },
@@ -22,15 +23,15 @@ export const things = {
       ],
     },
     low: {
-      writeHints: ['Set Things.filter to "low". Keep the full item records and their min values.'],
+      writeHints: [
+        'Write one Things with filter "low"; keep the full records and their min values. Low is the selected segment; leave Segmented.filter and all option views null rather than writing a second Things.',
+      ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["Things"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented" },
         { id: "t1", c: "Things", filter: "low" },
         { id: "b1", c: "Button" },
@@ -38,14 +39,12 @@ export const things = {
     },
     add: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Field"], required: true, variant: "photo" },
         { allow: ["Field"], required: true, variant: "text" },
         { allow: ["Field"], required: true, variant: "number" },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "f1", c: "Field", kind: "photo" },
         { id: "f2", c: "Field", kind: "text" },
         { id: "f3", c: "Field", kind: "number" },

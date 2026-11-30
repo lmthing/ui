@@ -82,9 +82,9 @@ Daily puzzle statistics summary showing games played, win percentage, current st
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `daily_puzzle` | Play daily word, logic and tile puzzles and view stats | `puzzles_word`, `puzzles_number`, `puzzles_match`, `puzzles_summary` | `puzzles_word`: Header, WordGrid[guess], LetterBank[keyboard], Note · `puzzles_number`: Header, Timer[up], NumberGrid[sudoku], Note · `puzzles_match`: Header, TileMatch[groups], Note, Button · `puzzles_summary`: Header, PuzzleStats, Streak, Button |
-| `crossword_book` | Solve mini crosswords, anagrams and word searches | `puzzles_grid`, `puzzles_anagram`, `puzzles_search` | `puzzles_grid`: Header[back], Timer[up], WordGrid[crossword], LetterBank[keyboard] · `puzzles_anagram`: Header[back], Progress, LetterBank[anagram], Chips, Note · `puzzles_search`: Header[back], WordGrid[search], Note, Button |
-| `trivia_game` | Play solo lifeline trivia and review archive | `puzzles_play`, `puzzles_stats` | `puzzles_play`: Header, Timer[down], QuizShow, Note · `puzzles_stats`: Header, PuzzleStats[compact], Calendar[month], Note |
+| `daily_puzzle` | Play daily word, logic and tile puzzles and view stats | `puzzles_word`, `puzzles_number`, `puzzles_match`, `puzzles_summary` | `puzzles_word`: WordGrid[guess], LetterBank[keyboard], Note · `puzzles_number`: Timer[up], NumberGrid[sudoku], Note · `puzzles_match`: TileMatch[groups], Note, Button · `puzzles_summary`: PuzzleStats, Streak, Button |
+| `crossword_book` | Solve mini crosswords, anagrams and word searches | `puzzles_grid`, `puzzles_anagram`, `puzzles_search` | `puzzles_grid`: Timer[up], WordGrid[crossword], LetterBank[keyboard] · `puzzles_anagram`: Progress, LetterBank[anagram], Chips, Note · `puzzles_search`: WordGrid[search], Note, Button |
+| `trivia_game` | Play solo lifeline trivia and review archive | `puzzles_play`, `puzzles_stats` | `puzzles_play`: Timer[down], QuizShow, Note · `puzzles_stats`: PuzzleStats[compact], Calendar[month], Note |
 
 The first listed layout is each `defaultLayout`; all layout ids are `puzzles_`-prefixed and unique. Recipes use only core plus `puzzles`, keep every screen at 4–5 components, total weight at most 8, and at most one heavy/dense component per screen.
 

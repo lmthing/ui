@@ -6,26 +6,25 @@ export const body_trends = {
   defaultLayout: "measure",
   layouts: {
     measure: {
+      writeHints: [
+        "Keep both Measurements and Stats with an empty cast: use the neutral Measurements default and an empty tiles array. Do not copy the sample weight observations as real data.",
+      ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Measurements"], required: true },
         { allow: ["Stats"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "m1", c: "Measurements" },
         { id: "s1", c: "Stats" },
       ],
     },
     summary: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["Bars"], required: true },
         { allow: ["Stats"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented" },
         { id: "b1", c: "Bars" },
         { id: "s2", c: "Stats" },
@@ -33,13 +32,11 @@ export const body_trends = {
     },
     add: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Field"], required: true, variant: "number" },
         { allow: ["Field"], required: true, variant: "date" },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "f1", c: "Field", kind: "number" },
         { id: "f2", c: "Field", kind: "date" },
         { id: "b1", c: "Button" },

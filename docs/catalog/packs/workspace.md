@@ -41,7 +41,7 @@ revisions with confirmed restores. These packs are neighbours, never dependencie
 ### `DriveTree` · planned · content · phone
 A collaborative cloud folder hierarchy with interactive path breadcrumbs and switchable list or two-column
 grid views. Each row or card displays a file-type icon, owner name, shared indicator, byte size, modified
-date, and offline-pin toggle. Header triggers upload new files or create folders in the current path.
+date, and offline-pin toggle. Shell actions upload files or create folders in the current path.
 - Pick: navigating nested collaborative cloud folders and shared drives. Not local device storage paths
   (`utilities/FileBrowser`), flat attachments (`FileList`), physical boxes (`inventory/Storage`), or
   personal life-admin IDs (`paperwork/Documents`).
@@ -182,10 +182,10 @@ a snapshot while Restore replaces the active head only after confirmation.
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `drive_home` | Cloud folders, files and storage quota | `workspace_files`, `workspace_quota` | `workspace_files`: Header, Search, Chips, DriveTree, Button · `workspace_quota`: Header[back], CloudQuota, List, Button |
-| `note_board` | Sticky quick notes and note editor | `workspace_grid`, `workspace_edit` | `workspace_grid`: Header, Search, Chips, QuickNotes, Button · `workspace_edit`: Header[back], Field, Chips, Composer[entry], Checklist, Button |
-| `doc_view` | Wiki page, margin comments and revisions | `workspace_page`, `workspace_comments`, `workspace_history` | `workspace_page`: Header[back], DocPage, FileList · `workspace_comments`: Header[back], Segmented, DocComments, Composer[reply] · `workspace_history`: Header[back], VersionHistory, Note |
-| `share_sheet` | Manage link access and collaborators | `workspace_access` | Header[back], Card, ShareAccess, Note, Button |
+| `drive_home` | Cloud folders, files and storage quota | `workspace_files`, `workspace_quota` | `workspace_files`: Search, Chips, DriveTree, Button · `workspace_quota`: CloudQuota, List, Button |
+| `note_board` | Sticky quick notes and note editor | `workspace_grid`, `workspace_edit` | `workspace_grid`: Search, Chips, QuickNotes, Button · `workspace_edit`: Field, Chips, Composer[entry], Checklist, Button |
+| `doc_view` | Wiki page, margin comments and revisions | `workspace_page`, `workspace_comments`, `workspace_history` | `workspace_page`: DocPage, FileList · `workspace_comments`: Segmented, DocComments, Composer[reply] · `workspace_history`: VersionHistory, Note |
+| `share_sheet` | Manage link access and collaborators | `workspace_access` | Card, ShareAccess, Note, Button |
 
 The first listed layout is each archetype's `defaultLayout`; every layout id is `workspace_`-prefixed and
 unique across the catalog. Recipes use only core components (including Wave 6 `FileList`) plus `workspace`

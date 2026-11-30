@@ -166,11 +166,11 @@ Automated smart-home rules listing each routine's trigger condition such as a sc
 
 | Archetype | Job                            | Layouts                                | Recipe                                                                                                                                                                     |
 | --------- | ------------------------------ | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `family`  | The household this week        | `board`, `agenda`, `leaders`           | `board`: Header, People[stack], Chores, Turns · `agenda`: Header, Calendar[week], Agenda · `leaders`: Header, Segmented, List[ranked]                                      |
-| `kids`    | Points and prizes              | `jar`                                  | Header, Rewards, Chores                                                                                                                                                    |
-| `care`    | Looking after a thing          | `subject`, `all`, `photo`              | `subject`: Header[back], Profile, KeyValue, CareSchedule, Timeline[history] · `all`: Header, Chips, CareSchedule · `photo`: Header, Camera, Note, Button                   |
-| `baby`    | The baby's day                 | `today`                                | Header, BabyLog, Stats                                                                                                                                                     |
-| `house`   | The house's devices and scenes | `rooms`, `home_control`, `home_scenes`, `cameras`, `routines` | `rooms`: Header, Segmented, Devices[tiles], Note · `home_control`: Header[back], Devices[focused], Note · `home_scenes`: Header, Devices[tiles] (saved scenes first), Note · `cameras`: Header, CameraFeed, Note · `routines`: Header, Routines, Note |
+| `family`  | The household this week        | `board`, `agenda`, `leaders`           | `board`: People[stack], Chores, Turns · `agenda`: Calendar[week], Agenda · `leaders`: Segmented, List[ranked]                                      |
+| `kids`    | Points and prizes              | `jar`                                  | Rewards, Chores                                                                                                                                                    |
+| `care`    | Looking after a thing          | `subject`, `all`, `photo`              | `subject`: Profile, KeyValue, CareSchedule, Timeline[history] · `all`: Chips, CareSchedule · `photo`: Camera, Note, Button                   |
+| `baby`    | The baby's day                 | `today`                                | BabyLog, Stats                                                                                                                                                     |
+| `house`   | The house's devices and scenes | `rooms`, `home_control`, `home_scenes`, `cameras`, `routines` | `rooms`: Segmented, Devices[tiles], Note · `home_control`: Devices[focused], Note · `home_scenes`: Devices[tiles] (saved scenes first), Note · `cameras`: CameraFeed, Note · `routines`: Routines, Note |
 
 ## Worked example: Ledge, extended
 

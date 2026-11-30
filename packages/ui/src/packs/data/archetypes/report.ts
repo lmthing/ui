@@ -7,14 +7,12 @@ export const report = {
   layouts: {
     charts: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["Stats"], required: true },
         { allow: ["LineChart"], required: true },
         { allow: ["Bars"], required: true, variant: "share" },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented" },
         { id: "s2", c: "Stats" },
         { id: "l1", c: "LineChart" },
@@ -23,13 +21,11 @@ export const report = {
     },
     funnel: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["Funnel"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented" },
         { id: "f1", c: "Funnel" },
         { id: "n1", c: "Note" },
@@ -37,12 +33,10 @@ export const report = {
     },
     patterns: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Heatmap"], required: true },
         { allow: ["Bars"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "m1", c: "Heatmap" },
         { id: "b1", c: "Bars" },
       ],

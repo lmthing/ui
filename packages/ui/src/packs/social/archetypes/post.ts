@@ -7,23 +7,16 @@ export const post = {
   layouts: {
     thread: {
       writeHints: [
-        'The back Header MUST open the moderation overlay with "action":{"icon":"more","label":"More","goto":"sheet"}. Copy the literal value "sheet" exactly; never use the Sheet component id or a named screen as action.goto.',
+        "The Post's built-in More control opens the moderation overlay; do not add a second trigger.",
         'Use a separate Sheet with style "menu" for the moderation items. Composer with style "reply" is last in the body; Sheet is an overlay.',
       ],
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Post"], required: true },
         { allow: ["Comments"], required: true },
         { allow: ["Composer"], required: true, variant: "reply" },
         { allow: ["Sheet"], required: true, variant: "menu" },
       ],
       defaults: [
-        {
-          id: "h1",
-          c: "Header",
-          style: "back",
-          action: { icon: "flag", label: "More actions", goto: "sheet" },
-        },
         { id: "p1", c: "Post" },
         { id: "c1", c: "Comments" },
         { id: "c2", c: "Composer", style: "reply" },
@@ -37,13 +30,11 @@ export const post = {
     },
     compose: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Composer"], required: true, variant: "entry" },
         { allow: ["Field"], required: true, variant: "photo" },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "c1", c: "Composer", style: "entry" },
         { id: "f1", c: "Field", kind: "photo" },
         { id: "b1", c: "Button" },
@@ -58,7 +49,7 @@ export const probes = [
     archetype: "post",
     layout: "thread",
     brief:
-      "A back header, Maya’s full fern post, comments with an indented reply, and a reply entry at the end of the body. Include an overlay menu for Report and Block.",
+      "Maya’s full fern post, comments with an indented reply, and a reply entry at the end of the body. Include an overlay menu for Report and Block.",
   },
   {
     kind: "compose",

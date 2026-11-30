@@ -169,9 +169,9 @@ A volunteer moderation queue showing pending member join applications with scree
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `noticeboard` | Group news and contributions | `community_board`, `community_contributions` | `community_board`: Header, Card (pinned notice), SectionTitle, List[expand], Button · `community_contributions`: Header, SignUpSheet, Note |
-| `meeting` | Decide and record | `community_motion`, `community_record` | `community_motion`: Header[back], Vote, Note · `community_record`: Header[back], Minutes |
-| `membership` | Register and subscriptions | `community_register`, `community_dues`, `community_mod` | `community_register`: Header, Search, Chips, Members · `community_dues`: Header, Dues, Note · `community_mod`: Header, ModQueue, Note |
+| `noticeboard` | Group news and contributions | `community_board`, `community_contributions` | `community_board`: Card (pinned notice), SectionTitle, List[expand], Button · `community_contributions`: SignUpSheet, Note |
+| `meeting` | Decide and record | `community_motion`, `community_record` | `community_motion`: Vote, Note · `community_record`: Minutes |
+| `membership` | Register and subscriptions | `community_register`, `community_dues`, `community_mod` | `community_register`: Search, Chips, Members · `community_dues`: Dues, Note · `community_mod`: ModQueue, Note |
 
 The first listed layout is each archetype's `defaultLayout`; layout ids carry the pack prefix to avoid
 the repeated `list`, `record` and `overview` names elsewhere. Recipes use only core and this pack.

@@ -228,7 +228,9 @@ export type Meta = {
 `overlay` is outside screen flow and weight. `weightByStyle` and `signatureByStyle` cover options such
 as `Timeline[hours]`. `partTiers` marks dependencies of individual actions. `confirmParts` names
 declared parts; `dense` identifies dense pack components. `items.visible: "first"` makes stacks read
-only the visible item plus a count. `codeOwned` keeps `TabBar` drawable/readable but out of model choices.
+only the visible item plus a count. `codeOwned` keeps `Header` and `TabBar` available to internal
+host-rendered previews but out of Writer formats, prompts and content recipes. The host draws new
+screens with `ScreenShell`.
 
 **Names.** File, view, `meta.id` and wire `c` are the same PascalCase id. Resolve exact ids, then
 case/separator-insensitive ids, then migration aliases through `legacyTarget` (4.6). Avoid browser

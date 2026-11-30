@@ -10,14 +10,12 @@ export const care = {
         'Timeline uses style:"history". Its 1–6 rows have time and title; never write end, tone or goto, which belong only to hours.',
       ],
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Profile"], required: true },
         { allow: ["KeyValue"], required: true },
         { allow: ["CareSchedule"], required: true },
         { allow: ["Timeline"], required: true, variant: "history" },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "p1", c: "Profile" },
         { id: "k1", c: "KeyValue" },
         { id: "c1", c: "CareSchedule" },
@@ -25,26 +23,25 @@ export const care = {
       ],
     },
     all: {
+      writeHints: [
+        "A CareSchedule cannot be bound as a List filter: keep Chips.filter and every item view null, and record the category on the corresponding task when supplied.",
+      ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["CareSchedule"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "c1", c: "Chips" },
         { id: "c2", c: "CareSchedule" },
       ],
     },
     photo: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Camera"], required: true },
         { allow: ["Note"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "c1", c: "Camera" },
         { id: "n1", c: "Note" },
         { id: "b1", c: "Button" },

@@ -7,13 +7,11 @@ export const timesheet_week = {
   layouts: {
     projects_time_week: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["TimeLog"], required: true },
         { allow: ["Bars"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "t1", c: "TimeLog" },
         { id: "b1", c: "Bars" },
         { id: "n1", c: "Note" },
@@ -22,7 +20,6 @@ export const timesheet_week = {
     projects_time_entry: {
       writeHints: ['The last Field is the Billable switch: kind "toggle" with value "on" or "off".'],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Field"], required: true, variant: "date" },
         { allow: ["Field"], required: true, variant: "time" },
         { allow: ["Field"], required: true, variant: "time" },
@@ -33,7 +30,6 @@ export const timesheet_week = {
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "f1", c: "Field", kind: "date" },
         { id: "f2", c: "Field", kind: "time" },
         { id: "f3", c: "Field", kind: "time" },

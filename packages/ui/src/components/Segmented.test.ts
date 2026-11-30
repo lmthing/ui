@@ -155,7 +155,7 @@ describe("Segmented metadata and probes", () => {
     expect(meta.realPath).not.toBe("");
     expect(meta.purpose.split(/\s+/).length).toBeLessThanOrEqual(16);
     expect(meta.pick).toContain("Chips");
-    expect(meta.pick).toContain("TabBar");
+    expect(meta.pick).toContain("host-owned navigation between screens");
     expect(probes.filter((probe) => probe.kind === "choose")).toHaveLength(2);
     expect(probes.find((probe) => probe.kind === "choose" && probe.expect === "Chips")).toBeDefined();
     expect(probes.find((probe) => probe.kind === "write")).toMatchObject({ expect: "Segmented" });

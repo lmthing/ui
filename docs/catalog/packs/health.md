@@ -150,10 +150,10 @@ A multi-week structured workout program organized by week and day showing each d
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `today` | My health today | `rings`, `meds` | `rings`: Header, ActivityRings, HabitGrid · `meds`: Header, Medication, Streak, Button |
-| `workout` | A session | `log`, `cardio`, `plan`, `exercise`, `history` | `log`: Header, Timer[up], Workout · `cardio`: Header, CardioSession, Note · `plan`: Header, TrainingPlan, Note · `exercise`: Header[back], Exercise, Stats · `history`: Header, Calendar[month], List |
-| `body_trends` | How my body is changing | `measure`, `summary`, `add` | `measure`: Header, Measurements, Stats · `summary`: Header, Segmented, Bars, Stats · `add`: Header, Field[number], Field[date], Button |
-| `bodylog` | Log how my body is | `symptoms`, `vitals`, `cycle`, `med_edit` | `symptoms`: Header, Scale[mood], SymptomLog, Composer[entry], Button · `vitals`: Header, Vitals, Note · `cycle`: Header, Cycle, Calendar[month] · `med_edit`: Header, Field, Field[time], Field[repeat], Button |
+| `today` | My health today | `rings`, `meds` | `rings`: ActivityRings, HabitGrid · `meds`: Medication, Streak, Button |
+| `workout` | A session | `log`, `cardio`, `plan`, `exercise`, `history` | `log`: Timer[up], Workout · `cardio`: CardioSession, Note · `plan`: TrainingPlan, Note · `exercise`: Exercise, Stats · `history`: Calendar[month], List |
+| `body_trends` | How my body is changing | `measure`, `summary`, `add` | `measure`: Measurements, Stats · `summary`: Segmented, Bars, Stats · `add`: Field[number], Field[date], Button |
+| `bodylog` | Log how my body is | `symptoms`, `vitals`, `cycle`, `med_edit` | `symptoms`: Scale[mood], SymptomLog, Composer[entry], Button · `vitals`: Vitals, Note · `cycle`: Cycle, Calendar[month] · `med_edit`: Field, Field[time], Field[repeat], Button |
 
 ## Worked example: Rep
 

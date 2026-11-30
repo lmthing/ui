@@ -59,7 +59,7 @@ export const examples = [
 const { choose, write, read } = probesFor("SectionTitle");
 export const probes = [
   choose("Put a short label just above the group of plants that need water"),
-  choose("Put the name of this screen at the top with a shortcut to add a plant", "Header"),
+  choose("Make a big 12 the main thing on this screen, with plants in the collection underneath", "Hero"),
   write("Label the plants needing water Needs water, with a See all link to plants"),
   {
     ...write("Label the group Needs water. Save its See all link to plants, but hide that link for now."),

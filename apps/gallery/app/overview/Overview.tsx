@@ -75,6 +75,9 @@ export function Overview() {
         padding={space.lg}
         gap={space["2xl"]}
       >
+        <Text tag="a" href="?c=ScreenShell" color="$accent" fontFamily="$humanist" fontSize="$body">
+          Screen shell
+        </Text>
         {sections.map((section) => {
           const anchor = groupAnchor(section);
           return (

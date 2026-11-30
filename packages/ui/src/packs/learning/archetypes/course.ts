@@ -7,13 +7,11 @@ export const course = {
   layouts: {
     path: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Streak"], required: true },
         { allow: ["Path"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Streak" },
         { id: "p1", c: "Path" },
         { id: "b1", c: "Button" },
@@ -21,13 +19,11 @@ export const course = {
     },
     list: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Streak"], required: true },
         { allow: ["List"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Streak" },
         { id: "l1", c: "List" },
         { id: "b1", c: "Button" },

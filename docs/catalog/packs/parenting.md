@@ -208,10 +208,10 @@ social feeds.
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `expecting` | Gestational weeks, kick counting, and labor contractions | `parenting_pregnancy`, `parenting_kicks`, `parenting_labor` | `parenting_pregnancy`: Header, PregnancyWeek, Checklist, Note · `parenting_kicks`: Header[back], KickCounter, Note · `parenting_labor`: Header[back], ContractionTimer, Note |
-| `child_growth` | Pediatric growth curves and measurement logging | `parenting_growth`, `parenting_measure_add` | `parenting_growth`: Header, GrowthChart, Stats, Button · `parenting_measure_add`: Header[back], Field[date], Field[number], Field[number], Button |
-| `coparent` | Custody rotations, child expenses, and co-parent chat | `parenting_custody`, `parenting_expenses`, `parenting_chat` | `parenting_custody`: Header, CustodyCalendar, Note · `parenting_expenses`: Header, ExpenseClaim, Note, Button · `parenting_chat`: Header, Bubbles, Composer[reply] |
-| `child_wellbeing` | Screen-time limits, bedtime downtime, and family album | `parenting_limits`, `parenting_album`, `parenting_relatives` | `parenting_limits`: Header, ScreenLimits, Note · `parenting_album`: Header, MemoryAlbum, Note, Button · `parenting_relatives`: Header[back], People, Note, Button |
+| `expecting` | Gestational weeks, kick counting, and labor contractions | `parenting_pregnancy`, `parenting_kicks`, `parenting_labor` | `parenting_pregnancy`: PregnancyWeek, Checklist, Note · `parenting_kicks`: KickCounter, Note · `parenting_labor`: ContractionTimer, Note |
+| `child_growth` | Pediatric growth curves and measurement logging | `parenting_growth`, `parenting_measure_add` | `parenting_growth`: GrowthChart, Stats, Button · `parenting_measure_add`: Field[date], Field[number], Field[number], Button |
+| `coparent` | Custody rotations, child expenses, and co-parent chat | `parenting_custody`, `parenting_expenses`, `parenting_chat` | `parenting_custody`: CustodyCalendar, Note · `parenting_expenses`: ExpenseClaim, Note, Button · `parenting_chat`: Bubbles, Composer[reply] |
+| `child_wellbeing` | Screen-time limits, bedtime downtime, and family album | `parenting_limits`, `parenting_album`, `parenting_relatives` | `parenting_limits`: ScreenLimits, Note · `parenting_album`: MemoryAlbum, Note, Button · `parenting_relatives`: People, Note, Button |
 
 The first listed layout is each archetype's `defaultLayout`; all layout ids carry the `parenting_` prefix
 and are unique across the catalog. Recipes use only Core plus `parenting`, keep at most one dense component

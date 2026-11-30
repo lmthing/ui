@@ -7,13 +7,11 @@ export const planner = {
   layouts: {
     week: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Timetable"], required: true },
         { allow: ["SectionTitle"], required: true },
         { allow: ["Assignments"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "t1", c: "Timetable" },
         { id: "s1", c: "SectionTitle" },
         { id: "a1", c: "Assignments" },

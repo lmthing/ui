@@ -99,6 +99,8 @@ export function scoreComposition(
   )
     return { issues: ["Expected a screen object with component ids"] };
   decoded = migrateScreen(compositionInput(decoded, defs), { variantOnly: true });
+  const chrome = decoded.components.find(({ c }) => defs[c]?.meta.codeOwned);
+  if (chrome) return { issues: [`${chrome.c} is code-owned, not writable`] };
   const issues = checkScreen(decoded, defs, options).map((issue) => `${issue.code}: ${issue.message}`);
   issues.push(...packPropIssues(decoded, meta.defaults[layout]!, defs));
   let available = [...decoded.components];

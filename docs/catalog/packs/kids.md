@@ -134,9 +134,9 @@ external links inside a child-facing app. Passing navigates directly to `targetG
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `kids_playroom` | Pick child profile and play phonics sounds | `kids_home`, `kids_sounds` | `kids_home`: Header, KidSwitch, VisualRoutine, Actions · `kids_sounds`: Header, Chips, SoundGrid |
-| `kids_storytime` | Browse picture books and read along | `kids_library`, `kids_book` | `kids_library`: Header, Search, Chips, List[shelf], Button · `kids_book`: Header[back], StoryPage, Note |
-| `kids_routine` | Follow visual routines, stickers, and parent gate | `kids_daily`, `kids_stickers`, `kids_parent` | `kids_daily`: Header, VisualRoutine, Note · `kids_stickers`: Header[back], StickerBoard, Note · `kids_parent`: Header[back], ParentGate, Note |
+| `kids_playroom` | Pick child profile and play phonics sounds | `kids_home`, `kids_sounds` | `kids_home`: KidSwitch, VisualRoutine, Actions · `kids_sounds`: Chips, SoundGrid |
+| `kids_storytime` | Browse picture books and read along | `kids_library`, `kids_book` | `kids_library`: Search, Chips, List[shelf], Button · `kids_book`: StoryPage, Note |
+| `kids_routine` | Follow visual routines, stickers, and parent gate | `kids_daily`, `kids_stickers`, `kids_parent` | `kids_daily`: VisualRoutine, Note · `kids_stickers`: StickerBoard, Note · `kids_parent`: ParentGate, Note |
 
 Defaults: `kids_playroom/kids_home`, `kids_storytime/kids_library`, `kids_routine/kids_daily`. Layout ids are
 `kids_`-prefixed and unique across the catalog. Recipes use only core plus `kids`, stay within weight 12, and

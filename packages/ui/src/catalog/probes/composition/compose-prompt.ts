@@ -32,10 +32,11 @@ export function composeRequest(
     `Recipe slots: ${JSON.stringify(slots)}. Match every required slot in order. ` +
       "Variants such as shelf, reply, month or mood are the component's style; Field/Camera variants are kind. " +
       `prices means every Choice option has a price value; ${toggle}`,
-    "Screen rules: three to nine components outside overlays, total weight at most twelve, " +
+    "Screen rules: two to nine content components outside overlays, total weight at most twelve, " +
       "at most two weight-three components. One primary Button at most. " +
       "Hero first in the body; a SectionTitle needs following content. " +
       "Repeated types cannot be adjacent except Card and Field. Reply Composer is last after Bubbles. " +
+      "The host draws the screen title, navigation and toolbar. Write only content components. " +
       "Do not invent color, size or layout props.",
     ...(offersVariants
       ? [

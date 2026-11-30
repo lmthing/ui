@@ -7,12 +7,10 @@ export const on_the_day = {
   layouts: {
     door: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Door"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "d1", c: "Door" },
         { id: "n1", c: "Note" },
       ],
@@ -20,36 +18,30 @@ export const on_the_day = {
     ticket: {
       writeHints: ["For the single MapPins venue, leave mark and tone null; a pin needs only its label."],
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Ticket"], required: true },
         { allow: ["MapPins"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "t1", c: "Ticket" },
         { id: "m1", c: "MapPins" },
       ],
     },
     sessions: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Sessions"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Sessions" },
         { id: "n1", c: "Note" },
       ],
     },
     date: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["FindDate"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "f1", c: "FindDate" },
         { id: "b1", c: "Button" },
       ],
@@ -70,7 +62,7 @@ export const probes = [
     archetype: "on_the_day",
     layout: "ticket",
     brief:
-      "Add a back header titled Your pass. Show Imani Cole's Adult admission pass, number HB0142, for Harbour Benefit at Harbour Hall on 2027-04-09 at 18:30. Finish with a venue map and a pin for Harbour Hall.",
+      "Use the screen title Your pass. Show Imani Cole's Adult admission pass, number HB0142, for Harbour Benefit at Harbour Hall on 2027-04-09 at 18:30. Finish with a venue map and a pin for Harbour Hall.",
   },
   {
     kind: "compose",

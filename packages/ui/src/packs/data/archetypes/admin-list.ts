@@ -7,14 +7,12 @@ export const admin_list = {
   layouts: {
     table: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["SavedViews"], required: true },
         { allow: ["FilterBar"], required: true },
         { allow: ["Table"], required: true },
         { allow: ["BulkActions"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "v1", c: "SavedViews" },
         { id: "f1", c: "FilterBar" },
         { id: "t1", c: "Table", selectable: true },
@@ -23,13 +21,11 @@ export const admin_list = {
     },
     cards: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["SavedViews"], required: true },
         { allow: ["FilterBar"], required: true },
         { allow: ["List"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "v1", c: "SavedViews" },
         { id: "f1", c: "FilterBar" },
         { id: "l1", c: "List" },

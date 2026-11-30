@@ -7,7 +7,6 @@ export const project = {
   layouts: {
     projects_overview: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Card"], required: true },
         { allow: ["KeyValue"], required: true },
         { allow: ["Progress"], required: true },
@@ -15,7 +14,6 @@ export const project = {
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "c1", c: "Card" },
         { id: "k1", c: "KeyValue" },
         { id: "p1", c: "Progress" },
@@ -25,13 +23,11 @@ export const project = {
     },
     projects_scope: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Scope"], required: true, variant: "baseline" },
         { allow: ["Note"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "s1", c: "Scope", style: "baseline" },
         { id: "n1", c: "Note" },
         { id: "b1", c: "Button" },

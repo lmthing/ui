@@ -7,16 +7,14 @@ export const family = {
   layouts: {
     board: {
       writeHints: [
-        'Between Header and Chores, show the household as overlapping avatars: explicitly set People "style":"stack", not a roster or a rail.',
+        'Before Chores, show the household as overlapping avatars: explicitly set People "style":"stack", not a roster or a rail.',
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["People"], required: true, variant: "stack" },
         { allow: ["Chores"], required: true },
         { allow: ["Turns"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "p1", c: "People", style: "stack" },
         { id: "c1", c: "Chores" },
         { id: "t1", c: "Turns" },
@@ -24,12 +22,10 @@ export const family = {
     },
     agenda: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Calendar"], required: true, variant: "week" },
         { allow: ["Agenda"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "c1", c: "Calendar", style: "week" },
         { id: "a1", c: "Agenda" },
       ],
@@ -41,12 +37,10 @@ export const family = {
         'Without period-specific rows, keep the requested labels and leave Segmented unbound: {"id":"s1","c":"Segmented","at":0,"filter":null,"options":[{"label":"This week","view":null},{"label":"Last week","view":null}]}. Every view must be null, not an object. Do not invent period data or show an empty message above the populated ranking.',
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["List"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented" },
         { id: "l1", c: "List", ...packListDefaults["family/leaders"] },
       ],

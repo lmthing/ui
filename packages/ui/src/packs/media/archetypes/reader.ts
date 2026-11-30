@@ -10,13 +10,11 @@ export const reader = {
         'The related horizontal shelf uses List with style "shelf" and at least two photo rows. Leave each row mark null unless the brief expressly asks to highlight a specific row; related readings are not highlights.',
       ],
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Article"], required: true },
         { allow: ["SectionTitle"], required: true },
         { allow: ["List"], required: true, variant: "shelf" },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "a1", c: "Article" },
         { id: "t1", c: "SectionTitle" },
         { id: "l1", c: "List", style: "shelf" },
@@ -24,48 +22,40 @@ export const reader = {
     },
     listen: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Player"], required: true },
         { allow: ["ChapterList"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "p1", c: "Player" },
         { id: "c1", c: "ChapterList" },
       ],
     },
     transcript: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Player"], required: true },
         { allow: ["Transcript"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "p1", c: "Player" },
         { id: "t1", c: "Transcript", style: "spoken" },
       ],
     },
     identify: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["AudioMatch"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "a1", c: "AudioMatch" },
         { id: "n1", c: "Note" },
       ],
     },
     highlights: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["Highlights"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "h2", c: "Highlights" },
       ],

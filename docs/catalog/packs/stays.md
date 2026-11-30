@@ -150,10 +150,10 @@ a recent price sparkline, a price-drop notification toggle, and a confirmed dele
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `stay_browse` | Browse filtered stays, map pins, and price-annotated dates | `stays_results`, `stays_dates`, `stays_map` | `stays_results`: Header, FilterBar, StayCard, Note · `stays_dates`: Header[back], FareCalendar, Note, Button · `stays_map`: Header, Search, Chips, MapPins, StayCard[compact] |
-| `stay_detail` | Inspect a property, amenities, reviews, and room rate options | `stays_listing`, `stays_rooms` | `stays_listing`: Header[back], Gallery[carousel], StayCard[compact], AmenityGrid, Review, Button, Sheet · `stays_rooms`: Header[back], RoomRates, StayPolicy, Button |
-| `stay_book` | Review selected room rate, house rules, and booking summary | `stays_review` | Header[back], RoomRates[compact], StayPolicy[compact], KeyValue, Button |
-| `fare_watch` | Watch price drops and buy-vs-wait fare signals | `stays_tracker` | Header, Search, FareAlert, Note |
+| `stay_browse` | Browse filtered stays, map pins, and price-annotated dates | `stays_results`, `stays_dates`, `stays_map` | `stays_results`: FilterBar, StayCard, Note · `stays_dates`: FareCalendar, Note, Button · `stays_map`: Search, Chips, MapPins, StayCard[compact] |
+| `stay_detail` | Inspect a property, amenities, reviews, and room rate options | `stays_listing`, `stays_rooms` | `stays_listing`: Gallery[carousel], StayCard[compact], AmenityGrid, Review, Button, Sheet · `stays_rooms`: RoomRates, StayPolicy, Button |
+| `stay_book` | Review selected room rate, house rules, and booking summary | `stays_review` | RoomRates[compact], StayPolicy[compact], KeyValue, Button |
+| `fare_watch` | Watch price drops and buy-vs-wait fare signals | `stays_tracker` | Search, FareAlert, Note |
 
 Each archetype's `defaultLayout` is its first listed layout; all layout ids are `stays_`-prefixed and
 unique. Recipes use only core (including wave 6 core `FilterBar` and `Review`) plus `stays`, stay within

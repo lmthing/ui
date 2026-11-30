@@ -7,12 +7,10 @@ export const collection = {
   layouts: {
     episodes: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Collection"], required: true },
         { allow: ["Playlist"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "c1", c: "Collection" },
         { id: "p1", c: "Playlist", style: "episodes" },
       ],

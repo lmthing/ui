@@ -176,10 +176,10 @@ confirmed submission trigger.
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `fantasy_team` | Set fantasy starters/bench, follow matchups, and view standings | `fantasy_roster`, `fantasy_matchup`, `fantasy_standings` | `fantasy_roster`: Header, Segmented, FantasyRoster, Note · `fantasy_matchup`: Header, Segmented, FantasyMatchup, Note · `fantasy_standings`: Header, Stats, List[ranked], Note |
-| `draft_room` | Pick players on a live multi-round draft board | `fantasy_board` | Header, Search, DraftBoard |
-| `waiver_market` | Scout and claim available free agents with FAAB bids | `fantasy_available` | Header, Search, WaiverWire, Note |
-| `picks_board` | Pick player stat props, compare matchup odds, and submit pick slips | `fantasy_props`, `fantasy_odds` | `fantasy_props`: Header, Search, PropPickCard, PickSlip · `fantasy_odds`: Header, Segmented, OddsBoard, PickSlip |
+| `fantasy_team` | Set fantasy starters/bench, follow matchups, and view standings | `fantasy_roster`, `fantasy_matchup`, `fantasy_standings` | `fantasy_roster`: Segmented, FantasyRoster, Note · `fantasy_matchup`: Segmented, FantasyMatchup, Note · `fantasy_standings`: Stats, List[ranked], Note |
+| `draft_room` | Pick players on a live multi-round draft board | `fantasy_board` | Search, DraftBoard |
+| `waiver_market` | Scout and claim available free agents with FAAB bids | `fantasy_available` | Search, WaiverWire, Note |
+| `picks_board` | Pick player stat props, compare matchup odds, and submit pick slips | `fantasy_props`, `fantasy_odds` | `fantasy_props`: Search, PropPickCard, PickSlip · `fantasy_odds`: Segmented, OddsBoard, PickSlip |
 
 Each archetype's `defaultLayout` is its first listed layout; all layout ids are `fantasy_`-prefixed and
 unique. Recipes use only core plus `fantasy`, stay within weight 7, and include at most one dense

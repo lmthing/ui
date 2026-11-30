@@ -8,25 +8,24 @@ export const guests = {
   defaultLayout: "list",
   layouts: {
     list: {
+      writeHints: [
+        "GuestList is not a List filter target. Use All and Waiting chips in choose style with filter and every item view null; the GuestList rows carry their actual reply statuses.",
+      ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["GuestList"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "c1", c: "Chips" },
         { id: "g1", c: "GuestList" },
       ],
     },
     seating: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Stats"], required: true },
         { allow: ["Seating"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Stats" },
         { id: "s2", c: "Seating" },
       ],

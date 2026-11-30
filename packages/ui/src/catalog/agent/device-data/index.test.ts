@@ -11,6 +11,7 @@ const def: Definition = {
   meta: {
     ...components.Header.meta,
     id: "ReadingFixture",
+    codeOwned: false,
     deviceData: ["readings", "inherited"],
     previewDeviceData,
     read: (props, _state, lang, data) => [

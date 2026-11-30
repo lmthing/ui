@@ -7,7 +7,7 @@ point here.
 
 | File                                       | Holds                                                                                               |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| [core.md](core.md)                         | The core: 45 built components (+ 2 Wave 6 planned: `PassCard`, `FileList`), 44 built model choices, 17 archetypes, build order |
+| [core.md](core.md)                         | Core components, host-owned screen chrome, archetypes and build order |
 | [packs/README.md](packs/README.md)         | The pack index: all 57 packs (27 Waves 1–5 + 30 Wave 6), the one-line pick for each, combinations |
 | [packs/build-plan.md](packs/build-plan.md) | Pack build order (Waves 0–6), shared prerequisites, per-pack workflow and gates                   |
 | `packs/<pack>.md`                          | One pack in full: purpose, apps it serves, every component, archetypes, worked example, build notes |
@@ -27,7 +27,7 @@ with an option on an existing component before a new id is added.
 
 ## What belongs where
 
-- **Core** (available to every app; model choices omit code-owned `TabBar`): needed by apps in at least
+- **Core** (available to every app; model choices omit host-owned `Header` and `TabBar`): needed by apps in at least
   three unrelated domains, or by three or more packs (a pack never depends on another pack), cannot be an
   option on an existing core component, and has a one-line `pick` that separates it from every neighbour.
 - **Pack** (loaded when the Director picks it, up to 3 per app): needed by one family of apps, or needs
@@ -41,7 +41,8 @@ with an option on an existing component before a new id is added.
 **Decision, 2026-11-18:** Writers use strict structured output. `writerFormat(registry)` in
 `@lmthing/ui/catalog` limits `c` to the scoped registry's model-writable ids and takes props from each
 component's Zod schema. A wrong or off-pack id cannot be written. Components have no alias lists;
-only migrations keep old names for renamed or merged components. The format implementation is pending.
+only migrations keep old names for renamed or merged components. Archetype recipes describe content only.
+The host supplies the title, Back, toolbar actions, place tabs and sheet chrome to `ScreenShell`.
 
 Every component in these files has the same block, matching the fields of `meta` and `props`
 (`component-guide.md`):

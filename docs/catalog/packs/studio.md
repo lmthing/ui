@@ -165,10 +165,10 @@ rendering, Retry on failures, and Save/Share triggers when finished.
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `studio_albums` | Browse dense photo albums and compare original vs edited shots | `studio_grid`, `studio_album`, `studio_compare` | `studio_grid`: Header, Search, Chips, PhotoAlbum · `studio_album`: Header[back], PhotoAlbum[dated], Note, Button · `studio_compare`: Header[back], BeforeAfter, Note, Button |
-| `studio_design` | Apply filter presets, maintain brand kits, and fill templates | `studio_presets`, `studio_template`, `studio_brand` | `studio_presets`: Header[back], PresetPicker, Note, Button · `studio_template`: Header[back], Template, BrandKit[compact], Button · `studio_brand`: Header, BrandKit, Note, Button |
-| `studio_generate` | Prompt AI image/video generation and review variant results | `studio_desk`, `studio_results` | `studio_desk`: Header, PromptStudio, Note · `studio_results`: Header[back], PromptStudio[results], Gallery, Button |
-| `studio_exports` | Track render progress and save or share exported files | `studio_queue` | Header, ExportQueue, Note |
+| `studio_albums` | Browse dense photo albums and compare original vs edited shots | `studio_grid`, `studio_album`, `studio_compare` | `studio_grid`: Search, Chips, PhotoAlbum · `studio_album`: PhotoAlbum[dated], Note, Button · `studio_compare`: BeforeAfter, Note, Button |
+| `studio_design` | Apply filter presets, maintain brand kits, and fill templates | `studio_presets`, `studio_template`, `studio_brand` | `studio_presets`: PresetPicker, Note, Button · `studio_template`: Template, BrandKit[compact], Button · `studio_brand`: BrandKit, Note, Button |
+| `studio_generate` | Prompt AI image/video generation and review variant results | `studio_desk`, `studio_results` | `studio_desk`: PromptStudio, Note · `studio_results`: PromptStudio[results], Gallery, Button |
+| `studio_exports` | Track render progress and save or share exported files | `studio_queue` | ExportQueue, Note |
 
 Each archetype's `defaultLayout` is its first listed layout; all layout ids are `studio_`-prefixed and
 unique. Recipes use only core plus `studio`, stay at or below weight 7, and keep at most one dense

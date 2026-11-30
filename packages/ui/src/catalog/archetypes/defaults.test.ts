@@ -159,12 +159,12 @@ it("accepts text-first browsing with only the supplied media and detail notes wi
     scoreComposition(JSON.stringify(browse), archetypes.browse.meta, "shelves", components).issues,
   ).toEqual([]);
   const detail = registry.defaultLines("detail", "media", cast);
-  expect(detail.components.map(({ c }) => c)).toEqual(["Header", "Note", "KeyValue"]);
+  expect(detail.components.map(({ c }) => c)).toEqual(["Note", "KeyValue"]);
   expect(
     scoreComposition(JSON.stringify(detail), archetypes.detail.meta, "media", components).issues,
   ).toEqual([]);
   const withImage = registry.defaultLines("detail", "media", { ...cast, items: [cast.items[1]!] });
-  expect(withImage.components[1]).toMatchObject({ c: "Photo", photo: "lib:basil" });
+  expect(withImage.components[0]).toMatchObject({ c: "Photo", photo: "lib:basil" });
   expect(
     scoreComposition(JSON.stringify(withImage), archetypes.detail.meta, "media", components).issues,
   ).toEqual([]);

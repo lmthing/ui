@@ -6,27 +6,26 @@ export const rent_month = {
   defaultLayout: "property_rent_ledger",
   layouts: {
     property_rent_ledger: {
+      writeHints: [
+        "Return compact JSON with just the RentRoll and one Note. Keep references, dates and amounts exactly as supplied; account totals come from the charges and allocated receipts.",
+      ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["RentRoll"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "r1", c: "RentRoll" },
         { id: "n1", c: "Note" },
       ],
     },
     property_rent_receipt: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Field"], required: true, variant: "number" },
         { allow: ["Field"], required: true, variant: "date" },
         { allow: ["Field"], required: true, variant: "choice" },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "f1", c: "Field", kind: "number" },
         { id: "f2", c: "Field", kind: "date" },
         { id: "f3", c: "Field", kind: "choice", options: [placeholderTitle(0), placeholderTitle(1)] },

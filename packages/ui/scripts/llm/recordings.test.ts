@@ -64,7 +64,7 @@ it("hashes the sent format and preserves unformatted choose/read keys", () => {
       .slice(0, 16),
   );
   expect(keyOf(model, prompt)).not.toBe(keyOf(model, prompt, format));
-  expect(keyOf(model, prompt, format)).not.toBe(keyOf(model, prompt, writerFormatFor(components.Header)));
+  expect(keyOf(model, prompt, format)).not.toBe(keyOf(model, prompt, writerFormatFor(components.Note)));
 });
 
 it.each([recordingKey("model", "same", undefined, probe), keyOf("model", "same")])(
@@ -189,7 +189,7 @@ it("tolerates composition catalog drift but misses when the layout's own instruc
   const callModel = replayBook("Archetypes", "model", book);
   const defs = {
     ...components,
-    Header: { ...components.Header, meta: { ...components.Header.meta, purpose: "Name the page." } },
+    Note: { ...components.Note, meta: { ...components.Note.meta, purpose: "Give context." } },
   };
   expect(await runComposeProbes({ ...options, defs, callModel })).toMatchObject([{ status: "pass" }]);
   expect(log).toHaveBeenCalledOnce();

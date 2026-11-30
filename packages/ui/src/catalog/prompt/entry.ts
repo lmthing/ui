@@ -18,6 +18,7 @@ function exampleForWriter(def: Definition): object {
 /** The example illustrates wire shape, not a request for any shared variant. */
 export function buildEntry(def: Definition): string {
   const { meta, props } = def;
+  if (meta.codeOwned) throw new Error(`${meta.id} is code-owned, not writable`);
   return [
     `${meta.id}: ${meta.purpose}`,
     `props: ${signature(props)}`,

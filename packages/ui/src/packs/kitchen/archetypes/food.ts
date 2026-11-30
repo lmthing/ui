@@ -7,12 +7,10 @@ export const food = {
   layouts: {
     day: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Progress"], required: true },
         { allow: ["FoodLog"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "p1", c: "Progress" },
         { id: "f1", c: "FoodLog" },
       ],
@@ -20,13 +18,11 @@ export const food = {
     item: {
       writeHints: ['Use List style "expand" and give every row a body.'],
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["NutritionFacts"], required: true },
         { allow: ["List"], required: true, variant: "expand" },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "n1", c: "NutritionFacts" },
         {
           id: "l1",
@@ -42,13 +38,11 @@ export const food = {
         "Use one List without a style or numbered lead, using simple food rows. Omit or null photo and body; me is false or null.",
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["List"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "l1", c: "List" },
         { id: "b1", c: "Button" },

@@ -14,12 +14,10 @@ import { registryOf } from "./index";
 const cast = { things: [], items: [] };
 const recipe = {
   recipe: [
-    { allow: ["Header"], required: true },
     { allow: ["ServiceMenu"], required: true },
     { allow: ["Button"], required: true },
   ],
   defaults: [
-    { id: "header", c: "Header" },
     { id: "menu", c: "ServiceMenu" },
     { id: "button", c: "Button" },
   ],
@@ -38,7 +36,6 @@ it("applies replacement and added layouts only for an active pack, leaving core 
   expect(meta.purpose).toBe(core.purpose);
   expect(meta.layouts.entries?.writeHints).toBe(recipe.writeHints);
   expect(active.defaultLines("journal", "entries", cast).components.map(({ c }) => c)).toEqual([
-    "Header",
     "ServiceMenu",
     "Button",
   ]);
@@ -54,7 +51,6 @@ it("applies replacement and added layouts only for an active pack, leaving core 
   ]) {
     expect(inactive.archetypes.journal!.meta).toBe(core);
     expect(inactive.defaultLines("journal", "entries", cast).components.map(({ c }) => c)).toEqual([
-      "Header",
       "Card",
       "Button",
     ]);
@@ -113,7 +109,6 @@ it("does not inject core list/grouped defaults into a replacement recipe", () =>
     coreScreen,
   );
   expect(active.defaultLines("list", "grouped", source).components.map(({ c }) => c)).toEqual([
-    "Header",
     "ServiceMenu",
     "Button",
   ]);

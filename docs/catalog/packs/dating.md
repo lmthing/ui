@@ -90,9 +90,9 @@ Dating verification and "Share My Date" check-in card showing partner name, venu
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `dating_discover` | Swipe profiles, view likes and set preferences | `dating_deck`, `dating_likes`, `dating_filters` | `dating_deck`: Header, MatchDeck, Note · `dating_likes`: Header, Chips, LikesGrid, Note · `dating_filters`: Header[back], Field[range], Field[range], Chips, Choice, Button |
-| `dating_matches` | Manage match queues, reveals and openers | `dating_queue`, `dating_reveal`, `dating_icebreaker` | `dating_queue`: Header, MatchQueue, Note · `dating_reveal`: Header[back], MatchReveal, Compatibility[compact], Button · `dating_icebreaker`: Header[back], Icebreaker, Bubbles, Composer[reply] |
-| `dating_profile` | View compatibility, safety check-in and profile | `dating_compat`, `dating_safety` | `dating_compat`: Header[back], Profile, Compatibility, Button · `dating_safety`: Header[back], Segmented, SafetyPass, KeyValue, Note |
+| `dating_discover` | Swipe profiles, view likes and set preferences | `dating_deck`, `dating_likes`, `dating_filters` | `dating_deck`: MatchDeck, Note · `dating_likes`: Chips, LikesGrid, Note · `dating_filters`: Field[range], Field[range], Chips, Choice, Button |
+| `dating_matches` | Manage match queues, reveals and openers | `dating_queue`, `dating_reveal`, `dating_icebreaker` | `dating_queue`: MatchQueue, Note · `dating_reveal`: MatchReveal, Compatibility[compact], Button · `dating_icebreaker`: Icebreaker, Bubbles, Composer[reply] |
+| `dating_profile` | View compatibility, safety check-in and profile | `dating_compat`, `dating_safety` | `dating_compat`: Profile, Compatibility, Button · `dating_safety`: Segmented, SafetyPass, KeyValue, Note |
 
 The first listed layout is each `defaultLayout`; all layout ids are `dating_`-prefixed and unique. Recipes use only core plus `dating`, keep every screen between 3 and 6 components, total weight at most 7, and at most one weight-3 component per screen.
 

@@ -155,9 +155,9 @@ Two to four large color-coded corner pads laid out around the screen that lock i
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `game_night` | Set up and play together | `play_teams`, `play_turns`, `play_chance` | `play_teams`: Header, TeamPicker, Note, Button · `play_turns`: Header, TurnOrder, Card, Button · `play_chance`: Header, Dice, SectionTitle, Spinner, Note |
-| `score_round` | Enter rounds and see the result | `play_scores`, `play_results` | `play_scores`: Header, ScoreSheet, Note · `play_results`: Header, List[ranked], Note, Button |
-| `trivia_round` | Host a question, reveal and score it | `play_question`, `play_awards` | `play_question`: Header, Timer[down], Trivia, Note · `play_awards`: Header, ScoreSheet[round], Note, Button |
+| `game_night` | Set up and play together | `play_teams`, `play_turns`, `play_chance` | `play_teams`: TeamPicker, Note, Button · `play_turns`: TurnOrder, Card, Button · `play_chance`: Dice, SectionTitle, Spinner, Note |
+| `score_round` | Enter rounds and see the result | `play_scores`, `play_results` | `play_scores`: ScoreSheet, Note · `play_results`: List[ranked], Note, Button |
+| `trivia_round` | Host a question, reveal and score it | `play_question`, `play_awards` | `play_question`: Timer[down], Trivia, Note · `play_awards`: ScoreSheet[round], Note, Button |
 
 Defaults: `game_night/play_teams`, `score_round/play_scores`, `trivia_round/play_question`. Layout ids
 are play-prefixed and unique in the archetype/layout namespace. Recipes use only core plus `play`;
@@ -201,7 +201,7 @@ required; remote answer collection, live multi-phone control and paid chance gam
 - Every component later needs two domain examples, choose/write/read probes and declared state/part
   tests; the worked `example.jsonl` must validate and render in three presets. Use shared neutral
   fallbacks and copy helpers, tokens only, keyboard controls and reduced-motion result reveals.
-- Keep each recipe within 3–9 components, weight 12 and two heavy components. Reset/restart/remake
+- Keep each recipe within 2–9 content components, weight 12 and two heavy components. Reset/restart/remake
   parts use standard confirmation; runtime `confirmParts` dispatch is still pending in the shared kit.
 
 ## Open questions

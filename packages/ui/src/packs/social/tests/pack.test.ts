@@ -34,16 +34,16 @@ const ids = [
 const scoped = createRegistry({ packs: ["social"], includeDrafts: true });
 const empty = { things: [], items: [] };
 const recipes = {
-  "feed/posts": ["Header", "Stories", "Feed", "Button"],
-  "feed/poll": ["Header", "Poll", "Feed"],
-  "post/thread": ["Header", "Post", "Comments", "Composer", "Sheet"],
-  "post/compose": ["Header", "Composer", "Field", "Button"],
-  "event/event": ["Header", "EventCard", "Comments", "Composer"],
-  "event/challenge": ["Header", "Challenge", "List"],
-  "members/list": ["Header", "Search", "People"],
-  "members/member": ["Header", "Profile", "Stats", "Button", "Feed"],
-  "members/invite": ["Header", "Invite", "People"],
-  "swap/deck": ["Header", "SwipeStack", "Button"],
+  "feed/posts": ["Stories", "Feed", "Button"],
+  "feed/poll": ["Poll", "Feed"],
+  "post/thread": ["Post", "Comments", "Composer", "Sheet"],
+  "post/compose": ["Composer", "Field", "Button"],
+  "event/event": ["EventCard", "Comments", "Composer"],
+  "event/challenge": ["Challenge", "List"],
+  "members/list": ["Search", "People"],
+  "members/member": ["Profile", "Stats", "Button", "Feed"],
+  "members/invite": ["Invite", "People"],
+  "swap/deck": ["SwipeStack", "Button"],
 };
 
 it("isolates social from the default registry and gates opt-in on pack readiness", () => {

@@ -7,24 +7,20 @@ export const suppliers = {
   layouts: {
     vendors: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Vendors"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "v1", c: "Vendors" },
         { id: "b1", c: "Button" },
       ],
     },
     gifts: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Note"], required: true },
         { allow: ["Registry"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "n1", c: "Note" },
         { id: "r1", c: "Registry" },
       ],

@@ -7,17 +7,15 @@ export const invest = {
   layouts: {
     simple: {
       writeHints: [
-        "Always write all four required components: Header, PriceChart, KeyValue, List. Include the supporting holding details and history rows even with an empty cast; use neutral fallback content rather than omitting KeyValue or List.",
+        "Always write all three required components: PriceChart, KeyValue, List. Include the supporting holding details and history rows even with an empty cast; use neutral fallback content rather than omitting KeyValue or List.",
         "Use one List without a style and with short rows; omit body, me and photo.",
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["PriceChart"], required: true },
         { allow: ["KeyValue"], required: true },
         { allow: ["List"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "p1", c: "PriceChart" },
         { id: "k1", c: "KeyValue" },
         { id: "l1", c: "List" },

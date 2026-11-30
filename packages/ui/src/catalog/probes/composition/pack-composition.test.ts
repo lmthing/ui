@@ -97,12 +97,10 @@ it("returns an independent copy of nested seed props", () => {
     layouts: {
       list: {
         recipe: [
-          { allow: ["Header"], required: true },
           { allow: ["List"], required: true },
           { allow: ["Note"], required: true },
         ],
         defaults: [
-          { id: "h1", c: "Header" },
           { id: "l1", c: "List", rows },
           { id: "n1", c: "Note" },
         ],
@@ -110,9 +108,9 @@ it("returns an independent copy of nested seed props", () => {
     },
   });
   const first = defaultLines(meta, "list", empty, components);
-  (first.components[1]!.rows as typeof rows)[0]!.title = "Changed";
+  (first.components[0]!.rows as typeof rows)[0]!.title = "Changed";
   expect(rows[0]!.title).toBe("Item one");
-  expect(defaultLines(meta, "list", empty, components).components[1]!.rows).toEqual(rows);
+  expect(defaultLines(meta, "list", empty, components).components[0]!.rows).toEqual(rows);
 });
 
 it("rejects a pack seed that fails the merged component schema", () => {

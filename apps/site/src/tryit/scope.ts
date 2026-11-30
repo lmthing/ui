@@ -12,9 +12,8 @@ export type Scope = { ids: string[]; defs: Defn[]; pack: string | null; entries:
 const entryOf = (def: Defn) =>
   `- ${def.meta.id}: ${def.meta.purpose}\n  ${JSON.stringify({ c: def.meta.id, ...(def.examples[0] as object) })}`;
 
-/** Ten core components core components: enough for a real screen, small enough for a small model's context. */
+/** A small core set for the Writer's context, without host chrome. */
 export const coreIds = [
-  "Header",
   "Hero",
   "List",
   "Card",
@@ -55,7 +54,7 @@ export function scopeFor(request: string): Scope {
         .filter((id) => owner[id] === pack && all[id]!.meta && !all[id]!.meta.codeOwned)
         .slice(0, packLimit)
     : [];
-  const ids = [...coreIds.filter((id) => all[id]), ...packIds];
+  const ids = [...coreIds.filter((id) => all[id] && !all[id]!.meta.codeOwned), ...packIds];
   const defs = ids.map((id) => all[id]!);
   return { ids, defs, pack, entries: defs.map(entryOf).join("\n") };
 }

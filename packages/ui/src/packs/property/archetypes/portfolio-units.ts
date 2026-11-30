@@ -6,15 +6,16 @@ export const portfolio_units = {
   defaultLayout: "property_register",
   layouts: {
     property_register: {
+      writeHints: [
+        "Units is not a List filter target. For All and Vacant chips, use choose style and set filter and all views to null. Entries retain their supplied occupancy records.",
+      ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["Units"], required: true },
         { allow: ["Stats"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "c1", c: "Chips" },
         { id: "u1", c: "Units" },
@@ -26,13 +27,11 @@ export const portfolio_units = {
         'Use Calendar with "style":"week" and mark the viewing day. This is a single week for browsing viewings, not a check-in/check-out picker: leave range, yearMonth, checkIn, checkOut and unavailable null.',
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Calendar"], required: true, variant: "week" },
         { allow: ["Viewings"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "c1", c: "Calendar", style: "week" },
         { id: "v1", c: "Viewings" },
         { id: "b1", c: "Button" },

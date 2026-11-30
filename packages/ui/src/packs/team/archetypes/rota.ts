@@ -7,13 +7,11 @@ export const rota = {
   layouts: {
     week: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["Roster"], required: true },
         { allow: ["People"], required: true, variant: "stack" },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented" },
         { id: "r1", c: "Roster" },
         { id: "p1", c: "People", style: "stack" },
@@ -21,12 +19,10 @@ export const rota = {
     },
     open: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Banner"], required: true },
         { allow: ["OpenShift"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "b1", c: "Banner" },
         { id: "o1", c: "OpenShift" },
       ],

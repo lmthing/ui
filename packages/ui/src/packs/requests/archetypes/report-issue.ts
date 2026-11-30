@@ -7,7 +7,6 @@ export const report_issue = {
   layouts: {
     requests_intake: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Field"], required: true, variant: "choice" },
         { allow: ["Field"], required: true },
         { allow: ["Choice"], required: true },
@@ -15,7 +14,6 @@ export const report_issue = {
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "f1", c: "Field", kind: "choice", options: [placeholderTitle(0), placeholderTitle(1)] },
         { id: "f2", c: "Field" },
         { id: "c1", c: "Choice" },
@@ -28,13 +26,11 @@ export const report_issue = {
         "The photo and submission belong to the same intake draft; do not overwrite the description.",
       ],
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Field"], required: true, variant: "photo" },
         { allow: ["Note"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "f1", c: "Field", kind: "photo" },
         { id: "n1", c: "Note" },
         { id: "b1", c: "Button" },
@@ -42,13 +38,11 @@ export const report_issue = {
     },
     requests_submitted: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Success"], required: true },
         { allow: ["Card"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Success" },
         { id: "d1", c: "Card" },
         { id: "b1", c: "Button" },

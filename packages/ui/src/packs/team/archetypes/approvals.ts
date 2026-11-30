@@ -6,26 +6,24 @@ export const approvals = {
   defaultLayout: "requests",
   layouts: {
     requests: {
-      writeHints: ["Use the Requests and Hours labels without option views; each tab has a separate layout."],
+      writeHints: [
+        "Use Requests and Hours, with Requests selected. Set filter:null and view:null on both options. Hours has a separate layout, so do not invent a panel id for either option.",
+      ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["Approval"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented" },
         { id: "a1", c: "Approval" },
       ],
     },
     hours: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Timesheet"], required: true },
         { allow: ["Bars"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "t1", c: "Timesheet" },
         { id: "b1", c: "Bars" },
       ],
@@ -35,7 +33,6 @@ export const approvals = {
         'Use two date inputs: each Field uses kind "date". Use Composer style "entry", not "reply".',
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Choice"], required: true },
         { allow: ["Field"], required: true, variant: "date" },
         { allow: ["Field"], required: true, variant: "date" },
@@ -43,7 +40,6 @@ export const approvals = {
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "c1", c: "Choice" },
         { id: "f1", c: "Field", kind: "date" },
         { id: "f2", c: "Field", kind: "date" },

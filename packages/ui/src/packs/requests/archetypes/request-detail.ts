@@ -7,7 +7,6 @@ export const request_detail = {
   layouts: {
     requests_overview: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Card"], required: true },
         { allow: ["KeyValue"], required: true },
         { allow: ["SlaPolicy"], required: false },
@@ -15,7 +14,6 @@ export const request_detail = {
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "d1", c: "Card" },
         { id: "k1", c: "KeyValue" },
         { id: "l1", c: "List" },
@@ -27,27 +25,23 @@ export const request_detail = {
         "Use an optional FileList only for authorized attachments on visible messages; reuse those messages' opaque file references.",
       ],
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Card"], required: true },
         { allow: ["CannedReplies"], required: false },
         { allow: ["RequestThread"], required: true },
         { allow: ["FileList"], required: false },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "d1", c: "Card" },
         { id: "t1", c: "RequestThread" },
       ],
     },
     requests_work: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["KeyValue"], required: true },
         { allow: ["WorkOrder"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "k1", c: "KeyValue" },
         { id: "w1", c: "WorkOrder" },
         { id: "n1", c: "Note" },
@@ -55,25 +49,21 @@ export const request_detail = {
     },
     requests_resolution: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["RequestResolution"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "r1", c: "RequestResolution" },
         { id: "n1", c: "Note" },
       ],
     },
     requests_feedback: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Scale"], required: true, variant: "stars" },
         { allow: ["Composer"], required: true, variant: "entry" },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "s1", c: "Scale", style: "stars" },
         { id: "m1", c: "Composer", style: "entry" },
         { id: "b1", c: "Button" },

@@ -147,10 +147,10 @@ A project charter card framing the project objective, owner, target delivery win
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `project` | One project fully | `projects_overview`, `projects_scope` | `projects_overview`: Header[back], Card, KeyValue, Progress, Milestones, Button · `projects_scope`: Header[back], Scope[baseline], Note, Button |
-| `my_tasks` | My assigned work | `projects_assigned`, `projects_task_edit` | `projects_assigned`: Header, Chips, Tasks[grouped], Button · `projects_task_edit`: Header[back], Field, Field[date], Field[choice], Composer[entry], Button |
-| `plan` | Delivery gates and dates | `projects_gates`, `projects_ranges` | `projects_gates`: Header, Milestones[cards], Note, Button · `projects_ranges`: Header, Gantt, Note, Button |
-| `timesheet_week` | Time spent on projects, not payroll | `projects_time_week`, `projects_time_entry` | `projects_time_week`: Header, TimeLog, Bars, Note · `projects_time_entry`: Header, Field[date], Field[time], Field[time], Field[choice], Field[toggle], Composer[entry], Button |
+| `project` | One project fully | `projects_overview`, `projects_scope` | `projects_overview`: Card, KeyValue, Progress, Milestones, Button · `projects_scope`: Scope[baseline], Note, Button |
+| `my_tasks` | My assigned work | `projects_assigned`, `projects_task_edit` | `projects_assigned`: Chips, Tasks[grouped], Button · `projects_task_edit`: Field, Field[date], Field[choice], Composer[entry], Button |
+| `plan` | Delivery gates and dates | `projects_gates`, `projects_ranges` | `projects_gates`: Milestones[cards], Note, Button · `projects_ranges`: Gantt, Note, Button |
+| `timesheet_week` | Time spent on projects, not payroll | `projects_time_week`, `projects_time_entry` | `projects_time_week`: TimeLog, Bars, Note · `projects_time_entry`: Field[date], Field[time], Field[time], Field[choice], Field[toggle], Composer[entry], Button |
 
 The first listed layout is each archetype's `defaultLayout`. All layout ids are unique in the archetype
 namespace. Recipes use only core plus `projects`; portfolio browsing uses core `list`, not a fifth archetype.

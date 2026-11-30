@@ -122,13 +122,8 @@ describe("Header fallback and metadata", () => {
     expect(meta.purpose.split(/\s+/).length).toBeLessThanOrEqual(16);
     expect(meta.pick).toContain("SectionTitle");
     expect(meta.pick).toContain("Hero");
-    expect(probes.filter((probe) => probe.kind === "choose")).toHaveLength(2);
-    expect(probes.find((probe) => probe.kind === "choose" && probe.expect === "SectionTitle")).toBeDefined();
-    expect(probes.find((probe) => probe.kind === "write")).toMatchObject({ expect: "Header" });
-    expect(probes.find((probe) => probe.kind === "read")).toMatchObject({
-      screen: 0,
-      expect: { address: "h1/action", action: "press" },
-    });
+    expect(meta.codeOwned).toBe(true);
+    expect(probes).toEqual([]);
   });
   it("builds a data-only registry with case and separator tolerant ids", () => {
     const registry = createRegistry();

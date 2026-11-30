@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { shellComponentId } from "../../address";
 import type { ScreenLike } from "../../agent";
 import type { Definition } from "../../probes";
 import { at, resolveDefinition, type Issue, type RowAddress } from "../shared";
@@ -10,11 +11,14 @@ export function checkLimits(
   const seen = new Set<string>();
   return screen.components.flatMap((entry) => {
     const issues: Issue[] = [];
-    if (seen.has(entry.id))
+    if (entry.id === shellComponentId || seen.has(entry.id))
       issues.push({
         code: "S.duplicate_id",
         address: at(screen, entry),
-        message: "Component ids must be unique",
+        message:
+          entry.id === shellComponentId
+            ? `Component id ${shellComponentId} is reserved for screen chrome`
+            : "Component ids must be unique",
       });
     seen.add(entry.id);
     const def = resolveDefinition(defs, entry.c);

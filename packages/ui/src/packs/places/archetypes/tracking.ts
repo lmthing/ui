@@ -8,24 +8,20 @@ export const tracking = {
     delivery: {
       writeHints: ["Group all order and drop-off facts as pairs in a single KeyValue line."],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["DeliveryTracker"], required: true },
         { allow: ["KeyValue"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "d1", c: "DeliveryTracker" },
         { id: "k1", c: "KeyValue" },
       ],
     },
     departures: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["Departures"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "d1", c: "Departures" },
       ],

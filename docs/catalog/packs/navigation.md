@@ -207,11 +207,11 @@ Delete controls.
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `nav_active` | Active driving guidance and crowdsourced road hazard reports | `navigation_active`, `navigation_incidents` | `navigation_active`: Header[back], TurnGuidance, TrafficReport[prompt] · `navigation_incidents`: Header[back], TrafficReport[grid], Note, Button |
-| `route_plan` | Compare multi-mode routes and follow multimodal transit trips | `navigation_compare`, `navigation_transit` | `navigation_compare`: Header, Search, RouteOptions, Button · `navigation_transit`: Header[back], TransitJourney[live], Note, Button |
-| `ride_hail` | Pick a vehicle tier and follow a live rideshare or AV trip | `navigation_ride_pick`, `navigation_ride_live` | `navigation_ride_pick`: Header, Search, RideSelector, Note · `navigation_ride_live`: Header[back], RideTracker, KeyValue, Button |
-| `trail_guide` | Inspect trail path, elevation profile, and surface mix | `navigation_elevation` | Header[back], Route, ElevationProfile, Stats |
-| `offline_areas` | Manage downloadable offline map regions | `navigation_offline` | Header, Search, OfflineMaps, Note |
+| `nav_active` | Active driving guidance and crowdsourced road hazard reports | `navigation_active`, `navigation_incidents` | `navigation_active`: TurnGuidance, TrafficReport[prompt] · `navigation_incidents`: TrafficReport[grid], Note, Button |
+| `route_plan` | Compare multi-mode routes and follow multimodal transit trips | `navigation_compare`, `navigation_transit` | `navigation_compare`: Search, RouteOptions, Button · `navigation_transit`: TransitJourney[live], Note, Button |
+| `ride_hail` | Pick a vehicle tier and follow a live rideshare or AV trip | `navigation_ride_pick`, `navigation_ride_live` | `navigation_ride_pick`: Search, RideSelector, Note · `navigation_ride_live`: RideTracker, KeyValue, Button |
+| `trail_guide` | Inspect trail path, elevation profile, and surface mix | `navigation_elevation` | Route, ElevationProfile, Stats |
+| `offline_areas` | Manage downloadable offline map regions | `navigation_offline` | Search, OfflineMaps, Note |
 
 Each archetype's `defaultLayout` is its first listed layout; all layout ids are `navigation_`-prefixed and
 unique. Recipes use only core plus `navigation`, stay between 3 and 4 non-overlay components, and keep

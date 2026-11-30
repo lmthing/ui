@@ -127,9 +127,9 @@ controls. Code sorts busiest/highest-bonus zones first and formats bonus values 
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `dash_home` | Go online and pick busy delivery zones | `dispatch_online`, `dispatch_zones` | `dispatch_online`: Header, DriverStatus, ZoneDemand, Note · `dispatch_zones`: Header, Search, Chips, ZoneDemand |
-| `active_offer` | Review offers and verify active stops | `dispatch_offer`, `dispatch_handoff` | `dispatch_offer`: Header, DriverStatus, OfferCard · `dispatch_handoff`: Header[back], Route, StopHandoff, Note |
-| `dash_earnings` | Review shift pay, tips, and instant cashouts | `dispatch_payouts` | `dispatch_payouts`: Header, Amount[large], PayoutBreakdown, Bars |
+| `dash_home` | Go online and pick busy delivery zones | `dispatch_online`, `dispatch_zones` | `dispatch_online`: DriverStatus, ZoneDemand, Note · `dispatch_zones`: Search, Chips, ZoneDemand |
+| `active_offer` | Review offers and verify active stops | `dispatch_offer`, `dispatch_handoff` | `dispatch_offer`: DriverStatus, OfferCard · `dispatch_handoff`: Route, StopHandoff, Note |
+| `dash_earnings` | Review shift pay, tips, and instant cashouts | `dispatch_payouts` | `dispatch_payouts`: Amount[large], PayoutBreakdown, Bars |
 
 Defaults: `dash_home/dispatch_online`, `active_offer/dispatch_offer`, `dash_earnings/dispatch_payouts`.
 Layout ids are `dispatch_`-prefixed and unique across the catalog. Recipes use only core plus `dispatch` and

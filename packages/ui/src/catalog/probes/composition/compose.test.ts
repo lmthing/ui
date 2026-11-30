@@ -15,12 +15,6 @@ import {
 const cast = { things: [], items: [] };
 it("adds the vocabulary once and the screen caps only for recipes with shared axes", () => {
   const meta = archetypes.chat.meta;
-  const {
-    variants: _variants,
-    variantParts: _parts,
-    writeHints: _hints,
-    ...plainHeader
-  } = components.Header.meta;
   const { variants: _chatVariants, variantParts: _chatParts, ...plainBubbles } = components.Bubbles.meta;
   const {
     variants: _composerVariants,
@@ -30,12 +24,6 @@ it("adds the vocabulary once and the screen caps only for recipes with shared ax
   } = components.Composer.meta;
   const withoutAxes = {
     ...components,
-    Header: {
-      ...components.Header,
-      meta: plainHeader,
-      props: z.strictObject({ title: text(28) }),
-      examples: [{ title: "Chat" }],
-    },
     Bubbles: {
       ...components.Bubbles,
       meta: plainBubbles,
@@ -130,7 +118,7 @@ it("uses the effective List trail for toggle recipes and respects row overrides"
   expect(scoreComposition(reply({ title: "Alerts" }), meta, "simple", defs).issues).toEqual([]);
   expect(
     scoreComposition(reply({ title: "Alerts", trail: "chevron" }), meta, "simple", defs).issues,
-  ).toContain("Missing required slot2: List:toggle");
+  ).toContain("Missing required slot1: List:toggle");
 });
 
 describe("composition scoring", () => {
@@ -140,7 +128,7 @@ describe("composition scoring", () => {
     expect(scoreComposition(JSON.stringify(screen), meta, "thread", components).issues).toEqual([]);
     expect(
       scoreComposition(
-        JSON.stringify({ ...screen, components: screen.components.slice(0, 2) }),
+        JSON.stringify({ ...screen, components: screen.components.slice(0, 1) }),
         meta,
         "thread",
         components,

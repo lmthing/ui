@@ -137,10 +137,10 @@ Generating locks parcel selection and reveals the QR pass; voiding an unused lab
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `auction_lot` | Bid on a competitive timed auction | `marketplace_lot`, `marketplace_browse` | `marketplace_lot`: Header[back], Gallery[carousel], Auction, KeyValue · `marketplace_browse`: Header, FilterBar, List[cards], Button |
-| `negotiation` | Negotiate peer resale prices | `marketplace_offers` | `marketplace_offers`: Header[back], OfferThread, Note |
-| `live_show` | Watch live shopping drops and bid | `marketplace_drop` | `marketplace_drop`: Header[back], LiveDrop, Note |
-| `seller_ship` | Bundle closet items and issue shipping labels | `marketplace_bundle`, `marketplace_label` | `marketplace_bundle`: Header[back], BundleBox, Note, Button · `marketplace_label`: Header[back], ShippingLabel, KeyValue |
+| `auction_lot` | Bid on a competitive timed auction | `marketplace_lot`, `marketplace_browse` | `marketplace_lot`: Gallery[carousel], Auction, KeyValue · `marketplace_browse`: FilterBar, List[cards], Button |
+| `negotiation` | Negotiate peer resale prices | `marketplace_offers` | `marketplace_offers`: OfferThread, Note |
+| `live_show` | Watch live shopping drops and bid | `marketplace_drop` | `marketplace_drop`: LiveDrop, Note |
+| `seller_ship` | Bundle closet items and issue shipping labels | `marketplace_bundle`, `marketplace_label` | `marketplace_bundle`: BundleBox, Note, Button · `marketplace_label`: ShippingLabel, KeyValue |
 
 Defaults: `auction_lot/marketplace_lot`, `negotiation/marketplace_offers`, `live_show/marketplace_drop`,
 `seller_ship/marketplace_bundle`. Layout ids are `marketplace_`-prefixed and unique across the catalog.

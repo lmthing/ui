@@ -6,14 +6,15 @@ export const places = {
   defaultLayout: "map",
   layouts: {
     map: {
+      writeHints: [
+        "Keep the amenity chips and the MapList's own list-only control separate. MapList is not a List filter target; use null for Chips.filter and every item view. Keep each venue's supplied fact in its MapList row.",
+      ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["MapList"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "c1", c: "Chips" },
         { id: "m1", c: "MapList" },
@@ -24,13 +25,11 @@ export const places = {
         "Put venue facts in List row meta and each venue’s own link in goto. For ordinary results leave row mark and tone null; the amenity chips are filters, not highlights on the rows.",
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["List"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "c1", c: "Chips" },
         { id: "l1", c: "List" },

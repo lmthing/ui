@@ -6,19 +6,19 @@ export const meta = createMeta(
   "home",
   "What matters now",
   {
-    focus: "Header Hero List|Checklist|Timeline Stats? Button?",
-    feed: "Header Hero List Card? Button?",
-    board: "Header Hero Stats List Button?",
+    focus: "Hero List|Checklist|Timeline Stats? Button?",
+    feed: "Hero List Card? Button?",
+    board: "Hero Stats List Button?",
   },
   {
     focus: [action],
     feed: [
-      "Use the Header to name the collection and the Hero to orient the person, not to repeat the Header or a List row. For the plant sample, use My plants and a Hero about regular care, with a short subtitle such as Tap a plant to see its schedule.",
+      "Use the screen title to name the collection. The Hero orients the person without repeating that title or a List row. For the plant sample, use My plants and a Hero about regular care, with a short subtitle such as Tap a plant to see its schedule.",
       "Show each supplied record once in the List, with its real schedule and a link to its detail. Omit the Card when the supplied records do not contain a separate story. Do not invent urgency, due dates or completion.",
       action,
     ],
     board: [
-      "Use Stats for counts you can derive directly from the supplied records. Keep the List focused on the known details of each record, not guessed deadlines, alerts or completion.",
+      "Use Stats for counts you can derive from the supplied records. Use Hero for the purpose of the board and how to open a record, not another count. In the List, show each record's actual distinguishing detail and link to that record. A schedule is not a deadline, a last-done time or an alert.",
       action,
     ],
   },

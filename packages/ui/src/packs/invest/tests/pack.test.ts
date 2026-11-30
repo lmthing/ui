@@ -89,15 +89,15 @@ describe("invest archetypes", () => {
     expect(packComposeProbes.invest.map(({ archetype, layout }) => `${archetype}/${layout}`).sort()).toEqual(
       addresses.sort(),
     );
-    expect(draft.defaultLines("portfolio", "invest_positions", cast).components[1]).toMatchObject({
+    expect(draft.defaultLines("portfolio", "invest_positions", cast).components[0]).toMatchObject({
       c: "Amount",
       emphasis: "hero",
     });
-    expect(draft.defaultLines("holding", "invest_holding", cast).components[1]).toMatchObject({
+    expect(draft.defaultLines("holding", "invest_holding", cast).components[0]).toMatchObject({
       c: "Holdings",
       detail: "brief",
     });
-    expect(draft.defaultLines("watchlist", "invest_watch", cast).components[2]).toMatchObject({
+    expect(draft.defaultLines("watchlist", "invest_watch", cast).components[1]).toMatchObject({
       c: "Watchlist",
       detail: "full",
     });
@@ -107,8 +107,8 @@ describe("invest archetypes", () => {
     const layout = "invest_holding";
     const screen = draft.defaultLines("holding", layout, cast);
     const { positions, ...fund } = components.Holdings.examples[0]!;
-    screen.components[1] = {
-      ...screen.components[1]!,
+    screen.components[0] = {
+      ...screen.components[0]!,
       ...fund,
       assetId: "global_fund",
       positions: [positions[0]],

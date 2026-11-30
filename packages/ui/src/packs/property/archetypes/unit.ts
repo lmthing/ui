@@ -10,13 +10,11 @@ export const unit = {
         "The register contains exactly one unit. A vacant unit with no agreed lets has an empty lets array. Never invent a tenancy or an occupant named Vacant.",
       ],
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Gallery"], required: true, variant: "carousel" },
         { allow: ["KeyValue"], required: true },
         { allow: ["Units"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "g1", c: "Gallery", style: "carousel" },
         { id: "k1", c: "KeyValue" },
         { id: "u1", c: "Units" },
@@ -24,13 +22,11 @@ export const unit = {
     },
     property_unit_tenants: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["List"], required: true },
         { allow: ["Note"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "l1", c: "List" },
         { id: "n1", c: "Note" },
         { id: "b1", c: "Button" },
@@ -38,13 +34,11 @@ export const unit = {
     },
     property_unit_meters: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Meters"], required: true },
         { allow: ["Note"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "m1", c: "Meters" },
         { id: "n1", c: "Note" },
         { id: "b1", c: "Button" },

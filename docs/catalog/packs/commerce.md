@@ -150,12 +150,12 @@ Saved shop items displaying each item's photo, current price beside the price wh
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `shop` | Browse what is for sale | `grid`, `menu`, `saved` | `grid`: Header, Search, Chips, Promo, ProductGrid, CartBar · `menu`: Header, Search, Chips, ProductGrid[menu], CartBar · `saved`: Header, SavedList, CartBar |
-| `product` | One product | `simple`, `variants`, `sizing` | `simple`: Header[back], Gallery[carousel], Product, Scale[readonly] · `variants`: Header[back], Gallery[carousel], Product, VariantPicker, Scale[readonly] (the add bar stays pinned) · `sizing`: Header[back], SizeGuide, VariantPicker |
-| `cart` | The basket | `simple` | Header, Cart, Button |
-| `checkout` | Finish and follow an order | `pay`, `status` | `pay`: Header, Checkout, Note · `status`: Header, OrderStatus, OrderSummary |
-| `orders` | Seller: orders coming in | `today`, `order` | `today`: Header, Segmented, Stats, List · `order`: Header[back], OrderStatus (seller), OrderSummary |
-| `product_edit` | Seller: add or change a product | `form` | Header, Field[photo], Field ×3, Composer[entry], Button |
+| `shop` | Browse what is for sale | `grid`, `menu`, `saved` | `grid`: Search, Chips, Promo, ProductGrid, CartBar · `menu`: Search, Chips, ProductGrid[menu], CartBar · `saved`: SavedList, CartBar |
+| `product` | One product | `simple`, `variants`, `sizing` | `simple`: Gallery[carousel], Product, Scale[readonly] · `variants`: Gallery[carousel], Product, VariantPicker, Scale[readonly] (the add bar stays pinned) · `sizing`: SizeGuide, VariantPicker |
+| `cart` | The basket | `simple` | Cart, Button |
+| `checkout` | Finish and follow an order | `pay`, `status` | `pay`: Checkout, Note · `status`: OrderStatus, OrderSummary |
+| `orders` | Seller: orders coming in | `today`, `order` | `today`: Segmented, Stats, List · `order`: OrderStatus (seller), OrderSummary |
+| `product_edit` | Seller: add or change a product | `form` | Field[photo], Field ×3, Composer[entry], Button |
 
 ## Worked example: Crumb
 

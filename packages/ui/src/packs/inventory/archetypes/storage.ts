@@ -7,37 +7,31 @@ export const storage = {
   layouts: {
     browse: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["Storage"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "s2", c: "Storage" },
       ],
     },
     loans: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Segmented"], required: true },
         { allow: ["Loans"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Segmented" },
         { id: "l1", c: "Loans" },
       ],
     },
     wants: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["Wishlist"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "c1", c: "Chips" },
         { id: "w1", c: "Wishlist" },
         { id: "b1", c: "Button" },

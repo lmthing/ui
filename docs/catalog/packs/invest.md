@@ -148,10 +148,10 @@ Target versus actual portfolio allocation across asset classes or holdings showi
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `portfolio` | My investments over time | `invest_positions`, `invest_allocation`, `invest_rebalance`, `invest_performance` | `invest_positions`: Header, Amount[large], Holdings, Button · `invest_allocation`: Header, Bars[share], Note · `invest_rebalance`: Header, Rebalance, Note · `invest_performance`: Header, Performance, Note |
-| `holding` | One position and its income | `invest_holding`, `invest_trade`, `invest_income`, `invest_activity` | `invest_holding`: Header[back], Holdings[compact] (assetId filter), KeyValue, Button · `invest_trade`: Header[back], TradeTicket, Note · `invest_income`: Header[back], Dividends, Note · `invest_activity`: Header[back], InvestmentActivity, Button |
-| `watchlist` | Quotes against watch thresholds | `invest_watch` | Header, Search, Watchlist[targets], Button |
-| `goals` | Long-term savings targets | `invest_goal`, `invest_goals`, `invest_contribution` | `invest_goal`: Header, Ring, Amount, Note, Button · `invest_goals`: Header, Progress, Note, Button · `invest_contribution`: Header, Field[number], Field[date], Button |
+| `portfolio` | My investments over time | `invest_positions`, `invest_allocation`, `invest_rebalance`, `invest_performance` | `invest_positions`: Amount[large], Holdings, Button · `invest_allocation`: Bars[share], Note · `invest_rebalance`: Rebalance, Note · `invest_performance`: Performance, Note |
+| `holding` | One position and its income | `invest_holding`, `invest_trade`, `invest_income`, `invest_activity` | `invest_holding`: Holdings[compact] (assetId filter), KeyValue, Button · `invest_trade`: TradeTicket, Note · `invest_income`: Dividends, Note · `invest_activity`: InvestmentActivity, Button |
+| `watchlist` | Quotes against watch thresholds | `invest_watch` | Search, Watchlist[targets], Button |
+| `goals` | Long-term savings targets | `invest_goal`, `invest_goals`, `invest_contribution` | `invest_goal`: Ring, Amount, Note, Button · `invest_goals`: Progress, Note, Button · `invest_contribution`: Field[number], Field[date], Button |
 
 The first listed layout is each `defaultLayout`. Layout ids use the pack prefix; recipes use only core
 and this pack. The host projects numeric totals into core props; Writers never fill formatted totals.

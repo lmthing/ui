@@ -81,10 +81,10 @@ Event-day venue logistics: doors-open time versus showtime, bag and entry policy
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `discover_events` | Browse concerts, sports and theater | `ticketing_browse`, `ticketing_venue` | `ticketing_browse`: Header, FilterBar, EventDiscovery, Note · `ticketing_venue`: Header[back], VenueGuide, MapPins, Review |
-| `pick_seats` | Compare tiers, deals and reserve seats | `ticketing_inventory`, `ticketing_checkout` | `ticketing_inventory`: Header[back], PriceTiers, SeatListings, Note · `ticketing_checkout`: Header[back], KeyValue, Amount, Choice, Button |
-| `my_passes` | Present purchased passes on event day | `ticketing_wallet`, `ticketing_pass` | `ticketing_wallet`: Header, Segmented, TicketWallet[compact], Timer[until] · `ticketing_pass`: Header[back], TicketWallet[pass], VenueGuide[compact], Button |
-| `sell_tickets` | Price and manage resale listings | `ticketing_sell`, `ticketing_listing` | `ticketing_sell`: Header[back], ResaleListing, Note, Button · `ticketing_listing`: Header[back], ResaleListing[summary], KeyValue, Button |
+| `discover_events` | Browse concerts, sports and theater | `ticketing_browse`, `ticketing_venue` | `ticketing_browse`: FilterBar, EventDiscovery, Note · `ticketing_venue`: VenueGuide, MapPins, Review |
+| `pick_seats` | Compare tiers, deals and reserve seats | `ticketing_inventory`, `ticketing_checkout` | `ticketing_inventory`: PriceTiers, SeatListings, Note · `ticketing_checkout`: KeyValue, Amount, Choice, Button |
+| `my_passes` | Present purchased passes on event day | `ticketing_wallet`, `ticketing_pass` | `ticketing_wallet`: Segmented, TicketWallet[compact], Timer[until] · `ticketing_pass`: TicketWallet[pass], VenueGuide[compact], Button |
+| `sell_tickets` | Price and manage resale listings | `ticketing_sell`, `ticketing_listing` | `ticketing_sell`: ResaleListing, Note, Button · `ticketing_listing`: ResaleListing[summary], KeyValue, Button |
 
 The first listed layout is each `defaultLayout`; all layout ids are `ticketing_`-prefixed and unique. Recipes use only core (including Wave 6 core `FilterBar` and `Review`) plus `ticketing`, keep every screen at 4–5 components, total weight at most 8, and at most one weight-3 component (`MapPins`).
 

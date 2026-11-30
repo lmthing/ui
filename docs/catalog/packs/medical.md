@@ -213,10 +213,10 @@ sensor replacement reminders. Syncing requires Bluetooth/health-store permission
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `patient_portal` | Portal overview, lab panels, and clinical summary | `medical_home`, `medical_labs`, `medical_summary` | `medical_home`: Header, Banner, Actions, TherapyMonitor, List · `medical_labs`: Header[back], LabPanel, Note · `medical_summary`: Header[back], CareSummary, FileList, Note |
-| `pharmacy_rx` | Active prescriptions and pharmacy price comparison | `medical_prescriptions`, `medical_rx_compare`, `medical_rx_coupon` | `medical_prescriptions`: Header, Search, Prescription, Button · `medical_rx_compare`: Header[back], RxCompare, Note · `medical_rx_coupon`: Header[back], PassCard, Note |
-| `insurance_coverage` | Deductibles, EOB claims, and member ID card | `medical_benefits`, `medical_id_card` | `medical_benefits`: Header, InsuranceBenefits, Note · `medical_id_card`: Header[back], PassCard, KeyValue, Note |
-| `virtual_care` | Pre-visit triage, waiting room, and clinic chat | `medical_intake`, `medical_waiting`, `medical_care_chat` | `medical_intake`: Header[back], Steps, ClinicalIntake, Note · `medical_waiting`: Header[back], Steps, TelehealthVisit, Note · `medical_care_chat`: Header[back], Bubbles, Composer[reply] |
+| `patient_portal` | Portal overview, lab panels, and clinical summary | `medical_home`, `medical_labs`, `medical_summary` | `medical_home`: Banner, Actions, TherapyMonitor, List · `medical_labs`: LabPanel, Note · `medical_summary`: CareSummary, FileList, Note |
+| `pharmacy_rx` | Active prescriptions and pharmacy price comparison | `medical_prescriptions`, `medical_rx_compare`, `medical_rx_coupon` | `medical_prescriptions`: Search, Prescription, Button · `medical_rx_compare`: RxCompare, Note · `medical_rx_coupon`: PassCard, Note |
+| `insurance_coverage` | Deductibles, EOB claims, and member ID card | `medical_benefits`, `medical_id_card` | `medical_benefits`: InsuranceBenefits, Note · `medical_id_card`: PassCard, KeyValue, Note |
+| `virtual_care` | Pre-visit triage, waiting room, and clinic chat | `medical_intake`, `medical_waiting`, `medical_care_chat` | `medical_intake`: Steps, ClinicalIntake, Note · `medical_waiting`: Steps, TelehealthVisit, Note · `medical_care_chat`: Bubbles, Composer[reply] |
 
 The first listed layout is each archetype's `defaultLayout`; all layout ids carry the `medical_` prefix and
 are unique across the catalog. Recipes use only Core (including `PassCard` and `FileList`) plus `medical`,

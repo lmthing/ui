@@ -127,6 +127,21 @@ it("treats an oversized suffix as a saved id, not a counter seed", () => {
   expect(components).toEqual([saved, { c: "Header", id: "h1" }]);
 });
 
+it("does not stamp a content component into the reserved shell namespace", () => {
+  const registry = createRegistry();
+  const { components } = stampIdsWithCounters(
+    [
+      { c: "Hero", id: "shell" },
+      { c: "Hero", id: "h1" },
+    ],
+    registry,
+  );
+  expect(components).toEqual([
+    { c: "Hero", id: "h2" },
+    { c: "Hero", id: "h1" },
+  ]);
+});
+
 it("persists high water marks through serialization and deletion without mutating previous counters", () => {
   const registry = createRegistry({ includeDrafts: true });
   const first = stampIdsWithCounters(

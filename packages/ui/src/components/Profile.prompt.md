@@ -4,7 +4,7 @@ Identify the person, pet or plant whose screen this is.
 
 ## Pick
 
-An identity block with a name, short detail and optional portrait. Not a screen title or navigation (Header), or a summary to open another thing (Card).
+An identity block with a name, short detail and optional portrait. Not the host-drawn screen title or a summary to open another thing (Card).
 
 ## Writer
 

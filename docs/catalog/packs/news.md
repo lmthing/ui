@@ -140,10 +140,10 @@ stories and alert selectors when enabled.
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `news_front` | Browse top headlines, breaking tickers, and local news alerts | `news_top`, `news_local` | `news_top`: Header, Search, BreakingTicker[strip], HeadlineRiver · `news_local`: Header, Chips, MapPins, BreakingTicker[list] |
-| `news_coverage` | Compare multi-outlet story clusters, live blogs, and articles | `news_cluster`, `news_live`, `news_article` | `news_cluster`: Header, Segmented, StoryCluster, Note · `news_live`: Header[back], BreakingTicker[list], LiveBlog · `news_article`: Header[back], Article, Note, Button |
-| `news_briefing` | Read daily curated editions and listen to audio briefings | `news_edition`, `news_listen` | `news_edition`: Header, EditionDigest, Note, Button · `news_listen`: Header[back], Player[compact], EditionDigest[compact] |
-| `news_sources` | Manage followed publications, beats, muting, and alert levels | `news_manage` | Header, Search, Chips, OutletFollow |
+| `news_front` | Browse top headlines, breaking tickers, and local news alerts | `news_top`, `news_local` | `news_top`: Search, BreakingTicker[strip], HeadlineRiver · `news_local`: Chips, MapPins, BreakingTicker[list] |
+| `news_coverage` | Compare multi-outlet story clusters, live blogs, and articles | `news_cluster`, `news_live`, `news_article` | `news_cluster`: Segmented, StoryCluster, Note · `news_live`: BreakingTicker[list], LiveBlog · `news_article`: Article, Note, Button |
+| `news_briefing` | Read daily curated editions and listen to audio briefings | `news_edition`, `news_listen` | `news_edition`: EditionDigest, Note, Button · `news_listen`: Player[compact], EditionDigest[compact] |
+| `news_sources` | Manage followed publications, beats, muting, and alert levels | `news_manage` | Search, Chips, OutletFollow |
 
 Each archetype's `defaultLayout` is its first listed layout; all layout ids are `news_`-prefixed and
 unique. Recipes use only core (including wave 6 core `Article`) plus `news`, stay within weight 7, and

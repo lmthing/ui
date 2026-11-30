@@ -149,10 +149,10 @@ inline citation markers (`[1]`), and a bottom References section.
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `scripture_read` | Read canonical chapters by verse, compare translations, and jump across books | `reference_verse`, `reference_parallel`, `reference_navigate` | `reference_verse`: Header[back], ScriptureText, Note · `reference_parallel`: Header[back], ParallelCompare, Note, Button · `reference_navigate`: Header, Search, VersePicker |
-| `devotional_hub` | Follow daily reading plans and record devotional reflections | `reference_today`, `reference_plans` | `reference_today`: Header, StudyPlan[compact], Composer[entry], Button · `reference_plans`: Header, Search, StudyPlan, Note |
-| `lookup_entry` | Look up dictionary headwords and cited encyclopedia entries | `reference_word`, `reference_encyclopedia` | `reference_word`: Header, Search, LexiconEntry, Note · `reference_encyclopedia`: Header[back], Search, ReferenceEntry |
-| `study_notes` | Inspect passage commentaries, cross-references, and personal notes | `reference_footnotes` | Header[back], ParallelCompare[interleaved], KeyValue, Composer[entry] |
+| `scripture_read` | Read canonical chapters by verse, compare translations, and jump across books | `reference_verse`, `reference_parallel`, `reference_navigate` | `reference_verse`: ScriptureText, Note · `reference_parallel`: ParallelCompare, Note, Button · `reference_navigate`: Search, VersePicker |
+| `devotional_hub` | Follow daily reading plans and record devotional reflections | `reference_today`, `reference_plans` | `reference_today`: StudyPlan[compact], Composer[entry], Button · `reference_plans`: Search, StudyPlan, Note |
+| `lookup_entry` | Look up dictionary headwords and cited encyclopedia entries | `reference_word`, `reference_encyclopedia` | `reference_word`: Search, LexiconEntry, Note · `reference_encyclopedia`: Search, ReferenceEntry |
+| `study_notes` | Inspect passage commentaries, cross-references, and personal notes | `reference_footnotes` | ParallelCompare[interleaved], KeyValue, Composer[entry] |
 
 Each archetype's `defaultLayout` is its first listed layout; all layout ids are `reference_`-prefixed and
 unique. Recipes use only core plus `reference`, stay at or below weight 7, and place at most one dense

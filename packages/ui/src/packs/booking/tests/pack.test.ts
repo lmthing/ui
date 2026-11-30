@@ -24,14 +24,14 @@ describe("booking scaffold", () => {
     const draft = createRegistry({ packs: ["booking"], includeDrafts: true });
     expect(Object.hasOwn(live.archetypes, "book")).toBe(ready);
     expect(draft.archetypes).toHaveProperty("book");
-    expect(draft.defaultLines("book", "service", { things: [], items: [] }).components[1]?.c).toBe(
+    expect(draft.defaultLines("book", "service", { things: [], items: [] }).components[0]?.c).toBe(
       "ServiceMenu",
     );
     const classLines = draft.defaultLines("schedule", "class", { things: [], items: [] }).components;
     const capacity = classLines.find(({ c }) => c === "Progress");
     expect(capacity).not.toHaveProperty("density");
     expect(capacity).not.toHaveProperty("style");
-    expect(classLines[3]?.c).toBe("ClassRoster");
+    expect(classLines[2]?.c).toBe("ClassRoster");
     const booking = Object.keys(packOf).filter((id) => packOf[id as keyof typeof packOf] === "booking");
     expect(draft.ids.filter((id) => booking.includes(id))).toHaveLength(9);
     const format = JSON.stringify(writerFormat(draft));
@@ -80,7 +80,7 @@ describe("booking scaffold", () => {
 it("keeps the prepaid packs layout in the booking archetype", () => {
   const draft = createRegistry({ packs: ["booking"], includeDrafts: true });
   const { components: lines } = draft.defaultLines("appointments", "packs", { things: [], items: [] });
-  expect(lines.map(({ c }) => c)).toEqual(["Header", "Segmented", "SessionPack", "List"]);
+  expect(lines.map(({ c }) => c)).toEqual(["Segmented", "SessionPack", "List"]);
 });
 
 describe("booking draft schemas", () => {

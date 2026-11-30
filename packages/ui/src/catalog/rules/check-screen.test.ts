@@ -40,7 +40,12 @@ describe("screen rules", () => {
     expect(codes(screen)).toContain("S.state");
   });
   it("checks count, weight and heavy-component budgets", () => {
-    expect(codes({ id: "short", components: [entry("Header", "h1")] })).toContain("S.component_count");
+    expect(
+      codes({ id: "short", components: [entry("Header", "h1"), entry("TabBar", "t1"), entry("List", "l1")] }),
+    ).toContain("S.component_count");
+    expect(codes({ id: "content", components: [entry("List", "l1"), entry("Button", "b1")] })).not.toContain(
+      "S.component_count",
+    );
     const screen = {
       id: "heavy",
       components: [

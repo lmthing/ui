@@ -7,14 +7,12 @@ export const vault = {
   layouts: {
     vault_all: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["Documents"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "c1", c: "Chips" },
         { id: "d1", c: "Documents" },
@@ -23,13 +21,11 @@ export const vault = {
     },
     vault_record: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["KeyValue"], required: true },
         { allow: ["Documents"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "k1", c: "KeyValue" },
         { id: "d1", c: "Documents" },
         { id: "n1", c: "Note" },
@@ -37,13 +33,11 @@ export const vault = {
     },
     vault_capture: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Camera"], required: true, variant: "scan" },
         { allow: ["Note"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "c1", c: "Camera", kind: "scan" },
         { id: "n1", c: "Note" },
         { id: "b1", c: "Button" },
@@ -51,12 +45,10 @@ export const vault = {
     },
     vault_batch: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Note"], required: true },
         { allow: ["ScanBatch"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "n1", c: "Note" },
         { id: "s1", c: "ScanBatch" },
       ],
@@ -77,7 +69,7 @@ export const probes = [
     archetype: "vault",
     layout: "vault_record",
     brief:
-      "Make a back header titled Liability policy. Show two facts, Owner: Alex and Issuer: Moor Mutual. Include the private insurance record for Alex with supplied attachment lib:trot_policy, expires 2027-02-01 and tag insurance. Add a note: The original stays on this device.",
+      "Use the screen title Liability policy. Show two facts, Owner: Alex and Issuer: Moor Mutual. Include the private insurance record for Alex with supplied attachment lib:trot_policy, expires 2027-02-01 and tag insurance. Add a note: The original stays on this device.",
   },
   {
     kind: "compose",
@@ -91,6 +83,6 @@ export const probes = [
     archetype: "vault",
     layout: "vault_batch",
     brief:
-      "Show a back header titled Assemble scans. Add a note: Check the page order before saving. Stage the Trot permit packet with these two synthetic page scans in order: Permit lib:trot_permit, Cover sheet lib:trot_cover. Let me reorder or retake either page and save them as one local PDF. Add page opens vault_capture.",
+      "Use the screen title Assemble scans. Add a note: Check the page order before saving. Stage the Trot permit packet with these two synthetic page scans in order: Permit lib:trot_permit, Cover sheet lib:trot_cover. Let me reorder or retake either page and save them as one local PDF. Add page opens vault_capture.",
   },
 ] satisfies ComposeProbe[];

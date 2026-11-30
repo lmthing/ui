@@ -151,9 +151,9 @@ Up to six named filter, sort and layout presets such as "Low stock" or "Overdue"
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `admin_list` | All records of one kind | `table`, `cards` | `table`: Header, SavedViews, FilterBar, Table, BulkActions · `cards`: Header, SavedViews, FilterBar, List |
-| `report` | How it is going | `charts`, `funnel`, `patterns` | `charts`: Header, Segmented, Stats, LineChart, Bars[share] · `funnel`: Header, Segmented, Funnel, Note · `patterns`: Header, Heatmap, Bars |
-| `board` | Work by stage | `kanban` | Header, FilterBar, Board |
+| `admin_list` | All records of one kind | `table`, `cards` | `table`: SavedViews, FilterBar, Table, BulkActions · `cards`: SavedViews, FilterBar, List |
+| `report` | How it is going | `charts`, `funnel`, `patterns` | `charts`: Segmented, Stats, LineChart, Bars[share] · `funnel`: Segmented, Funnel, Note · `patterns`: Heatmap, Bars |
+| `board` | Work by stage | `kanban` | FilterBar, Board |
 
 ## Worked example: Stockroom
 

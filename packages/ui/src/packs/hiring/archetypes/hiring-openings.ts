@@ -12,14 +12,12 @@ export const hiring_openings = {
         "Write one compact JSON object, with no indentation or extra lines. Include a unique id and c on each component.",
       ],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["JobFeed", "List"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "c1", c: "Chips" },
         { id: "f1", c: "JobFeed" },
@@ -28,12 +26,10 @@ export const hiring_openings = {
     },
     hiring_post: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["JobPost"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "j1", c: "JobPost" },
         { id: "n1", c: "Note" },
       ],
@@ -54,6 +50,6 @@ export const probes = [
     archetype: "hiring_openings",
     layout: "hiring_post",
     brief:
-      "Use a back header titled Role details. Show Trot's Summer dog walker opening, on-site and fixed-term, paying 18–22 per hour and closing 2027-04-30. Lead group walks; group handling is required. Not saved; link to the application form. Add a note: Tell us which mornings suit you.",
+      "Use the screen title Role details. Show Trot's Summer dog walker opening, on-site and fixed-term, paying 18–22 per hour and closing 2027-04-30. Lead group walks; group handling is required. Not saved; link to the application form. Add a note: Tell us which mornings suit you.",
   },
 ] satisfies ComposeProbe[];

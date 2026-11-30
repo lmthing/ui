@@ -7,26 +7,22 @@ export const members = {
   layouts: {
     list: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["People"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "p1", c: "People" },
       ],
     },
     member: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Profile"], required: true },
         { allow: ["Stats"], required: true },
         { allow: ["Button"], required: true },
         { allow: ["Feed"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "p1", c: "Profile" },
         { id: "s1", c: "Stats", arrange: "rows" },
         { id: "b1", c: "Button" },
@@ -35,12 +31,10 @@ export const members = {
     },
     invite: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Invite"], required: true },
         { allow: ["People"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "i1", c: "Invite" },
         { id: "p1", c: "People" },
       ],
@@ -60,7 +54,7 @@ export const probes = [
     archetype: "members",
     layout: "member",
     brief:
-      'Back header, Maya’s profile, three totals for posts, followers and following on three separate lines with each label and number beside each other (arrange "rows"), one Follow button, then Maya’s two latest shared updates.',
+      'Maya’s profile, three totals for posts, followers and following on three separate lines with each label and number beside each other (arrange "rows"), one Follow button, then Maya’s two latest shared updates.',
   },
   {
     kind: "compose",

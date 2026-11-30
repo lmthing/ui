@@ -7,9 +7,9 @@ export const meta = createMeta(
   "list",
   "All things of one kind",
   {
-    plain: "Header Chips List Button?",
-    grouped: "Header SectionTitle List SectionTitle? List? SectionTitle? List? Button?",
-    gallery: "Header SectionTitle Gallery Button?",
+    plain: "Chips List Button?",
+    grouped: "Note SectionTitle List SectionTitle? List? SectionTitle? List? Button?",
+    gallery: "SectionTitle Gallery Button?",
   },
   {
     plain: [
@@ -18,12 +18,12 @@ export const meta = createMeta(
     ],
     grouped: [
       "Group every supplied record by its category field, once each, with no duplicates and no invented due dates. Use one SectionTitle and one List per group, up to three groups.",
-      "Name the collection in Header.title. Keep Header.action and its axes null. Make Header.sub a complete instruction within 40 characters, e.g. “Open a plant from its room”. Use each SectionTitle as a plain category label, with no link and null axes. Do not add a filter control to these separate groups; use the plain layout for a filterable List.",
-      'With plant records, use Header.title "Plants by room" and Header.sub "Open a plant from its room". Use SectionTitle.text for each literal room. Under it set the row title to the plant name, meta to the actual care interval, and goto to that plant only. Do not repeat the room in the row. Leave unrequested axes null.',
-      "This browse-only brief does not ask to add records. Set Header.action to null and omit Button. The row links are the only actions.",
+      "Name the collection in the screen title. Use the Note to say that each row opens its own record. Use each SectionTitle as a plain category label, with no link and null axes. Use the plain layout for a filterable List.",
+      'With plant records, use the screen title "Plants by room". Use SectionTitle.text for each literal room. Under it set the row title to the plant name, meta to the actual care interval, and goto to that plant only. Do not repeat the room in the row. Leave unrequested axes null.',
+      "This browse-only brief does not ask to add records. Omit Button. The row links are the only actions.",
     ],
     gallery: [
-      'Name the collection in Header and explain that the photos open records. Name the set of photos in SectionTitle, distinct from the page title, e.g. "Reference photos" for the supplied plant sample. Use Gallery only for supplied images; give each a caption naming its record and a link to it. Omit Chips: category filters require a List. For a category-filtered collection, use the plain layout instead.',
+      'Name the collection in the screen title. Name the set of photos in SectionTitle, distinct from the page title, e.g. "Reference photos" for the supplied plant sample. Use Gallery only for supplied images; give each a caption naming its record and a link to it. Omit Chips: category filters require a List. For a category-filtered collection, use the plain layout instead.',
       action,
     ],
   },

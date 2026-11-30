@@ -8,13 +8,11 @@ export const books_home = {
     books_overview: {
       writeHints: ['Display the main cash figure with Amount emphasis "hero", not a style.'],
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Amount"], required: true },
         { allow: ["Actions"], required: true },
         { allow: ["Ledger"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "a1", c: "Amount", emphasis: "hero" },
         { id: "a2", c: "Actions" },
         { id: "l1", c: "Ledger" },
@@ -22,14 +20,12 @@ export const books_home = {
     },
     books_ledger: {
       recipe: [
-        { allow: ["Header"], required: true },
         { allow: ["Search"], required: true },
         { allow: ["Chips"], required: true },
         { allow: ["Ledger"], required: true },
         { allow: ["Button"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header" },
         { id: "s1", c: "Search" },
         { id: "c1", c: "Chips" },
         { id: "l1", c: "Ledger" },

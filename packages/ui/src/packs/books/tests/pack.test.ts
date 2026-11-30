@@ -33,7 +33,7 @@ describe("books scaffold", () => {
       expect(liveFormat!.includes(`"const":"${id}"`)).toBe(ready);
       expect(coreFormat).not.toContain(`"const":"${id}"`);
     }
-    expect(draftFormat).toContain('"const":"Header"');
+    expect(draftFormat).not.toContain('"const":"Header"');
     expect(draftFormat).not.toContain('"const":"Reservation"');
     expect(
       Object.keys(draft.archetypes)
@@ -93,11 +93,11 @@ describe("books layouts", () => {
     expect(packComposeProbes.books.map(({ archetype, layout }) => `${archetype}/${layout}`).sort()).toEqual(
       addresses,
     );
-    expect(draft.defaultLines("books_home", "books_overview", neutral).components[1]).toMatchObject({
+    expect(draft.defaultLines("books_home", "books_overview", neutral).components[0]).toMatchObject({
       c: "Amount",
       emphasis: "hero",
     });
-    expect(draft.defaultLines("expenses", "books_receipt_edit", neutral).components[1]).toMatchObject({
+    expect(draft.defaultLines("expenses", "books_receipt_edit", neutral).components[0]).toMatchObject({
       c: "Expenses",
       style: "receipt",
     });

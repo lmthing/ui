@@ -146,10 +146,10 @@ A short-horizon thirty, sixty or ninety day business cash projection combining c
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `books_home` | Business cash and recent entries | `books_overview`, `books_ledger`, `books_reconcile`, `books_forecast` | `books_overview`: Header, Amount[large], Actions, Ledger · `books_ledger`: Header, Search, Chips, Ledger, Button · `books_reconcile`: Header, Reconcile, Note · `books_forecast`: Header, CashForecast, Note |
-| `expenses` | Receipts and classification | `books_receipts`, `books_receipt_edit`, `books_mileage` | `books_receipts`: Header, Search, Chips, Expenses[register], Button · `books_receipt_edit`: Header[back], Expenses[receipt], Note, Button · `books_mileage`: Header, MileageLog, Button |
-| `period_report` | Close a period or run payroll | `books_statement`, `books_pay_run` | `books_statement`: Header, Segmented, ProfitLoss, Bars, Note, Button · `books_pay_run`: Header, Payroll, Note, Button |
-| `tax` | Tax provision and VAT preview | `books_tax_reserve`, `books_vat_period` | `books_tax_reserve`: Header, Amount[large], Progress, Note, Button · `books_vat_period`: Header, VatReturn, Note, Button |
+| `books_home` | Business cash and recent entries | `books_overview`, `books_ledger`, `books_reconcile`, `books_forecast` | `books_overview`: Amount[large], Actions, Ledger · `books_ledger`: Search, Chips, Ledger, Button · `books_reconcile`: Reconcile, Note · `books_forecast`: CashForecast, Note |
+| `expenses` | Receipts and classification | `books_receipts`, `books_receipt_edit`, `books_mileage` | `books_receipts`: Search, Chips, Expenses[register], Button · `books_receipt_edit`: Expenses[receipt], Note, Button · `books_mileage`: MileageLog, Button |
+| `period_report` | Close a period or run payroll | `books_statement`, `books_pay_run` | `books_statement`: Segmented, ProfitLoss, Bars, Note, Button · `books_pay_run`: Payroll, Note, Button |
+| `tax` | Tax provision and VAT preview | `books_tax_reserve`, `books_vat_period` | `books_tax_reserve`: Amount[large], Progress, Note, Button · `books_vat_period`: VatReturn, Note, Button |
 
 The first listed layout is each `defaultLayout`; all layout ids are pack-prefixed and unique.
 Recipes use only core plus `books`, at most one dense component, and stay within plan 4.5's weight limit.

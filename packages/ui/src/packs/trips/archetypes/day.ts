@@ -7,13 +7,11 @@ export const day = {
   layouts: {
     today: {
       recipe: [
-        { allow: ["Header"], required: true, variant: "back" },
         { allow: ["Timeline"], required: true, variant: "day" },
         { allow: ["MapPins"], required: true },
         { allow: ["Reservation"], required: true },
       ],
       defaults: [
-        { id: "h1", c: "Header", style: "back" },
         { id: "t1", c: "Timeline", style: "day" },
         { id: "m1", c: "MapPins" },
         { id: "r1", c: "Reservation" },
@@ -28,6 +26,6 @@ export const probes = [
     archetype: "day",
     layout: "today",
     brief:
-      "One Kyoto day with a back header, the morning's timed visits, map pins for both stops and the Kyoto Garden Inn confirmation at the bottom.",
+      "One Kyoto day with the morning's timed visits, map pins for both stops and the Kyoto Garden Inn confirmation at the bottom.",
   },
 ] satisfies ComposeProbe[];

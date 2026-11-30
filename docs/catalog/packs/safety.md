@@ -128,9 +128,9 @@ control. Missing the deadline transitions automatically to an overdue escalation
 
 | Archetype | Job | Layouts | Recipe |
 | --- | --- | --- | --- |
-| `safety_circle` | Live circle locations and geofence alerts | `safety_map`, `safety_places` | `safety_map`: Header, CircleMap, Banner, Actions · `safety_places`: Header, Search, PlaceAlerts, Button |
-| `safety_driving` | Driving behavior scores and trip events | `safety_reports` | `safety_reports`: Header, Stats, DriveSummary, Note |
-| `safety_sos` | Emergency SOS beacon and timed check-ins | `safety_beacon`, `safety_checkin` | `safety_beacon`: Header, SosBeacon, KeyValue · `safety_checkin`: Header, SafetyCheckIn, People[stack], Note |
+| `safety_circle` | Live circle locations and geofence alerts | `safety_map`, `safety_places` | `safety_map`: CircleMap, Banner, Actions · `safety_places`: Search, PlaceAlerts, Button |
+| `safety_driving` | Driving behavior scores and trip events | `safety_reports` | `safety_reports`: Stats, DriveSummary, Note |
+| `safety_sos` | Emergency SOS beacon and timed check-ins | `safety_beacon`, `safety_checkin` | `safety_beacon`: SosBeacon, KeyValue · `safety_checkin`: SafetyCheckIn, People[stack], Note |
 
 Defaults: `safety_circle/safety_map`, `safety_driving/safety_reports`, `safety_sos/safety_beacon`. Layout ids
 are `safety_`-prefixed and unique across the catalog. Recipes use only core plus `safety` and stay within
