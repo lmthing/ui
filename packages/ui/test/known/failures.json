@@ -13,12 +13,6 @@
   },
   {
     "file": "test/probes.test.ts",
-    "test": "pack probes on deepseek-flash > community passes selection, component and composition probes",
-    "reason": "The recorded pack selection adds money to community, and component replay lacks a recording.",
-    "owner": "ui-refresh-pack-community"
-  },
-  {
-    "file": "test/probes.test.ts",
     "test": "pack probes on deepseek-flash > customers passes selection, component and composition probes",
     "reason": "Missing current pack recording.",
     "owner": "ui-refresh-pack-customers"
