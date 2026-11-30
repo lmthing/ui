@@ -45,7 +45,7 @@ function TabGlyph({ tab, on }: { tab: Tab; on: boolean }) {
 }
 
 function TabItem({ tab, on }: { tab: Tab; on: boolean }) {
-  const { lang, words } = useWords();
+  const { lang } = useWords();
   const kit = useKit();
   const part = usePart();
   const onPress = kit.interactive && kit.onLink ? () => kit.onLink?.(tab.goto, part.testID) : undefined;
@@ -79,32 +79,14 @@ function TabItem({ tab, on }: { tab: Tab; on: boolean }) {
           {tab.label}
         </KitText>
       </YStack>
-      {on && (
-        <XStack
-          alignSelf="stretch"
-          alignItems="center"
-          justifyContent="center"
-          flexWrap="wrap"
-          gap={space.xs / 2}
-          aria-hidden
-          accessibilityElementsHidden
-        >
-          <KitIcon name="check" scale="sm" tone="accent" decorative />
-          <YStack maxWidth="100%">
-            <KitText role="caption" part={null} align="center" breakLongWords>
-              {words.selectedLabel}
-            </KitText>
-          </YStack>
-        </XStack>
-      )}
     </YStack>
   );
 }
 
 /**
  * The bottom navigation: 2 to 5 equal tabs on the surface under a top rule, icon over label, the
- * selected one (`at`) with a check and caption. Each tab is an item (`root`, `icon`, `label`),
- * role tab, and goes to its `goto` when pressed.
+ * selected one (`at`) with an accent pill and selected accessibility state. Each tab is an item
+ * (`root`, `icon`, `label`), role tab, and goes to its `goto` when pressed.
  */
 export function KitTabBar({ tabs, at }: { tabs: readonly Tab[]; at: number }) {
   const context = usePartContext();
