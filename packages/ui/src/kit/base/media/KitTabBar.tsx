@@ -23,7 +23,9 @@ function TabGlyph({ tab, on }: { tab: Tab; on: boolean }) {
       alignItems="center"
       gap={space.xs}
       borderRadius={radius.pill}
-      paddingHorizontal={badge ? component.base.none : space.md}
+      borderWidth={component.base.borderWidth}
+      borderColor={on ? "$accent" : "transparent"}
+      paddingHorizontal={badge ? space.xs / 2 : space.md}
       backgroundColor={on ? "$accentSoft" : undefined}
     >
       <KitIcon name={tab.icon} tone={on ? "accent" : "muted"} scale="lg" part="icon" />
