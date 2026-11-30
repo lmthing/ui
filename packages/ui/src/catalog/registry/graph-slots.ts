@@ -6,7 +6,7 @@ export type SlotValueKind =
   "text" | "number" | "money" | "date" | "instant" | "enum-label" | "ref" | "boolean";
 type Field = { nullable: boolean; optional: boolean } & (
   | { kind: Exclude<SlotValueKind, "money" | "enum-label"> }
-  | { kind: "enum-label"; values: readonly string[] }
+  | { kind: "enum-label"; values: readonly (string | number)[] }
   | { kind: "money"; units: "major" }
 );
 type Slot = { path: readonly string[] } & (
