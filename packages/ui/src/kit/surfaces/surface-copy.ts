@@ -7,3 +7,9 @@ export const surfaceCopy = {
 } satisfies Record<OutsideSurfaceKind, { label: string; note: string }>;
 
 export const surfaceFallback = { title: "No example content" };
+
+export const notificationCopy = {
+  push: "Push notification",
+  email: { label: "Email mock", note: "No email is sent.", icon: "mail" },
+  sms: { label: "SMS mock", note: "No text message is sent.", icon: "message" },
+} as const;

@@ -12,7 +12,7 @@ import { NavigationShell } from "./NavigationShell";
 import { ScreenShellGallery } from "./ScreenShellGallery";
 import { ComponentTitle, Overview, SharedVariants, VariantGrid } from "./overview";
 import { FlowGallery, FlowLook } from "./flows";
-import { SurfaceGallery } from "./surfaces";
+import { NotificationGallery, SurfaceGallery } from "./surfaces";
 
 const query = new URLSearchParams(globalThis.location?.search ?? "");
 const only = query.get("c");
@@ -23,6 +23,7 @@ export function Gallery() {
   if (query.has("art-styles"))
     return <ArtStyles name={query.get("art-styles")} preview={query.has("art-preview")} />;
   if (query.has("surfaces")) return <SurfaceGallery reduced={query.get("surfaces") === "reduced"} />;
+  if (only === "Notifications") return <NotificationGallery width={width || component.Gallery.flowWidth} />;
   if (query.has("flows")) return <FlowGallery id={query.get("flows")!} />;
   if (only === "FlowTemplates" && width) return <FlowLook width={width} />;
   if (only === "ScreenShell")

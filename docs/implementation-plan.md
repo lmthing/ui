@@ -945,6 +945,29 @@ Verification requires six sample digits; it never sends or saves them. The playe
 focus to the opened frame, and Inspect can reopen the request step without committing anything.
 Steps are not separate browser history entries.
 
+### 4.16 App graph slots, parts and notification surfaces
+
+A level-3 Screen binds graph values and intents after its catalog lines validate. `slotsOf(component)`
+lists wire prop paths and collection paths with typed row fields. Paths are relative to the line;
+row field keys are relative to a row (dot separated for nested objects). Add the line instance
+id to make a `CatalogSlot`. Types come from the input schema; semantic money fields are declared
+explicitly. Convert graph money from minor units to the units declared by the destination.
+Keep row identity separate from display fields. Do not bind variants, navigation slugs or secrets.
+
+`partsOf(component)` lists component controls (`item: "none"`) and repeated control patterns
+(`item: "each"` with a collection and, for nested controls, a child collection). Add the line
+instance id to make a `CatalogPartRef`. An offer identifies its graph action, source kit action,
+pick/type input kind and declared gate. An `item` pick uses the addressed record as its subject.
+The planner checks the live part and its enabled state at dispatch. Existing non-graph gestures
+remain separately identifiable for code-generated local intents; they are not Writer choices.
+
+Push banners, inbox rows, unread badges and email/SMS mock sheets are kit surfaces drawn by code.
+The host supplies the current delivery content, a shell tab's `count` badge and any allowed open
+callback keyed by delivery id; the kit neither delivers messages nor decides a landing. Mount the
+surfaces under the host's `KitProvider` and `PartScope`; push and message overlays use the positioned
+phone frame. They do not animate or steal focus on arrival. The Writer may not emit
+notification surfaces or slot/part metadata as catalog lines.
+
 ## 5. The kit entry (`@lmthing/ui/kit`)
 
 ### 5.1 Peer dependencies

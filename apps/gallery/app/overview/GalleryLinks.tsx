@@ -18,6 +18,9 @@ export function GalleryLinks() {
       <Text tag="a" href="?surfaces" color="$accent" fontSize="$label">
         Outside surfaces
       </Text>
+      <Text tag="a" href="?c=Notifications" color="$accent" fontSize="$label">
+        Notification surfaces
+      </Text>
     </>
   );
 }
