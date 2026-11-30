@@ -50,6 +50,64 @@ it("describes root, row and distinct pick/type input contracts", () => {
   expect(() => partsOf("NotificationInbox")).toThrow("Unknown catalog component");
 });
 
+it("preserves numeric scale inputs and host-only capture", () => {
+  expect(partsOf("Scale").map(({ part, actions }) => [part, actions[0]?.input])).toEqual([
+    ["l1", "number"],
+    ["l2", "number"],
+    ["l3", "number"],
+    ["l4", "number"],
+    ["l5", "number"],
+  ]);
+  expect(partsOf("Signature").find(({ part }) => part === "pad")?.actions).toEqual([
+    expect.objectContaining({ action: "pick", source: "set", input: "ref", localOnly: true }),
+  ]);
+  expect(partsOf("CardControls").find(({ part }) => part === "reveal")?.actions).toEqual([
+    expect.objectContaining({ action: "press", localOnly: true }),
+  ]);
+});
+
+it("describes nested object rows and heterogeneous table cell lists", () => {
+  expect(slotsOf("Timetable").find(({ path }) => path.join(".") === "days")).toMatchObject({
+    kind: "rows",
+    fields: {
+      periods: {
+        kind: "rows",
+        fields: {
+          subject: { kind: "text", optional: false },
+          teacher: { kind: "text", optional: true },
+          room: { kind: "text", optional: true },
+        },
+      },
+    },
+  });
+  expect(slotsOf("Table").find(({ path }) => path.join(".") === "rows")).toMatchObject({
+    kind: "rows",
+    fields: {
+      cells: { kind: "list", element: { kind: "one-of", options: [{ kind: "text" }, { kind: "number" }] } },
+    },
+  });
+});
+
+it("keeps semantic input types separate from their wire encoding and does not bind private drafts", () => {
+  const values = slotsOf("Field").filter(({ path }) => path.join(".") === "value");
+  expect(values).toEqual(
+    expect.arrayContaining(
+      [
+        { kind: "text", when: { kind: "text" } },
+        { kind: "date", when: { kind: "date" } },
+        { kind: "number", when: { kind: "number" }, wire: "text" },
+        { kind: "boolean", when: { kind: "toggle" }, wire: "on-off" },
+        { kind: "ref", when: { kind: "photo" } },
+      ].map((descriptor) => expect.objectContaining(descriptor)),
+    ),
+  );
+  expect(values.every(({ when }) => when && !["password", "code"].includes(when.kind ?? ""))).toBe(true);
+  expect(slotsOf("CardControls").find(({ path }) => path.join(".") === "spendCap")).toMatchObject({
+    kind: "money",
+    units: "major",
+  });
+});
+
 it("requires metadata for every declared actionable part and gesture, including local and nested controls", () => {
   const failures: string[] = [];
   for (const [id, def] of Object.entries(defs)) {

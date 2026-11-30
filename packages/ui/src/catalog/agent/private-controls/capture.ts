@@ -7,14 +7,18 @@ type HostPolicy = { hostOnlyParts?: HostOnlyParts };
 /** Spread into definition metadata to declare parts only a trusted host can operate. */
 export const hostOnlyParts = (parts: HostOnlyParts) => ({ hostOnlyParts: parts });
 
+export function isHostOnlyPart(meta: Definition["meta"], part: string, item: boolean) {
+  const policy = (meta as Definition["meta"] & HostPolicy).hostOnlyParts;
+  return (item ? policy?.items : policy?.parts)?.includes(part) ?? false;
+}
+
 export function hostOnlyAddresses(def: Definition, instance: string, offers: readonly Affordance[]) {
-  const policy = (def.meta as Definition["meta"] & HostPolicy).hostOnlyParts;
-  if (!policy) return;
+  if (!(def.meta as Definition["meta"] & HostPolicy).hostOnlyParts) return;
   return new Set(
     offers
       .filter(({ part, address }) => {
         const own = part === "root" ? instance : `${instance}/${part}`;
-        return (address === own ? policy.parts : policy.items)?.includes(part);
+        return isHostOnlyPart(def.meta, part, address !== own);
       })
       .map(({ address }) => address),
   );

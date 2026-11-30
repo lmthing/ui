@@ -50,9 +50,9 @@ it("opens the addressed delivery, keeps focus in place and derives the badge fro
     for (const [name, note] of [
       ["Email mock", "No email is sent."],
       ["SMS mock", "No text message is sent."],
-    ]) {
+    ] as const) {
       const sheet = page.getByRole("region", { name, exact: true });
-      expect(await sheet.getByText(note!, { exact: true }).isVisible()).toBe(true);
+      expect(await sheet.getByText(note, { exact: true }).isVisible()).toBe(true);
       expect(await sheet.locator("a, button, input, [tabindex], [role=alert]").count()).toBe(0);
     }
   } finally {

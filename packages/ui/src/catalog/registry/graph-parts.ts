@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isHostOnlyPart, privateOffer } from "../agent";
 import type { Definition } from "../probes";
 import type { ActionName, PartActionName } from "../types";
 import { schemaInfo, valueKind, type SlotValueKind } from "./graph-slots";
@@ -73,6 +74,8 @@ function pickInput({ meta, props }: Definition, part: Part, source: "select" | "
     const set = part.item === "none" ? meta.set?.[name] : undefined;
     return set?.type === "date" ? "date" : set?.type === "choice" ? "enum-label" : "number";
   }
+  // Scale's fixed levels send the addressed integer, not a textual choice label.
+  if (meta.id === "Scale" && part.item === "none") return "number";
   if (part.item === "each" && !nested && part.collection !== items?.key) return "item";
   const row = items && shapeOf(props.shape[items.key]);
   const child = items?.nested && shapeOf(row?.[items.nested.key]);
@@ -115,22 +118,24 @@ export function partsOfDefinition(def: Definition): readonly PartMetadata[] {
         const partWhen = gates?.[part];
         const actionWhen = gates?.[`${part}.${source}`];
         const when = actionWhen ?? partWhen;
-        const privateControl =
-          ref.item === "none" &&
-          ((source === "type" && Object.hasOwn(meta.actions?.privateInput ?? {}, part)) ||
-            (source === "press" && Object.hasOwn(meta.actions?.privateVerify ?? {}, part)));
-        const events = ref.item === "each" ? meta.localState?.itemEvents : meta.localState?.events;
+        const item = ref.item === "each";
+        const hostOnly = isHostOnlyPart(meta, part, item);
+        const privateControl = Boolean(privateOffer(meta, part, part, source, item));
+        const events = item ? meta.localState?.itemEvents : meta.localState?.events;
         const localEvent = events?.includes(`${part}.${source as ActionName}`);
         const input =
           source === "type"
             ? "text"
-            : source === "set" || source === "select"
-              ? pickInput(def, address, source)
-              : undefined;
+            : hostOnly && source === "set"
+              ? "ref"
+              : source === "set" || source === "select"
+                ? pickInput(def, address, source)
+                : undefined;
         return {
           action,
           source,
-          localOnly: !!meta.codeOwned || privateControl || !!localEvent || !graphActions.has(action),
+          localOnly:
+            !!meta.codeOwned || hostOnly || privateControl || !!localEvent || !graphActions.has(action),
           ...(input && { input }),
           ...(when && { when }),
           ...(actionWhen && partWhen && { partWhen }),

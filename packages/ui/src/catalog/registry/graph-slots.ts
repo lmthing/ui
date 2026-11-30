@@ -4,14 +4,21 @@ import { majorMoneySlots } from "./graph-money-slots";
 
 export type SlotValueKind =
   "text" | "number" | "money" | "date" | "instant" | "enum-label" | "ref" | "boolean";
-type Field = { nullable: boolean; optional: boolean } & (
+type Scalar =
   | { kind: Exclude<SlotValueKind, "money" | "enum-label"> }
   | { kind: "enum-label"; values: readonly (string | number)[] }
-  | { kind: "money"; units: "major" }
+  | { kind: "money"; units: "major" };
+type Field = { nullable: boolean; optional: boolean } & (
+  | Scalar
+  | { kind: "rows"; fields: Readonly<Record<string, Field>> }
+  | { kind: "list"; element: Field }
+  | { kind: "one-of"; options: readonly Field[] }
 );
-type Slot = { path: readonly string[] } & (
-  Field | { kind: "rows"; nullable: boolean; optional: boolean; fields: Readonly<Record<string, Field>> }
-);
+type Slot = {
+  path: readonly string[];
+  when?: Readonly<Record<string, string>>;
+  wire?: "text" | "on-off";
+} & Field;
 
 /** An instance id in the Screen's lines (not a catalog component name) plus a slot from slotsOf. */
 export type CatalogSlot = Slot & { component: string };
@@ -47,17 +54,12 @@ const isoInstantPatterns = new Set([
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/.source,
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2})$/.source,
 ]);
+const nonBindingKinds = new Set(["icon", "swatch", "screen_id", "secret", "private_file"]);
 
 export function valueKind(schema: z.core.$ZodType): Exclude<SlotValueKind, "money"> | undefined {
   const { schema: field, metadata } = schemaInfo(schema);
-  if (metadata?.variantAxis) return;
+  if (metadata?.variantAxis || nonBindingKinds.has(String(metadata?.kind))) return;
   switch (metadata?.kind) {
-    case "icon":
-    case "swatch":
-    case "screen_id":
-    case "secret":
-    case "private_file":
-      return;
     case "date":
       return "date";
     case "ref":
@@ -82,6 +84,22 @@ export function valueKind(schema: z.core.$ZodType): Exclude<SlotValueKind, "mone
   }
 }
 
+// Field stores its typed value as text and interprets it using the selected control kind.
+const fieldValueKinds: Readonly<
+  Record<string, { kind: "text" | "date" | "number" | "ref" | "boolean"; wire?: NonNullable<Slot["wire"]> }>
+> = {
+  text: { kind: "text" },
+  number: { kind: "number", wire: "text" },
+  slider: { kind: "number", wire: "text" },
+  date: { kind: "date" },
+  photo: { kind: "ref" },
+  toggle: { kind: "boolean", wire: "on-off" },
+  time: { kind: "text" },
+  choice: { kind: "text" },
+  email: { kind: "text" },
+  phone: { kind: "text" },
+};
+
 /** Return bindable wire paths, not fields introduced by a renderer or runtime projection. */
 export function slotsOfDefinition({ meta, props }: Definition): readonly Slot[] {
   const money = new Set(majorMoneySlots[meta.id]);
@@ -91,6 +109,35 @@ export function slotsOfDefinition({ meta, props }: Definition): readonly Slot[] 
     ),
   );
   const slots: Slot[] = [];
+  function domainOf(input: z.core.$ZodType, wirePath: string): Field | undefined {
+    const { schema, optional, nullable, metadata } = schemaInfo(input);
+    if (metadata?.variantAxis || nonBindingKinds.has(String(metadata?.kind))) return;
+    const presence = { optional, nullable };
+    const kind = valueKind(input);
+    if (money.delete(wirePath)) {
+      if (kind !== "number") throw new Error(`${meta.id}.${wirePath}: money slot must accept numbers`);
+      return { kind: "money", units: "major", ...presence };
+    }
+    if (kind === "enum-label" && schema instanceof z.ZodEnum)
+      return { kind, values: schema.options, ...presence };
+    if (kind && kind !== "enum-label") return { kind, ...presence };
+    if (schema instanceof z.ZodArray) {
+      const item = schemaInfo(schema.element).schema;
+      if (item instanceof z.ZodObject) {
+        const fields: Record<string, Field> = {};
+        walk(item, [], `${wirePath}[].`, fields);
+        return Object.keys(fields).length ? { kind: "rows", fields, ...presence } : undefined;
+      }
+      const element = domainOf(schema.element, `${wirePath}[]`);
+      return element && { kind: "list", element, ...presence };
+    }
+    if (schema instanceof z.ZodUnion) {
+      const options = (schema.options as readonly z.core.$ZodType[]).map((option) =>
+        domainOf(option, wirePath),
+      );
+      if (options.every((option) => option !== undefined)) return { kind: "one-of", options, ...presence };
+    }
+  }
   function walk(
     object: z.ZodObject,
     prefix: readonly string[],
@@ -108,29 +155,16 @@ export function slotsOfDefinition({ meta, props }: Definition): readonly Slot[] 
       const optional = parentOptional || info.optional;
       const nullable = parentNullable || info.nullable;
       const { schema } = info;
-      const kind = valueKind(input);
-      if (kind) {
-        const moneyValue = money.delete(wirePath);
-        if (moneyValue && kind !== "number")
-          throw new Error(`${meta.id}.${wirePath}: money slot must accept numbers`);
-        const domain =
-          schema instanceof z.ZodEnum && kind === "enum-label"
-            ? ({ kind, values: schema.options } as const)
-            : moneyValue
-              ? ({ kind: "money", units: "major" } as const)
-              : { kind: kind as Exclude<typeof kind, "enum-label"> };
+      const domain = domainOf(input, wirePath);
+      if (domain) {
         const field: Field = { ...domain, nullable, optional };
         if (rows) rows[path.join(".")] = field;
-        else slots.push({ path, ...field });
-      } else if (schema instanceof z.ZodObject && !info.metadata?.kind)
+        else if (meta.id === "Field" && wirePath === "value") {
+          for (const [kind, descriptor] of Object.entries(fieldValueKinds))
+            slots.push({ path, ...descriptor, nullable, optional, when: { kind } });
+        } else slots.push({ path, ...field });
+      } else if (schema instanceof z.ZodObject && !info.metadata?.kind && !info.metadata?.variantAxis)
         walk(schema, path, `${wirePath}.`, rows, optional, nullable);
-      else if (!rows && schema instanceof z.ZodArray) {
-        const item = schemaInfo(schema.element).schema;
-        if (!(item instanceof z.ZodObject)) continue;
-        const fields: Record<string, Field> = {};
-        walk(item, [], `${wirePath}[].`, fields);
-        if (Object.keys(fields).length) slots.push({ path, kind: "rows", fields, nullable, optional });
-      }
     }
   }
   walk(props, [], "");

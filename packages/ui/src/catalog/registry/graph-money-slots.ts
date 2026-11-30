@@ -7,6 +7,8 @@ export const majorMoneySlots: Paths = {
   Appointment: ["price"],
   Approval: ["requests[].amount", "review.total", "review.lines[].amount"],
   Bills: ["bills[].amount"],
+  CabinSeats: ["rows[].seats[].fee"],
+  CardControls: ["spendCap", "maxCap"],
   Cart: ["lines[].price", "delivery"],
   ClientHistory: ["entries[].amount"],
   Dues: ["assessments[].amount", "receipts[].amount"],
