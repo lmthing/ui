@@ -58,8 +58,10 @@ it("selects a place tab using its destination and sends sheet Close to the host"
   const plants = place.getByRole("tab", { name: "Plants", exact: true });
   expect(await place.getByRole("button", { name: "Back" }).count()).toBe(0);
   expect(await plants.getAttribute("aria-selected")).toBe("true");
+  expect(await plants.innerText()).toBe("Plants");
   await today.press("Space");
   expect(await today.getAttribute("aria-selected")).toBe("true");
+  expect(await today.innerText()).toBe("Today");
   expect(await plants.getAttribute("aria-selected")).toBe("false");
   expect(await place.getAttribute("data-shell-tap")).toBe(`${prefix}place/shell/r1/root`);
   expect(await place.getAttribute("data-shell-registered")).toBe("true");
