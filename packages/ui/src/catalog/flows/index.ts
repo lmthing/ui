@@ -13,6 +13,7 @@ export {
   flowStates,
   type FlowAlternative,
   type FlowBlueprint,
+  type FlowBlueprintRegistry,
   type FlowScreenBlueprint,
   type FlowSlot,
   type FlowState,

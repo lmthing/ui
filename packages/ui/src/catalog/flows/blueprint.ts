@@ -89,11 +89,18 @@ export type FlowAlternative = z.infer<typeof alternative>;
 export type FlowScreenBlueprint = z.infer<typeof screen>;
 export type FlowBlueprint = z.infer<typeof flowBlueprintSchema>;
 
-export function flowBlueprintRegistryOf<const T extends readonly FlowBlueprint[]>(
-  sources: T,
+type IdentifiedFlow<Id extends string> = FlowBlueprint & { id: Id };
+
+export type FlowBlueprintRegistry<Id extends string> = {
+  list: readonly IdentifiedFlow<Id>[];
+  get: (id: string) => IdentifiedFlow<Id> | undefined;
+};
+
+export function flowBlueprintRegistryOf<Id extends string>(
+  sources: readonly IdentifiedFlow<Id>[],
   components: Readonly<Record<string, Definition>>,
-) {
-  const byId = new Map<string, T[number]>();
+): FlowBlueprintRegistry<Id> {
+  const byId = new Map<string, IdentifiedFlow<Id>>();
   for (const source of sources) {
     const blueprint = flowBlueprintSchema.parse(source);
     const fail = (message: string): never => {
