@@ -84,9 +84,9 @@ const refundedScreen = screen(
   "record_arrive",
 );
 
-export const payReceipt = {
+export const payReceipt: FlowBlueprint & { readonly id: "pay_receipt" } = {
   ...prompt,
-  id: "pay_receipt" as const,
+  id: "pay_receipt",
   title: "Pay and receipt",
   roles: ["payer", "payee"],
   references: {
@@ -419,4 +419,4 @@ export const payReceipt = {
       steps: ["delivery_choice", "delivery_saved"],
     },
   },
-} satisfies FlowBlueprint;
+};
