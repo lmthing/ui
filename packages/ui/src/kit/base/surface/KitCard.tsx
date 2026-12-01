@@ -18,6 +18,7 @@ import { NativeClipFrames, useNativeClipFrame } from "../../report";
 import {
   CardStyleContext,
   EdgeMediaContext,
+  groupedSurface,
   shifted,
   variantSurfaceOf,
   type CardStyle,
@@ -41,7 +42,7 @@ type CardProps = {
   style?: CardStyle;
   part?: string;
   /** `inset` cards only: the preset surface (default), a `tinted` fill in the tone, or an `outlined` rule. */
-  look?: "surface" | "tinted" | "outlined";
+  look?: "surface" | "tinted" | "outlined" | "grouped";
   /** Finish of the enclosing card. `style="cards"` stays a transparent wrapper for individual rows. */
   surface?: SurfaceFinish;
   density?: ThemeDensity;
@@ -119,7 +120,9 @@ function useCardFinish({ style, look, surface, tone, density, align, bleed, padd
   const gutter = variants.bleed[bleed ?? "inset"] && ks.frame.gutter;
   const flush = finish === "plain" && inset === "none";
   return {
-    ...variantSurfaceOf(finish ?? "card", ks.surface, tone ?? "neutral"),
+    ...(finish === "grouped"
+      ? groupedSurface
+      : variantSurfaceOf(finish ?? "card", ks.surface, tone ?? "neutral")),
     borderRadius: shifted(ks.frame.corner, ks.radiusShift),
     padding: padded && !flush ? space.md : style === "inset" && !gutter ? space.xs : component.base.none,
     ...(padded && inset === "none" ? { paddingHorizontal: component.base.none } : {}),

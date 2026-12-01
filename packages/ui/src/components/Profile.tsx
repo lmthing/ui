@@ -19,7 +19,6 @@ import { z } from "zod";
 import {
   KitBlock,
   KitCard,
-  KitIcon,
   KitPhoto,
   KitSkeleton,
   KitText,
@@ -81,6 +80,7 @@ export const examples = [
   { ...monstera },
   { ...monstera, detail: "brief" },
   { ...monstera, media: "none" },
+  { name: "Avery Morgan", meta: "Walk coordinator" },
 ] satisfies z.input<typeof props>[];
 
 const { choose, write } = probesFor("Profile");
@@ -115,10 +115,10 @@ function ProfileLoading({
         shape="rows"
         inset="md"
         density={density}
-        lead={media === "none" ? "none" : photo ? "box" : "dot"}
+        lead={media === "none" ? "none" : "box"}
         items={[
           {
-            photo,
+            photo: media === "none" ? undefined : (photo ?? heading),
             lines: [
               { role: "heading", text: heading },
               ...(secondary ? [{ role: "body" as const, text: secondary }] : []),
@@ -136,10 +136,8 @@ export function Profile(input: ProfileProps) {
   const state = useComponentState();
   if (state === "loading") return <ProfileLoading {...input} density={density} />;
   const lead =
-    media === "none" ? undefined : photo ? (
-      <KitPhoto photo={photo} shape="round" part="photo" label={name} />
-    ) : (
-      <KitIcon tone="muted" part="photo" />
+    media === "none" ? undefined : (
+      <KitPhoto photo={photo} monogram={name} shape="round" part="photo" label={name} decorative={!photo} />
     );
   const lines = (
     <>
@@ -154,13 +152,7 @@ export function Profile(input: ProfileProps) {
     </>
   );
   return (
-    <KitBlock
-      label={name}
-      lineRole="heading"
-      leadingAlign={photo && input.detail !== "brief" ? "row" : "line"}
-      leading={lead}
-      density={density}
-    >
+    <KitBlock label={name} lineRole="heading" leadingAlign="row" leading={lead} density={density}>
       {lines}
     </KitBlock>
   );

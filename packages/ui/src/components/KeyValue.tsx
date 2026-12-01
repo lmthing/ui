@@ -287,6 +287,7 @@ function PairRow({
       {...(!loading && !pair.status && { tone: pair.tone, mark: pair.mark })}
       inline={!horizontal}
       fitContent={!horizontal}
+      inset="none"
       density={density}
       leading={lead}
       leadingAlign={linked && horizontal ? "row" : "line"}
@@ -328,7 +329,7 @@ function PairValue({ pair, horizontal, loading }: { pair: Pair; horizontal: bool
         shape="figure"
         inset="none"
         density="comfortable"
-        content={[[role, pair.value, role === "number" && horizontal ? "end" : "start"]]}
+        content={[[figure ? "body" : role, pair.value, role === "number" && horizontal ? "end" : "start"]]}
       />
     );
   if (pair.goto)
@@ -345,6 +346,7 @@ function PairValue({ pair, horizontal, loading }: { pair: Pair; horizontal: bool
       part="value"
       density="comfortable"
       {...(role === "number" && { align: "end" })}
+      numberScale="compact"
       tabular={figure}
       breakLongWords
       {...(pair.status && { emphasis: "strong", tone: pair.tone === "neutral" ? "text" : pair.tone })}
@@ -355,12 +357,11 @@ function PairValue({ pair, horizontal, loading }: { pair: Pair; horizontal: bool
 }
 
 export function KeyValue({ arrange, pairs, masked = false }: Props<typeof props, typeof meta>) {
-  const surface = "card";
   const state = kit.useComponentState();
   const density = kit.useKit().density;
   const grid = arrange === "grid";
   const spacing = grid ? "compact" : density;
-  const mixedIcons = pairs.some((pair) => pair.icon) && pairs.some((pair) => !pair.icon);
+  const hasIcons = pairs.some((pair) => pair.icon);
   const rows = pairs.map((pair) => (
     <PairRow
       key={pair.id}
@@ -372,17 +373,19 @@ export function KeyValue({ arrange, pairs, masked = false }: Props<typeof props,
     />
   ));
   return (
-    <kit.KitCard surface={surface} density={density} part="root" padded={state !== "empty"}>
+    <kit.KitCard look="grouped" density={density} part="root" padded={grid && state !== "empty"}>
       {state === "empty" ? (
         <kit.KitEmpty part="label" />
-      ) : mixedIcons && !grid ? (
-        <kit.KitRowGroup separators={false} leadingWidth="avatar" density={spacing}>
-          {rows}
-        </kit.KitRowGroup>
-      ) : (
+      ) : grid ? (
         <kit.KitGrid arrange={arrange} density={spacing}>
           {rows}
         </kit.KitGrid>
+      ) : (
+        <kit.KitContent inset="md" density={spacing}>
+          <kit.KitRowGroup leadingWidth={hasIcons ? "avatar" : undefined} density={spacing}>
+            {rows}
+          </kit.KitRowGroup>
+        </kit.KitContent>
       )}
     </kit.KitCard>
   );

@@ -105,6 +105,7 @@ const centerX = (rect: { x: number; width: number }) => rect.x + rect.width / 2;
 it("centres the label of the full-width Button", async () => {
   const [frame, label] = await Promise.all([box(action("root")), box(action("root_label"))]);
   expect(centerX(label)).toBeCloseTo(centerX(frame), 1);
+  expect(await action("root").evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe("none");
   await action("root").click();
   expect(await page.getByTestId("pressed").textContent()).toBe("classes:fixture/actions/root");
 });
@@ -145,9 +146,14 @@ it("aligns an input with its caption and a neighbouring avatar row", async () =>
   ]);
   expect(field.x).toBeCloseTo(caption.x);
   expect(field.x).toBeCloseTo(name.x);
+  const border = () => search.evaluate((el) => getComputedStyle(el.parentElement!).borderColor);
+  const idleBorder = await border();
   await search.fill("Query");
   expect(await search.inputValue()).toBe("Query");
+  expect(await border()).not.toBe(idleBorder);
   const amount = page.getByRole("spinbutton", { name: "Amount" });
+  await amount.focus();
+  expect(await border()).toBe(idleBorder);
   expect(await amount.evaluate((el) => getComputedStyle(el).textAlign)).toBe("right");
   expect(await amount.evaluate((el) => getComputedStyle(el).fontVariantNumeric)).toBe("tabular-nums");
   const skeleton = page.getByTestId("control-skeleton").locator(":scope > *");
@@ -160,6 +166,48 @@ it("aligns an input with its caption and a neighbouring avatar row", async () =>
       return null;
     }),
   );
+});
+
+it("keeps the record status on the trailing rail and lets its supporting details share a line", async () => {
+  const record = (part: string) => page.getByTestId(`fixture/records/${part}`);
+  const [lead, title, meta, fact, badge, row, longBadge, secondRow] = await Promise.all(
+    ["r1/icon", "r1/title", "r1/meta", "r1/fact", "r1/badge", "r1/root", "r2/badge", "r2/root"].map((part) =>
+      box(record(part)),
+    ),
+  );
+  expect(lead!.x + lead!.width).toBeLessThan(title!.x);
+  expect(title!.x + title!.width).toBeLessThan(badge!.x);
+  expect(meta!.y).toBeCloseTo(fact!.y);
+  expect(Math.abs(badge!.y + badge!.height / 2 - row!.y - row!.height / 2)).toBeLessThan(2);
+  expect(longBadge!.x + longBadge!.width).toBeLessThan(secondRow!.x + secondRow!.width);
+  expect(await record("r1/root").getAttribute("role")).toBe("link");
+  expect(await record("r2/trail").count()).toBe(0);
+  const tint = (part: string) => record(part).evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await tint("r1/icon")).toBe(await tint("r3/icon"));
+  expect(await tint("r1/icon")).not.toBe(await tint("r2/icon"));
+  expect(await record("r1/icon").locator('[data-kit-photo-initial="AM"]').count()).toBe(1);
+});
+
+it("groups the facts, aligns tabular values and moves the selected tab on keyboard activation", async () => {
+  const facts = page.getByTestId("fixture/facts/root");
+  expect(await facts.getByRole("listitem").count()).toBe(2);
+  const figures = await Promise.all(
+    ["r1", "r2"].map((id) =>
+      page.getByTestId(`fixture/facts/${id}/value`).evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [el.getBoundingClientRect().right, style.fontVariantNumeric, style.fontSize, style.textAlign];
+      }),
+    ),
+  );
+  expect(figures[0]).toEqual(figures[1]);
+  expect(figures[0]!.slice(1)).toEqual(["tabular-nums", `${typography.body.size}px`, "right"]);
+  const walks = page.getByRole("tab", { name: "Walks", selected: true });
+  const calendar = page.getByRole("tab", { name: "Calendar, 6", selected: false });
+  expect(await walks.count()).toBe(1);
+  await calendar.press("Enter");
+  expect(await page.getByRole("tab", { name: "Calendar, 6", selected: true }).count()).toBe(1);
+  expect(await walks.count()).toBe(0);
+  expect(errors).toEqual([]);
 });
 
 it("keeps negative glyphs distinct from neutral actions and gives secondary actions a boundary", async () => {

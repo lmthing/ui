@@ -21,6 +21,8 @@ function TabGlyph({ tab, on }: { tab: Tab; on: boolean }) {
   return (
     <XStack
       alignItems="center"
+      justifyContent="center"
+      minHeight={size.avatar.sm}
       gap={space.xs}
       borderRadius={radius.pill}
       borderWidth={component.base.borderWidth}
@@ -63,7 +65,7 @@ function TabItem({ tab, on }: { tab: Tab; on: boolean }) {
       alignItems="center"
       justifyContent="flex-start"
       gap={space.xs}
-      paddingVertical={space.md}
+      paddingVertical={space.sm}
       backgroundColor="transparent"
       borderWidth={component.base.none}
       focusVisibleStyle={tabFocus}
@@ -77,7 +79,13 @@ function TabItem({ tab, on }: { tab: Tab; on: boolean }) {
         <TabGlyph {...{ tab, on }} />
       </YStack>
       <YStack maxWidth="100%" {...(isWeb ? { style: { overflowWrap: "break-word" } as never } : {})}>
-        <KitText role="caption" tone={on ? "accent" : "muted"} part="label" align="center">
+        <KitText
+          role="caption"
+          tone={on ? "accent" : "muted"}
+          {...(on ? { emphasis: "strong" } : {})}
+          part="label"
+          align="center"
+        >
           {tab.label}
         </KitText>
       </YStack>

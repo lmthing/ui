@@ -31,7 +31,7 @@ export function fieldFinish(
           : raisedCard || treatment === "outlined" || treatment === "ink"
             ? "$surface"
             : "$raised",
-    borderColor: ruled ? "$muted" : treatment === "ink" ? "$text" : "$line",
+    borderColor: loading || inactive ? "$line" : treatment === "ink" ? "$text" : "$muted",
     borderWidth: ruled ? component.base.none : component.base.borderWidth,
     ...(ruled ? { borderBottomWidth: component.base.borderWidth } : {}),
   } as const;

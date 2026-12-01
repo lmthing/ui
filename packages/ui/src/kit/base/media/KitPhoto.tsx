@@ -1,5 +1,5 @@
 import { useContext, type ReactNode } from "react";
-import { YStack, isWeb, styled } from "tamagui";
+import { YStack, isWeb, styled, useThemeName } from "tamagui";
 import {
   component,
   radius,
@@ -13,6 +13,7 @@ import { useKitStyle } from "../../provider";
 import { usePart } from "../../part";
 import { EdgeMediaContext, KitText, shifted } from "../text";
 import { PhotoLayer, useAddressedPhotoLayer } from "./photo-layer";
+import { monogramOf } from "./monogram";
 
 const Frame = styled(YStack, {
   overflow: "hidden",
@@ -46,6 +47,8 @@ type PhotoProps = {
   part?: string | null;
   label?: string;
   initials?: string | undefined;
+  /** Identity for a two-initial, name-tinted fallback when the host has no image. */
+  monogram?: string;
   /** When the adjacent title already names the item, the image or its monogram is decorative. */
   decorative?: boolean;
   ring?: "none" | "accent" | "muted";
@@ -113,10 +116,13 @@ function photoBackground(loading: boolean, generated: boolean, hasLayer: boolean
  */
 export function KitPhoto(props: PhotoProps) {
   const { photo, shape: fallbackShape = "thumb", aspect = "auto", part = "icon" } = props;
-  const { initials, ring = "none", loading = false, decorative = false } = props;
+  const { ring = "none", loading = false, decorative = false } = props;
   const inheritedBleed = useContext(EdgeMediaContext);
   const edge = props.bleed === undefined ? inheritedBleed : props.bleed === "edge";
   const { layer, failed } = useAddressedPhotoLayer(loading ? undefined : photo, part);
+  const mode = useThemeName().includes("_dark_") ? "dark" : "light";
+  const fallback = !layer && !loading && props.monogram ? monogramOf(props.monogram) : undefined;
+  const initials = fallback?.initials ?? props.initials;
   const ks = useKitStyle();
   const address = usePart(part ?? undefined, part !== null);
   const shape =
@@ -137,6 +143,7 @@ export function KitPhoto(props: PhotoProps) {
       data-kit-photo={isWeb && layer ? "" : undefined}
       shape={shape}
       {...photoBackground(loading, typeof photo === "object", Boolean(layer))}
+      {...(fallback && { backgroundColor: fallback.tint[mode].accentSoft })}
       {...(circle ? {} : { borderRadius: corners })}
       aria-hidden={loading || decorative || undefined}
       accessibilityElementsHidden={decorative || undefined}

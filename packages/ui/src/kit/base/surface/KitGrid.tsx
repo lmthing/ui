@@ -2,7 +2,7 @@ import { Children, isValidElement, useRef, type ReactNode, type RefObject } from
 import { isWeb, XStack, YStack, type TamaguiElement } from "tamagui";
 import { component, space, type AxisValue, type ThemeDensity } from "../../../catalog";
 import { KitVisualOnly, useKitStyle, useVariantDensity } from "../../provider";
-import { KitText } from "../text";
+import { groupedSurface, KitText, shifted } from "../text";
 import { KitStrip } from "./KitStrip";
 import { KitMotion, KitPresence } from "../../motion";
 import { useListReorder } from "./use-list-reorder";
@@ -19,6 +19,7 @@ type GridProps = {
   density?: ThemeDensity | undefined;
   /** Cells are list items; headings and controls outside the cells are not. */
   list?: boolean;
+  divided?: boolean;
   listRowGap?: "group" | "cards" | undefined;
   group?: AxisValue<"group">;
   /** Group membership and headings come from the caller; no group IDs are used to address items. */
@@ -124,18 +125,26 @@ function MotionRow({
 export function KitGrid(props: GridProps) {
   const { columns = 2, fitLast = false, density, children, group = "none", groups, list } = props;
   const spacing = useVariantDensity(density);
-  const { rowRule } = useKitStyle().frame;
+  const { frame, radiusShift } = useKitStyle();
   if (group !== "none" && groups?.length) {
     return (
-      <YStack width="100%" gap={space[spacing.gap]}>
+      <YStack width="100%" gap={space.lg}>
         {groups.map(({ id, heading, children }) => (
           <YStack key={id} gap={space[spacing.contentGap]}>
-            <KitText density={density} role="label" tone="muted" part={null}>
-              {heading}
-            </KitText>
-            <KitGrid {...props} group="none">
-              {children}
-            </KitGrid>
+            <YStack paddingHorizontal={space.md}>
+              <KitText density={density} role="heading" part={null}>
+                {heading}
+              </KitText>
+            </YStack>
+            <YStack
+              {...groupedSurface}
+              borderRadius={shifted(frame.corner, radiusShift)}
+              padding={props.arrange === "rows" ? undefined : space.sm}
+            >
+              <KitGrid {...props} group="none">
+                {children}
+              </KitGrid>
+            </YStack>
           </YStack>
         ))}
       </YStack>
@@ -149,7 +158,7 @@ export function KitGrid(props: GridProps) {
       <ListRows
         cells={cells}
         gap={props.listRowGap && listGaps[props.listRowGap]}
-        ruled={rowRule && props.listRowGap !== "cards"}
+        ruled={(props.divided || frame.rowRule) && props.listRowGap !== "cards"}
       />
     ) : (
       <>{children}</>

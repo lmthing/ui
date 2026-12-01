@@ -1,7 +1,14 @@
-import { useKit } from "../../provider";
+import { XStack, YStack } from "tamagui";
+import { useKit, useWords } from "../../provider";
 import { usePartContext } from "../../part";
 import { useControlValue } from "../../interact";
-import type { AxisValue, IconName, ThemeDensity, SurfaceFinish } from "../../../catalog";
+import {
+  space,
+  type AxisValue,
+  type IconName,
+  type ThemeDensity,
+  type SurfaceFinish,
+} from "../../../catalog";
 import { KitContent, KitIcon, KitText, type TextTone } from "../text";
 import { KitPhoto } from "../media";
 import { KitRank } from "../data";
@@ -44,7 +51,7 @@ function titleTone({ row, tone, mark }: ItemProps): TextTone {
 }
 
 function ItemText(props: ItemProps) {
-  const { row, density, detail, record, tone } = props;
+  const { row, density, detail } = props;
   return (
     <>
       <KitLayoutText
@@ -52,7 +59,6 @@ function ItemText(props: ItemProps) {
           text: row.title,
           tone: titleTone(props),
           part: "title",
-          ...(record && { breakLongWords: true }),
         }}
         density={density}
       />
@@ -65,23 +71,61 @@ function ItemText(props: ItemProps) {
               role: "caption",
               part,
               tone: "muted",
-              ...(record && { breakLongWords: true }),
             }}
             density={density}
           />
         ))}
-      {row.badge && (
-        <KitTrail
-          kind="badge"
-          inline
-          value={row.badge}
-          part="badge"
-          tone={tone === "neutral" ? "text" : tone}
-          density={density}
-        />
+      {itemBadge(props)}
+    </>
+  );
+}
+
+function RecordText(props: ItemProps) {
+  const { row, density, detail } = props;
+  const { metaSeparator } = useWords().words.listLabels;
+  return (
+    <>
+      <KitText role="heading" part="title" tone={titleTone(props)} density={density} breakLongWords>
+        {row.title}
+      </KitText>
+      {detail !== "brief" && (row.meta || row.fact) && (
+        <XStack flexWrap="wrap" alignItems="baseline" columnGap={space.xs}>
+          {row.meta && (
+            <KitText role="caption" part="meta" tone="muted" density={density} breakLongWords>
+              {row.meta}
+            </KitText>
+          )}
+          {row.fact && (
+            <XStack maxWidth="100%" alignItems="baseline" gap={space.xs}>
+              {row.meta && (
+                <KitText role="caption" part={null} tone="muted" density={density}>
+                  {metaSeparator.trim()}
+                </KitText>
+              )}
+              <YStack flexShrink={1}>
+                <KitText role="caption" part="fact" tone="muted" density={density} breakLongWords>
+                  {row.fact}
+                </KitText>
+              </YStack>
+            </XStack>
+          )}
+        </XStack>
       )}
     </>
   );
+}
+
+function itemBadge({ row, tone, density, record, style }: ItemProps) {
+  return row.badge ? (
+    <KitTrail
+      kind="badge"
+      inline={record && style !== "shelf" ? "end" : true}
+      value={row.badge}
+      part="badge"
+      tone={tone === "neutral" ? "text" : tone}
+      density={density}
+    />
+  ) : null;
 }
 function ShelfItem(props: ItemProps) {
   const { row, density, lead, mark, surface, tone } = props;
@@ -133,8 +177,7 @@ function itemLead({ row, style, index, lead, density, record }: ItemProps) {
 
 /** A compact record thumbnail or an identity monogram when the host has no image. */
 export function KitRecordLead({ title, photo }: Pick<ListItemRow, "title" | "photo">) {
-  const initial = title.match(/[\p{L}\p{N}]/u)?.[0] ?? Array.from(title)[0];
-  return <KitPhoto photo={photo} initials={initial?.toUpperCase()} part="icon" decorative />;
+  return <KitPhoto photo={photo} monogram={title} part="icon" decorative />;
 }
 function itemTrail({ row, style, trail, density, tone }: ItemProps) {
   if (trail === undefined && (style === "expand" || style === "shelf")) return null;
@@ -145,6 +188,7 @@ function itemTrail({ row, style, trail, density, tone }: ItemProps) {
         : "none"
       : (row.trail ?? trail ?? "none");
   if (kind === "none" || (kind === "chevron" && (style === "expand" || !row.goto))) return null;
+  if ((kind === "badge" || kind === "value") && !row.value) return null;
   return (
     <KitTrail
       kind={kind}
@@ -152,6 +196,7 @@ function itemTrail({ row, style, trail, density, tone }: ItemProps) {
       part="trail"
       density={density}
       tone={kind === "badge" && tone !== "neutral" ? tone : undefined}
+      compactChevron={!!row.badge}
     />
   );
 }
@@ -167,16 +212,28 @@ export function KitListItem(props: ItemProps) {
   const recordRail = record && (lead === "icon" || lead === "thumb");
   const recordLead = recordRail && (row.photo || !row.icon);
   const photoLead = row.photo && (lead === undefined || lead === "thumb" || lead === "avatar");
-  // Legacy `none` trails reserved an empty first-line slot. An explicitly adopted trail does not.
+  const trail = itemTrail(props);
+  const badge = record ? itemBadge(props) : null;
+  const chevron = (row.trail ?? props.trail) === "chevron";
   const trailing =
-    props.trail === undefined && style !== "ranked" && !expand && row.trail === "none" ? (
-      <KitTrail kind="none" part="trail" />
+    badge && trail ? (
+      chevron ? (
+        <XStack alignItems="center" gap={space.xs} maxWidth="100%">
+          {badge}
+          {trail}
+        </XStack>
+      ) : (
+        <YStack alignItems="flex-end" gap={space.xs}>
+          {badge}
+          {trail}
+        </YStack>
+      )
     ) : (
-      itemTrail(props)
+      (badge ?? trail)
     );
   return (
     <KitRow
-      leadingAlign={recordLead || photoLead ? "row" : "line"}
+      leadingAlign={record || photoLead ? "row" : "line"}
       leadingWidth={recordRail ? "avatar" : undefined}
       item={row.id}
       label={row.title}
@@ -185,9 +242,10 @@ export function KitListItem(props: ItemProps) {
       {...(expand ? { role: "button" as const, expanded: open } : {})}
       leading={recordLead ? <KitRecordLead title={row.title} photo={row.photo} /> : itemLead(props)}
       trailing={trailing}
+      {...(record ? ({ trailingAlign: "row", trailingWidth: "accessory" } as const) : {})}
       {...{ density, mark, surface }}
     >
-      <ItemText {...props} />
+      {record ? <RecordText {...props} /> : <ItemText {...props} />}
       {expand && open && row.body && (
         <KitText role="body" density={density} tone="muted" part="body">
           {row.body}

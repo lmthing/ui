@@ -26,6 +26,7 @@ import {
   KitState,
   KitStepper,
   KitStrip,
+  KitTabBar,
   KitTable,
   KitText,
   KitTrack,
@@ -36,6 +37,8 @@ import {
 import { config } from "../../render";
 import { Article, meta as articleMeta, props as articleProps } from "../../../src/components/Article";
 import { Button, props as buttonProps } from "../../../src/components/Button";
+import { List, meta as listMeta, props as listProps } from "../../../src/components/List";
+import { KeyValue, meta as keyValueMeta, props as keyValueProps } from "../../../src/components/KeyValue";
 
 const theme = { preset: "calm", mode: "light", accent: "moss" } as const;
 const sample = [
@@ -380,6 +383,62 @@ function Hours({ density }: { density: "comfortable" | "compact" }) {
   );
 }
 
+const records = stampItemIds(
+  listMeta,
+  listProps.parse({
+    group: "sections",
+    rows: [
+      {
+        title: "Avery Morgan",
+        meta: "Dec 1",
+        fact: "9 am",
+        badge: "Requested",
+        section: "Upcoming",
+        goto: "record",
+      },
+      { title: "Avery Patel", meta: "Dec 2", badge: "Awaiting confirmation", section: "Upcoming" },
+      { title: "Avery Morgan", meta: "Nov 30", section: "Past walks" },
+    ],
+  }),
+) as Parameters<typeof List>[0];
+const facts = stampItemIds(
+  keyValueMeta,
+  keyValueProps.parse({
+    pairs: [
+      { label: "Completed", value: "12" },
+      { label: "Remaining", value: "7" },
+    ],
+  }),
+) as Parameters<typeof KeyValue>[0];
+const tabs = [
+  { id: "r1", label: "Walks", icon: "dog", goto: "walks" },
+  { id: "r2", label: "Calendar", icon: "calendar", goto: "calendar", count: 6 },
+] as const;
+
+function Records() {
+  const [at, setAt] = useState(0);
+  return (
+    <KitProvider
+      theme={{ preset: "soft", mode: "light", accent: "indigo" }}
+      interactive
+      onLink={(goto) => {
+        const index = tabs.findIndex((tab) => tab.goto === goto);
+        if (index >= 0) setAt(index);
+      }}
+    >
+      <PartScope screen="fixture" component="records" state="filled" rev={1}>
+        <List {...records} />
+      </PartScope>
+      <PartScope screen="fixture" component="facts" state="filled" rev={1}>
+        <KeyValue {...facts} />
+      </PartScope>
+      <PartScope screen="fixture" component="tabs" state="filled" rev={1}>
+        <KitTabBar {...{ tabs, at }} />
+      </PartScope>
+    </KitProvider>
+  );
+}
+
 function Fixture() {
   const [state, setState] = useState<StateName>("filled");
   const [fit, setFit] = useState(true);
@@ -411,6 +470,7 @@ function Fixture() {
         <Hours density="comfortable" />
         <Hours density="compact" />
         <Actions />
+        <Records />
       </KitProvider>
     </TamaguiProvider>
   );

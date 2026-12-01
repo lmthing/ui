@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useState, type Ref } from "react";
 import { XStack, YStack, styled, isWeb, VisuallyHidden } from "tamagui";
 import {
   accentGlow,
+  actionShadow,
   component,
   layoutType,
   motion,
@@ -309,14 +310,26 @@ export function actionGeometry({ frame, radiusShift }: KitStyle, kind: ActionKin
 
 function useActionFinish(kind: ActionKind, standaloneIcon: boolean, active: boolean) {
   const style = useKitStyle();
+  const glow = style.frame.action === "glow";
+  const { offset, ...shadow } = actionShadow;
   return {
     ...actionGeometry(style, kind, standaloneIcon),
-    ...(kind === "primary" && style.frame.action === "glow" && active
+    ...(kind === "primary" && active
       ? {
-          ...accentGlow,
-          shadowColor: "$accent",
-          shadowOffset: { width: component.base.none, height: component.base.none },
+          ...(glow ? accentGlow : shadow),
+          shadowColor: glow ? "$accent" : "$text",
+          shadowOffset: { width: component.base.none, height: glow ? component.base.none : offset },
         }
+      : {}),
+    ...(active && isWeb
+      ? ({
+          focusVisibleStyle: {
+            outlineColor: "$accent",
+            outlineStyle: "solid",
+            outlineWidth: component.base.strongBorder,
+            outlineOffset: component.base.strongBorder,
+          },
+        } as const)
       : {}),
   } as const;
 }

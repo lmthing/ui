@@ -59,8 +59,10 @@ type TrailProps = {
   disabled?: boolean;
   tone?: TextTone | undefined;
   density?: ThemeDensity | undefined;
-  /** A badge in the text column, not a reserved trailing control slot. */
-  inline?: boolean;
+  /** A passive badge laid out without a reserved control slot. */
+  inline?: boolean | "end";
+  /** A visual disclosure glyph only; the containing row owns the touch target. */
+  compactChevron?: boolean;
 };
 
 function ToggleTrail({
@@ -127,18 +129,21 @@ function ValueTrail({
   const pose = motion.chipDip + (1 - motion.chipDip) * pulse;
   const text = (
     <YStack
+      flexShrink={1}
+      minWidth={component.base.none}
       {...(loading
         ? { opacity: component.base.none, ...(isWeb ? { style: { visibility: "hidden" } as never } : {}) }
         : {})}
     >
       <KitText
-        role={kind === "badge" ? "label" : "number"}
+        role={kind === "badge" ? (inline === "end" ? "caption" : "label") : "number"}
         numberScale="compact"
         tabular
         tone={tone ?? (kind === "badge" ? "accent" : "text")}
         density={density}
         part={null}
         {...(inline && { breakLongWords: true })}
+        {...(inline === "end" && { align: "center" })}
       >
         {value ?? ""}
       </KitText>
@@ -211,14 +216,28 @@ export function KitTrail(props: TrailProps) {
   if (kind === "value" || kind === "badge") {
     if (kind === "badge" && props.inline)
       return (
-        <YStack {...address} alignSelf="flex-start" maxWidth="100%" aria-hidden={loading || undefined}>
-          <ValueTrail {...{ kind, value, tone, loading, density }} inline />
+        <YStack
+          {...address}
+          alignSelf={props.inline === "end" ? "center" : "flex-start"}
+          flexShrink={1}
+          minWidth={component.base.none}
+          maxWidth="100%"
+          aria-hidden={loading || undefined}
+        >
+          <ValueTrail {...{ kind, value, tone, loading, density }} inline={props.inline} />
         </YStack>
       );
     return (
       <Frame {...address} aria-hidden={loading || undefined} aria-busy={loading || undefined}>
         <ValueTrail {...{ kind, value, tone, loading, density }} />
       </Frame>
+    );
+  }
+  if (kind === "chevron" && props.compactChevron) {
+    return (
+      <YStack {...address} flexShrink={0} aria-hidden>
+        <ChevronRight size={size.icon.sm} color="$muted" />
+      </YStack>
     );
   }
   return (

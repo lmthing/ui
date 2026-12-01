@@ -92,7 +92,7 @@ it.each(["rows", "grid"] as const)("keeps record identity, facts and route separ
   for (const part of ["r2/trail", "r3/trail"]) expect(elements.has(`home/c1/${part}`)).toBe(false);
   expect(html.match(/role="link"/g)).toHaveLength(1);
   expect(elements.get("home/c1/r2/icon")?.attributes).toContain('aria-hidden="true"');
-  expect(html).toContain('<span data-kit-photo-initial="G"></span>');
+  expect(html).toContain('<span data-kit-photo-initial="GH"></span>');
   expect(readComponent(components.List, input, "c1").join()).toContain('"Second edition" · "Upper shelf"');
   const brief = addressedElements(renderInstance("List", { ...input, detail: "brief" }, "filled", theme));
   expect(brief.has("home/c1/r1/fact")).toBe(false);
@@ -151,9 +151,10 @@ it("does not reserve skeleton space for a missing badge or value", () => {
     { title: "Lunch walk", trail: "value" },
     { title: "Evening walk", trail: "badge", value: "30 min" },
   ];
-  const loading = renderInstance("List", { rows }, "loading", theme);
+  const loading = (rows: { title: string; trail: string; value?: string }[]) =>
+    renderInstance("List", { rows }, "loading", theme).replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, "");
   const withoutMissingTrails = rows.map((row) => (row.value ? row : { ...row, trail: "none" }));
-  expect(loading).toBe(renderInstance("List", { rows: withoutMissingTrails }, "loading", theme));
+  expect(loading(rows)).toBe(loading(withoutMissingTrails));
 });
 
 it("allows both shelf progress endpoints, and preserves grid link addresses", () => {

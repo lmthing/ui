@@ -477,17 +477,19 @@ function CardExtras(row: ListRow, listLabels: c.Words["listLabels"], lang?: stri
   };
 }
 
-function skeletonRow(row: ListRow, lead: ListProps["lead"]) {
+function skeletonRow(row: ListRow, lead: ListProps["lead"], separator?: string) {
   const media = (lead === "icon" || lead === "thumb") && (row.photo || !row.icon);
+  const details = [row.meta, row.fact].filter((text): text is string => Boolean(text));
+  const supporting = separator && details.length ? [details.join(separator)] : details;
   return {
     ...row,
     photo: media ? (row.photo ?? row.title) : undefined,
     lead: lead === "none" ? ("none" as const) : ("box" as const),
-    trail: row.trail === "chevron" && !row.goto ? undefined : row.trail,
+    trail: separator && row.badge ? "badge" : row.trail === "chevron" && !row.goto ? undefined : row.trail,
     lines: [
-      { text: row.title, role: "body" as const },
-      ...[row.meta, row.fact].flatMap((text) => (text ? [{ text, role: "caption" as const }] : [])),
-      ...(row.badge ? [{ text: row.badge, role: "label" as const }] : []),
+      { text: row.title, role: separator ? ("heading" as const) : ("body" as const) },
+      ...supporting.map((text) => ({ text, role: "caption" as const })),
+      ...(!separator && row.badge ? [{ text: row.badge, role: "label" as const }] : []),
     ],
   };
 }
@@ -507,7 +509,7 @@ function ListRows(input: ListProps & { enhancedShelf: boolean; pending?: boolean
   const { unread, pinned } = kit.useWords().words.listLabels;
   const grid = arrange === "grid" && style !== "shelf" && style !== "expand";
   const layout = style === "shelf" ? (rows.length <= 2 ? "grid" : "strip") : grid ? "grid" : "rows";
-  const listRowGap = group === "sections" ? "group" : style === "cards" ? "cards" : undefined;
+  const listRowGap = style === "cards" ? "cards" : undefined;
   const children = rows.map((row, index) =>
     ListRow(row, index, {
       style,
@@ -523,27 +525,17 @@ function ListRows(input: ListProps & { enhancedShelf: boolean; pending?: boolean
     }),
   );
   const groups: { id: string; heading: string; children: typeof children }[] = [];
-  const draw = (items: typeof children) => (
-    <kit.KitGrid list arrange={layout} {...{ density, listRowGap }}>
-      {items}
+  if (group === "sections" && !pending)
+    rows.forEach(({ id, section }, index) => {
+      const current = groups.at(-1);
+      if (current && current.heading === section) current.children.push(children[index]!);
+      else if (section) groups.push({ id, heading: section, children: [children[index]!] });
+    });
+  return (
+    <kit.KitGrid list divided arrange={layout} {...{ density, listRowGap, group, groups }}>
+      {children}
     </kit.KitGrid>
   );
-  if (group === "none" || pending) return draw(children);
-  rows.forEach(({ id, section }, index) => {
-    const current = groups.at(-1);
-    if (current && current.heading === section) current.children.push(children[index]!);
-    else if (section) groups.push({ id, heading: section, children: [children[index]!] });
-  });
-  return groups.map(({ id, heading, children }, index) => (
-    <kit.KitContent key={id} group="response">
-      <kit.KitContent inset="md" group={index ? "response" : "content"}>
-        <kit.KitText role="label" tone="muted" part={null}>
-          {heading}
-        </kit.KitText>
-      </kit.KitContent>
-      {draw(children)}
-    </kit.KitContent>
-  ));
 }
 export function List(input: ListProps) {
   const { style, arrange } = input;
@@ -559,7 +551,7 @@ export function List(input: ListProps) {
     (row.trail === "badge" || row.trail === "value") && !row.value ? { ...row, trail: "none" as const } : row,
   );
   const frame =
-    style === "shelf"
+    style === "shelf" || (input.group === "sections" && state === "filled")
       ? "plain"
       : style === "cards" || (arrange === "grid" && style !== "expand")
         ? "cards"
@@ -579,7 +571,7 @@ export function List(input: ListProps) {
         ) : (
           <kit.KitSkeleton
             rows={rows.length}
-            items={rows.map((row) => skeletonRow(row, input.lead))}
+            items={rows.map((row) => skeletonRow(row, input.lead, words.listLabels.metaSeparator))}
             {...{ density }}
           />
         )
