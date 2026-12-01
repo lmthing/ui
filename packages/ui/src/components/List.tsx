@@ -234,6 +234,14 @@ export const examples = [
     ],
   },
   {
+    trail: "badge",
+    rows: [
+      { title: "Morning walk", meta: "Tue, Dec 1", badge: "Requested" },
+      { title: "Lunch walk", meta: "Wed, Dec 2", badge: "Requested", trail: "none" },
+      { title: "Evening walk", meta: "Thu, Dec 3", badge: "Confirmed", value: "30 min" },
+    ],
+  },
+  {
     style: "shelf",
     rows: [
       {
@@ -546,7 +554,10 @@ export function List(input: ListProps) {
   const { words, lang } = kit.useWords();
   const label = open ? words.peekLess : words.peekMore;
   const more = input.overflow === "peek" && input.rows.length > c.peekLimit;
-  const rows = more && !open ? input.rows.slice(0, c.peekLimit) : input.rows;
+  const visibleRows = more && !open ? input.rows.slice(0, c.peekLimit) : input.rows;
+  const rows = visibleRows.map((row) =>
+    (row.trail === "badge" || row.trail === "value") && !row.value ? { ...row, trail: "none" as const } : row,
+  );
   const frame =
     style === "shelf"
       ? "plain"

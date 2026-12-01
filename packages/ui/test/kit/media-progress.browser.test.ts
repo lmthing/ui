@@ -48,6 +48,22 @@ it("renders supplied thumbnails and keeps a real record readable when its local 
   expect(await frame("browse_thumbnails").getByText("Watering notes").isVisible()).toBe(true);
 });
 
+it("gives rows without trail content the full text rail, while keeping real badges", async () => {
+  await look("List");
+  const walks = page.locator("[data-look-frame]").filter({ hasText: "Lunch walk" });
+  const rowPart = (row: number, part: string) => walks.getByTestId(new RegExp(`/c1/r${row}/${part}$`));
+  await rowPart(3, "trail").waitFor();
+  const [missing, none, filled] = await Promise.all(
+    [1, 2, 3].map((row) => rowPart(row, "title").boundingBox()),
+  );
+  expect(missing?.width).toBe(none?.width);
+  expect(none!.width).toBeGreaterThan(filled!.width);
+  expect(await rowPart(1, "trail").count()).toBe(0);
+  expect(await rowPart(2, "trail").count()).toBe(0);
+  expect(await rowPart(1, "badge").textContent()).toBe("Requested");
+  expect(await rowPart(3, "trail").textContent()).toBe("30 min");
+});
+
 it("collapses unresolved media and replaces a failed decode with compact status, not an image frame", async () => {
   await look("Photo");
   await expectLoaded("sketch_review/image/photo");

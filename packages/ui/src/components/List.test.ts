@@ -121,6 +121,41 @@ it("keeps posters and actions distinct when only one shelf entry has a status", 
   expect(read).not.toContain("[c1/r2 press");
 });
 
+it.each(["rows", "grid"] as const)("draws %s trails only when they have content", (arrange) => {
+  const theme = { preset: "calm", mode: "light", accent: "moss" } as const;
+  const input = {
+    arrange,
+    trail: "badge",
+    rows: [
+      { title: "Morning walk", badge: "Requested", goto: "morning" },
+      { title: "Lunch walk", badge: "Requested", trail: "none" },
+      { title: "Evening walk", badge: "Confirmed", value: "30 min" },
+      { title: "Trail walk", trail: "value" },
+      { title: "Park walk", trail: "value", value: "45 min" },
+    ],
+  };
+  const html = renderInstance("List", input, "filled", theme);
+  const elements = addressedElements(html);
+  for (const id of ["r1", "r2", "r4"]) expect(elements.has(`home/c1/${id}/trail`)).toBe(false);
+  for (const id of ["r1", "r2", "r3"]) expect(elements.has(`home/c1/${id}/badge`)).toBe(true);
+  for (const id of ["r3", "r5"]) expect(elements.has(`home/c1/${id}/trail`)).toBe(true);
+  expect(elements.get("home/c1/r1/root")?.attributes).toContain('role="link"');
+  expect(html).toContain("30 min");
+  expect(html).toContain("45 min");
+});
+
+it("does not reserve skeleton space for a missing badge or value", () => {
+  const theme = { preset: "calm", mode: "light", accent: "moss" } as const;
+  const rows = [
+    { title: "Morning walk", trail: "badge" },
+    { title: "Lunch walk", trail: "value" },
+    { title: "Evening walk", trail: "badge", value: "30 min" },
+  ];
+  const loading = renderInstance("List", { rows }, "loading", theme);
+  const withoutMissingTrails = rows.map((row) => (row.value ? row : { ...row, trail: "none" }));
+  expect(loading).toBe(renderInstance("List", { rows: withoutMissingTrails }, "loading", theme));
+});
+
 it("allows both shelf progress endpoints, and preserves grid link addresses", () => {
   const rows = [
     { title: "Fern", photo: "lib:fern", progress: 0 },
