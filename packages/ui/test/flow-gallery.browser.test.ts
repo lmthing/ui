@@ -48,7 +48,7 @@ test("opens the blueprint menu from the default gallery", async () => {
   await page.goto(base());
   await page.getByRole("link", { name: "Flow blueprints", exact: true }).click({ timeout: 40_000 });
   await page.getByRole("heading", { name: "Flow blueprints" }).waitFor();
-  expect(await page.locator('a[href^="?flows="]').count()).toBe(3);
+  expect(await page.locator('a[href^="?flows="]').count()).toBe(flowBlueprints.list.length);
   await page.getByRole("link", { name: /Request and approve/ }).click();
   await at("draft");
 }, 60_000);
@@ -80,6 +80,22 @@ test.each([
     "IS-480",
   ],
   ["book_slot", ["Review time", "Confirm booking", "Cancel booking", "Release time"], "cancelled", "BK-204"],
+  [
+    "borrow_return",
+    [
+      "Cordless drill",
+      "Reserve item",
+      "Switch to lender sample",
+      "Mark ready",
+      "Switch to lender sample",
+      "Record hand-out",
+      "Switch to lender sample",
+      "Inspect return",
+      "No damage",
+    ],
+    "returned",
+    "LN-284",
+  ],
 ] as const)("plays %s through kit controls (%j) to %s", async (id, actions, end, proof) => {
   await open(id);
   for (const action of actions) await act(action);
@@ -88,6 +104,93 @@ test.each([
   expect(await back().count()).toBe(0);
   await page.getByRole("button", { name: "Start over" }).click();
   expect(await phone().getAttribute("data-flow-phone")).not.toBe(end);
+});
+
+async function pickUpLoan(option: string) {
+  await open("borrow_return");
+  await page.getByLabel("Sample path").selectOption(option);
+  for (const action of ["Cordless drill", "Reserve item", "Switch to lender sample"]) await act(action);
+  if (option !== "direct_handoff") {
+    await act("Mark ready");
+    await at("ready");
+    await act("Switch to lender sample");
+  }
+  await act("Record hand-out");
+}
+
+test("keeps the returned drill out of circulation through damage review", async () => {
+  await pickUpLoan("direct_handoff");
+  await at("on_loan");
+  for (const action of ["Switch to lender sample", "Inspect return", "Record damage"]) await act(action);
+  const observed = phone().getByRole("textbox", { name: "Observed damage" });
+  await observed.fill("");
+  await act("Check in and hold");
+  await at("state_error");
+  await phone().getByText("Describe the damage before checking in.").waitFor();
+  await act("Review details");
+  await observed.fill("Chuck will not tighten");
+  await act("Check in and hold");
+  await at("damage_held");
+  await phone().getByText("Check-in recorded. Condition review pending.").waitFor();
+  await act("Switch to lender sample");
+  await at("review_damage");
+  await phone().getByText("Chuck will not tighten", { exact: true }).waitFor();
+  await act("Keep out for repair");
+  await at("damage_reviewed");
+  await phone().getByText("LN-284", { exact: true }).waitFor();
+  await phone().getByText("Unavailable for new loans.", { exact: true }).waitFor();
+});
+
+test("does not accept a reported drop-off as lender receipt", async () => {
+  await pickUpLoan("documented_drop_off");
+  await act("Document drop-off");
+  await phone().getByRole("textbox", { name: "Drop-off location" }).fill("Locker 7");
+  await act("Send drop-off details");
+  await at("drop_off_sent");
+  await phone().getByText("Locker 7. Receipt not confirmed.", { exact: true }).waitFor();
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+  await act("Switch to lender sample");
+  await at("check_in");
+  await phone().getByText("Locker 7", { exact: true }).waitFor();
+});
+
+test("records a partial return without closing custody of the other units", async () => {
+  await pickUpLoan("partial_return");
+  await act("Switch to lender sample");
+  await act("Record partial return");
+  await at("partial_received");
+  await phone()
+    .getByText(/Charger checked in. Drill and case still due/)
+    .waitFor();
+  await act("Switch to lender sample");
+  await at("check_in");
+  expect(await phone().getByText("Charger · CH-24").count()).toBe(0);
+  await act("Inspect return");
+  await act("No damage");
+  await at("returned");
+});
+
+test("a failed check-in keeps the same loan and returns focus to the action", async () => {
+  await pickUpLoan("return_save_error");
+  for (const action of ["Switch to lender sample", "Inspect return", "No damage"]) await act(action);
+  await at("state_error");
+  await phone().getByText("LN-284", { exact: true }).waitFor();
+  await act("Review details");
+  await at("condition");
+  await expect
+    .poll(() => page.locator(":focus").getAttribute("data-testid"))
+    .toBe("condition/actions/r1/root");
+  await act("No damage");
+  await at("returned");
+});
+
+test("a failed pickup safety check creates no active loan", async () => {
+  await pickUpLoan("pickup_refused");
+  await at("state_refusal");
+  await phone()
+    .getByText(/No loan was opened/)
+    .waitFor();
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
 });
 
 test("preserves the picked time through a host request and confirmation", async () => {
