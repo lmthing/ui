@@ -152,7 +152,14 @@ export function Profile(input: ProfileProps) {
     </>
   );
   return (
-    <KitBlock label={name} lineRole="heading" leadingAlign="row" leading={lead} density={density}>
+    <KitBlock
+      label={name}
+      lineRole="heading"
+      leadingAlign="row"
+      centerContent
+      leading={lead}
+      density={density}
+    >
       {lines}
     </KitBlock>
   );

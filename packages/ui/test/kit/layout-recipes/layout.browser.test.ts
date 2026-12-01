@@ -146,14 +146,22 @@ it("aligns an input with its caption and a neighbouring avatar row", async () =>
   ]);
   expect(field.x).toBeCloseTo(caption.x);
   expect(field.x).toBeCloseTo(name.x);
-  const border = () => search.evaluate((el) => getComputedStyle(el.parentElement!).borderColor);
+  const border = () =>
+    search.evaluate((el) => {
+      for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+        const css = getComputedStyle(parent);
+        if (parseFloat(css.borderTopWidth)) return css.borderTopColor;
+      }
+      return null;
+    });
   const idleBorder = await border();
   await search.fill("Query");
   expect(await search.inputValue()).toBe("Query");
-  expect(await border()).not.toBe(idleBorder);
+  expect(idleBorder).not.toBeNull();
+  await expect.poll(border).not.toBe(idleBorder);
   const amount = page.getByRole("spinbutton", { name: "Amount" });
   await amount.focus();
-  expect(await border()).toBe(idleBorder);
+  await expect.poll(border).toBe(idleBorder);
   expect(await amount.evaluate((el) => getComputedStyle(el).textAlign)).toBe("right");
   expect(await amount.evaluate((el) => getComputedStyle(el).fontVariantNumeric)).toBe("tabular-nums");
   const skeleton = page.getByTestId("control-skeleton").locator(":scope > *");

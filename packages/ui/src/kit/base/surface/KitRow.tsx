@@ -55,6 +55,8 @@ type RowProps = {
   mark?: AxisValue<"mark"> | undefined;
   /** Centre on the first line or whole row; `start` lets a leading text column grow from the first line. */
   leadingAlign?: "line" | "row" | "start";
+  /** Center the content column when a media or accessory slot is taller. */
+  centerContent?: boolean;
   /** Reserve the same avatar-width leading column for every row in a mixed list. */
   leadingWidth?: "avatar" | undefined;
   /** An inset-free, tightly spaced row inside an already padded surface. */
@@ -171,6 +173,7 @@ function RowTextRail({
   leadingWidth,
   groupLead,
   line,
+  centerContent,
   children,
   trailing,
   trailingAlign,
@@ -183,7 +186,11 @@ function RowTextRail({
     <RowLabelContext.Provider value={label}>
       {(leading || groupLead) && <RowLeading {...{ leading, leadingAlign, leadingWidth, line }} />}
       <RowGroupLead.Provider value={undefined}>
-        <YStack flex={component.base.bodyFlex} minWidth={component.base.none}>
+        <YStack
+          flex={component.base.bodyFlex}
+          minWidth={component.base.none}
+          alignSelf={centerContent ? "center" : undefined}
+        >
           {children}
           {selected && <KitStateMark kind="selected" />}
           {rowTone === "warn" && <KitStateMark kind="warning" id={warningId} />}

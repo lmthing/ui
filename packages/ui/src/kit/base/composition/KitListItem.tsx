@@ -242,7 +242,9 @@ export function KitListItem(props: ItemProps) {
       {...(expand ? { role: "button" as const, expanded: open } : {})}
       leading={recordLead ? <KitRecordLead title={row.title} photo={row.photo} /> : itemLead(props)}
       trailing={trailing}
-      {...(record ? ({ trailingAlign: "row", trailingWidth: "accessory" } as const) : {})}
+      {...(record
+        ? ({ centerContent: true, trailingAlign: "row", trailingWidth: "accessory" } as const)
+        : {})}
       {...{ density, mark, surface }}
     >
       {record ? <RecordText {...props} /> : <ItemText {...props} />}

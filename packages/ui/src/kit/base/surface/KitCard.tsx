@@ -161,7 +161,12 @@ export function KitCard(props: CardProps) {
           cardStyle={style}
           {...finish}
           {...(props.orientation === "opposing" ? { rotate: "180deg" } : {})}
-          {...(swatch ? { backgroundColor: loading ? "$line" : component.swatch[swatch] } : {})}
+          {...(swatch
+            ? {
+                backgroundColor: loading ? "$line" : component.swatch[swatch],
+                borderWidth: component.base.none,
+              }
+            : {})}
           {...(swatch && isWeb ? { className: `kit-swatch-${swatch}` } : {})}
           {...(clip ? { overflow: "hidden" as const } : {})}
           {...(frameClip.tracking ? { collapsable: false } : {})}
