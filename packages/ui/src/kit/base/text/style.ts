@@ -27,6 +27,11 @@ export const outlined = {
   borderColor: `$${variants.surface.outlined.rule}`,
   borderWidth: component.base[variants.surface.outlined.border],
 } as const;
+export const groupedSurface = {
+  backgroundColor: `$${variants.grouped.fill}`,
+  borderColor: `$${variants.grouped.rule}`,
+  borderWidth: component.base[variants.grouped.border],
+} as const;
 export const CardStyleContext = createContext<CardStyle | undefined>(undefined);
 export const EdgeMediaContext = createContext(false);
 export function shifted(token: "sm" | "md" | "lg" | "xl", shift: KitStyle["radiusShift"]) {
@@ -35,13 +40,13 @@ export function shifted(token: "sm" | "md" | "lg" | "xl", shift: KitStyle["radiu
   return radius[steps[index]!];
 }
 /** How an inset surface sits on the screen, independent of its content. */
-export function surfaceOf(treatment: KitStyle["surface"], layer: "card" | "overlay" = "card") {
+export function surfaceOf(treatment: KitStyle["surface"]) {
   const tokens = variants.surface.card[treatment];
   const { fill, rule, border, elevation: depth } = tokens;
   const band = "band" in tokens ? tokens.band : undefined;
   const shadow = elevation[depth];
   return {
-    backgroundColor: `$${layer === "overlay" && fill === "bg" ? "surface" : fill}`,
+    backgroundColor: `$${fill}`,
     ...(rule ? { borderColor: `$${rule}` as const } : {}),
     borderWidth: component.base[border],
     ...(band ? { borderTopColor: `$${band}` as const, borderTopWidth: space.sm } : {}),

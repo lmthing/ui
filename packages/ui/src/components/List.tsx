@@ -325,9 +325,13 @@ function CardDetails({ row, aspect, density, lead, index, grid }: CardDetailProp
         {!grid && !lead && row.photo && (
           <kit.KitPhoto photo={row.photo} aspect={aspect} part="icon" label={row.title} />
         )}
-        <kit.KitContent lead={grid ? undefined : trail} lineRole="body" density={density}>
-          {title}
-        </kit.KitContent>
+        {!grid && trail ? (
+          <kit.KitRow part={null} label={row.title} density={density} inline fitContent trailing={trail}>
+            {title}
+          </kit.KitRow>
+        ) : (
+          title
+        )}
         {(["meta", "fact"] as const).map((part) => (
           <kit.KitLayoutText
             key={part}
@@ -477,17 +481,19 @@ function CardExtras(row: ListRow, listLabels: c.Words["listLabels"], lang?: stri
   };
 }
 
-function skeletonRow(row: ListRow, lead: ListProps["lead"]) {
+function skeletonRow(row: ListRow, lead: ListProps["lead"], record = false) {
   const media = (lead === "icon" || lead === "thumb") && (row.photo || !row.icon);
+  const details = [row.meta, row.fact].filter((text): text is string => Boolean(text));
+  const supporting = record && details.length ? [details.join(" ")] : details;
   return {
     ...row,
     photo: media ? (row.photo ?? row.title) : undefined,
     lead: lead === "none" ? ("none" as const) : ("box" as const),
     trail: row.trail === "chevron" && !row.goto ? undefined : row.trail,
     lines: [
-      { text: row.title, role: "body" as const },
-      ...[row.meta, row.fact].flatMap((text) => (text ? [{ text, role: "caption" as const }] : [])),
-      ...(row.badge ? [{ text: row.badge, role: "label" as const }] : []),
+      { text: row.title, role: record ? ("heading" as const) : ("body" as const) },
+      ...supporting.map((text) => ({ text, role: "caption" as const })),
+      ...(!record && row.badge ? [{ text: row.badge, role: "label" as const }] : []),
     ],
   };
 }
@@ -501,13 +507,16 @@ type ListRowLayout = Pick<ListProps, "style" | "lead" | "trail" | "aspect"> & {
   pinned: string;
 };
 
+const isListGrid = ({ arrange, style }: Pick<ListProps, "arrange" | "style">) =>
+  arrange === "grid" && style !== "shelf" && style !== "expand";
+
 function ListRows(input: ListProps & { enhancedShelf: boolean; pending?: boolean }) {
-  const { rows, style, group, lead, trail, aspect, arrange, pending, enhancedShelf } = input;
+  const { rows, style, group, lead, trail, aspect, pending, enhancedShelf } = input;
   const density = kit.useKit().density;
   const { unread, pinned } = kit.useWords().words.listLabels;
-  const grid = arrange === "grid" && style !== "shelf" && style !== "expand";
+  const grid = isListGrid(input);
   const layout = style === "shelf" ? (rows.length <= 2 ? "grid" : "strip") : grid ? "grid" : "rows";
-  const listRowGap = group === "sections" ? "group" : style === "cards" ? "cards" : undefined;
+  const listRowGap = style === "cards" ? "cards" : undefined;
   const children = rows.map((row, index) =>
     ListRow(row, index, {
       style,
@@ -523,30 +532,21 @@ function ListRows(input: ListProps & { enhancedShelf: boolean; pending?: boolean
     }),
   );
   const groups: { id: string; heading: string; children: typeof children }[] = [];
-  const draw = (items: typeof children) => (
-    <kit.KitGrid list arrange={layout} {...{ density, listRowGap }}>
-      {items}
+  if (group === "sections" && !pending)
+    rows.forEach(({ id, section }, index) => {
+      const current = groups.at(-1);
+      if (current && current.heading === section) current.children.push(children[index]!);
+      else if (section) groups.push({ id, heading: section, children: [children[index]!] });
+    });
+  return (
+    <kit.KitGrid list divided arrange={layout} {...{ density, listRowGap, group, groups }}>
+      {children}
     </kit.KitGrid>
   );
-  if (group === "none" || pending) return draw(children);
-  rows.forEach(({ id, section }, index) => {
-    const current = groups.at(-1);
-    if (current && current.heading === section) current.children.push(children[index]!);
-    else if (section) groups.push({ id, heading: section, children: [children[index]!] });
-  });
-  return groups.map(({ id, heading, children }, index) => (
-    <kit.KitContent key={id} group="response">
-      <kit.KitContent inset="md" group={index ? "response" : "content"}>
-        <kit.KitText role="label" tone="muted" part={null}>
-          {heading}
-        </kit.KitText>
-      </kit.KitContent>
-      {draw(children)}
-    </kit.KitContent>
-  ));
 }
 export function List(input: ListProps) {
-  const { style, arrange } = input;
+  const { style } = input;
+  const grid = isListGrid(input);
   const density = kit.useKit().density;
   const state = kit.useComponentState();
   const { screen, component } = kit.usePartContext();
@@ -559,9 +559,9 @@ export function List(input: ListProps) {
     (row.trail === "badge" || row.trail === "value") && !row.value ? { ...row, trail: "none" as const } : row,
   );
   const frame =
-    style === "shelf"
+    style === "shelf" || (input.group === "sections" && state === "filled")
       ? "plain"
-      : style === "cards" || (arrange === "grid" && style !== "expand")
+      : style === "cards" || grid
         ? "cards"
         : "inset";
   const enhancedShelf =
@@ -574,12 +574,27 @@ export function List(input: ListProps) {
       padded={frame === "inset" && state !== "empty" && rows.some((row) => row.mark === "highlight")}
     >
       {state === "loading" ? (
-        arrange === "grid" || enhancedShelf ? (
+        grid || enhancedShelf ? (
           <ListRows {...input} rows={rows} enhancedShelf={enhancedShelf} pending />
         ) : (
           <kit.KitSkeleton
             rows={rows.length}
-            items={rows.map((row) => skeletonRow(row, input.lead))}
+            items={rows.map((row) =>
+              style === "shelf"
+                ? skeletonRow(row, input.lead)
+                : {
+                    ...skeletonRow(row, input.lead, true),
+                    accessory: kit.recordAccessory({
+                      row,
+                      style: style ?? "inset",
+                      trail: input.trail,
+                      density,
+                      tone: row.tone,
+                      pending: true,
+                    }),
+                  },
+            )}
+            {...(style !== "shelf" && { rowAlign: "center" as const })}
             {...{ density }}
           />
         )

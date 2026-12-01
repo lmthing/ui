@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { Browser, Locator, Page } from "playwright-core";
 import { URL } from "node:url";
+import { type as typography, variants } from "../../src/catalog";
 import { bundleChecks, launchChrome } from ".";
 import { openThemeReference, startThemeReferenceGallery } from "./theme-reference";
 
@@ -55,13 +56,23 @@ it.each(["light", "dark"])("shows all 36 complete reference phones in %s mode", 
 
 const phone = (preset: string, screen: string) => page.locator(`[data-look-frame="${preset}/${screen}"]`);
 
-it("renders the larger Bold title and loaded Sport digits", async () => {
+it("renders large top-level titles, the stronger Bold weight and loaded Sport digits", async () => {
   await openThemeReference(page, base(), "dark", "dashboard");
-  const titleSize = (preset: string) =>
+  const titleStyle = (preset: string) =>
     phone(preset, "dashboard")
       .getByTestId("dashboard/header/title")
-      .evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
-  expect(await titleSize("bold")).toBeGreaterThan(await titleSize("calm"));
+      .evaluate((node) => {
+        const { fontSize, fontWeight } = getComputedStyle(node);
+        return { size: parseFloat(fontSize), weight: fontWeight };
+      });
+  expect(await titleStyle("calm")).toEqual({
+    size: typography.display.size,
+    weight: typography.display.weight,
+  });
+  expect(await titleStyle("bold")).toEqual({
+    size: typography.display.size,
+    weight: variants.emphasis.normal.strong.display,
+  });
   const figure = phone("sport", "dashboard").getByTestId("dashboard/summary/r1/value");
   const font = await figure.evaluate(async (node) => {
     const css = getComputedStyle(node);

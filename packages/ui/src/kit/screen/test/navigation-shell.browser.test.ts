@@ -154,6 +154,12 @@ it("fits a wide badge beside the icon in a five-tab bar", async () => {
   const glyph = await box(schedule.getByTestId(/\/icon$/));
   const badge = await box(schedule.getByTestId(/\/badge$/));
   const label = await box(schedule.getByTestId(/\/label$/));
+  const widths = await schedule
+    .locator("..")
+    .getByRole("tab")
+    .evaluateAll((tabs) => tabs.map((tab) => tab.getBoundingClientRect().width));
+  expect(widths).toHaveLength(5);
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
   expect(glyph.x).toBeGreaterThanOrEqual(hit.x);
   expect(glyph.x + glyph.width).toBeLessThan(badge.x);
   expect(badge.x + badge.width).toBeLessThanOrEqual(hit.x + hit.width);

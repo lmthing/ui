@@ -55,12 +55,14 @@ type TrailProps = {
   label?: string;
   value?: string | undefined;
   on?: boolean;
-  part?: string;
+  part?: string | null;
   disabled?: boolean;
   tone?: TextTone | undefined;
   density?: ThemeDensity | undefined;
-  /** A badge in the text column, not a reserved trailing control slot. */
-  inline?: boolean;
+  /** A passive badge laid out without a reserved control slot. */
+  inline?: boolean | "end";
+  /** A visual disclosure glyph only; the containing row owns the touch target. */
+  compactChevron?: boolean;
 };
 
 function ToggleTrail({
@@ -103,10 +105,18 @@ function badgeFill(tone?: TextTone) {
   return tone === "onAccent" ? "$accent" : "$accentSoft";
 }
 
-function BadgeText({ warning, children }: { warning: boolean; children: ReactNode }) {
+function BadgeText({
+  warning,
+  loading,
+  children,
+}: {
+  warning: boolean;
+  loading: boolean;
+  children: ReactNode;
+}) {
   return warning ? (
     <XStack alignItems="center" gap={space.xs}>
-      <KitIcon name="alert" tone="warn" scale="sm" decorative />
+      <KitIcon name="alert" tone="warn" scale="sm" decorative hidden={loading} />
       {children}
     </XStack>
   ) : (
@@ -127,18 +137,21 @@ function ValueTrail({
   const pose = motion.chipDip + (1 - motion.chipDip) * pulse;
   const text = (
     <YStack
+      flexShrink={1}
+      minWidth={component.base.none}
       {...(loading
         ? { opacity: component.base.none, ...(isWeb ? { style: { visibility: "hidden" } as never } : {}) }
         : {})}
     >
       <KitText
-        role={kind === "badge" ? "label" : "number"}
+        role={kind === "badge" ? (inline === "end" ? "caption" : "label") : "number"}
         numberScale="compact"
         tabular
         tone={tone ?? (kind === "badge" ? "accent" : "text")}
         density={density}
         part={null}
         {...(inline && { breakLongWords: true })}
+        {...(inline === "end" && { align: "center" })}
       >
         {value ?? ""}
       </KitText>
@@ -149,7 +162,9 @@ function ValueTrail({
       backgroundColor={loading ? "$line" : badgeFill(tone)}
       {...(environment.reduceMotion ? { opacity: pose } : { scale: pose })}
     >
-      <BadgeText warning={tone === "warn" && !loading}>{text}</BadgeText>
+      <BadgeText warning={tone === "warn"} loading={loading}>
+        {text}
+      </BadgeText>
     </Badge>
   ) : (
     <YStack position="relative" borderRadius={radius.sm}>
@@ -173,12 +188,14 @@ function ValueTrail({
 /** The end of a row: chevron (goes somewhere), check (done), switch (on/off), value or badge. */
 export function KitTrail(props: TrailProps) {
   const { kind, label, value, on = false, part = "trail", disabled = false, tone, density } = props;
-  const address = usePart(part, kind !== "none");
+  const target = usePart(part ?? undefined, part !== null && kind !== "none");
+  const address = part === null ? {} : target;
   const kit = useKit();
   const rowLabel = useContext(RowLabelContext);
   const loading = useComponentState() === "loading";
+  const hidden = loading || part === null;
   const initial = value === "on" ? true : value === "off" ? false : on;
-  const stored = useControlValue<unknown>(address.testID, initial);
+  const stored = useControlValue<unknown>(target.testID, initial);
   const active =
     typeof stored === "boolean" ? stored : stored === "on" ? true : stored === "off" ? false : on;
   if (kind === "none") return null;
@@ -186,20 +203,20 @@ export function KitTrail(props: TrailProps) {
     return (
       <Frame
         {...address}
-        accessibilityRole={loading ? undefined : "switch"}
-        accessibilityLabel={loading ? undefined : (label ?? rowLabel)}
-        aria-checked={loading ? undefined : active}
+        accessibilityRole={hidden ? undefined : "switch"}
+        accessibilityLabel={hidden ? undefined : (label ?? rowLabel)}
+        aria-checked={hidden ? undefined : active}
         aria-disabled={disabled || undefined}
-        aria-hidden={loading || undefined}
+        aria-hidden={hidden || undefined}
         aria-busy={loading || undefined}
-        {...(disabled || loading
+        {...(disabled || hidden
           ? { tabIndex: -1, ...(!isWeb ? { accessibilityState: { disabled: true } } : {}) }
           : {})}
-        {...(kit.interactive && kit.controller && !disabled && !loading
+        {...(kit.interactive && kit.controller && !disabled && !hidden
           ? {
               onPress: (event: { stopPropagation?(): void }) => {
                 event.stopPropagation?.();
-                kit.controller!.press(address.testID);
+                kit.controller!.press(target.testID);
               },
             }
           : {})}
@@ -211,8 +228,15 @@ export function KitTrail(props: TrailProps) {
   if (kind === "value" || kind === "badge") {
     if (kind === "badge" && props.inline)
       return (
-        <YStack {...address} alignSelf="flex-start" maxWidth="100%" aria-hidden={loading || undefined}>
-          <ValueTrail {...{ kind, value, tone, loading, density }} inline />
+        <YStack
+          {...address}
+          alignSelf={props.inline === "end" ? "center" : "flex-start"}
+          flexShrink={1}
+          minWidth={component.base.none}
+          maxWidth="100%"
+          aria-hidden={loading || undefined}
+        >
+          <ValueTrail {...{ kind, value, tone, loading, density }} inline={props.inline} />
         </YStack>
       );
     return (
@@ -221,10 +245,30 @@ export function KitTrail(props: TrailProps) {
       </Frame>
     );
   }
+  if (kind === "chevron" && props.compactChevron) {
+    return (
+      <YStack {...address} flexShrink={0} aria-hidden>
+        {loading ? (
+          <TrailPlaceholder width={size.icon.sm} />
+        ) : (
+          <ChevronRight size={size.icon.sm} color="$muted" />
+        )}
+      </YStack>
+    );
+  }
   return (
     <Frame {...address} aria-hidden>
-      {kind === "chevron" && <ChevronRight size={size.icon.md} color="$muted" />}
-      {kind === "check" && <Check size={size.icon.md} color={tone ? `$${tone}` : "$accent"} />}
+      {loading ? (
+        <TrailPlaceholder width={size.icon.md} />
+      ) : kind === "chevron" ? (
+        <ChevronRight size={size.icon.md} color="$muted" />
+      ) : (
+        <Check size={size.icon.md} color={tone ? `$${tone}` : "$accent"} />
+      )}
     </Frame>
   );
+}
+
+function TrailPlaceholder({ width }: { width: number }) {
+  return <YStack width={width} height={space.sm} borderRadius={radius.sm} backgroundColor="$line" />;
 }

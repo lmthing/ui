@@ -11,12 +11,14 @@ export function KitRowGroup({
   density,
   leadingWidth,
   separators = true,
+  separatorInset,
   spacing = "rows",
 }: {
   children: ReactNode;
   density?: ThemeDensity | undefined;
   leadingWidth?: "avatar" | undefined;
   separators?: boolean;
+  separatorInset?: "md";
   spacing?: "rows" | "groups";
 }) {
   const rows = Children.toArray(children);
@@ -28,7 +30,12 @@ export function KitRowGroup({
         {rows.map((row, index) => (
           <YStack key={isValidElement(row) ? (row.key ?? index) : index} accessibilityRole="listitem">
             {separators && index !== 0 && (
-              <YStack height={component.base.borderWidth} backgroundColor="$line" aria-hidden />
+              <YStack
+                height={component.base.borderWidth}
+                backgroundColor="$line"
+                marginHorizontal={separatorInset && space[separatorInset]}
+                aria-hidden
+              />
             )}
             {row}
           </YStack>

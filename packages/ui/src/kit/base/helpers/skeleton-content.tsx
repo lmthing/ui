@@ -1,4 +1,5 @@
 import { YStack } from "tamagui";
+import type { ReactNode } from "react";
 import { component, radius, space, type as typography, type PhotoInput } from "../../../catalog";
 import { KitContent, KitText, useTextStep, type TextFinish, type TextRole } from "../text";
 
@@ -24,6 +25,8 @@ export type SkeletonItem = {
   icon?: string | undefined;
   done?: boolean;
   lead?: "dot" | "box" | "time" | "none";
+  roundLead?: boolean;
+  accessory?: ReactNode;
   trail?: boolean | string | undefined;
   on?: boolean | undefined;
 };

@@ -24,7 +24,12 @@ function SliderTrack({ share, inactive, loading }: { share: number; inactive: bo
       <YStack height={thumb} width="100%" backgroundColor="$line" borderRadius={radius.pill} aria-hidden />
     );
   return (
-    <XStack height={space.xs + space.xs / 2} borderRadius={radius.pill} backgroundColor="$line" aria-hidden>
+    <XStack
+      height={space.xs + space.xs / 2}
+      borderRadius={radius.pill}
+      backgroundColor={inactive ? "$line" : "$muted"}
+      aria-hidden
+    >
       <YStack
         width={`${share * 100}%`}
         borderRadius={radius.pill}

@@ -73,7 +73,7 @@ it("paints the List monogram without adding row text or an accessible name", asy
   expect(await tile.textContent()).toBe("");
   const initial = tile.locator("[data-kit-photo-initial]");
   expect(await initial.isVisible()).toBe(true);
-  expect(await initial.evaluate((node) => getComputedStyle(node, "::before").content)).toBe('"W"');
+  expect(await initial.evaluate((node) => getComputedStyle(node, "::before").content)).toBe('"WW"');
   expect(await row.textContent()).toBe([title, ...facts].join(""));
 });
 

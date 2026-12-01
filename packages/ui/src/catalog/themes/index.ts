@@ -43,6 +43,7 @@ export {
 } from "./presets";
 export {
   accents,
+  identityTints,
   moss,
   forest,
   teal,

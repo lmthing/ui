@@ -29,16 +29,20 @@ type SkeletonProps = ShapeProps & {
   ring?: "md" | "lg";
   /** `rows` only: `none` drops the side inset (rows inside a padded card). */
   inset?: "md" | "none" | "card";
+  /** `rows` only: match rows with vertically centered media and end accessories. */
+  rowAlign?: "center";
 };
 
 function SkeletonLead({
   lead,
   first,
   thumbnail = false,
+  round = false,
 }: {
   lead: "dot" | "box" | "time" | "none";
   first: number;
   thumbnail?: boolean;
+  round?: boolean;
 }) {
   if (lead === "none") return null;
   const box = lead === "box";
@@ -59,12 +63,37 @@ function SkeletonLead({
       <Bar
         width={time ? "58%" : box ? square : size.icon.md}
         height={time ? space.sm : box ? square : size.icon.md}
-        borderRadius={lead === "dot" ? size.icon.md : radius.sm}
+        borderRadius={round ? radius.pill : lead === "dot" ? size.icon.md : radius.sm}
       />
     </Line>
   );
 }
-function SkeletonRows({ rows = 1, lead = "dot", shape, inset, items, density, emphasis }: SkeletonProps) {
+function SkeletonRowTrail({ item, first }: { item: SkeletonItem | undefined; first: number }) {
+  if (item?.accessory !== undefined) {
+    return item.accessory ? (
+      <YStack alignItems="flex-end" maxWidth={component.base.rowAccessoryWidth} aria-hidden>
+        {item.accessory}
+      </YStack>
+    ) : null;
+  }
+  const trail = item?.trail && item.trail !== "none" ? item.trail : item?.done;
+  return trail ? (
+    <Line height={first}>
+      <Bar width={typeof trail === "string" ? size.control.md : size.icon.md} height={space.sm} />
+    </Line>
+  ) : null;
+}
+
+function SkeletonRows({
+  rows = 1,
+  lead = "dot",
+  shape,
+  inset,
+  items,
+  density,
+  emphasis,
+  rowAlign,
+}: SkeletonProps) {
   const { loadingLabel } = useWords().words;
   const spacing = useVariantDensity(density);
   const stepOf = useTextStep({ density, emphasis });
@@ -76,7 +105,7 @@ function SkeletonRows({ rows = 1, lead = "dot", shape, inset, items, density, em
       {Array.from({ length: rows }, (_, index) => (
         <XStack
           key={index}
-          alignItems="flex-start"
+          alignItems={rowAlign ?? "flex-start"}
           minHeight={size.control.md}
           gap={space[spacing.gap]}
           paddingVertical={space[spacing.rowPad]}
@@ -86,6 +115,7 @@ function SkeletonRows({ rows = 1, lead = "dot", shape, inset, items, density, em
             lead={items?.[index]?.lead ?? lead}
             first={first}
             thumbnail={Boolean(items?.some((item) => item.photo))}
+            round={items?.[index]?.roundLead ?? false}
           />
           <YStack flex={1}>
             {items ? (
@@ -106,14 +136,7 @@ function SkeletonRows({ rows = 1, lead = "dot", shape, inset, items, density, em
               </>
             )}
           </YStack>
-          {((items?.[index]?.trail && items[index]?.trail !== "none") || items?.[index]?.done) && (
-            <Line height={first}>
-              <Bar
-                width={typeof items?.[index]?.trail === "string" ? size.control.md : size.icon.md}
-                height={space.sm}
-              />
-            </Line>
-          )}
+          <SkeletonRowTrail item={items?.[index]} first={first} />
         </XStack>
       ))}
     </YStack>

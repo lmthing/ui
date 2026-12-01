@@ -38,6 +38,8 @@ type RowProps = {
   leading?: ReactNode;
   trailing?: ReactNode;
   trailingAlign?: "line" | "row";
+  /** Reserve room for the text rail when a passive accessory can wrap. */
+  trailingWidth?: "accessory";
   goto?: string | undefined;
   label: string;
   lineRole?: LineRole;
@@ -53,6 +55,8 @@ type RowProps = {
   mark?: AxisValue<"mark"> | undefined;
   /** Centre on the first line or whole row; `start` lets a leading text column grow from the first line. */
   leadingAlign?: "line" | "row" | "start";
+  /** Center the content column when a media or accessory slot is taller. */
+  centerContent?: boolean;
   /** Reserve the same avatar-width leading column for every row in a mixed list. */
   leadingWidth?: "avatar" | undefined;
   /** An inset-free, tightly spaced row inside an already padded surface. */
@@ -169,9 +173,11 @@ function RowTextRail({
   leadingWidth,
   groupLead,
   line,
+  centerContent,
   children,
   trailing,
   trailingAlign,
+  trailingWidth,
   selected,
   rowTone,
   warningId,
@@ -180,12 +186,16 @@ function RowTextRail({
     <RowLabelContext.Provider value={label}>
       {(leading || groupLead) && <RowLeading {...{ leading, leadingAlign, leadingWidth, line }} />}
       <RowGroupLead.Provider value={undefined}>
-        <YStack flex={component.base.bodyFlex} minWidth={component.base.none}>
+        <YStack
+          flex={component.base.bodyFlex}
+          minWidth={component.base.none}
+          alignSelf={centerContent ? "center" : undefined}
+        >
           {children}
           {selected && <KitStateMark kind="selected" />}
           {rowTone === "warn" && <KitStateMark kind="warning" id={warningId} />}
         </YStack>
-        <RowTrailing line={line} align={trailingAlign} slot={trailing} />
+        <RowTrailing line={line} align={trailingAlign} width={trailingWidth} slot={trailing} />
       </RowGroupLead.Provider>
     </RowLabelContext.Provider>
   );
@@ -214,13 +224,22 @@ function RowLeading({
 function RowTrailing({
   line,
   align,
+  width,
   slot,
 }: {
   line: number;
   align?: RowProps["trailingAlign"];
+  width?: RowProps["trailingWidth"];
   slot?: ReactNode;
 }) {
   if (!slot) return null;
+  if (align === "row" && width === "accessory") {
+    return (
+      <YStack alignSelf="center" alignItems="flex-end" maxWidth={component.base.rowAccessoryWidth}>
+        {slot}
+      </YStack>
+    );
+  }
   return (
     <Edge height={line} alignSelf={align === "row" ? "center" : "flex-start"}>
       <XStack alignItems="center">{slot}</XStack>

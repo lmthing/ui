@@ -79,12 +79,12 @@ export const variants = {
       hairline,
       flat: card,
       accentBlock: { ...card, band: "line" },
-      tinted: { ...card, fill: "raised" },
+      tinted: hairline,
       pastel: { ...card, elevation: "card" },
-      editorial: { ...hairline, fill: "bg" },
+      editorial: hairline,
       ruled: { ...card, fill: "surface" },
       highContrast: { ...hairline, band: "text" },
-      raised: { ...hairline, fill: "raised", elevation: "sheet" },
+      raised: { ...hairline, elevation: "sheet" },
       monochrome: { ...card, rule: "text", border: "borderWidth" },
     } satisfies Record<PresetMeta["surface"], CardSurface>,
     tinted: {
@@ -94,6 +94,7 @@ export const variants = {
     } satisfies { fill: Record<Tone, Role>; rule: Record<Tone, Role>; border: Border },
     outlined: { rule: "line", border: "strongBorder" } as const,
   } satisfies Record<SurfaceFinish, unknown>,
+  grouped: { fill: "group", rule: "line", border: "borderWidth" } as const,
   align: {
     start: { text: "left", content: "stretch" },
     center: { text: "center", content: "center" },

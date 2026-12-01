@@ -11,7 +11,7 @@ export const playful = {
   surface: "tinted",
   roles: {
     light: {
-      bg: "#fff0dd",
+      bg: "#fcedd8",
       surface: "#fffaf3",
       raised: "#f9e0e9",
       line: "#e3bfd1",

@@ -56,7 +56,7 @@ export function KitSheet({ title, sub, closeLabel, children }: SheetProps) {
     <YStack
       y={swipe.offset}
       {...usePart("root")}
-      {...surfaceOf(ks.surface, "overlay")}
+      {...surfaceOf(ks.surface)}
       zIndex={zIndex.sheet}
       borderTopLeftRadius={shifted(ks.frame.corner, ks.radiusShift)}
       borderTopRightRadius={shifted(ks.frame.corner, ks.radiusShift)}

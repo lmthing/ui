@@ -164,17 +164,12 @@ function CardText({ title, emphasis, body, meta, goto, reward, duration, badge, 
       {header}
       {badge && <CardBadge {...{ badge, density }} tone={tone === "neutral" ? "accent" : tone} />}
       {body && (
-        <kit.KitText role="body" tone="muted" part="body" density={density}>
+        <kit.KitText role={media === "cover" ? "body" : "caption"} tone="muted" part="body" density={density}>
           {body}
         </kit.KitText>
       )}
       {meta && (
-        <kit.KitText
-          role={badge || media === "cover" ? "body" : "caption"}
-          tone={media === "cover" ? "text" : "muted"}
-          part="meta"
-          density={density}
-        >
+        <kit.KitText role="caption" tone={media === "cover" ? "text" : "muted"} part="meta" density={density}>
           {meta}
         </kit.KitText>
       )}
@@ -249,8 +244,8 @@ export function Card(input: CardProps) {
           content={[
             [cover ? "title" : "heading", title],
             ["label", badge],
-            ["body", input.body],
-            [badge || cover ? "body" : "caption", input.meta],
+            [cover ? "body" : "caption", input.body],
+            ["caption", input.meta],
           ]}
         />
       ) : (

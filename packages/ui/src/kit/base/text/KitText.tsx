@@ -183,7 +183,7 @@ function useRunTypography(role: TextRole, { density, emphasis }: TextProps, stro
 function useFigureTypography({ role, align, tabular }: TextProps) {
   const table = useContext(TableFigures);
   const figure = table && role === "number";
-  return { align: align ?? (figure ? "end" : "start"), tabular: tabular ?? figure } as const;
+  return { align: align ?? (figure ? "end" : "start"), tabular: tabular ?? role === "number" } as const;
 }
 
 function wrapProse({ role = "body", lines, children, breakLongWords }: TextProps) {

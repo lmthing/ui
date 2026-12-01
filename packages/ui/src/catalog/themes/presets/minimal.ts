@@ -11,7 +11,7 @@ export const minimal = {
   surface: "hairline",
   roles: {
     light: {
-      bg: "#f6f7f9",
+      bg: "#f2f4f7",
       surface: "#ffffff",
       raised: "#edeff3",
       accentSoft: "#dde1e7",

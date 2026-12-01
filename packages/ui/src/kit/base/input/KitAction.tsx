@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useState, type Ref } from "react";
 import { XStack, YStack, styled, isWeb, VisuallyHidden } from "tamagui";
 import {
   accentGlow,
+  actionShadow,
   component,
   layoutType,
   motion,
@@ -85,6 +86,8 @@ type ActionProps = {
   value?: string | number | boolean;
   disabled?: boolean;
   copiedLabel?: string;
+  /** A visible status label inside the original, inert control while loading. */
+  pendingLabel?: string;
   /** Copy from the host binding, not a rendered `value`. */
   hostCopy?: boolean;
   /** Tap still activates this part; a continuous press temporarily pauses the addressed sequence. */
@@ -309,14 +312,26 @@ export function actionGeometry({ frame, radiusShift }: KitStyle, kind: ActionKin
 
 function useActionFinish(kind: ActionKind, standaloneIcon: boolean, active: boolean) {
   const style = useKitStyle();
+  const glow = style.frame.action === "glow";
+  const { offset, ...shadow } = actionShadow;
   return {
     ...actionGeometry(style, kind, standaloneIcon),
-    ...(kind === "primary" && style.frame.action === "glow" && active
+    ...(kind === "primary" && active
       ? {
-          ...accentGlow,
-          shadowColor: "$accent",
-          shadowOffset: { width: component.base.none, height: component.base.none },
+          ...(glow ? accentGlow : shadow),
+          shadowColor: glow ? "$accent" : "$text",
+          shadowOffset: { width: component.base.none, height: glow ? component.base.none : offset },
         }
+      : {}),
+    ...(active && isWeb
+      ? ({
+          focusVisibleStyle: {
+            outlineColor: "$accent",
+            outlineStyle: "solid",
+            outlineWidth: component.base.strongBorder,
+            outlineOffset: component.base.strongBorder,
+          },
+        } as const)
       : {}),
   } as const;
 }
@@ -356,15 +371,19 @@ export function KitAction(props: ActionProps) {
     a11y,
     full,
     copiedLabel,
+    pendingLabel,
     holdToPause,
   } = props;
   const { address, loading, inactive, copied, status, handlers, feedback } = useActionBehavior(props);
+  const pending = loading ? pendingLabel : undefined;
   const finish = useActionFinish(kind, !label && !full, !inactive && !copied);
   const { bare, captionTone, frame } = actionAppearance(props, kind, loading, inactive, copied);
   const statusId = useId();
   return (
     <>
+      {/* Retire the focused button when it becomes an inert progress indicator. */}
       <Frame
+        key={pending ? "pending" : "action"}
         {...(part === null ? {} : address)}
         kind={kind}
         {...frame}
@@ -372,21 +391,24 @@ export function KitAction(props: ActionProps) {
         loading={loading}
         iconOnly={!label}
         alignSelf={full ? "stretch" : "flex-start"}
-        accessibilityRole={loading ? undefined : "button"}
+        accessibilityRole={loading ? (pending ? "progressbar" : undefined) : "button"}
         aria-busy={loading || undefined}
         {...(!isWeb ? { accessibilityState: { disabled: inactive } } : {})}
         {...(inactive ? { "aria-disabled": true, tabIndex: -1 } : {})}
-        accessibilityLabel={(copied ? copiedLabel : undefined) ?? a11y ?? label}
+        accessibilityLabel={pending ?? (copied ? copiedLabel : undefined) ?? a11y ?? label}
         aria-live={props.action === "copy" ? "polite" : undefined}
         aria-describedby={isWeb && status ? statusId : undefined}
         {...handlers}
         {...(feedback ? { backgroundColor: kind === "danger" ? "$badSoft" : "$raised" } : {})}
       >
         <ActionContent
-          label={copied && label ? (copiedLabel ?? label) : label}
-          icon={copied && icon ? "check" : icon}
+          label={pending ?? (copied && label ? (copiedLabel ?? label) : label)}
+          icon={pending ? undefined : copied && icon ? "check" : icon}
           mark={props.mark}
-          {...{ part, tone: feedback && kind === "primary" ? "text" : captionTone, loading, quiet: bare }}
+          part={loading ? null : part}
+          tone={feedback && kind === "primary" ? "text" : captionTone}
+          loading={loading && !pending}
+          quiet={bare}
           {...(contentParts ? { contentParts } : {})}
         />
       </Frame>

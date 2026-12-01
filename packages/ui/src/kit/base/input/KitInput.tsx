@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useControlValue } from "../../interact";
 import { Input, XStack, YStack } from "tamagui";
 import { component, size, space, type as typography, type KitStyle } from "../../../catalog";
@@ -26,12 +27,13 @@ function useInputLayout({ kind, icon, inset, compact }: InputProps) {
 
 function TextControl({
   address,
+  onFocusChange,
   hint,
   value,
   kind = "text",
   label,
   ...options
-}: InputProps & { address: ReturnType<typeof usePart> }) {
+}: InputProps & { address: ReturnType<typeof usePart>; onFocusChange: (focused: boolean) => void }) {
   const ks = useKitStyle();
   const { role, loading, disabled, editable, props } = useInputBinding({
     address,
@@ -64,6 +66,14 @@ function TextControl({
       {...(disabled || loading ? { disabled: true } : {})}
       aria-disabled={disabled || undefined}
       {...(props as object)}
+      onFocus={() => {
+        props.onFocus();
+        onFocusChange(editable);
+      }}
+      onBlur={() => {
+        if ("onBlur" in props) props.onBlur?.();
+        onFocusChange(false);
+      }}
       {...(loading ? ({ opacity: component.base.none, pointerEvents: "none" } as object) : {})}
     />
   );
@@ -81,6 +91,7 @@ export function KitInput(props: InputProps) {
   const ruled = isRuledField(ks.frame.field);
   const { lead, start, end, captionStart } = useInputLayout(props);
   const loading = useComponentState() === "loading";
+  const [focused, setFocused] = useState(false);
   const finish = useFieldFinish(loading, inactive);
   const address = usePart(part ?? undefined, !loading && part !== null);
   const error = useControlValue<string | undefined>(`${address.testID}/$error`, undefined);
@@ -101,6 +112,7 @@ export function KitInput(props: InputProps) {
         borderRadius={ruled ? component.base.none : inputRadius(kind, ks.radiusShift, ks.frame.corner)}
         {...finish}
         {...(props.visibleBoundary && { borderColor: "$muted" })}
+        {...(focused && !loading && !inactive && !props.disabled && { borderColor: "$accent" })}
       >
         {lead && (
           <YStack
@@ -110,7 +122,12 @@ export function KitInput(props: InputProps) {
             <KitIcon name={lead} tone="muted" decorative />
           </YStack>
         )}
-        <TextControl {...props} address={address} {...(name === undefined ? {} : { label: name })} />
+        <TextControl
+          {...props}
+          address={address}
+          onFocusChange={setFocused}
+          {...(name === undefined ? {} : { label: name })}
+        />
         {props.trailing}
       </XStack>
       {error && !loading && (

@@ -6,11 +6,11 @@ it("uses only five size and line-height steps, including legacy roles", () => {
   const metrics = ({ size, lineHeight }: (typeof typography)[keyof typeof typography]) => [size, lineHeight];
   const steps = Object.values(layoutType).map((role) => metrics(typography[role]));
   expect(steps).toEqual([
-    [22, 28],
-    [15, 21],
-    [13, 18],
+    [24, 30],
+    [16, 22],
+    [14, 20],
     [32, 36],
-    [12, 16],
+    [13, 18],
   ]);
   for (const role of Object.values(typography)) expect(steps).toContainEqual(metrics(role));
   expect(metrics(typography.display)).toEqual(metrics(typography.number));

@@ -1,8 +1,8 @@
 const steps = {
-  title: { size: 22, lineHeight: 28, weight: "700", tracking: -0.5 },
-  body: { size: 15, lineHeight: 21, weight: "400", tracking: 0 },
-  label: { size: 13, lineHeight: 18, weight: "500", tracking: 0 },
-  caption: { size: 12, lineHeight: 16, weight: "400", tracking: 0 },
+  title: { size: 24, lineHeight: 30, weight: "700", tracking: -0.5 },
+  body: { size: 16, lineHeight: 22, weight: "400", tracking: 0 },
+  label: { size: 14, lineHeight: 20, weight: "600", tracking: 0 },
+  caption: { size: 13, lineHeight: 18, weight: "400", tracking: 0 },
   number: { size: 32, lineHeight: 36, weight: "700", tracking: -0.8 },
 } as const;
 

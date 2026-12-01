@@ -6,6 +6,7 @@ export { KitIcon, type IconTone } from "./KitIcon";
 export {
   CardStyleContext,
   EdgeMediaContext,
+  groupedSurface,
   outlined,
   shifted,
   surfaceOf,

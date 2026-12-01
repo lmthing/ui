@@ -10,18 +10,33 @@ function advance(char: string) {
   return /^[\x20-\x7e]$/.test(char) ? 0.65 : 1.2;
 }
 
+function textAdvance(text: string) {
+  return Array.from(text).reduce((sum, char) => sum + advance(char), 0);
+}
+
 export function segmentColumns(
   width: number | undefined,
   fontSize: number,
   labels: readonly { label: string; custom: boolean }[],
 ) {
   if (width === undefined || labels.length <= 1) return 1;
-  const slot = labels.reduce((longest, { label, custom }) => {
-    const text = Array.from(label).reduce((sum, char) => sum + advance(char) * fontSize, 0);
+  const available = width - space.xs * 2;
+  let singleRow = labels.length;
+  let reflow = labels.length - 1;
+  for (const { label, custom } of labels) {
     const padding = space.sm * 2 + (custom ? space.xs * 2 : 0);
-    return Math.max(longest, size.control.md, Math.ceil(text) + padding + 2 * component.base.strongBorder);
-  }, 0);
-  const capacity = Math.max(1, Math.floor((width - space.xs * 2) / slot));
-  const rows = Math.ceil(labels.length / capacity);
+    const fits = (ems: number) => {
+      const slot = Math.max(
+        size.control.md,
+        Math.ceil(ems * fontSize) + padding + 2 * component.base.strongBorder,
+      );
+      return Math.floor(available / slot);
+    };
+    singleRow = Math.min(singleRow, fits(textAdvance(label)));
+    // Use ordinary whitespace as wrap points, keeping nonbreaking spaces inside words.
+    reflow = Math.min(reflow, fits(Math.max(...label.split(/[ \t\r\n\f]+/u).map(textAdvance))));
+  }
+  if (singleRow === labels.length) return singleRow;
+  const rows = Math.ceil(labels.length / Math.max(1, reflow));
   return Math.ceil(labels.length / rows);
 }

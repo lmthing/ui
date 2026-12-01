@@ -99,11 +99,12 @@ export function Header(input: Props<typeof props, typeof meta>) {
   const { style, title, sub, action, emphasis } = input;
   const density = useKit().density;
   const { backLabel } = useWords().words;
-  const role = style === "back" ? "heading" : "title";
+  const role = style === "back" ? "heading" : emphasis === "quiet" ? "title" : "display";
   return (
     <KitBlock
       label={title}
       lineRole={role}
+      inset="none"
       {...{ density, emphasis }}
       leading={
         style === "back" ? (

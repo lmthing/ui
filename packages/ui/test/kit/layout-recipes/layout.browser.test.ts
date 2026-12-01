@@ -105,8 +105,22 @@ const centerX = (rect: { x: number; width: number }) => rect.x + rect.width / 2;
 it("centres the label of the full-width Button", async () => {
   const [frame, label] = await Promise.all([box(action("root")), box(action("root_label"))]);
   expect(centerX(label)).toBeCloseTo(centerX(frame), 1);
+  expect(await action("root").evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe("none");
   await action("root").click();
   expect(await page.getByTestId("pressed").textContent()).toBe("classes:fixture/actions/root");
+});
+
+it("keeps the full-width button frame and removes the action during loading", async () => {
+  const root = action("root");
+  const filled = await box(root);
+  await state("loading");
+  expect((await box(root)).width).toBe(filled.width);
+  expect((await box(root)).height).toBe(filled.height);
+  expect(await root.getAttribute("aria-busy")).toBe("true");
+  expect(await root.and(page.getByRole("progressbar", { name: "Loading" })).count()).toBe(1);
+  expect(await root.and(page.getByRole("button")).count()).toBe(0);
+  expect(centerX(await box(root.getByText("Loading", { exact: true })))).toBeCloseTo(centerX(filled), 1);
+  expect(await action("root_label").count()).toBe(0);
 });
 
 it("centres action content in primary and quiet frames, whether stretched or intrinsic", async () => {
@@ -145,9 +159,22 @@ it("aligns an input with its caption and a neighbouring avatar row", async () =>
   ]);
   expect(field.x).toBeCloseTo(caption.x);
   expect(field.x).toBeCloseTo(name.x);
+  const border = () =>
+    search.evaluate((el) => {
+      for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+        const css = getComputedStyle(parent);
+        if (parseFloat(css.borderTopWidth)) return css.borderTopColor;
+      }
+      return null;
+    });
+  const idleBorder = await border();
   await search.fill("Query");
   expect(await search.inputValue()).toBe("Query");
+  expect(idleBorder).not.toBeNull();
+  await expect.poll(border).not.toBe(idleBorder);
   const amount = page.getByRole("spinbutton", { name: "Amount" });
+  await amount.focus();
+  await expect.poll(border).toBe(idleBorder);
   expect(await amount.evaluate((el) => getComputedStyle(el).textAlign)).toBe("right");
   expect(await amount.evaluate((el) => getComputedStyle(el).fontVariantNumeric)).toBe("tabular-nums");
   const skeleton = page.getByTestId("control-skeleton").locator(":scope > *");
@@ -160,6 +187,59 @@ it("aligns an input with its caption and a neighbouring avatar row", async () =>
       return null;
     }),
   );
+});
+
+it("keeps the record status on the trailing rail and lets its supporting details share a line", async () => {
+  const record = (part: string) => page.getByTestId(`fixture/records/${part}`);
+  const [lead, title, meta, fact, badge, row, longBadge, secondRow] = await Promise.all(
+    ["r1/icon", "r1/title", "r1/meta", "r1/fact", "r1/badge", "r1/root", "r2/badge", "r2/root"].map((part) =>
+      box(record(part)),
+    ),
+  );
+  expect(lead!.x + lead!.width).toBeLessThan(title!.x);
+  expect(title!.x + title!.width).toBeLessThan(badge!.x);
+  expect(meta!.y).toBeCloseTo(fact!.y);
+  expect(Math.abs(badge!.y + badge!.height / 2 - row!.y - row!.height / 2)).toBeLessThan(2);
+  expect(longBadge!.x + longBadge!.width).toBeLessThan(secondRow!.x + secondRow!.width);
+  expect(await record("r1/root").getAttribute("role")).toBe("link");
+  expect(await record("r2/trail").count()).toBe(0);
+  const tint = (part: string) => record(part).evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await tint("r1/icon")).toBe(await tint("r3/icon"));
+  expect(await tint("r1/icon")).not.toBe(await tint("r2/icon"));
+  expect(await record("r1/icon").locator('[data-kit-photo-initial="AM"]').count()).toBe(1);
+});
+
+it("groups the facts, aligns tabular values and moves the selected tab on keyboard activation", async () => {
+  const facts = page.getByTestId("fixture/facts/root");
+  expect(await facts.getByRole("listitem").count()).toBe(2);
+  const figures = await Promise.all(
+    ["r1", "r2"].map((id) =>
+      page.getByTestId(`fixture/facts/${id}/value`).evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [el.getBoundingClientRect().right, style.fontVariantNumeric, style.fontSize, style.textAlign];
+      }),
+    ),
+  );
+  expect(figures[0]).toEqual(figures[1]);
+  expect(figures[0]!.slice(1)).toEqual(["tabular-nums", `${typography.body.size}px`, "right"]);
+  const walks = page.getByRole("tab", { name: "Walks", selected: true });
+  const calendar = page.getByRole("tab", { name: "Calendar, 6", selected: false });
+  expect(await walks.count()).toBe(1);
+  await calendar.press("Enter");
+  expect(await page.getByRole("tab", { name: "Calendar, 6", selected: true }).count()).toBe(1);
+  expect(await walks.count()).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+it("keeps the layout of a wrapping badge above a second accessory during loading", async () => {
+  const part = (name: string) => page.getByTestId(`fixture/pending_record/${name}`);
+  const before = await box(part("root"));
+  expect((await box(part("r1/badge"))).height).toBeGreaterThan(typography.caption.lineHeight + space.sm);
+  expect(await part("r1/trail").textContent()).toBe("30 min");
+  await state("loading");
+  expect((await box(part("root"))).height).toBeCloseTo(before.height, 0);
+  expect(await part("r1/badge").count()).toBe(0);
+  expect(await part("r1/trail").count()).toBe(0);
 });
 
 it("keeps negative glyphs distinct from neutral actions and gives secondary actions a boundary", async () => {
@@ -220,6 +300,9 @@ it("fits one numeric column beside its pinned rail and draws only one rule befor
 });
 
 it("draws a non-interactive outline inside the swatch without changing its footprint", async () => {
+  const banded = base("banded_swatch");
+  expect(await banded.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
+  expect(await box(banded.locator(":scope > [aria-hidden=true]"))).toEqual(await box(banded));
   const swatch = base("swatch");
   const outline = swatch.locator(":scope > [aria-hidden=true]");
   const before = await box(swatch);
