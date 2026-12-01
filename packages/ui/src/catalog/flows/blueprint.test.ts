@@ -21,6 +21,7 @@ it("exports the matching preset ids, explicit state screens and researched booki
     "recurring_reminders",
     "borrow_return",
     "log_entry",
+    "check_in_queue",
   ]);
   for (const flow of flowBlueprints.list) {
     expect(Object.keys(flow.states)).toEqual(flowStates);
@@ -38,6 +39,22 @@ it("exports the matching preset ids, explicit state screens and researched booki
   expect(approval.steps.inbox?.slots.collection).toHaveLength(2);
   expect(report.steps.queue?.slots.collection).toHaveLength(2);
   expect(flowBlueprints.get("missing")).toBeUndefined();
+});
+
+it("separates queue admission, calling and completion, with two optional behavior changes", () => {
+  const flow = flowBlueprints.get("check_in_queue");
+  if (flow?.id !== "check_in_queue") throw new Error("Missing check_in_queue blueprint");
+  expect(flow.roles).toEqual(["visitor", "reception", "attendant"]);
+  expect(flow.steps.arrival_pending!.motion).toBeUndefined();
+  expect(flow.steps.confirm_arrival?.role).toBe("reception");
+  expect(flow.steps.call_turn?.role).toBe("attendant");
+  expect(flow.steps.complete_service?.role).toBe("attendant");
+  expect(flow.steps.completed?.kind).toBe("success");
+  expect(flow.states.waiting.slots.summary?.map(({ component }) => component)).toEqual(["Stats", "Note"]);
+  expect(flow.options.self_check_in?.steps).toEqual(["self_check_in"]);
+  expect(flow.options.defer_turn?.steps).toEqual(["waiting_with_defer", "defer_turn", "deferred"]);
+  expect(flow.states.refusal.slots.context?.map(({ component }) => component)).toEqual(["Note", "Banner"]);
+  expect(flow.states.refusal.copy.primaryAction).toBeUndefined();
 });
 
 it("keeps physical custody and condition review distinct from reservation and drop-off", () => {
