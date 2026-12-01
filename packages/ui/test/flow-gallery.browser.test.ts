@@ -110,6 +110,21 @@ test.each([
     "returned",
     "LN-284",
   ],
+  [
+    "invite_accept",
+    [
+      "Invite people",
+      "Continue",
+      "Review invite",
+      "Send invite",
+      "Switch to invitee sample",
+      "Continue to join",
+      "Verify code",
+      "Join workspace",
+    ],
+    "joined",
+    "IN-318",
+  ],
 ] as const)("plays %s through kit controls (%j) to %s", async (id, actions, end, proof) => {
   await open(id);
   for (const action of actions) await act(action);
@@ -596,4 +611,122 @@ test("Back restores the external role switch without reopening the submitted req
   await back().press("Enter");
   await at("pending");
   await expect.poll(() => roleSwitch.evaluate((node) => node === document.activeElement)).toBe(true);
+});
+
+test("supports explicit accept or decline without granting access on decline", async () => {
+  await open("invite_accept");
+  await page.getByLabel("Sample path").selectOption("explicit_accept_decline");
+  for (const action of [
+    "Invite people",
+    "Continue",
+    "Review invite",
+    "Send invite",
+    "Switch to invitee sample",
+  ])
+    await act(action);
+  await at("preview_decision");
+  await act("Decline");
+  await at("declined");
+  await phone()
+    .getByText(/No workspace access was granted/)
+    .waitFor();
+  expect(await back().count()).toBe(0);
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+});
+
+test("holds external invitees for admin approval before joining", async () => {
+  await open("invite_accept");
+  await page.getByLabel("Sample path").selectOption("admin_approval");
+  for (const action of [
+    "Invite people",
+    "Continue",
+    "Review invite",
+    "Send invite",
+    "Switch to invitee sample",
+    "Continue to join",
+    "Verify code",
+  ])
+    await act(action);
+  await at("awaiting_approval");
+  await act("Switch to inviter sample");
+  await at("admin_review");
+  await act("Approve access");
+  await at("joined");
+  await phone().getByText("IN-318", { exact: true }).waitFor();
+});
+
+test("carries guest scope choice and verified-domain warning to invitee landing", async () => {
+  await open("invite_accept");
+  await page.getByLabel("Sample path").selectOption("resource_scoped_guest");
+  for (const action of ["Invite people", "Continue", "Review invite"]) await act(action);
+  await at("choose_scope");
+  await phone()
+    .getByText(/Verified @northside\.org addresses upgrade from Guest to Member/)
+    .waitFor();
+  await phone().getByText("Design system project", { exact: true }).click();
+  await act("Review invite");
+  await at("review_invite");
+  await phone().getByText("Guest", { exact: true }).waitFor();
+  await phone().getByText("Design system project", { exact: true }).waitFor();
+  await act("Send invite");
+  await act("Switch to invitee sample");
+  await at("invite_landing");
+  await phone().getByText("Design system project", { exact: true }).waitFor();
+});
+
+test("recovers from wrong-account mismatch and invalid verification code", async () => {
+  await open("invite_accept");
+  await page.getByLabel("Sample path").selectOption("wrong_account");
+  for (const action of [
+    "Invite people",
+    "Continue",
+    "Review invite",
+    "Send invite",
+    "Switch to invitee sample",
+    "Continue to join",
+  ])
+    await act(action);
+  await at("state_error");
+  await phone().getByText("Wrong account", { exact: true }).waitFor();
+  await phone()
+    .getByText(/nadia\.personal@mail\.example/)
+    .waitFor();
+  await act("Switch account");
+  await at("invite_landing");
+  await act("Continue to join");
+  await at("verify_identity");
+
+  await page.getByLabel("Sample path").selectOption("invalid_code");
+  for (const action of [
+    "Invite people",
+    "Continue",
+    "Review invite",
+    "Send invite",
+    "Switch to invitee sample",
+    "Continue to join",
+    "Verify code",
+  ])
+    await act(action);
+  await at("state_error");
+  await phone().getByText("Code not verified", { exact: true }).waitFor();
+  await act("Re-enter code");
+  await at("verify_identity");
+  const codeField = phone().getByRole("textbox", { name: "Verification code" });
+  await expect.poll(() => codeField.evaluate((node) => node === document.activeElement)).toBe(true);
+  await codeField.fill("482913");
+  await act("Verify code");
+  await at("quick_setup");
+});
+
+test("revoking a pending invite ends in refusal without access", async () => {
+  await open("invite_accept");
+  await act("Alex Rivera");
+  await at("manage_pending");
+  await act("Revoke invite");
+  await at("state_refusal");
+  await phone()
+    .getByText(/Invitation revoked/)
+    .waitFor();
+  expect(await back().count()).toBe(0);
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
 });

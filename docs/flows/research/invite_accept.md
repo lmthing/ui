@@ -194,3 +194,7 @@ Job: An existing member or organizer invites one or more people into a shared wo
 - **Single-group & region exclusivity:** Consumer groups like Apple Family Sharing restrict users to one group at a time and require matching country/region settings plus two-factor authentication; failing these preconditions must explain the exact blocker rather than a generic failure.
 - **Duplicate or already-member addresses in batch invites:** Pasting 10 emails where 2 are already members and 1 is malformed should not fail the entire batch; good apps send the valid invites and summarize skipped/invalid addresses inline.
 - **SAML SSO / SCIM bypass:** In enterprise workspaces (Linear, Slack), users provisioned via an identity provider may join via Just-In-Time login without ever clicking an email invite; the invite UI should indicate when membership is managed externally.
+
+Component proposals: [InviteLinkBar](../components/InviteLinkBar.md), [VerificationCode](../components/VerificationCode.md).
+
+[Played gallery flow at 390 px](../evidence/invite_accept-390.png) (calm light, simulated records).
