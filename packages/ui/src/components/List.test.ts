@@ -42,7 +42,7 @@ describe("List schema", () => {
     { rows: [{ title: "Fern", photo: `lib:${"a".repeat(65)}` }] },
     { style: "masonry", rows: [{ title: "Fern" }] },
     { rows: [{ title: "Fern", progress: 0.5 }] },
-    { rows: [{ title: "Fern", badge: "a".repeat(25) }] },
+    { rows: [{ title: "Fern", badge: "a".repeat(41) }] },
     { rows: [{ title: "Fern", fact: "a".repeat(37) }] },
     { color: "red", rows: [{ title: "Fern" }] },
     { rows: [{ title: "Fern", pixels: 4 }] },
@@ -106,7 +106,7 @@ it.each(["rows", "grid"] as const)("keeps record identity, facts and route separ
 });
 
 it("keeps posters and actions distinct when only one shelf entry has a status", () => {
-  const input = examples.at(-1)!;
+  const input = examples.find((entry) => entry.rows.some((row) => row.title === "Fern field guide"))!;
   const theme = { preset: "calm", mode: "light", accent: "moss" } as const;
   const html = renderInstance("List", input, "filled", theme);
   const elements = addressedElements(html);

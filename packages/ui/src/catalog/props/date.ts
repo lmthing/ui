@@ -16,3 +16,11 @@ export const clock = z
   .string()
   .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, "Use HH:MM")
   .meta({ kind: "time" });
+
+/** A field can hold a calendar time with or without a source offset. */
+const dateTime = z.iso.datetime({ offset: true, local: true });
+export const isoDateTime = z.string().refine(
+  (value) =>
+    // Zod requires seconds with an offset; ISO also allows minute precision.
+    dateTime.safeParse(value.replace(/(T\d{2}:\d{2})(?=(?:Z|[+-]\d{2}:\d{2})$)/, "$1:00")).success,
+);

@@ -53,7 +53,7 @@ export const meta = {
 
 export const props = z.strictObject({
   ...variantProps(meta.variants),
-  label: text(24),
+  label: text(40),
   // The screen rule requires confirmation copy for this kind.
   kind: z.literal("danger").optional(),
   icon: icon.optional(),
@@ -72,6 +72,7 @@ export const examples = [
   { label: "Log watering", icon: "drop", media: "none" },
   { label: "Remove plant", kind: "danger", confirm: "Remove this plant and its history?" },
   { label: "View schedule", icon: "calendar", emphasis: "quiet", goto: "schedule" },
+  { label: "Confirm arrival and update queue", icon: "check" },
 ] satisfies z.input<typeof props>[];
 
 const { choose, write, read } = probesFor("Button");

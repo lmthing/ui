@@ -18,6 +18,8 @@ it("exports the matching preset ids, explicit state screens and researched booki
     "report_issue",
     "manage_collection",
     "recurring_reminders",
+    "borrow_return",
+    "log_entry",
   ]);
   for (const flow of flowBlueprints.list) {
     expect(Object.keys(flow.states)).toEqual(flowStates);
@@ -44,6 +46,22 @@ it("separates collection membership from item creation and waiting from confirma
   expect(flow.options.link_existing?.steps).toEqual(["pick_existing", "link_existing"]);
   expect(flow.steps.saving?.slots.highlight).toBeUndefined();
   expect(flow.steps.saved?.slots.highlight?.[0]?.component).toBe("Success");
+});
+
+it("keeps physical custody and condition review distinct from reservation and drop-off", () => {
+  const flow = flowBlueprints.get("borrow_return");
+  if (flow?.id !== "borrow_return") throw new Error("Missing borrow_return blueprint");
+  const { options, roles, steps } = flow;
+  expect(roles).toEqual(["borrower", "lender"]);
+  expect(options.direct_handoff.steps).toEqual(["hand_out"]);
+  expect(options.documented_drop_off.steps).toEqual(["on_loan_drop_off", "drop_off", "drop_off_sent"]);
+  expect(options.partial_return.steps).toEqual(["partial_check_in", "partial_received"]);
+  expect(steps.reserved.motion).toBeUndefined();
+  expect(steps.ready.motion).toBeUndefined();
+  expect(steps.drop_off_sent.motion).toBeUndefined();
+  expect(steps.on_loan.motion).toBe("record_arrive");
+  expect(steps.damage_held.motion).toBe("record_arrive");
+  expect(steps.review_damage.role).toBe("lender");
 });
 
 it.each([

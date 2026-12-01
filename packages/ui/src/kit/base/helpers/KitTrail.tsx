@@ -20,6 +20,7 @@ const Badge = styled(YStack, {
   paddingHorizontal: space.sm + space.xs / 2,
   paddingVertical: space.xs,
   borderRadius: radius.pill,
+  maxWidth: "100%",
 });
 const Track = styled(XStack, {
   width: size.control.md,
@@ -60,7 +61,7 @@ type TrailProps = {
   tone?: TextTone | undefined;
   density?: ThemeDensity | undefined;
   /** A passive badge laid out without a reserved control slot. */
-  inline?: boolean | "end";
+  inline?: boolean | "end" | undefined;
   /** A visual disclosure glyph only; the containing row owns the touch target. */
   compactChevron?: boolean;
 };
@@ -135,6 +136,8 @@ function ValueTrail({
   const { environment } = useKit();
   const pulse = useChangeReveal(kind === "badge" && !loading ? `${tone}:${value}` : undefined);
   const pose = motion.chipDip + (1 - motion.chipDip) * pulse;
+  // Keep a middle-dot separator attached to the phrase it follows.
+  const caption = kind === "badge" ? value?.replaceAll(" ·", "\u00a0·") : value;
   const text = (
     <YStack
       flexShrink={1}
@@ -150,10 +153,10 @@ function ValueTrail({
         tone={tone ?? (kind === "badge" ? "accent" : "text")}
         density={density}
         part={null}
-        {...(inline && { breakLongWords: true })}
+        {...(kind === "badge" && { breakLongWords: true })}
         {...(inline === "end" && { align: "center" })}
       >
-        {value ?? ""}
+        {caption ?? ""}
       </KitText>
     </YStack>
   );

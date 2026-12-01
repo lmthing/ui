@@ -8,6 +8,7 @@ import {
   affordancesOf,
   components,
   driveAffordances,
+  fieldTimeLine,
   isDeviceDataVisible,
   moneyLine,
   pickerAt,
@@ -132,6 +133,15 @@ function labels(html: string): string[] {
   return [...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => decode(m[1]!));
 }
 
+const plainSpaces = (text: string) => text.replaceAll("\u00a0", " ");
+
+function fieldValue(id: ComponentName, { kind, value }: Record<string, unknown>) {
+  if (id !== "Field" || typeof value !== "string") return;
+  if (kind !== "date" && kind !== "time" && kind !== "text") return;
+  const display = fieldTimeLine(value, kind);
+  if (display !== value) return { display, wire: value };
+}
+
 it("accepts a named, addressed date textbox for the date set offered in the read", () => {
   const html = renderToStaticMarkup(
     <TamaguiProvider config={config} defaultTheme={themeName(dateTheme)}>
@@ -169,8 +179,12 @@ describe.each(ready)("%s reads as text and can be acted on", (id) => {
       expect(addressedElements(html).size).toBe(0);
       return;
     }
-    const seen = visibleTexts(html);
-    const named = labels(html);
+    const time = fieldValue(id, parsed);
+    // Compare localized input values in wire form, and ignore nonbreaking badge spaces.
+    const seen = visibleTexts(html).map((text) => plainSpaces(text === time?.display ? time.wire : text));
+    const named = labels(html).map(plainSpaces);
+    const readText = plainSpaces(read);
+    const addressed = addressedElements(html);
     const props = stampItemIds(def.meta, parsed);
     const declared = affordancesOf(def.meta, props, "c1", {}, undefined, false, { schema: def.props });
     // A standalone example has no same-screen seek target.
@@ -185,17 +199,22 @@ describe.each(ready)("%s reads as text and can be acted on", (id) => {
       return Array.isArray(values) ? values : [];
     });
     const quoted = [...read.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]!.replace(/\\"/g, '"'));
+    if (time) {
+      expect(addressed.get("home/c1/field")?.attributes).toContain(`value="${time.display}"`);
+      expect(quoted).toContain(time.wire);
+    }
     for (const text of seen) {
       const mask = (def as Definition).meta.items?.readSecrets && text === wordsFor().secretValue.mask;
-      expect(read, `visible text missing from the read: "${text}"`).toContain(mask ? "(secret)" : text);
+      expect(readText, `visible text missing from the read: "${text}"`).toContain(mask ? "(secret)" : text);
     }
     for (const text of quoted) {
-      const shown = seen.some((s) => s.includes(text)) || named.includes(text) || choices.includes(text);
+      const display = plainSpaces(text);
+      const shown =
+        seen.some((s) => s.includes(display)) || named.includes(display) || choices.includes(text);
       expect(shown, `read offers text that is not on screen: "${text}"`).toBe(true);
     }
     const { hidden, issues } = peekForExample(def.meta, props, html);
     expect(issues).toEqual([]);
-    const addressed = addressedElements(html);
     for (const affordance of offers) {
       if (!hidden.includes(affordance.address.split("/")[1]!))
         expectTarget(read, addressed, affordance, def.meta);

@@ -49,6 +49,7 @@ test("opens the blueprint menu from the default gallery", async () => {
   await page.getByRole("link", { name: "Flow blueprints", exact: true }).click({ timeout: 40_000 });
   await page.getByRole("heading", { name: "Flow blueprints" }).waitFor();
   expect(await page.locator('a[href^="?flows="]').count()).toBe(flowBlueprints.list.length);
+  await page.getByRole("link", { name: /Log an entry/ }).waitFor();
   await page.getByRole("link", { name: /Request and approve/ }).click();
   await at("draft");
 }, 60_000);
@@ -94,6 +95,22 @@ test.each([
     "completed",
     "Tue, 15 Dec at 09:00 GMT",
   ],
+  [
+    "borrow_return",
+    [
+      "Cordless drill",
+      "Reserve item",
+      "Switch to lender sample",
+      "Mark ready",
+      "Switch to lender sample",
+      "Record hand-out",
+      "Switch to lender sample",
+      "Inspect return",
+      "Log clean return",
+    ],
+    "returned",
+    "LN-284",
+  ],
 ] as const)("plays %s through kit controls (%j) to %s", async (id, actions, end, proof) => {
   await open(id);
   for (const action of actions) await act(action);
@@ -102,6 +119,163 @@ test.each([
   expect(await back().count()).toBe(0);
   await page.getByRole("button", { name: "Start over" }).click();
   expect(await phone().getAttribute("data-flow-phone")).not.toBe(end);
+});
+
+async function pickUpLoan(option: string) {
+  await open("borrow_return");
+  await page.getByLabel("Sample path").selectOption(option);
+  for (const action of ["Cordless drill", "Reserve item", "Switch to lender sample"]) await act(action);
+  if (option !== "direct_handoff") {
+    await act("Mark ready");
+    await at("ready");
+    await act("Switch to lender sample");
+  }
+  await phone().getByText("Charger · CH-24", { exact: true }).waitFor();
+  await act("Record hand-out");
+}
+
+test("keeps the returned drill out of circulation through damage review", async () => {
+  await pickUpLoan("direct_handoff");
+  await at("on_loan");
+  for (const action of ["Switch to lender sample", "Inspect return", "Record damage"]) await act(action);
+  const observed = phone().getByRole("textbox", { name: "Observed damage" });
+  await observed.fill("");
+  await act("Check in and hold");
+  await at("state_error");
+  await phone().getByText("Describe the damage before checking in.").waitFor();
+  await act("Review details");
+  await observed.fill("Chuck will not tighten");
+  const tooLong = "Chuck will not tighten after several tries";
+  await observed.fill(tooLong);
+  await act("Check in and hold");
+  await at("state_error");
+  await phone().getByText("Use 40 characters or fewer.").waitFor();
+  await act("Review details");
+  expect(await observed.inputValue()).toBe(tooLong);
+  await observed.fill("Chuck will not tighten");
+  await act("Check in and hold");
+  await at("damage_held");
+  await phone().getByText("Check-in recorded. Condition review pending.").waitFor();
+  await act("Switch to lender sample");
+  await at("review_damage");
+  await phone().getByText("Chuck will not tighten", { exact: true }).waitFor();
+  await act("Keep out for repair");
+  await at("damage_reviewed");
+  await phone().getByText("LN-284", { exact: true }).waitFor();
+  await phone().getByText("Unavailable for new loans.", { exact: true }).waitFor();
+});
+
+test("does not accept a reported drop-off as lender receipt", async () => {
+  await pickUpLoan("documented_drop_off");
+  await act("Document drop-off");
+  const location = phone().getByRole("textbox", { name: "Drop-off location" });
+  await location.fill("Locker 7");
+  const tooLong = "Beside the workbench by the left-hand entrance";
+  await location.fill(tooLong);
+  await act("Send drop-off details");
+  await at("state_error");
+  await phone().getByText("Drop-off not sent", { exact: true }).waitFor();
+  await act("Review details");
+  expect(await location.inputValue()).toBe(tooLong);
+  await location.fill("Locker 7");
+  await act("Send drop-off details");
+  await at("drop_off_sent");
+  await phone().getByText("Locker 7. Receipt not confirmed.", { exact: true }).waitFor();
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+  await act("Switch to lender sample");
+  await at("check_in");
+  await phone().getByText("Locker 7", { exact: true }).waitFor();
+});
+
+test("records a partial return without closing custody of the other units", async () => {
+  await pickUpLoan("partial_return");
+  await act("Switch to lender sample");
+  await act("Record partial return");
+  await at("partial_received");
+  await phone().getByText("Charger · CH-24", { exact: true }).waitFor();
+  await phone()
+    .getByText(/Charger checked in. Drill and case still due/)
+    .waitFor();
+  await act("Switch to lender sample");
+  await at("check_in");
+  expect(await phone().getByText("Charger · CH-24").count()).toBe(0);
+  await act("Inspect return");
+  await act("Log clean return");
+  await at("returned");
+});
+
+test("a failed check-in keeps the same loan and returns focus to the action", async () => {
+  await pickUpLoan("return_save_error");
+  for (const action of ["Switch to lender sample", "Inspect return", "Log clean return"]) await act(action);
+  await at("state_error");
+  await phone().getByText("LN-284", { exact: true }).waitFor();
+  await act("Review details");
+  await at("condition");
+  await phone()
+    .getByText(/Return not yet recorded/)
+    .waitFor();
+  expect(await phone().locator('[data-testid$="/phase"]').count()).toBe(0);
+  await expect
+    .poll(() => page.locator(":focus").getAttribute("data-testid"))
+    .toBe("condition/actions/r1/root");
+  await act("Log clean return");
+  await at("returned");
+});
+
+test("a failed pickup safety check creates no active loan", async () => {
+  await pickUpLoan("pickup_refused");
+  await at("state_refusal");
+  await phone()
+    .getByText(/No loan was opened/)
+    .waitFor();
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+});
+
+test.each(["no-preference", "reduce"] as const)(
+  "puts the next role after the received loan and held return with %s motion",
+  async (reducedMotion) => {
+    await page.emulateMedia({ reducedMotion });
+    await pickUpLoan("direct_handoff");
+    const nextRole = page.getByRole("button", { name: "Switch to lender sample", exact: true });
+    for (const [id, next] of [
+      ["on_loan", "check_in"],
+      ["damage_held", "review_damage"],
+    ]) {
+      await at(id!);
+      await expect.poll(() => page.locator(":focus").getAttribute("data-flow-frame")).toBe(id);
+      const last = id === "damage_held" ? "context/text" : "summary/summary";
+      const content = (await phone().getByTestId(`${id}/${last}`).boundingBox())!;
+      const control = (await nextRole.boundingBox())!;
+      expect(control.y - (content.y + content.height)).toBeLessThanOrEqual(72);
+      await page.keyboard.press("Tab");
+      expect(await nextRole.evaluate((el) => el === document.activeElement)).toBe(true);
+      await page.keyboard.press("Enter");
+      await at(next!);
+      if (next === "check_in")
+        for (const action of ["Inspect return", "Record damage", "Check in and hold"]) await act(action);
+    }
+  },
+);
+
+test("shows inactive navigation cues only while inspecting a loan", async () => {
+  await open("borrow_return");
+  const inspect = page.getByLabel("Inspect a screen");
+  await phone().locator('[data-testid="browse/collection/r1/trail"]').waitFor();
+  await inspect.selectOption("browse");
+  expect(await phone().locator('[data-testid="browse/collection/r1/trail"]').count()).toBe(0);
+  await page.getByLabel("Collection layout").selectOption({ label: "Card" });
+  expect(
+    await phone()
+      .getByRole("button", { name: /Cordless drill/ })
+      .count(),
+  ).toBe(0);
+  await inspect.selectOption("reserve");
+  await phone().getByTestId("reserve/actions/text").waitFor();
+  expect(await phone().getByRole("button", { name: "Reserve item" }).count()).toBe(0);
+  await inspect.selectOption("");
+  await act("Cordless drill");
+  await at("reserve");
+  await phone().getByRole("button", { name: "Reserve item" }).waitFor();
 });
 
 test.each(["no-preference", "reduce"] as const)(
@@ -136,12 +310,16 @@ test.each(["no-preference", "reduce"] as const)(
     expect(await date.inputValue()).toBe("2026-12-0");
     await date.fill("2026-12-10");
     await act("Continue");
-    await phone().getByTestId("alert_time/collection/field").fill("10:30");
+    const time = phone().getByTestId("alert_time/collection/field");
+    await time.fill("10:30");
     await act("Review schedule");
     await phone().getByText("Every 5 days from the first due date").waitFor();
     await phone().getByText("Thu, 10 Dec at 10:30 GMT").waitFor();
     await back().click();
-    expect(await phone().getByTestId("alert_time/collection/field").inputValue()).toBe("10:30");
+    expect(await time.inputValue()).toBe("10:30 AM");
+    // The review accepts only a canonical time. Re-submit without editing the localized display.
+    await act("Review schedule");
+    await phone().getByText("Thu, 10 Dec at 10:30 GMT").waitFor();
   },
 );
 
@@ -311,6 +489,128 @@ test("recovers the same report after one failed send", async () => {
   await expect.poll(() => page.locator(":focus").getAttribute("data-testid")).toBe("submit/actions/root");
   await act("Send report");
   await at("reported");
+});
+
+test("logs a new occurrence and finds the same entry in both history layouts", async () => {
+  await open("log_entry");
+  expect(await phone().getByText("Watered", { exact: true }).count()).toBe(1);
+  await act("Log an entry");
+  await phone().getByRole("textbox", { name: "Note (optional)" }).fill("Soil had dried evenly");
+  await act("Save entry");
+  await at("saving");
+  await phone().getByText("Saving watering for Kitchen fern. It isn't in history yet.").waitFor();
+  await back().press("Enter");
+  await at("draft");
+  expect(await phone().getByRole("textbox", { name: "Note (optional)" }).inputValue()).toBe(
+    "Soil had dried evenly",
+  );
+  await expect.poll(() => page.locator(":focus").getAttribute("data-testid")).toBe("draft/actions/root");
+  await act("Save entry");
+  await act("Check save");
+  await at("saved");
+  await phone().getByText("Logged watering", { exact: true }).waitFor();
+  await phone().getByText("Kitchen fern · 30 Nov 2026 · 09:20", { exact: true }).waitFor();
+  await act("View history");
+  await at("updated_history");
+  await phone().getByText("Soil had dried evenly", { exact: true }).waitFor();
+  expect(await phone().getByText("Watered", { exact: true }).count()).toBe(2);
+  await phone().getByText("30 Nov · 09:20", { exact: true }).waitFor();
+  await page.getByLabel("Related layout").selectOption({ label: "Timeline" });
+  await phone().getByText("30 Nov", { exact: true }).waitFor();
+  await phone().getByText("09:20", { exact: true }).waitFor();
+  expect(await phone().getByText("Watered", { exact: true }).count()).toBe(2);
+});
+
+test("can quick-log a known occurrence or correct a settled entry without adding another", async () => {
+  await open("log_entry");
+  const path = page.getByLabel("Sample path");
+  await path.selectOption("quick_entry");
+  await act("Log an entry");
+  await at("quick_log");
+  expect(await phone().getByRole("textbox").count()).toBe(0);
+  for (const action of ["Log now", "Check save", "View history"]) await act(action);
+  await at("updated_history");
+  expect(await phone().getByText("Watered", { exact: true }).count()).toBe(2);
+  await path.selectOption("correction");
+  await act("Edit last entry");
+  await at("correct_entry");
+  const note = phone().getByRole("textbox", { name: "Note (optional)" });
+  expect(await note.inputValue()).toBe("Soil dry at the surface");
+  await note.fill("Dry below the surface");
+  await act("Save correction");
+  await at("saving_correction");
+  await phone().getByText("Updating watering", { exact: true }).waitFor();
+  await phone().getByText("The original entry stays unchanged until this correction is saved.").waitFor();
+  await back().press("Enter");
+  await at("correct_entry");
+  await back().press("Enter");
+  await at("history");
+  await act("Log an entry");
+  await at("draft");
+  expect(await phone().getByRole("textbox", { name: "Note (optional)" }).inputValue()).toBe("");
+  await back().press("Enter");
+  await at("history");
+  await act("Edit last entry");
+  await at("correct_entry");
+  expect(await note.inputValue()).toBe("Dry below the surface");
+  await act("Save correction");
+  await act("Check save");
+  await at("corrected");
+  await phone().getByText("Corrected watering", { exact: true }).waitFor();
+  await phone().getByText("Kitchen fern · 26 Nov 2026 · 08:40", { exact: true }).waitFor();
+  await act("View history");
+  await at("updated_history");
+  await phone().getByText("Dry below the surface", { exact: true }).waitFor();
+  await phone().getByText("26 Nov · 08:40", { exact: true }).waitFor();
+  expect(await phone().getByText("Watered", { exact: true }).count()).toBe(1);
+});
+
+test("blocks saving an invalid note rather than saving the last valid value", async () => {
+  await open("log_entry");
+  await act("Log an entry");
+  const note = phone().getByRole("textbox", { name: "Note (optional)" });
+  const save = phone().getByRole("button", { name: "Save entry", exact: true });
+  await phone().getByText("Up to 40 characters.", { exact: true }).waitFor();
+  await note.fill("Previous valid note");
+  await note.fill("a".repeat(41));
+  await save.waitFor({ state: "hidden" });
+  await note.press("Enter");
+  await at("draft");
+  expect(await note.inputValue()).toBe("a".repeat(41));
+  const validNote = "a".repeat(40);
+  await note.fill(validNote);
+  await save.click();
+  await at("saving");
+  await phone().getByText(validNote, { exact: true }).waitFor();
+});
+
+test("retains a failed draft for retry and does not add a refused entry", async () => {
+  await open("log_entry");
+  const path = page.getByLabel("Sample path");
+  await path.selectOption("retry_save");
+  await act("Log an entry");
+  await phone().getByRole("textbox", { name: "Note (optional)" }).fill("Watered after repotting");
+  await act("Save entry");
+  await at("state_error");
+  await phone().getByText("Watered after repotting", { exact: true }).waitFor();
+  await act("Return to draft");
+  await at("draft");
+  await expect.poll(() => page.locator(":focus").getAttribute("data-testid")).toBe("draft/actions/root");
+  expect(await phone().getByRole("textbox", { name: "Note (optional)" }).inputValue()).toBe(
+    "Watered after repotting",
+  );
+  for (const action of ["Save entry", "Check save", "View history"]) await act(action);
+  await at("updated_history");
+  expect(await phone().getByText("Watered", { exact: true }).count()).toBe(2);
+  await path.selectOption("write_refused");
+  for (const action of ["Log an entry", "Save entry", "Check save"]) await act(action);
+  await at("state_refusal");
+  await phone().getByText("This plant is now read-only. Nothing was added to its history.").waitFor();
+  await act("View unchanged history");
+  await at("read_only_history");
+  expect(await phone().getByText("30 Nov · 09:20", { exact: true }).count()).toBe(0);
+  expect(await phone().getByText("Watered", { exact: true }).count()).toBe(1);
+  expect(await phone().getByText("Log an entry", { exact: true }).count()).toBe(0);
 });
 
 test("a taken time stays unbooked and unavailable on retry", async () => {
