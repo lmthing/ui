@@ -29,6 +29,8 @@ const subjects: Readonly<Record<string, string>> = {
   river_walk: `<path d="M0 78Q48 85 71 69T160 60M0 62Q48 67 71 53T160 44M32 43V25M32 22Q47 20 47 34H17Q17 21 32 22"/>`,
   evening_walk: `<path d="M0 68Q37 48 68 67T160 57M61 90Q63 80 83 75M110 19A19 19 0 0 0 132 41A19 19 0 1 1 110 19Z"/>`,
   dog: `<path d="M61 29L46 24L51 53L58 48Q56 70 80 73Q104 70 102 48L109 53L114 24L99 29Q80 21 61 29ZM75 56H85L80 61ZM68 46H69M91 46H92"/>`,
+  drill: `<path d="M52 29h45v19H79l8 25H64l-4-25h-8zM97 34h12v9H97m12-4h14M60 73h31v8H60z"/>`,
+  sander: `<path d="M51 65h60V54H51zM57 54l7-18h33l8 18M72 36V25h17v11M54 69h54M97 36l12-9h13"/>`,
 };
 
 function portrait(seed: number): string {

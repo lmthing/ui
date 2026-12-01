@@ -550,10 +550,44 @@ The owner alone defines fallback, reading, actions, live state, tiers and host d
 draws those values and binds existing targets through kit bases; it does not register a component
 or own another controller or store.
 
-Writer lines remain flat. Neither renderer slots nor nested component JSON appear in the Writer
-schema. The first adapters are Agenda's dated event list and Itinerary's foldable day rails over
-Timeline's event renderer. Keep their legacy ids, parts, action verbs and recipes, including the
-distinction between all-day events and untimed stops. Renderer adoption does not retire an id.
+**Named graph recipes, no primitive wire.** `signatureHomes` exposes `focus` (home), `agenda`
+(calendar), `collection` (browse) and `overview` (dashboard); `signatureDetail` is shared by all
+four. Their keys are the existing H7b slots in preferred reading order, and their members and
+4.2a values are ranked preferences, not another family list. Pack members remain eligible through
+the scoped registry and H7b's bindings. Legacy archetype layouts still compose complete screens
+from a cast; they do not select graph slots. For a graph home use its named recipe rather than
+applying a legacy whole-screen template (including `home/focus`).
+
+The host filters choices before offering them, using authorization, the component schema and
+`slotSemantics` plus each preference's optional source requirement:
+
+- Use actual full-query counts or numeric aggregates for Stats, never a bare next date. Omit an
+  unpopulated summary. Progress needs a measured value and a positive target for the same goal
+  and unit. Streak needs consecutive completion history and seven real day flags. Sparkline needs
+  3–12 ordered observations of the same measure; Bars needs comparable values and units.
+- A focus highlight uses the next relevant record selected from settled data; a cover needs its
+  photo. An exception Banner must describe a current, sourced exception. Neither adds a query.
+- Timeline `hours` needs same-day start/end intervals and row links for required presses; use a
+  List when event facts would be lost, or group real dated records with section labels. Calendar
+  is a date selector, not a record selector. Use it only for a date obligation (including an
+  existing date-to-record-list route); never collapse same-day record controls into one date.
+- List `shelf` needs two or more actual photo rows with references; Gallery needs 2–6 resolved
+  photos. Gallery row presses need links and identifying captions must remain visible. When a
+  Gallery becomes empty, a singleton, or has unresolved images, use a compatible List or honest
+  empty state, without duplicating records or making up images. Photo cannot hide the sole
+  identifying caption. Record Timeline requires real events and cannot carry row presses.
+- Keep every required fact and mounted control, including in non-default structural variants.
+  The host owns paging, addresses, record bindings and actions and repeats the completion proof.
+  Optional slots can be absent; a recipe never adds a requirement or bypasses screen budgets.
+
+Writer lines remain flat catalog components. Neither renderer slots nor nested component JSON
+appear on the wire: no primitive trees, arbitrary styling, or generated code. The first internal
+adapters are Agenda's dated event list and Itinerary's foldable day rails over Timeline's event
+renderer. Keep their legacy ids, parts, action verbs and recipes, including the distinction between
+all-day events and untimed stops. Renderer adoption does not retire an id.
+
+The gallery's `?c=SignatureHomes` compares the same records and links in ordinary and signature
+layouts at calm/light/390. Use `pnpm look --component SignatureHomes --widths 390 --preset calm --mode light`.
 
 Before a Wave 6 scaffold, check both shipped and planned definitions for equivalent drawing.
 Share `SeatPlan` for cabin and cinema grids (`KitSeatGrid`) and assigned event seating

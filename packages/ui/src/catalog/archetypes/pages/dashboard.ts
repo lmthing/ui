@@ -12,7 +12,7 @@ export const signature = {
     { c: "Bars" },
   ],
   highlight: [{ c: "Banner", source: "current_exception", variants: { tone: "neutral" } }],
-  collection: [{ c: "List", variants: { lead: "none", trail: "badge", overflow: "all" } }],
+  collection: [{ c: "List", variants: { lead: "none", trail: "chevron", overflow: "all" } }],
 } as const satisfies HomeSlots;
 export const meta = createMeta(
   "dashboard",

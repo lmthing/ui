@@ -4,6 +4,7 @@ import {
   signatureDetail,
   signatureHomes,
   slotSemantics,
+  type Definition,
 } from "@lmthing/ui/catalog";
 import { expect, it } from "vitest";
 import type { SlotPreference } from "./slot-preferences";
@@ -13,7 +14,7 @@ it("names only ready, writable components and variants declared by those compone
   for (const recipe of [...Object.values(signatureHomes), signatureDetail])
     for (const preferences of Object.values(recipe))
       for (const { c, variants } of preferences as readonly SlotPreference[]) {
-        const definition = registry.get(c as keyof typeof components);
+        const definition: Definition | undefined = registry.get(c as keyof typeof components);
         expect(definition?.meta.id, c).toBe(c);
         expect(definition?.meta).not.toMatchObject({ codeOwned: true });
         const declared: Readonly<Record<string, readonly string[]>> = definition?.meta.variants ?? {};
@@ -39,9 +40,10 @@ it("distinguishes the semantic inputs and the date and photo action contracts", 
       count >= min && count <= max,
     );
   expect(gallery.meta.actions.items[recordAction.part]).toEqual([recordAction.action]);
-  expect(
-    gallery.props.parse({ photos: [row, { ...row, goto: undefined }] }).photos.map((photo) => photo.linked),
-  ).toEqual([true, false]);
+  expect(gallery.props.parse({ photos: [row, { ...row, goto: undefined }] }).photos).toMatchObject([
+    { linked: true },
+    { linked: false },
+  ]);
   expect(gallery.meta.viewVisible({ photos: [row, row] }, () => undefined)).toBe(false);
   expect(
     gallery.props.parse({ photos: [row, row], detail: "brief" }).photos[0]?.[identityPart],
