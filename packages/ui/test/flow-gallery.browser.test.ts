@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from "vitest";
 import type { Browser, Page } from "playwright-core";
 import { createServer, type ViteDevServer } from "vite";
-import { flowBlueprints, flowSlots } from "@lmthing/ui/catalog";
+import { flowBlueprints, flowSlots, type FlowBlueprint } from "@lmthing/ui/catalog";
 import { galleryConfig, launchChrome } from "../scripts/look";
 
 let server: ViteDevServer;
@@ -200,35 +200,38 @@ test("reschedules from the list without overwriting the original booking until r
   await at("rescheduled");
 });
 
-test.each(flowBlueprints.list)("inspects every $id step, state, and layout", async (blueprint) => {
-  await open(blueprint.id);
-  const inspect = page.getByLabel("Inspect a screen");
-  const expected = [
-    ...Object.keys(blueprint.steps),
-    ...Object.keys(blueprint.states).map((id) => `state_${id}`),
-  ];
-  expect(
-    await inspect
-      .locator("optgroup option")
-      .evaluateAll((options) => options.map((x) => (x as HTMLOptionElement).value)),
-  ).toEqual(expected);
-  for (const id of expected) {
-    await inspect.selectOption(id);
-    await at(id);
-    const screen = id.startsWith("state_")
-      ? blueprint.states[id.slice(6) as keyof typeof blueprint.states]
-      : (blueprint.steps as Record<string, (typeof blueprint.steps)[keyof typeof blueprint.steps]>)[id]!;
-    expect(await phone().locator("[data-testid]").count()).toBeGreaterThan(0);
-    for (const slot of flowSlots) {
-      const alternatives = screen.slots[slot] ?? [];
-      if (alternatives.length < 2) continue;
-      const select = page.getByLabel(`${slot} layout`, { exact: false });
-      for (const { component } of alternatives) await select.selectOption({ label: component });
+test.each(flowBlueprints.list)(
+  "inspects every $id step, state, and layout",
+  async (blueprint: FlowBlueprint) => {
+    await open(blueprint.id);
+    const inspect = page.getByLabel("Inspect a screen");
+    const expected = [
+      ...Object.keys(blueprint.steps),
+      ...Object.keys(blueprint.states).map((id) => `state_${id}`),
+    ];
+    expect(
+      await inspect
+        .locator("optgroup option")
+        .evaluateAll((options) => options.map((x) => (x as HTMLOptionElement).value)),
+    ).toEqual(expected);
+    for (const id of expected) {
+      await inspect.selectOption(id);
+      await at(id);
+      const screen = id.startsWith("state_")
+        ? blueprint.states[id.slice(6) as keyof typeof blueprint.states]
+        : blueprint.steps[id]!;
+      expect(await phone().locator("[data-testid]").count()).toBeGreaterThan(0);
+      for (const slot of flowSlots) {
+        const alternatives = screen.slots[slot] ?? [];
+        if (alternatives.length < 2) continue;
+        const select = page.getByLabel(`${slot} layout`, { exact: false });
+        for (const { component } of alternatives) await select.selectOption({ label: component });
+      }
     }
-  }
-  await inspect.selectOption("");
-  await at(expected[0]!);
-});
+    await inspect.selectOption("");
+    await at(expected[0]!);
+  },
+);
 
 test("an empty reschedule date returns to the same booking and picker", async () => {
   await open("book_slot");

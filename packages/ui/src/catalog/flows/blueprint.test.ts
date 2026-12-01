@@ -20,8 +20,10 @@ it("exports the matching preset ids, explicit state screens and researched booki
     ).toHaveLength(3);
   }
   expect(collection(copy()).map(({ component }) => component)).toEqual(["Chips", "Calendar", "List"]);
-  expect(flowBlueprints.get("request_approve")!.steps.inbox.slots.collection).toHaveLength(2);
-  expect(flowBlueprints.get("report_issue")!.steps.queue.slots.collection).toHaveLength(2);
+  const approval: FlowBlueprint = flowBlueprints.get("request_approve")!;
+  const report: FlowBlueprint = flowBlueprints.get("report_issue")!;
+  expect(approval.steps.inbox?.slots.collection).toHaveLength(2);
+  expect(report.steps.queue?.slots.collection).toHaveLength(2);
   expect(flowBlueprints.get("missing")).toBeUndefined();
 });
 
