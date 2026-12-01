@@ -187,8 +187,8 @@ function useFigureTypography({ role, align, tabular }: TextProps) {
 }
 
 function wrapProse({ role = "body", lines, children, breakLongWords }: TextProps) {
-  if (!isWeb || lines || typeof children !== "string") return {};
-  const pretty = role === "body";
+  if (!isWeb || typeof children !== "string") return {};
+  const pretty = role === "body" && !lines;
   if (!pretty && !breakLongWords) return {};
   return {
     style: {

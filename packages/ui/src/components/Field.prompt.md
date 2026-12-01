@@ -9,7 +9,7 @@ A labelled input or file picker. Not search (Search), attached files (FileList),
 ## Writer
 
 - For a recurring schedule use kind: "repeat" and repeat: "weekly" (or another repeat enum). Omit value; never use kind: "text" with repeat.
-- Date values use YYYY-MM-DD, time values HH:MM and photo values lib:<tag> or local:<n>. Fields are one line.
+- Use YYYY-MM-DD for a date alone, HH:MM for a time alone, and keep a full ISO date-time (including its offset when supplied) in a date field if both are given. Photo values use lib:<tag> or local:<n>. Fields are one line.
 - For a two-ended numeric field use kind "range" with integers min, max, lower and upper, in that order (min <= lower <= upper <= max, min < max). For a microphone input use kind "voice"; omit value for either kind.
 - To hide an authored helper hint, keep its text in hint and set detail to "brief".
 - Use kind "email" for an email address and "phone" for a phone number, not "text", even on a general contact form.

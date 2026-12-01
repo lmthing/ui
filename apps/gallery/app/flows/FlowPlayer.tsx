@@ -8,6 +8,7 @@ import {
   type FlowBlueprint,
   type FlowBlueprintId,
   type FlowSlot,
+  type ScreenLike,
 } from "@lmthing/ui/catalog";
 import {
   createInteractionStore,
@@ -28,6 +29,19 @@ import { FlowPhone } from "./FlowPhone";
 import { flowWords, readableId } from "./flow-copy";
 
 type Blueprint = FlowBlueprint & { id: FlowBlueprintId };
+
+function readOnlyScreen(screen: ScreenLike): ScreenLike {
+  return {
+    ...screen,
+    components: screen.components.map((entry) => {
+      if (entry.c === "Button") return { id: entry.id, c: "Note", text: entry.label, emphasis: "quiet" };
+      if (entry.c === "Card" || entry.c === "HandoffReceipt") return { ...entry, goto: undefined };
+      if (entry.c === "List" && Array.isArray(entry.rows))
+        return { ...entry, rows: (entry.rows as object[]).map((row) => ({ ...row, goto: undefined })) };
+      return entry;
+    }),
+  };
+}
 
 function Select({
   label,
@@ -97,6 +111,7 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
     !inspection && !sample.settled && !sample.handoff && path.length > 1,
   );
   const receivingRole = sample.handoff && frames.find(({ id }) => id === sample.handoff)?.role;
+  const showRoleSwitch = !inspection && Boolean(sample.handoff && receivingRole);
 
   function updateLayout(slot: FlowSlot, index: number) {
     const next = { ...choices, [slot]: index };
@@ -269,14 +284,9 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
           })}
         </XStack>
       </YStack>
-      {(active.role || readOnly || receivingRole) && (
-        <XStack
-          paddingHorizontal={space.md}
-          gap={space.sm}
-          alignItems="center"
-          justifyContent="space-between"
-        >
-          <Text color="$muted" fontSize="$caption" role="status">
+      <YStack>
+        {(active.role || readOnly) && (
+          <Text paddingHorizontal={space.gutter} color="$muted" fontSize="$caption" role="status">
             {[
               active.role && readableId(active.role),
               readOnly && flowWords.readOnly,
@@ -285,7 +295,20 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
               .filter(Boolean)
               .join(" · ")}
           </Text>
-          {!inspection && sample.handoff && receivingRole && (
+        )}
+        <div ref={phone} tabIndex={-1} role="group" aria-label={screen.title} data-flow-frame={active.id}>
+          <FlowPhone
+            compact={showRoleSwitch}
+            blueprint={active.screen}
+            screen={readOnly ? readOnlyScreen(screen) : screen}
+            interaction={readOnly ? undefined : interaction}
+            onLink={readOnly ? undefined : follow}
+            navigationRef={navigation}
+            navigationTransition={transition}
+          />
+        </div>
+        {showRoleSwitch && receivingRole && (
+          <XStack paddingHorizontal={space.gutter} justifyContent="flex-end">
             <Button
               ref={(node) => {
                 roleSwitch.current = node instanceof HTMLElement ? node : null;
@@ -295,19 +318,9 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
             >
               {flowWords.switchRole(receivingRole.replaceAll("_", " "))}
             </Button>
-          )}
-        </XStack>
-      )}
-      <div ref={phone} tabIndex={-1} role="group" aria-label={screen.title} data-flow-frame={active.id}>
-        <FlowPhone
-          blueprint={active.screen}
-          screen={screen}
-          interaction={readOnly ? undefined : interaction}
-          onLink={readOnly ? undefined : follow}
-          navigationRef={navigation}
-          navigationTransition={transition}
-        />
-      </div>
+          </XStack>
+        )}
+      </YStack>
     </YStack>
   );
 }
