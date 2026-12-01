@@ -18,6 +18,7 @@ it("exports the matching preset ids, explicit state screens and researched booki
     "report_issue",
     "recurring_reminders",
     "borrow_return",
+    "log_entry",
   ]);
   for (const flow of flowBlueprints.list) {
     expect(Object.keys(flow.states)).toEqual(flowStates);
