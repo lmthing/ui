@@ -1,6 +1,16 @@
 import { createMeta, composeProbes } from "../recipe";
-import type { ArchetypeMeta } from "../recipe";
+import type { ArchetypeMeta, HomeSlots } from "../recipe";
 import type { ScreenLike } from "../../agent";
+
+/** Lead with recognizable records. Fall back to linked rows when a photo layout cannot carry them. */
+export const signature = {
+  collection: [
+    { c: "List", style: "shelf", source: "photo_shelf", variants: { aspect: "square", detail: "full" } },
+    { c: "Gallery", variants: { arrange: "grid", detail: "full" } },
+    { c: "List", variants: { lead: "thumb", overflow: "all" } },
+  ],
+  summary: [{ c: "Stats", variants: { arrange: "grid" } }],
+} as const satisfies HomeSlots;
 export const meta = createMeta(
   "browse",
   "Explore shelves of things to open",

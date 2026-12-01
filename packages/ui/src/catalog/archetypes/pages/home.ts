@@ -1,5 +1,15 @@
 import { createMeta, composeProbes } from "../recipe";
-import type { ArchetypeMeta } from "../recipe";
+import type { ArchetypeMeta, HomeSlots } from "../recipe";
+
+/** Graph home: lead with the next relevant record, not a generic heading. */
+export const signature = {
+  highlight: [
+    { c: "Card", source: "next_record_with_photo", variants: { emphasis: "hero", media: "cover" } },
+    { c: "Card", source: "next_record", variants: { emphasis: "hero", media: "none" } },
+  ],
+  summary: [{ c: "Stats", variants: { arrange: "grid" } }],
+  collection: [{ c: "List", variants: { lead: "thumb", overflow: "all" } }],
+} as const satisfies HomeSlots;
 const action =
   "Include a primary Button only for a task that belongs to this screen, such as starting a new watering log. Never pin a shortcut to one record or a peer tab.";
 export const meta = createMeta(
