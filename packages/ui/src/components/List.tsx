@@ -481,11 +481,7 @@ function CardExtras(row: ListRow, listLabels: c.Words["listLabels"], lang?: stri
   };
 }
 
-function skeletonRow(
-  row: ListRow,
-  lead: ListProps["lead"],
-  record?: Pick<ListProps, "style" | "trail"> & { density: c.ThemeDensity },
-) {
+function skeletonRow(row: ListRow, lead: ListProps["lead"], record = false) {
   const media = (lead === "icon" || lead === "thumb") && (row.photo || !row.icon);
   const details = [row.meta, row.fact].filter((text): text is string => Boolean(text));
   const supporting = record && details.length ? [details.join(" ")] : details;
@@ -494,15 +490,6 @@ function skeletonRow(
     photo: media ? (row.photo ?? row.title) : undefined,
     lead: lead === "none" ? ("none" as const) : ("box" as const),
     trail: row.trail === "chevron" && !row.goto ? undefined : row.trail,
-    ...(record && {
-      accessory: kit.recordAccessory({
-        ...record,
-        style: record.style ?? "inset",
-        row,
-        tone: row.tone,
-        pending: true,
-      }),
-    }),
     lines: [
       { text: row.title, role: record ? ("heading" as const) : ("body" as const) },
       ...supporting.map((text) => ({ text, role: "caption" as const })),
@@ -593,11 +580,19 @@ export function List(input: ListProps) {
           <kit.KitSkeleton
             rows={rows.length}
             items={rows.map((row) =>
-              skeletonRow(
-                row,
-                input.lead,
-                style === "shelf" ? undefined : { style, trail: input.trail, density },
-              ),
+              style === "shelf"
+                ? skeletonRow(row, input.lead)
+                : {
+                    ...skeletonRow(row, input.lead, true),
+                    accessory: kit.recordAccessory({
+                      row,
+                      style: style ?? "inset",
+                      trail: input.trail,
+                      density,
+                      tone: row.tone,
+                      pending: true,
+                    }),
+                  },
             )}
             {...(style !== "shelf" && { rowAlign: "center" as const })}
             {...{ density }}
