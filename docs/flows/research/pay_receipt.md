@@ -11,6 +11,12 @@ Job: Let a payer review and authorize a payment cleanly, receive immediate proof
 | Cash App | iOS / Android | https://cash.app/help | Minimalist P2P send confirmation with animated green checkmark, oversized amount display, recipient avatar + `$Cashtag`, concise receipt list (status, funding source, date, transaction ID), single thumb-zone `Done` CTA, pending/failed state clarity. |
 | Venmo | iOS / Android | https://help.venmo.com/ | Social-context P2P payment receipt showing recipient avatar and `@username`, memo note with emoji, privacy audience badge, funding source and status rows, post-payment actions (`Done`, share/split, feed interaction). |
 | Square | iOS / Android / POS / Web | https://squareup.com/help | In-person POS tip selection (preset percentages + custom tip + no tip), digital receipt delivery choice (email / SMS / no receipt) with card-linked auto-receipts, and digital receipt screen embedding private smiley/frowny merchant feedback and direct resolution loop. |
+| Cash App (App Store) | iOS | https://apps.apple.com/us/app/cash-app/id711129419 | Shipped iOS preview screens showing `$Cashtag` / QR P2P send flow, oversized numeric balance typography, and streamlined dark/high-contrast confirmation surfaces. |
+| Venmo (App Store) | iOS | https://apps.apple.com/us/app/venmo/id351727428 | Shipped iOS preview screens for social payment feed rows with emoji notes, multi-friend bill-split requests, and card/wallet transaction summaries. |
+| Square POS (App Store) | iOS | https://apps.apple.com/us/app/square-point-of-sale-pos/id335393788 | Shipped iOS preview screens showing fast item-grid checkout, Tap to Pay on iPhone / QR wallet tender options, and daily sales ledger views. |
+| Refero (Checkout & Payment Method) | Web / iOS | https://refero.design?pageType=Checkout | Curated real-product checkout and payment method screens (`https://refero.design?uxPattern=Payment+Method`) illustrating sticky order totals, masked card rows, and post-checkout receipt states. |
+| Mobbin (Flows) | iOS / Web | https://mobbin.com/explore/flows | Shipped fintech and commerce flows under Checkout, Payment Methods, and Money Transferring comparing immediate confirmation heroes against ledger detail views. |
+| 60fps.design & Godly | iOS / Web | https://60fps.design | Motion references for spring-loaded payment bottom sheets, FLIP height morphing on option changes, SVG stroke-drawn success checkmarks, and Stripe-style smooth card state transitions (`https://godly.website`, `https://layers.to`). |
 
 ## Common flow
 
@@ -93,11 +99,11 @@ Job: Let a payer review and authorize a payment cleanly, receive immediate proof
   - `MISSING:TipSelector` — preset tip percentages/amounts computed from subtotal plus custom amount and `No tip` (`{ subtotal, currency, presets, selected, customAmount }`); appears in Square POS (and Toast) during checkout/receipt flow; cannot be cleanly expressed with `Choice` or `AmountPad` alone because presets dynamically compute currency values from subtotal and pair inline with custom entry.
   - `AmountPad` (`emphasis:hero`, `figures:exact`) — numeric keypad for entering an ad-hoc P2P amount before review (Cash App, Venmo).
 - `facts`
-  - `OrderSummary` (`emphasis:quiet`, `detail:full`, `figures:exact`) — collapsible line-item breakdown (subtotal, tax, shipping, discount) (Stripe Checkout, Apple Pay).
-  - `AccountCard` (`emphasis:normal`, `detail:brief`, `media:icon`, `trail:chevron`) — selected payment card art, network, and last-4 digits with tap-to-switch (Apple Pay, Cash App).
-  - `Note` (`emphasis:quiet`, `detail:brief`) — editable memo/note attached to a P2P transfer (Venmo, Cash App).
+  - `OrderSummary` (`emphasis:quiet`, `detail:full`, `figures:exact`) — collapsible line-item breakdown (subtotal, tax, shipping, discount) (Stripe Checkout, Apple Pay, Refero checkout patterns).
+  - `AccountCard` (`emphasis:normal`, `detail:brief`, `media:icon`, `trail:chevron`) — selected payment card art, network, and last-4 digits with tap-to-switch; Refero payment-method screens consistently keep this to a single compact row above the primary CTA (Apple Pay, Cash App, Refero).
+  - `Note` (`emphasis:quiet`, `detail:brief`) — editable memo/note attached to a P2P transfer, often paired with emoji and split-bill tags in shipped Venmo screens (Venmo, Cash App).
 - `actions`
-  - `Button` (`emphasis:hero`, `tone:good`, `lead:icon`) — primary authorization CTA (`Pay $49.00`, `Confirm with Face ID`, `Send $45.00`) (Stripe, Apple Pay, Cash App, Venmo).
+  - `Button` (`emphasis:hero`, `tone:good`, `lead:icon`) — primary authorization CTA (`Pay $49.00`, `Confirm with Face ID`, `Send $45.00`) pinned in the thumb zone (Stripe, Apple Pay, Cash App, Venmo, Mobbin).
 
 ### Screen 2: Payment confirmation (Payer)
 
@@ -147,9 +153,9 @@ Job: Let a payer review and authorize a payment cleanly, receive immediate proof
 
 ## Motion
 
-- **Hand-off (sheet open / review-to-receipt transition)**: Native payment sheets slide up cleanly over dimmed context (Apple Pay), and transitioning from `Processing…` to the confirmation receipt settles swiftly so the payer feels immediate closure without jarring jumps (Stripe, Cash App). Fits `record_arrive` for the receipt card settling into view.
-- **Confirm (payment authorized / settled)**: An animated green or brand-accent checkmark draws and scales in paired with subtle haptic feedback (Cash App, Venmo, Apple Pay, Stripe), and monetary totals optionally settle crisply. Fits `check_burst` on the confirmation hero and `count_up` when summarizing a settled total or balance change.
-- **Refusal (declined card / failed transfer / cancelled biometric)**: Apps use a tight, restrained error reveal (subtle field/card highlight or inline bad-tone banner) without celebratory animation so the user immediately sees why it failed and how to switch payment methods. Fits `none`.
+- **Hand-off (sheet open / review-to-receipt transition)**: Native payment sheets (Apple Pay, Stripe, 60fps.design payment-sheet references) enter on a high-tension, low-bounce spring while subtly scaling down and dimming the underlying backdrop; toggling shipping or payment options uses smooth FLIP height morphing rather than abrupt container jumps. Transitioning from `Processing…` to the confirmation receipt settles swiftly (also common in Layers receipt-modal shots) so the payer feels immediate closure. Fits `record_arrive` for the receipt card settling into view.
+- **Confirm (payment authorized / settled)**: Real shipped confirmations tracked on 60fps.design and Layers morph the processing spinner into a circular badge that pops in with slight overshoot while the checkmark stroke draws sequentially (~250ms), optionally paired with a restrained ripple or haptic tap (Cash App, Venmo, Apple Pay, Stripe), while monetary totals settle crisply (Godly/Stripe card state patterns). Fits `check_burst` on the confirmation hero and `count_up` when summarizing a settled total or balance change.
+- **Refusal (declined card / failed transfer / cancelled biometric)**: Apps keep refusal tight and readable — either a brief, localized horizontal shake on the sheet/card row (observed in 60fps.design payment-sheet failure clips) or an inline bad-tone banner with zero celebratory motion so the payer immediately sees why it failed and can switch funding methods. Fits `none`.
 
 ## Copy patterns
 

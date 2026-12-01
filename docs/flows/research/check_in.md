@@ -10,6 +10,12 @@ Job: Verify an expected arrival against an existing booking, ticket, or roster a
 | Apple Wallet & United Airlines | iOS / watchOS | https://support.apple.com/en-us/102553 | Pre-arrival in-app check-in declarations (bags, security, seats), boarding pass handoff to Apple Wallet, quick lock-screen access, high-contrast scannable code, and "See agent" restriction fallback. |
 | ClassPass | iOS / Android | https://help.classpass.com/hc/en-us/articles/360010077974-How-do-late-cancel-and-missed-reservation-fees-work | Time-gated check-in button appearing ~15 minutes before class start, front-desk verification and studio QR scan, "How to prepare" arrival notes, and strict late-arrival / no-show fee boundaries. |
 | Mindbody Check-In | iOS / Android tablet & Web | https://support.mindbodyonline.com/s/article/Mindbody-Check-in-app | Standalone tablet self-check-in kiosk (tap name or scan barcode), look-ahead window gating, remaining session-pack credit display, and real-time front-desk class roster reconciliation. |
+| Eventbrite Organizer (App Store) | iOS | https://apps.apple.com/us/app/eventbrite-organizer/id894799042 | Shipped iOS door-check-in screens: rapid camera ticket scanning, live attendance tallies, and real-time order lookup. |
+| United Airlines (App Store) | iOS | https://apps.apple.com/us/app/united-airlines/id443355792 | Shipped iOS travel check-in screens: pre-arrival flight check-in, digital boarding pass issuance, bag management, and live flight/gate status updates. |
+| ClassPass (App Store) | iOS | https://apps.apple.com/us/app/classpass-fitness-spa-salon/id486548723 | Shipped iOS studio pass and reservation screens: credit-based class bookings, upcoming session cards, and arrival check-in prompts. |
+| Mindbody (App Store) | iOS | https://apps.apple.com/app/mindbody-fitness-wellness/id689501300 | Shipped iOS member pass and class reservation screens paired with front-desk check-in rosters. |
+| Refero (Booking & Confirmation patterns) | Web / iOS | https://refero.design | Curated travel and event confirmation screens (Trip.com, Omio, Airbnb) showcasing digital ticket headers, barcode/QR code placement, and admission status cards. |
+| 60fps.design | iOS / Web | https://60fps.design | Real-world ticket unrolling, boarding-pass card reveal, and scan-state transition micro-interactions. |
 
 ## Common flow
 
@@ -66,6 +72,7 @@ Job: Verify an expected arrival against an existing booking, ticket, or roster a
 - `highlight`
   - `Timer` (`emphasis: normal`, `tone: neutral`) — countdown until check-in window opens or class/boarding starts (ClassPass, United).
   - `Banner` (`tone: good`, `emphasis: normal`) — "Check-in is open" status cue once inside the arrival window (United, ClassPass).
+  - `Banner` (`tone: neutral`, `emphasis: quiet`, `lead: icon`) — live flight, gate, or studio schedule update strip surfaced above the upcoming pass (United Airlines iOS).
 - `summary`
   - `Appointment` (`detail: full`, `emphasis: normal`) — upcoming class or appointment details with host and time (ClassPass, Mindbody).
   - `Ticket` (`detail: brief`, `emphasis: normal`) — compact event/flight summary prior to full pass expansion (Eventbrite, United).
@@ -88,8 +95,8 @@ Job: Verify an expected arrival against an existing booking, ticket, or roster a
 - `header`
   - `Header` (`emphasis: quiet`, `detail: brief`) — pass title and venue/gate (Eventbrite, Apple Wallet).
 - `highlight`
-  - `Ticket` (`detail: full`, `emphasis: hero`) — admission pass with scannable code, holder name, ticket number, section/row/seat, and status (Eventbrite, United).
-  - `PassCard` (`detail: full`, `emphasis: hero`) — issuer/member pass with QR/barcode, scanner brightness boost (`bright`), membership balance/expiry, and facts (Apple Wallet, Mindbody).
+  - `Ticket` (`detail: full`, `emphasis: hero`) — admission pass with centered high-contrast scannable QR/barcode block, holder name, ticket number, section/row/seat, and live admission status badge (Eventbrite, United, Refero confirmation/ticket patterns).
+  - `PassCard` (`detail: full`, `emphasis: hero`) — issuer/member pass with QR/barcode quiet zone, scanner brightness boost (`bright`), membership balance/expiry, and facts (Apple Wallet, Mindbody iOS).
 - `facts`
   - `KeyValue` (`labels: key`, `detail: brief`) — fallback confirmation/order number for manual lookup if scanning fails (Eventbrite, United).
   - `SessionPack` (`detail: brief`) — remaining class credits on a bundle/pack (Mindbody, ClassPass).
@@ -146,8 +153,9 @@ Job: Verify an expected arrival against an existing booking, ticket, or roster a
 
 ## Motion
 
+- **Pass reveal & ticket unfold**: Opening a digital boarding pass or event ticket uses a tactile card expansion or unrolling-ticket unfold with crisp spring damping (observed across ticket/boarding-pass micro-interactions on `60fps.design`), giving the guest immediate visual focus on the scannable code while keeping brightness-boost toggles instantaneous.
 - **Scan / check-in confirmation**: High-throughput doors need an unmistakable, sub-300ms visual confirmation that resets cleanly for the next scan. Fits `check_burst` (on valid scan or tap-to-check-in) and `count_up` (incrementing the live arrival counter).
-- **Swipe-to-check-in on roster**: Swiping a guest row right to admit them (Eventbrite Organizer) gives tactile confirmation as the row settles into the checked-in state. Fits `card_swipe`.
+- **Swipe-to-check-in on roster**: Swiping a guest row right to admit them (Eventbrite Organizer) gives tactile confirmation as the row settles into the checked-in state; switching from camera scan to manual search uses a smooth spring-damped sheet transition. Fits `card_swipe`.
 - **Live roster / recent arrival update**: Newly checked-in names appear at the top of the recent-arrivals log or update the roster seamlessly. Fits `record_arrive`.
 - **Check-in window countdown**: Waiting for a timed check-in window to open uses a calm progress/timer cue. Fits `timer_spin` or `ring_fill` (for overall arrival capacity progress).
 - **Refusal (duplicate / invalid / late)**: Immediate, crisp color and icon shift with a clear reason banner; avoid bouncy or playful animations when denying entry. Fits `none`.

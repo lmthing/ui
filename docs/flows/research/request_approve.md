@@ -13,6 +13,11 @@ Job: One person submits a structured request with supporting details and one or 
 | Brex | Web, iOS, Android | https://www.brex.com/support/request-types | Typed spend request templates (travel, procurement, general), hierarchical multi-level approval routing, and low-amount auto-approval thresholds. |
 | Brex | Web, iOS, Android | https://www.brex.com/support/expense-reimbursements | Out-of-pocket reimbursement submission with receipts, mobile quick approve/deny inbox, and self-approval prevention. |
 | Jira Service Management | Web, Email, Portal | https://confluence.atlassian.com/spaces/SERVICEMANAGEMENTSERVER100/pages/1442908348/Setting+up+approvals | Status-bound approval gates, threshold rules (any approver, all approvers, quorum), and multi-channel approve/decline transitions from portal, email, or chat. |
+| Ramp (App Store) | iOS | https://apps.apple.com/us/app/ramp/id1557021319 | Shipped iOS screens for card/wallet controls, camera OCR receipt auto-matching, real-time spend limits, and mobile spend-request policy checks. |
+| Brex (App Store) | iOS | https://apps.apple.com/us/app/brex/id1491754023 | Shipped iOS screens showing global spend limits, a centralized Pending Tasks inbox for missing receipts/memos, and quick mobile approvals. |
+| Gusto Mobile (App Store) | iOS | https://apps.apple.com/us/app/gusto-mobile/id1418142102 | Shipped iOS employee self-service screens for time-off request tracking, pay stubs, and manager payroll/team hub summaries. |
+| Refero & Mobbin | Web, iOS | https://refero.design | Curated fintech dashboard and Brex product UI references on Refero paired with Mobbin app/flow libraries (`https://mobbin.com/browse/apps`) for inbox-style approval queues and status detail layouts. |
+| 60fps.design, Layers & Godly | iOS, Web | https://60fps.design | Motion references for swipe-to-approve/dismiss list rows with parallax icons and row collapse, approval stepper/timeline status trackers (`https://layers.to`), and Ramp/Brex interactive dashboard transitions (`https://godly.website`). |
 
 ## Common flow
 
@@ -163,9 +168,9 @@ Job: One person submits a structured request with supporting details and one or 
   - `FilterBar` (`arrange=strip`, `overflow=peek`) — Filter by status, request type, department, or policy-flagged items (Ramp, Brex, Jira Service Management).
   - `Segmented` (`emphasis=quiet`) — Switch between Pending, Approved, and Declined views (Gusto, Brex).
 - **collection**
-  - `Approval` (`lead=avatar`, `trail=badge`, `detail=full`) — Manager queue with inline or drill-in review for staff requests (Gusto, Brex).
+  - `Approval` (`lead=avatar`, `trail=badge`, `detail=full`) — Manager queue with inline or drill-in review for staff requests; Brex's mobile Pending Tasks inbox groups missing-receipt and approval prompts into scannable action cards (Gusto, Brex).
   - `RequestQueue` (`group=sections`, `trail=badge`, `detail=full`) — Priority/SLA-aware queue for service and procurement desks (Jira Service Management, Ramp).
-  - `WorkQueueRow` (`lead=avatar`, `trail=value`, `mark=highlight`) — Compact scannable rows highlighting key amount/duration and policy warnings (Brex, Ramp).
+  - `WorkQueueRow` (`lead=avatar`, `trail=value`, `mark=highlight`) — Compact scannable rows highlighting key amount/duration and policy warnings; Ramp mobile surfaces real-time spend cap context directly alongside each pending item (Brex, Ramp, Refero).
   - `Empty` (`emphasis=normal`, `media=icon`) — Inbox-zero state when all requests are decided.
 
 ### Step 2 (Approver): Request Review & Decision
@@ -190,9 +195,9 @@ Job: One person submits a structured request with supporting details and one or 
 
 ## Motion
 
-- **Hand-off (submission to approval routing):** When the requester taps Submit, apps transition smoothly from the composer into a receipt/tracking card and highlight the first active reviewer in the chain. Existing signature: `record_arrive` for the newly created request settling into the tracking view / approver queue.
-- **Confirm (approval recorded):** Approving gives immediate crisp confirmation (checkmark burst or status pill morph) and either slides the item out of the pending queue or advances to the next pending item so batch review feels effortless. Existing signature: `check_burst` on the approve confirmation, and `card_swipe` when dismissing a decided item in mobile card-queue triage.
-- **Refusal (decline or policy block):** Declining opens a focused reason sheet rather than firing silently; once confirmed, the status settles with a restrained, non-celebratory state change (no burst) and surfaces the reason note. Existing signature: `none` (use a calm state transition and focus shift to the decline reason or guardrail banner).
+- **Hand-off (submission to approval routing):** When the requester taps Submit, apps transition smoothly from the composer into a receipt/tracking card and highlight the first active reviewer in the chain (as seen in Layers approval-stepper/status-tracker shots and Ramp/Brex dashboard transitions on Godly). Existing signature: `record_arrive` for the newly created request settling into the tracking view / approver queue.
+- **Confirm (approval recorded):** Approving gives immediate crisp confirmation (stroke-drawn checkmark burst with subtle scale overshoot or status pill morph) and either slides the item out of the pending queue or advances to the next pending item so batch review feels effortless. In mobile swipe-triage queues (60fps.design swipe-action references), dragging a row tracks 1:1 with parallax background action icons that scale up at the commit threshold, then snaps and collapses the row height smoothly while remaining items slide up. Existing signature: `check_burst` on the approve confirmation, and `card_swipe` when dismissing a decided item in mobile card-queue triage.
+- **Refusal (decline or policy block):** Declining opens a focused spring-loaded bottom sheet rather than firing silently; once confirmed, the status settles with a restrained, non-celebratory state change (no burst) and surfaces the reason note. Existing signature: `none` (use a calm state transition and focus shift to the decline reason or guardrail banner).
 
 ## Copy patterns
 

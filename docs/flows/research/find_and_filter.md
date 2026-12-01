@@ -12,6 +12,13 @@ Job: Help a user locate specific items or explore a large collection by combinin
 | Notion | Web, Desktop, iOS, Android | https://www.notion.com/help/views-filters-and-sorts | Database search, multi-condition filter builder with AND/OR groups, multi-level sorts, layout switching (table/board/list/gallery/calendar), and shared saved views. |
 | Apple HIG (iOS Search) | iOS, iPadOS, macOS | https://developer.apple.com/design/human-interface-guidelines/searching | Search fields with descriptive placeholders, live-as-you-type filtering, recent/predictive suggestions, scope bars, and removable search tokens. |
 | Material Design 3 | Android, Web | https://m3.material.io/components/search/guidelines | Persistent search bar expanding into a full search view, predictive suggestion list, and horizontal filter/suggestion chip sets. |
+| Airbnb (App Store) | iOS | https://apps.apple.com/app/airbnb/id401696277 | Shipped iOS search and filter screens: natural-language search entry, 80+ categorized filters, contextual recommended chips, and live map pin/price-bubble synchronization. |
+| Spotify (App Store) | iOS | https://apps.apple.com/app/spotify-music-and-podcasts/id324684580 | Shipped iOS discovery and search screens: visual genre/mood browse grids, instant type-ahead, horizontal media-type filter pills, and local library filtering. |
+| Linear Mobile (App Store) | iOS | https://apps.apple.com/app/linear-mobile/id1549419808 | Shipped iOS issue search and triage screens: universal quick search, attribute filter pills (assignee, priority, status, labels), and quick preset toggles. |
+| Notion (App Store) | iOS | https://apps.apple.com/app/notion-notes-tasks-ai/id1232780281 | Shipped iOS workspace and database search screens: full-workspace query entry, AI-assisted search, and mobile database filter/sort drawers. |
+| Refero (Searching & Filter patterns) | Web / iOS | https://refero.design | Curated Searching and Filter & Sorting UX pattern collections across Airbnb, Spotify, Linear, and Notion covering faceted sidebars, filter sheets, and map/list toggles. |
+| 60fps.design | iOS / Web | https://60fps.design | Real-world iOS search and filter micro-interactions: spring-damped morphing search bars, pill/chip selection reflow, rubber-banding filter sheets with blur, and staggered list reloads. |
+| Godly | Web | https://godly.website | Production web interaction benchmarks (including Linear and Notion) demonstrating instant command-bar filtering and smooth layout transitions. |
 
 ## Common flow
 
@@ -66,8 +73,8 @@ Job: Help a user locate specific items or explore a large collection by combinin
 - `header`:
   - `Header` (`emphasis=normal`, `detail=brief`) — screen title ("Search", "Explore", "All issues") above the search bar (Spotify, Linear).
 - `context`:
-  - `Search` (`emphasis=hero`, `detail=full`) — prominent search field with descriptive placeholder (Spotify, Airbnb, Apple HIG, Material 3).
-  - `Chips` (`arrange=strip`, `overflow=peek`, `lead=icon`) — horizontal category or intent strip directly under search (Airbnb categories, Material 3 suggestion chips).
+  - `Search` (`emphasis=hero`, `detail=full`) — prominent search field with descriptive or natural-language placeholder (Spotify, Airbnb iOS, Apple HIG, Material 3).
+  - `Chips` (`arrange=strip`, `overflow=peek`, `lead=icon`) — horizontal category, intent, or contextual recommended filter strip directly under search (Airbnb iOS categories & recommended filters, Material 3 suggestion chips).
 - `collection`:
   - `Card` (`arrange=grid`, `media=cover`, `aspect=wide`, `detail=brief`) — high-contrast browse-category tiles for exploratory intent (Spotify).
   - `List` (`arrange=rows`, `lead=icon`, `trail=none`, `detail=brief`, `group=sections`) — recent searches and suggested completions (Spotify, Apple HIG, Material 3).
@@ -82,7 +89,7 @@ Job: Help a user locate specific items or explore a large collection by combinin
   - `Segmented` (`emphasis=normal`) — mutually exclusive scope bar below search (Apple HIG scope bar, Airbnb `Dates / Flexible`).
   - `MISSING:FilterBuilder` — structured multi-condition filter composer (`{ rules: [{ field, operator, value }], combinator: 'and' | 'or', availableFields }`) for adding, editing, and grouping `property + operator + value` rules with `AND`/`OR` logic and individually removable condition pills; fits workspace apps where fixed single-value pickers are insufficient (Linear, Notion).
 - `summary`:
-  - `Sheet` (`detail=full`) — modal filter drawer grouping deeper facets (type, amenities, booking rules) with a live-count primary button (Airbnb).
+  - `Sheet` (`detail=full`) — modal filter drawer grouping deeper multi-tier facets (type of place, price range, rooms/beds, amenities, standout stays) with a live-count primary button synced to map pins and price bubbles (Airbnb iOS, Refero Filter & Sorting patterns).
   - `Banner` (`tone=neutral`, `emphasis=quiet`, `detail=brief`) — active result count or "Showing results near …" context strip (Airbnb, Linear).
 - `actions`:
   - `Actions` (`emphasis=normal`) — paired "Clear all" and "Show results" controls inside a filter sheet, or "Save view" in workspace tools (Airbnb, Linear, Notion).
@@ -94,6 +101,7 @@ Job: Help a user locate specific items or explore a large collection by combinin
   - `Card` (`emphasis=hero`, `media=thumb`, `detail=full`) — federated "Top result" spotlight above categorized sections (Spotify, Apple HIG).
 - `context`:
   - `Segmented` (`emphasis=quiet`) — layout switcher between List, Grid, or Map (Airbnb, Notion, Linear).
+  - `Chips` (`arrange=strip`, `overflow=peek`, `lead=check`) — quick preset view toggles (e.g., "Assigned to me", "Due this week") pinned above results to avoid reopening the full filter builder on mobile (Linear Mobile).
 - `collection`:
   - `List` (`arrange=rows`, `lead=thumb`, `trail=chevron`, `detail=full`, `group=sections`) — standard scannable result rows or federated type sections (Spotify, Apple HIG, Notion list view).
   - `WorkQueueRow` (`arrange=rows`, `lead=icon`, `trail=badge`, `detail=brief`, `group=sections`) — dense operational rows grouped by status, priority, or assignee (Linear).
@@ -117,10 +125,10 @@ Job: Help a user locate specific items or explore a large collection by combinin
 ## Motion
 
 - **Hand-off (search bar focus -> search view; filter sheet open/apply; map <-> list toggle)**:
-  - What apps do: Tapping the search bar smoothly expands it into the active search surface (Material 3, Apple HIG); applying a filter sheet slides the sheet down while the result count updates and matching rows settle in place (Airbnb, Linear); toggling Map/List cross-fades or slides the sheet while preserving the focused item (Airbnb).
+  - What apps do: Tapping the search bar morphs it from a compact pill/icon into a full-width active search field on a smooth spring-damped curve (`60fps.design`, Material 3, Apple HIG); opening a filter drawer presents a rubber-banding bottom sheet with smooth backdrop blur (`60fps.design`, Airbnb); applying filters slides the sheet down while the live result count updates and matching rows fade/translate in with a subtle staggered reload (`60fps.design`, Linear, `godly.website` web benchmarks); toggling Map/List cross-fades or slides the sheet while preserving the focused item (Airbnb).
   - Existing signature: `record_arrive` when newly matched results populate or refresh after a query/filter change; `count_up` when the live result-count badge updates as facets are toggled in a filter sheet.
 - **Confirm (filter applied / view saved)**:
-  - What apps do: Toggling a filter chip animates a subtle selected state and checkmark; saving a custom view shows a brief confirmation toast and pins the tab (Material 3, Linear, Notion).
+  - What apps do: Toggling a filter chip morphs its fill color, applies a subtle scale pulse, and smoothly reflows neighboring pills out of the way (`60fps.design`, Material 3); saving a custom view shows a brief confirmation toast and pins the tab (Linear, Notion).
   - Existing signature: `check_burst` on saving a custom view.
 - **Refusal (zero results / invalid filter / out-of-scope search)**:
   - What apps do: Calm inline transition to the empty-results state with removable filter chips; no shake or heavy animation (Airbnb, Spotify, Linear).

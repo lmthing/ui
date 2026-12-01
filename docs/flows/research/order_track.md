@@ -10,6 +10,12 @@ Job: Keep a buyer informed from order placement through live transit to verified
 | Uber Eats | iOS / Android / Web | https://help.uber.com/ | Upper-half live map with restaurant/courier/drop-off pins and route polyline, bold ETA countdown header, segmented stage tracker, courier card with vehicle/plate and call/chat shortcuts, post-checkout tip adjustment, OS Live Activity strip, merchant-delivered fallback. |
 | Shop (by Shopify) | iOS / Android | https://help.shop.app/ | Multi-merchant order list, transit map for carrier parcels, vertical/horizontal milestone timeline (`Order placed` → `Shipped` → `Out for delivery` → `Delivered`), "Predicted by Shop" ML-adjusted dates, copyable tracking number + carrier deep link, in-store pickup QR/code, email-synced order import. |
 | Amazon | iOS / Android / Web | https://www.amazon.com/gp/help/customer/display.html | Progressive disclosure from carrier milestone bar to live map at ≤10 stops away, discrete proximity metric ("X stops away"), driver name/photo surfaced on final approach, Photo on Delivery thumbnail with full-screen inspection modal, self-service missing-package help. |
+| DoorDash (App Store) | iOS | https://apps.apple.com/us/app/doordash-food-grocery-more/id719972451 | Shipped iOS real-time delivery tracking screens with iOS Live Activities and Dynamic Island persistent ETA strips. |
+| Uber Eats (App Store) | iOS | https://apps.apple.com/us/app/uber-eats-food-delivery/id1058959277 | Shipped iOS live map and stage-progress tracking for restaurant and convenience deliveries. |
+| Shop (App Store) | iOS | https://apps.apple.com/app/shop-all-your-favorite-brands/id1223471316 | Shipped iOS multi-merchant parcel tracking hub, map transit view, and carrier checkpoint timelines. |
+| Amazon Shopping (App Store) | iOS | https://apps.apple.com/us/app/amazon-shopping/id297606951 | Shipped iOS package dispatch, transit milestones, and final-approach delivery verification screens. |
+| Route (App Store) | iOS | https://apps.apple.com/us/app/route-package-tracker/id1481227656 | Shipped iOS cross-retailer package tracker aggregating multi-carrier visual maps and unified delivery notifications. |
+| 60fps.design | iOS / Web | https://60fps.design | Real-world iOS delivery-map micro-interactions: coordinate-eased marker interpolation, directional bearing rotation, dynamic camera reframing, and spring-physics bottom sheets. |
 
 ## Common flow
 
@@ -85,11 +91,11 @@ Job: Keep a buyer informed from order placement through live transit to verified
   - `Header` (`emphasis:normal`, `detail:brief`, `trail:none`) — standard orders page title; fits all apps (DoorDash, Uber Eats, Shop, Amazon).
   - `Search` (`emphasis:quiet`, `detail:brief`) — when users track many historical orders or search by merchant/item (Shop, Amazon).
 - `summary`
-  - `Banner` (`emphasis:normal`, `tone:neutral`, `lead:icon`, `trail:chevron`) — compact pinned active-delivery strip above past orders (Uber Eats).
-  - `Stats` (`emphasis:quiet`, `figures:short`, `arrange:strip`) — count of active vs. arriving-today shipments for multi-package buyers (Shop).
+  - `Banner` (`emphasis:normal`, `tone:neutral`, `lead:icon`, `trail:chevron`) — compact pinned active-delivery strip above past orders, mirroring persistent OS Live Activities / Dynamic Island trackers (Uber Eats, DoorDash iOS).
+  - `Stats` (`emphasis:quiet`, `figures:short`, `arrange:strip`) — count of active vs. arriving-today shipments for multi-package buyers (Shop, Route).
 - `collection`
   - `List` (`arrange:rows`, `group:sections`, `lead:thumb`, `trail:badge`, `detail:full`) — active orders grouped above past orders with store/item thumbnail and status badge (DoorDash, Uber Eats, Shop, Amazon).
-  - `Card` (`arrange:strip`, `overflow:peek`, `media:thumb`, `emphasis:normal`) — horizontal carousel of active shipments at the top of the hub (Shop).
+  - `Card` (`arrange:strip`, `overflow:peek`, `media:thumb`, `emphasis:normal`) — horizontal carousel of active cross-retailer shipments at the top of the hub (Shop, Route iOS).
 - `actions`
   - `Button` (`emphasis:quiet`, `lead:icon`) — add a tracking number manually when an order was not auto-synced (Shop).
 
@@ -102,8 +108,8 @@ Job: Keep a buyer informed from order placement through live transit to verified
   - `OrderStatus` (`emphasis:normal`, `detail:full`, `media:none`) — milestone bar with timestamps for parcel (`style:"carrier"`) or pickup (`style:"pickup"`) orders without live GPS (Shop, Amazon pre-10-stops).
   - `Progress` (`emphasis:normal`, `labels:key`, `tone:neutral`) — lightweight segmented progress bar paired below an ETA headline (DoorDash, Uber Eats).
 - `highlight`
-  - `DeliveryTracker` (`emphasis:hero`, `aspect:wide`, `media:thumb`, `detail:full`) — live courier + destination map with ETA, route, and current step (DoorDash, Uber Eats, Amazon ≤10 stops).
-  - `MapPins` (`emphasis:normal`, `aspect:wide`, `detail:brief`) — approximate parcel transit hub map without live vehicle telemetry (Shop).
+  - `DeliveryTracker` (`emphasis:hero`, `aspect:wide`, `media:thumb`, `detail:full`) — live courier + destination map with ETA, route polyline, current step, and dynamic camera framing that opens on the full route and zooms tighter onto courier + drop-off on final approach (DoorDash, Uber Eats, Amazon ≤10 stops).
+  - `MapPins` (`emphasis:normal`, `aspect:wide`, `detail:brief`) — approximate parcel transit hub map across carriers without live vehicle telemetry (Shop, Route iOS).
   - `Timeline` (`arrange:rows`, `group:dates`, `lead:check`, `detail:full`) — chronological carrier scan checkpoints when no map is available (Shop, Amazon).
 - `context`
   - `Banner` (`emphasis:normal`, `tone:warn`, `lead:icon`) — proactive delay explanation, stacked-order detour notice (`1 stop ahead of you`), or merchant-delivered fallback (DoorDash, Uber Eats).
@@ -148,7 +154,7 @@ Job: Keep a buyer informed from order placement through live transit to verified
 
 ## Motion
 
-- **Hand-off (stage advance / courier pickup / map reveal)**: Apps smoothly interpolate the courier marker along the route polyline and animate the route path when switching from `Preparing` to `On the way`, rather than hard-jumping coordinates (DoorDash, Uber Eats). Fits `route_draw` for path/route reveal and `record_arrive` when a new tracking checkpoint or courier card enters the sheet.
+- **Hand-off (stage advance / courier pickup / map reveal)**: Apps use coordinate-eased interpolation to glide the courier marker smoothly along the route polyline, subtly rotating the vehicle marker to match directional bearing on turns rather than hard-jumping GPS points (`60fps.design`, DoorDash, Uber Eats). The map camera dynamically reframes—zooming out for the full route overview on entry and easing into a tighter courier-to-destination frame on final approach—while the companion bottom sheet (`Sheet`) uses spring-physics drag/collapse and smooth vector stage transitions (`Preparing` → `On the way` → `Delivered`). Fits `route_draw` for path/route reveal and `record_arrive` when a new tracking checkpoint or courier card enters the sheet.
 - **Confirm (delivery completed / pickup verified)**: When the order flips to `Delivered`, the active pulse/spinner resolves into a crisp completion checkmark and reveals the proof photo cleanly (DoorDash, Uber Eats, Amazon). Fits `check_burst` on the delivered state and `ring_fill` if a radial progress ring completes.
 - **Refusal (cancellation / failed drop-off / lost GPS)**: Apps avoid bouncy or celebratory motion; they swap in a steady warning/error banner with an immediate state settle so the user focuses on recovery actions. Fits `none`.
 

@@ -12,6 +12,12 @@ Job: Let a reporter file a problem tied to a real record or place, route it thro
 | DoorDash Help | iOS, Android, Web | https://help.doordash.com/consumers/s/ | Order-anchored missing/wrong-item checklist, photo verification, automated instant credit/refund offers, and live-agent escalation. |
 | Airbnb Resolution Center | Web, iOS, Android | https://www.airbnb.com/resolutions | Reservation-scoped refund and damage claims, evidence upload, 24-hour counterparty response window, counter-offers, and platform mediation. |
 | Intercom | Web, iOS, Android | https://www.intercom.com/ | Conversational issue intake in Messenger, structured ticket forms, agent conversion from chat to tracked ticket, and live customer status updates. |
+| Linear Mobile (App Store) | iOS | https://apps.apple.com/app/linear-mobile/id6443596004 | Shipped iOS dark-mode issue lists, filtered inbox streams, quick issue creation, markdown comments, and compact priority/sync indicators. |
+| MaintainX (App Store) | iOS | https://apps.apple.com/app/maintainx-cmms-eam/id1386178385 | Shipped iOS operations overview, work-order priority/status rows, QR/barcode asset scanner, step-by-step safety checklists, and photo/voice frontline attachments. |
+| DoorDash & Uber (App Store) | iOS | https://apps.apple.com/app/doordash-food-grocery-more/id719972451 | Shipped consumer order/trip hubs (`https://apps.apple.com/app/uber-request-a-ride-and-more/id368677368`) showing live delivery/trip context cards and rapid entry into order-anchored help. |
+| Refero (Support & Help) | Web / iOS | https://refero.design | Curated Support & Help and ticket-tracking layouts from Linear and Intercom featuring search-first help browsers, structured topic lists, and floating support triggers. |
+| Mobbin (Apps & Flows) | iOS / Web | https://mobbin.com/browse/apps | Cataloged mobile screens for Airbnb, Uber, DoorDash, and Linear comparing guided help trees against inbox-style triage flows. |
+| 60fps.design & Godly | iOS / Web | https://60fps.design | Motion references for swipe-to-triage list gestures with parallax action icons, row collapse on resolve, and Linear-style weightless modal/tab transitions (`https://godly.website`). |
 
 ## Common flow
 
@@ -145,8 +151,8 @@ Job: Let a reporter file a problem tied to a real record or place, route it thro
   - `FilterBar` (`detail=full`) — filter by priority, category, team, or assignee and sort by SLA/newest (Linear, MaintainX, Intercom).
   - `Segmented` (`emphasis=normal`) — quick switch between "Triage", "Waiting", and "All open" (Linear, Intercom).
 - `collection`:
-  - `RequestQueue` (`arrange=rows`, `detail=full`, `trail=badge`) — service queue rows with urgency, SLA indicator, and reporter info (MaintainX, Intercom).
-  - `WorkQueueRow` (`arrange=rows`, `lead=icon`, `trail=badge`, `detail=brief`) — compact high-density triage rows for rapid keyboard/tap clearing (Linear).
+  - `RequestQueue` (`arrange=rows`, `detail=full`, `trail=badge`) — service queue rows with urgency, SLA indicator, and reporter info; MaintainX mobile screens emphasize clear priority tags and asset thumbnails on every row (MaintainX, Intercom).
+  - `WorkQueueRow` (`arrange=rows`, `lead=icon`, `trail=badge`, `detail=brief`) — compact high-density triage rows for rapid keyboard/tap clearing, mirroring Linear Mobile's filtered inbox stream with minimal chrome (Linear, Refero).
 
 ### Screen 6: Triage / Agent & Resolver — Triage, route, and resolve
 - `header`:
@@ -169,11 +175,11 @@ Job: Let a reporter file a problem tied to a real record or place, route it thro
 ## Motion
 
 - **Hand-off (report submitted -> queue arrival / receipt)**:
-  - What apps do: After tapping Submit, the form collapses or cross-fades into a receipt card while the new ticket animates into the top of the reporter's activity list and the triage queue (Linear, Intercom, MaintainX).
+  - What apps do: After tapping Submit, the form collapses or cross-fades into a receipt card while the new ticket animates into the top of the reporter's activity list and the triage queue (Linear, Intercom, MaintainX). Linear-style web/mobile transitions highlighted on Godly favor fast, weightless modal scale-ins from the trigger anchor and instantaneous tab switching.
   - Existing signature: `record_arrive` for the new report entering the queue/activity list; `check_burst` for the immediate confirmation badge on the receipt.
 - **Confirm (accept resolution / instant refund / work order closed)**:
-  - What apps do: Instant credit or verified repair triggers a crisp check animation and transitions the status pill to resolved (DoorDash, MaintainX, Airbnb).
-  - Existing signature: `check_burst` on final confirmation; `ring_fill` when an SLA or response-window timer is visualized in the waiting state (`timer_spin` if actively counting down an imminent SLA breach).
+  - What apps do: Instant credit or verified repair triggers a crisp stroke-drawn check animation and transitions the status pill to resolved (DoorDash, MaintainX, Airbnb). In mobile triage queues (60fps.design swipe-action patterns), swiping a row tracks 1:1 with subtle parallax on revealed action icons that scale up at the commit threshold, followed by a smooth vertical row collapse as neighboring items slide up.
+  - Existing signature: `check_burst` on final confirmation; `card_swipe` when clearing/triaging items via swipe gestures; `ring_fill` when an SLA or response-window timer is visualized in the waiting state (`timer_spin` if actively counting down an imminent SLA breach).
 - **Refusal (policy block, decline, or missing required field)**:
   - What apps do: Inline error banners slide in smoothly above the blocked action or highlight the missing field without jarring full-screen transitions; declining a ticket prompts a calm sheet for a reason (Linear, Airbnb, DoorDash).
   - Existing signature: `none` (use quiet inline state transition; no celebratory or playful motion on refusal).

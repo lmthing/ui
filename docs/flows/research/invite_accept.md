@@ -13,6 +13,12 @@ Job: An existing member or organizer invites one or more people into a shared wo
 | Linear | Web, Desktop | https://linear.app/docs/invite-members | Comma-separated batch email invites, role and default team assignment, SAML SSO / JIT provisioning bypass, and admin-only invite toggles. |
 | Apple Family Sharing | iOS, iPadOS, macOS | https://support.apple.com/en-us/108380 | Organizer sending invites via Messages, Mail, AirDrop, or In-Person; invitee accepting in Settings or Messages, region/account checks, and shared-service opt-in. |
 | Apple Family Sharing | macOS | https://support.apple.com/en-ie/guide/mac-help/mh2fd47a0f16/mac | Mac System Settings family invitation management, in-person Apple Account verification code, and single-group membership constraints. |
+| Slack (App Store) | iOS | https://apps.apple.com/app/slack/id618783545 | Shipped iOS workspace member management and mobile invite-link sharing flow. |
+| Figma (App Store) | iOS | https://apps.apple.com/app/figma-view-comment-mirror/id1152747209 | Shipped iOS companion file-permission sharing (Can view vs. Can edit) contrasted with desktop/web workspace-level invites. |
+| Linear Mobile (App Store) | iOS | https://apps.apple.com/app/linear-mobile/id1549419808 | Shipped iOS workspace member settings and bulk email invite entry with team-assignment checkboxes. |
+| Notion (App Store) | iOS | https://apps.apple.com/app/notion-notes-tasks-ai/id1232780281 | Shipped iOS Settings & members modal with email invites, member-limit cues, and copy-to-clipboard workspace links. |
+| Refero (Add & Invite People patterns) | Web / iOS | https://refero.design | Curated Slack, Figma, Linear, and Notion invitation modals, role/permission pickers, and zero-member empty states prompting initial team invites. |
+| 60fps.design | iOS / Web | https://60fps.design | Real-world authentication and onboarding micro-interactions: 4-to-6 digit auto-focus OTP boxes, verification checkmark morphs, error shakes, and native share-sheet presentations. |
 
 ## Common flow
 
@@ -100,7 +106,7 @@ Job: An existing member or organizer invites one or more people into a shared wo
   - `People` (`arrange=rows`, `lead=avatar`, `trail=badge`, `detail=full`) — Active members and guests list with role pills (Slack, Notion, Linear, Apple Family Sharing).
   - `GuestList` (`group=sections`, `lead=avatar`, `trail=badge`, `detail=brief`) — Partitioned active vs. pending invitees when RSVP/acceptance status is central (Apple Family Sharing, group invites).
   - `List` (`group=sections`, `lead=avatar`, `trail=badge`, `detail=brief`) — Pending invitations list with expiry metadata and row actions (Slack, Linear).
-  - `Empty` (`emphasis=normal`, `media=icon`) — Shown when no other members or pending invites exist yet.
+  - `Empty` (`emphasis=normal`, `media=icon`) — Shown when a new workspace has zero collaborators yet, surfacing an inline "Invite your team" CTA as a first-run milestone (Refero Empty States & Onboarding patterns).
 - **actions**
   - `Button` (`emphasis=hero`, `tone=neutral`) — Primary "Invite people" / "Add member" trigger.
 
@@ -110,9 +116,9 @@ Job: An existing member or organizer invites one or more people into a shared wo
   - `Header` (`emphasis=normal`, `detail=brief`) — Modal/sheet title ("Invite to [Workspace]").
 - **collection**
   - `Field` (`detail=full`, `labels=all`) — Email address input supporting comma-separated or multi-recipient entry (Slack, Notion, Linear, Figma).
-  - `Chips` (`arrange=strip`, `overflow=all`) — Entered recipient pills with validation state and one-tap remove (Slack, Notion, Linear).
-  - `Choice` (`arrange=rows`, `lead=icon`, `trail=check`, `detail=full`) — Role/permission selector explaining Member vs. Guest or Can edit vs. Can view (Notion, Figma, Slack).
-  - `Checklist` (`lead=check`, `detail=brief`) — Optional default channels or teams to pre-assign on join (Slack, Linear).
+  - `Chips` (`arrange=strip`, `overflow=all`, `lead=avatar`) — Entered recipient or real-time collaborator pills with validation state and one-tap remove (Slack, Notion, Linear, Figma, Refero Add & Invite People patterns).
+  - `Choice` (`arrange=rows`, `lead=icon`, `trail=check`, `detail=full`) — Role/permission selector explaining Member vs. Guest or Can edit vs. Can view, keeping file-level sharing distinct from workspace-wide membership (Notion, Figma iOS/Web, Slack).
+  - `Checklist` (`lead=check`, `detail=brief`) — Optional default channels or teams to pre-assign on join (Slack, Linear Mobile).
 - **context**
   - `MISSING:InviteLinkBar` — Shareable invite URL bar with scope pill (e.g., "Anyone with link can view"), expiry indicator (e.g., "Expires in 30 days"), one-tap Copy action, and Reset/Revoke control; appears in Slack, Notion, Figma, and Linear (>=4 apps), cannot be expressed with `Field` or `KeyValue` (which lack copy-token, scope, expiry, and rotate/revoke bindings), and binds cleanly to `{ url, scope, expiresAt?, active, copied?, onCopy, onRotate?, onRevoke? }`.
   - `Banner` (`tone=warn`, `emphasis=quiet`) — Seat-billing or verified-domain auto-promotion notice (Notion, Figma).
@@ -159,9 +165,9 @@ Job: An existing member or organizer invites one or more people into a shared wo
 
 ## Motion
 
-- **Hand-off (invite sent / link copied):** Sending invites produces an immediate confirmation toast/banner while new rows appear smoothly in the Pending Invitations list; copying a shareable link flips the button label/icon briefly ("Copied") without leaving the modal. Existing signature: `record_arrive` when pending invite rows enter the list.
-- **Confirm (invite accepted / code verified):** Completing code verification or tapping Accept transitions briskly with a brief checkmark confirmation before routing into the workspace or file so the handoff feels trustworthy and complete. Existing signature: `check_burst` on verification/acceptance confirmation.
-- **Refusal (decline, expired link, or blocked join):** Declining an in-app invite smoothly collapses/dismisses the notification row; invalid, expired, or ineligible invites present a static, calm recovery view without celebratory motion. Existing signature: `none`.
+- **Hand-off (invite sent / link copied / share sheet):** Sending invites produces an immediate confirmation toast/banner while new rows appear smoothly in the Pending Invitations list; copying a shareable link flips the button label/icon briefly ("Copied") without leaving the modal, and native share sheets present with spring-damped sheet physics (`60fps.design`). Existing signature: `record_arrive` when pending invite rows enter the list.
+- **Confirm (invite accepted / code verified):** In passwordless verification flows, segmented 4-to-6 digit OTP boxes auto-advance focus cleanly on type or paste and morph into a crisp checkmark confirmation once verified (`60fps.design`), before routing into the workspace or file so the handoff feels trustworthy and complete. Existing signature: `check_burst` on verification/acceptance confirmation.
+- **Refusal (invalid code, decline, expired link, or blocked join):** Mistyped OTP codes use a brief, low-amplitude horizontal shake on the code input to signal retry without clearing context (`60fps.design`). Declining an in-app invite smoothly collapses/dismisses the notification row; invalid, expired, or ineligible invites present a static, calm recovery view without celebratory motion. Existing signature: `none`.
 
 ## Copy patterns
 

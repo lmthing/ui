@@ -10,6 +10,11 @@ Job: Reserve a specific future time window with a person, service, or venue and 
 | Fresha | iOS / Android / Web | https://www.fresha.com/help-center | Multi-service menu selection, staff picker with auto-assign option, real-time shift availability, card-capture / deposit cancellation protection, and staff calendar booking. |
 | Zocdoc | iOS / Android / Web | https://help.zocdoc.com | Provider search with insurance filter, new vs. returning patient and visit-reason gating, live slot grid, mid-flow account handoff, and clinical intake / confirmation. |
 | OpenTable | iOS / Android / Web | https://support.opentable.com/s/article/Offer-your-waitlist-online | Party-size and 15-minute pacing slot grid, guest contact and dietary notes, instant reservation confirmation, and fallback to Notify Me / online waitlist when full. |
+| OpenTable (App Store) | iOS | https://apps.apple.com/app/opentable-restaurant-bookings/id296581815 | Shipped iOS booking screens: real-time date/time/party-size search, Notify Me cancellation alerts, in-app dietary messaging, and reservation modification. |
+| Fresha for Customers (App Store) | iOS | https://apps.apple.com/app/fresha-for-customers/id1304963878 | Shipped iOS salon/wellness booking screens: live stylist availability calendars, off-peak/last-minute discount badges, instant confirmation, and map directions. |
+| Zocdoc (App Store) | iOS | https://apps.apple.com/app/zocdoc-find-and-book-doctors/id372435575 | Shipped iOS healthcare booking screens: specialty/insurance/gender/rating filters, in-person vs. telehealth slot toggles, and pre-visit digital intake. |
+| Refero (Booking patterns) | Web / iOS | https://refero.design | Curated booking and scheduling UI screens (Calendly, Acuity Scheduling, TidyCal, Fresha) covering calendar range/availability states and date-time pickers. |
+| 60fps.design | iOS / Web | https://60fps.design | Real-world calendar-scrubbing and time-navigation micro-interactions (e.g., uCal date/time scrubbing physics and sheet transitions). |
 
 ## Common flow
 
@@ -60,7 +65,7 @@ Job: Reserve a specific future time window with a person, service, or venue and 
   - `Profile` (`lead: avatar`, `detail: brief`) — when booking directly with a named solo provider or doctor (Zocdoc, Cal.com).
 - `context`
   - `Counter` (`figures: exact`) — party size stepper for table or group bookings (OpenTable).
-  - `FilterBar` (`arrange: strip`, `overflow: peek`) — insurance, location, or specialty filters before picking a provider (Zocdoc).
+  - `FilterBar` (`arrange: strip`, `overflow: peek`, `detail: brief`) — insurance, location, specialty, provider gender/rating, and in-person vs. telehealth mode filters before picking a provider (Zocdoc iOS).
   - `Chips` (`arrange: strip`, `overflow: peek`) — quick category filter over a long service menu (Fresha).
 - `collection`
   - `ServiceMenu` (`detail: full`, `trail: chevron`) — multi-service list with duration and price (Fresha).
@@ -79,7 +84,8 @@ Job: Reserve a specific future time window with a person, service, or venue and 
   - `Appointment` (`detail: brief`, `emphasis: quiet`) — compact recap of the chosen service, duration, and provider (Fresha).
   - `KeyValue` (`labels: key`, `detail: brief`) — compact party size, duration, and timezone readout (OpenTable, Cal.com).
 - `highlight`
-  - `Calendar` (`aspect: wide`, `detail: brief`) — horizontal week strip or month grid highlighting open dates (Cal.com, Fresha, Zocdoc, OpenTable).
+  - `Calendar` (`aspect: wide`, `detail: brief`) — horizontal week strip or month grid with distinct visual states for available, booked, and blocked dates (Cal.com, Fresha, Zocdoc, OpenTable, Refero Booking patterns).
+  - `Banner` (`tone: good`, `emphasis: quiet`, `detail: brief`) — off-peak or last-minute discount callout above discounted time slots (Fresha iOS).
 - `collection`
   - `Slots` (`arrange: grid`, `detail: brief`) — dense pill grid of open/taken times with duration and timezone (OpenTable, Zocdoc, Fresha).
   - `Slots` (`arrange: rows`, `detail: full`) — vertical list of time slots for cross-timezone meetings (Cal.com).
@@ -120,7 +126,7 @@ Job: Reserve a specific future time window with a person, service, or venue and 
   - `KeyValue` (`labels: key`, `detail: full`) — confirmation code, location/meeting link, and cancellation deadline (Cal.com, OpenTable).
   - `Note` (`emphasis: quiet`) — host preparation instructions or arrival note (Zocdoc, Fresha).
 - `actions`
-  - `Actions` (`emphasis: normal`) — "Add to calendar", "Reschedule", and "Cancel" actions (Cal.com, Fresha, Zocdoc, OpenTable).
+  - `Actions` (`emphasis: normal`, `lead: icon`) — "Add to calendar", "Get directions", "Message host", "Reschedule", and "Cancel" actions (Cal.com, Fresha iOS, Zocdoc, OpenTable iOS).
 
 ### Host — Step 1: Set availability and rules (Hours)
 - `header`
@@ -147,7 +153,7 @@ Job: Reserve a specific future time window with a person, service, or venue and 
 
 ## Motion
 
-- **Date switch & slot refresh**: Good apps slide the day strip smoothly and reveal the new day's slots in a brisk, low-amplitude cascade so the booker feels availability is live. Fits `calendar_sweep` (changing date range) and `day_unfold` (revealing the day's slots).
+- **Date switch & slot refresh**: Good apps slide the day strip with spring-damped scrubbing physics (as seen in `60fps.design` calendar/time-navigation shots like uCal) and reveal the new day's slots in a brisk, low-amplitude cascade so the booker feels availability is live. Filter and date-picker drawers slide up as rubber-banding bottom sheets with subtle backdrop blur. Fits `calendar_sweep` (changing date range) and `day_unfold` (revealing the day's slots).
 - **Slot hold countdown**: When a slot is temporarily held during checkout, a subtle steady indicator shows remaining time without pulsing aggressively. Fits `timer_spin` (or `none` for static text countdowns).
 - **Confirm / booking success**: Pressing confirm transitions cleanly into the receipt with a decisive checkmark or confirmation burst. Fits `check_burst`.
 - **Host approval hand-off**: When a pending request lands in the host's queue or flips from pending to confirmed, the new item settles into the list without jarring layout jumps. Fits `record_arrive`.
