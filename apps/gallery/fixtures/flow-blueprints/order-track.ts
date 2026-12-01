@@ -212,7 +212,8 @@ export const orderTrack = {
 
     const trackingStep = option === "courier_contact" ? "live_tracking_contact" : "live_tracking";
     const activeGoto = dispatched ? trackingStep : "order_placed";
-    const stageLabel = dispatched ? "On the way" : "Preparing";
+    const stageLabel = dispatched ? "On the way" : "Order placed";
+    const statusBadge = dispatched ? eta : "Placed";
     const etaFrame = {
       Banner: { text: `Arriving in ${eta} · By ${eta_clock}`, icon: "clock" },
       Stats: {
@@ -234,7 +235,7 @@ export const orderTrack = {
         reference,
         merchant,
         sample.customer,
-        "received",
+        "waiting",
         `Last scan 7:06 PM · ${eta}.`,
       ),
     };
@@ -243,7 +244,13 @@ export const orderTrack = {
       orders_hub: {
         slots: {
           summary: {
-            Banner: { text: `${merchant} · Arriving in ${eta}`, icon: "truck", goto: activeGoto },
+            Banner: {
+              text: dispatched
+                ? `${merchant} · Arriving in ${eta}`
+                : `${merchant} · Order placed (${reference})`,
+              icon: "truck",
+              goto: activeGoto,
+            },
             Stats: {
               tiles: [
                 { label: "Active", value: "1" },
@@ -258,7 +265,7 @@ export const orderTrack = {
                   section: "Active orders",
                   title: merchant,
                   meta: `${sample.order} · ${stageLabel}`,
-                  badge: eta,
+                  badge: statusBadge,
                   goto: activeGoto,
                 },
                 {
@@ -273,7 +280,7 @@ export const orderTrack = {
               title: merchant,
               meta: `${reference} · ${stageLabel}`,
               body: `${sample.order}. ${drop_off}.`,
-              badge: eta,
+              badge: statusBadge,
               goto: activeGoto,
             },
           },
@@ -318,7 +325,7 @@ export const orderTrack = {
             Stats: {
               tiles: [
                 { label: "Open orders", value: "2" },
-                { label: "Ready", value: "1" },
+                { label: "New", value: "1" },
               ],
             },
           },
@@ -328,7 +335,7 @@ export const orderTrack = {
                 {
                   title: `${reference} · ${sample.customer}`,
                   meta: "Delivery · 4 min waiting",
-                  badge: "Ready",
+                  badge: "New",
                   goto: "fulfillment_detail",
                 },
                 {
@@ -342,7 +349,7 @@ export const orderTrack = {
               title: `${reference} · ${sample.customer}`,
               meta: "Delivery · 4 min waiting",
               body: `${sample.order}. ${drop_off}.`,
-              badge: "Ready",
+              badge: "New",
               goto: "fulfillment_detail",
             },
           },
@@ -498,11 +505,17 @@ export const orderTrack = {
           summary: banner(
             data.field_error ?? "Last confirmed stage: Out for delivery at 7:06 PM. Tap refresh to retry.",
           ),
-          facts: facts([
-            ["Order", reference],
-            ["Last stage", "Out for delivery"],
-            ["Last updated", "7:06 PM"],
-          ]),
+          facts: data.field_error
+            ? facts([
+                ["Order", reference],
+                ["Merchant", merchant],
+                ["Items", sample.order],
+              ])
+            : facts([
+                ["Order", reference],
+                ["Last stage", "Out for delivery"],
+                ["Last updated", "7:06 PM"],
+              ]),
         },
         next: data.retry_step ?? "live_tracking",
       },
