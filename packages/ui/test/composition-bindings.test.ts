@@ -63,6 +63,7 @@ it("derives matching recipe categories and All, but leaves uncategorized rows un
   list.rows = [
     { title: "Pumpkin soup", category: "Lunch" },
     { title: "Oat pancakes", category: "Breakfast" },
+    { title: "Tomato salad", category: "All" },
   ];
   chips.style = "choose";
   chips.items = [{ label: "All" }, { label: "Lunch", on: true }, { label: "Breakfast" }];
@@ -77,7 +78,9 @@ it("derives matching recipe categories and All, but leaves uncategorized rows un
   expect(reading).toContain("Pumpkin soup");
   expect(reading).not.toContain("Oat pancakes");
   chips.items = [{ label: "All", on: true }, { label: "Lunch" }, { label: "Breakfast" }];
-  expect(readScreen(read().screen!, defs)).toContain("Oat pancakes");
+  const all = readScreen(read().screen!, defs);
+  expect(all).toContain("Oat pancakes");
+  expect(all).toContain("Tomato salad");
 
   list.rows = [{ title: "Pumpkin soup" }];
   const unbound = read();

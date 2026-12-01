@@ -35,11 +35,12 @@ function bindControl(entry: Entry, key: string, target: Entry): Entry {
       ? target.rows.flatMap((row) => (typeof row?.category === "string" ? [row.category] : []))
       : [],
   );
-  const matches = options.map(({ label }) => (categories.has(label) ? label : undefined));
   const single = key === "options" || entry.style === "choose";
+  const isAll = (label: string) => single && label === "All";
+  const matches = options.map(({ label }) => (!isAll(label) && categories.has(label) ? label : undefined));
   if (
     !matches.some((match) => match !== undefined) ||
-    options.some(({ label }, index) => matches[index] === undefined && !(single && label === "All"))
+    options.some(({ label }, index) => matches[index] === undefined && !isAll(label))
   )
     return unbound;
 
