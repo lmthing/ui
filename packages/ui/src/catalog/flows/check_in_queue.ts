@@ -2,7 +2,7 @@ import { prompt } from "../../entry/flow-check_in_queue.generated";
 import type { FlowBlueprint } from "./blueprint";
 import { screenParts } from "./screens";
 
-const { alt, screen, step, facts, handoff, error, refusal, success } = screenParts("solv");
+const { alt, screen, step, facts, handoff, error, success } = screenParts("solv");
 const visitor = step("visitor");
 const reception = step("reception");
 const attendant = step("attendant");
@@ -13,6 +13,7 @@ const queue = [
     { arrange: ["rows"], lead: ["none"], trail: ["chevron"] },
     "yelp_staff",
     "solv_staff",
+    "eventbrite",
   ),
   ...alt(
     "Card",
@@ -103,6 +104,28 @@ export const checkInQueue = {
       observation:
         "Visitors join a virtual line, see a forecast and position, and can move back if they need more time.",
     },
+    eventbrite: {
+      app: "Eventbrite Organizer",
+      url: "https://www.eventbrite.com/help/en-us/articles/741083/",
+      observation:
+        "Staff can check a ticket against the scoped attendee list and are warned if it was already used.",
+    },
+    mindbody: {
+      app: "Mindbody",
+      url: "https://support.mindbodyonline.com/s/article/203259053-Self-sign-in?language=en_US",
+      observation:
+        "Businesses can let eligible visitors confirm their own arrival instead of going through the desk.",
+    },
+    classpass: {
+      app: "ClassPass",
+      url: "https://help.classpass.com/hc/en-us/articles/204373989-Can-I-arrive-late-to-class",
+      observation: "A valid reservation does not override a venue's posted arrival policy.",
+    },
+    united: {
+      app: "United Airlines",
+      url: "https://www.united.com/en/us/fly/travel/airport/airport-process.html",
+      observation: "Some travelers cannot check in online and must speak to a representative at the airport.",
+    },
     hig: {
       app: "Apple HIG",
       url: "https://developer.apple.com/design/human-interface-guidelines/progress-indicators.md",
@@ -114,7 +137,20 @@ export const checkInQueue = {
     check_in: visitor("detail", "Your check-in", { facts }, "Check in"),
     arrival_pending: visitor("detail", "Arrival sent", { summary: handoff }),
     arrivals: reception("list", "Arrivals to confirm", { collection: queue }),
-    confirm_arrival: reception("detail", "Review arrival", { facts }, "Confirm arrival"),
+    confirm_arrival: reception(
+      "detail",
+      "Review arrival",
+      {
+        facts: alt(
+          "KeyValue",
+          "Show the reference and service together so staff can match this arrival to the right queue before admitting it.",
+          { arrange: ["rows"] },
+          "eventbrite",
+          "yelp_staff",
+        ),
+      },
+      "Confirm arrival",
+    ),
     waiting: { role: "visitor", ...waiting },
     service_queue: attendant("list", "Ready to call", { collection: queue }),
     call_turn: attendant("detail", "Call {reference}", { facts }, "Call visitor"),
@@ -135,7 +171,20 @@ export const checkInQueue = {
       "Mark complete",
     ),
     completed: { role: "visitor", ...done },
-    self_check_in: visitor("detail", "Join the queue", { facts }, "Join queue"),
+    self_check_in: visitor(
+      "detail",
+      "Join the queue",
+      {
+        facts: alt(
+          "KeyValue",
+          "Show the matched service and check-in point before the eligible visitor admits themself.",
+          { arrange: ["rows"] },
+          "mindbody",
+          "qless",
+        ),
+      },
+      "Join queue",
+    ),
     waiting_with_defer: visitor(
       "detail",
       waiting.copy.title,
@@ -170,12 +219,30 @@ export const checkInQueue = {
       copy: { ...waiting.copy, waiting: "Wait in {location}. We'll show where to go when it's your turn." },
     },
     error: error("Check-in not confirmed", "Review check-in"),
-    refusal: refusal("Check-in not accepted"),
+    refusal: screen("detail", "Check-in not accepted", {
+      facts,
+      context: [
+        ...alt(
+          "Note",
+          "Keep a durable admission-policy reason and the staffed next step beside the existing ticket.",
+          { tone: ["neutral"] },
+          "classpass",
+          "united",
+        ),
+        ...alt(
+          "Banner",
+          "Put an immediate block and staffed next step first when admission can't be completed here; don't offer blind retry.",
+          { tone: ["warn"] },
+          "eventbrite",
+          "united",
+        ),
+      ],
+    }),
     success: done,
   },
   options: {
     self_check_in: {
-      when: "Use instead of arrival submission and staff confirmation when the service can admit a visitor directly.",
+      when: "Use instead of staff confirmation only while admission is open and the service can verify and admit this visitor directly.",
       steps: ["self_check_in"],
     },
     defer_turn: {

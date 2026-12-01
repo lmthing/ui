@@ -14,6 +14,7 @@ const details = facts([
   ["Check-in point", place],
 ]);
 const waitHere = `Wait in ${location}.`;
+const closed = "This queue is closed. Ask reception what to do next.";
 const queue = (status: string, goto: string) => ({
   List: { rows: [{ title: reference, meta: `${service} · ${status}`, goto }] },
   Card: { title: reference, meta: service, body: `Check-in point: ${place}`, badge: status, goto },
@@ -132,7 +133,7 @@ export const checkInQueue = {
       next: "check_in",
     },
     refusal: {
-      slots: { facts: details, context: note("This queue is closed. Ask reception what to do next.") },
+      slots: { facts: details, context: { ...note(closed), ...banner(closed) } },
     },
     success: complete,
   }),

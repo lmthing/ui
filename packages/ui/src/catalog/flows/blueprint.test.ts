@@ -16,6 +16,7 @@ it("exports the matching preset ids, explicit state screens and researched booki
     "request_approve",
     "book_slot",
     "report_issue",
+    "recurring_reminders",
     "check_in_queue",
   ]);
   for (const flow of flowBlueprints.list) {
@@ -47,6 +48,8 @@ it("separates queue admission, calling and completion, with two optional behavio
   expect(flow.states.waiting.slots.summary?.map(({ component }) => component)).toEqual(["Stats", "Note"]);
   expect(flow.options.self_check_in.steps).toEqual(["self_check_in"]);
   expect(flow.options.defer_turn.steps).toEqual(["waiting_with_defer", "defer_turn", "deferred"]);
+  expect(flow.states.refusal.slots.context?.map(({ component }) => component)).toEqual(["Note", "Banner"]);
+  expect(flow.states.refusal.copy.primaryAction).toBeUndefined();
 });
 
 it.each([
