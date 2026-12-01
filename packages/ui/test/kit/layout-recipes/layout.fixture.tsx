@@ -343,10 +343,10 @@ function BaseControls({ state }: { state: StateName }) {
   );
 }
 
-function Actions() {
+function Actions({ state }: { state: StateName }) {
   const kinds = ["primary", "quiet"] as const;
   return (
-    <PartScope screen="fixture" component="actions" state="filled" rev={1}>
+    <PartScope screen="fixture" component="actions" state={state} rev={1}>
       <KitCard part="frame" padded>
         <Button {...buttonProps.parse({ label: "View available classes", goto: "classes" })} />
         {kinds.flatMap((kind) =>
@@ -490,7 +490,7 @@ function Fixture() {
         <BaseControls state={state} />
         <Hours density="comfortable" />
         <Hours density="compact" />
-        <Actions />
+        <Actions state={state} />
         <Records state={state} />
       </KitProvider>
     </TamaguiProvider>

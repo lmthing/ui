@@ -110,6 +110,18 @@ it("centres the label of the full-width Button", async () => {
   expect(await page.getByTestId("pressed").textContent()).toBe("classes:fixture/actions/root");
 });
 
+it("keeps the full-width button frame and removes the action during loading", async () => {
+  const root = action("root");
+  const filled = await box(root);
+  await state("loading");
+  expect((await box(root)).width).toBe(filled.width);
+  expect((await box(root)).height).toBe(filled.height);
+  expect(await root.getAttribute("aria-busy")).toBe("true");
+  expect(await root.getAttribute("role")).toBeNull();
+  expect(centerX(await box(root.getByText("Loading", { exact: true })))).toBeCloseTo(centerX(filled), 1);
+  expect(await action("root_label").count()).toBe(0);
+});
+
 it("centres action content in primary and quiet frames, whether stretched or intrinsic", async () => {
   for (const kind of ["primary", "quiet"]) {
     for (const width of ["full", "inline"]) {

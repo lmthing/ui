@@ -219,12 +219,13 @@ export function KitListItem(props: ItemProps) {
   if (style === "shelf") return <ShelfItem {...props} />;
   const expand = style === "expand";
   const recordRail = record && (lead === "icon" || lead === "thumb");
+  const centerRail = record && lead !== "number";
   const recordLead = recordRail && (row.photo || !row.icon);
   const photoLead = row.photo && (lead === undefined || lead === "thumb" || lead === "avatar");
   const trailing = record ? recordAccessory(props) : itemTrail(props);
   return (
     <KitRow
-      leadingAlign={record || photoLead ? "row" : "line"}
+      leadingAlign={centerRail || photoLead ? "row" : "line"}
       leadingWidth={recordRail ? "avatar" : undefined}
       item={row.id}
       label={row.title}
@@ -233,7 +234,7 @@ export function KitListItem(props: ItemProps) {
       {...(expand ? { role: "button" as const, expanded: open } : {})}
       leading={recordLead ? <KitRecordLead title={row.title} photo={row.photo} /> : itemLead(props)}
       trailing={trailing}
-      {...(record
+      {...(centerRail
         ? ({ centerContent: true, trailingAlign: "row", trailingWidth: "accessory" } as const)
         : {})}
       {...{ density, mark, surface }}

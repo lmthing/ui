@@ -250,16 +250,27 @@ export function KitTrail(props: TrailProps) {
   if (kind === "chevron" && props.compactChevron) {
     return (
       <YStack {...address} flexShrink={0} aria-hidden>
-        <ChevronRight size={size.icon.sm} color={loading ? "$line" : "$muted"} />
+        {loading ? (
+          <TrailPlaceholder width={size.icon.sm} />
+        ) : (
+          <ChevronRight size={size.icon.sm} color="$muted" />
+        )}
       </YStack>
     );
   }
   return (
     <Frame {...address} aria-hidden>
-      {kind === "chevron" && <ChevronRight size={size.icon.md} color={loading ? "$line" : "$muted"} />}
-      {kind === "check" && (
-        <Check size={size.icon.md} color={loading ? "$line" : tone ? `$${tone}` : "$accent"} />
+      {loading ? (
+        <TrailPlaceholder width={size.icon.md} />
+      ) : kind === "chevron" ? (
+        <ChevronRight size={size.icon.md} color="$muted" />
+      ) : (
+        <Check size={size.icon.md} color={tone ? `$${tone}` : "$accent"} />
       )}
     </Frame>
   );
+}
+
+function TrailPlaceholder({ width }: { width: number }) {
+  return <YStack width={width} height={space.sm} borderRadius={radius.sm} backgroundColor="$line" />;
 }

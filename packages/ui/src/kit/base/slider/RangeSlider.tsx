@@ -117,7 +117,7 @@ function RangeTrack({
       width="100%"
       height={trackHeight}
       borderRadius={radius.pill}
-      backgroundColor="$line"
+      backgroundColor={disabled || loading ? "$line" : "$muted"}
       pointerEvents="none"
       aria-hidden
     >

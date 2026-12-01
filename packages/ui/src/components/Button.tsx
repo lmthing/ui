@@ -103,9 +103,10 @@ export const probes = [
 export function Button({ label, kind, emphasis, media, icon, goto }: Props<typeof props, typeof meta>) {
   const finish = useVariant("emphasis", meta.variants.emphasis, emphasis);
   const loading = useComponentState() === "loading";
+  const { loadingLabel } = useWords().words;
   const glyph = media === "none" ? undefined : icon;
   const action = kind ?? (finish === "quiet" ? "quiet" : "primary");
-  if (loading) return <PendingAction link={action === "quiet" && !!goto} />;
+  if (loading && action === "quiet" && goto) return <PendingLink {...{ loadingLabel }} />;
   if (action === "quiet" && goto)
     return (
       <KitRow
@@ -123,22 +124,24 @@ export function Button({ label, kind, emphasis, media, icon, goto }: Props<typeo
       </KitRow>
     );
   return (
-    <KitAction label={label} icon={glyph} kind={action} goto={goto} part="root" full={finish !== "quiet"} />
+    <KitAction
+      label={label}
+      icon={glyph}
+      kind={action}
+      goto={goto}
+      part="root"
+      full={finish !== "quiet"}
+      pendingLabel={loadingLabel}
+    />
   );
 }
 
-function PendingAction({ link }: { link: boolean }) {
-  const { loadingLabel } = useWords().words;
+function PendingLink({ loadingLabel }: { loadingLabel: string }) {
   return (
     <KitCard style="plain" part="root">
       <KitState
         loading={
-          <KitRow
-            label={loadingLabel}
-            lineRole="label"
-            inline={!link}
-            leading={<KitSkeleton shape="figure" lead="dot" />}
-          >
+          <KitRow label={loadingLabel} lineRole="label" leading={<KitSkeleton shape="figure" lead="dot" />}>
             <KitText part={null} role="label" tone="muted">
               {loadingLabel}
             </KitText>

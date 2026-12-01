@@ -157,6 +157,18 @@ it("does not reserve skeleton space for a missing badge or value", () => {
   expect(loading(rows)).toBe(loading(withoutMissingTrails));
 });
 
+it("uses the same expandable row layout and accessory rules when grid was requested", () => {
+  const theme = { preset: "calm", mode: "light", accent: "moss" } as const;
+  const rows = [{ title: "Details", body: "Answer", goto: "record", trail: "chevron", badge: "Available" }];
+  for (const state of ["filled", "loading"] as const) {
+    const render = (arrange: "rows" | "grid") =>
+      renderInstance("List", { rows, arrange }, state, theme).replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, "");
+    const grid = render("grid");
+    expect(grid).toBe(render("rows"));
+    expect(grid).not.toContain("/r1/trail");
+  }
+});
+
 it("allows both shelf progress endpoints, and preserves grid link addresses", () => {
   const rows = [
     { title: "Fern", photo: "lib:fern", progress: 0 },

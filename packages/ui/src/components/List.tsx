@@ -520,11 +520,14 @@ type ListRowLayout = Pick<ListProps, "style" | "lead" | "trail" | "aspect"> & {
   pinned: string;
 };
 
+const isListGrid = ({ arrange, style }: Pick<ListProps, "arrange" | "style">) =>
+  arrange === "grid" && style !== "shelf" && style !== "expand";
+
 function ListRows(input: ListProps & { enhancedShelf: boolean; pending?: boolean }) {
-  const { rows, style, group, lead, trail, aspect, arrange, pending, enhancedShelf } = input;
+  const { rows, style, group, lead, trail, aspect, pending, enhancedShelf } = input;
   const density = kit.useKit().density;
   const { unread, pinned } = kit.useWords().words.listLabels;
-  const grid = arrange === "grid" && style !== "shelf" && style !== "expand";
+  const grid = isListGrid(input);
   const layout = style === "shelf" ? (rows.length <= 2 ? "grid" : "strip") : grid ? "grid" : "rows";
   const listRowGap = style === "cards" ? "cards" : undefined;
   const children = rows.map((row, index) =>
@@ -555,7 +558,8 @@ function ListRows(input: ListProps & { enhancedShelf: boolean; pending?: boolean
   );
 }
 export function List(input: ListProps) {
-  const { style, arrange } = input;
+  const { style } = input;
+  const grid = isListGrid(input);
   const density = kit.useKit().density;
   const state = kit.useComponentState();
   const { screen, component } = kit.usePartContext();
@@ -570,7 +574,7 @@ export function List(input: ListProps) {
   const frame =
     style === "shelf" || (input.group === "sections" && state === "filled")
       ? "plain"
-      : style === "cards" || (arrange === "grid" && style !== "expand")
+      : style === "cards" || grid
         ? "cards"
         : "inset";
   const enhancedShelf =
@@ -583,7 +587,7 @@ export function List(input: ListProps) {
       padded={frame === "inset" && state !== "empty" && rows.some((row) => row.mark === "highlight")}
     >
       {state === "loading" ? (
-        arrange === "grid" || enhancedShelf ? (
+        grid || enhancedShelf ? (
           <ListRows {...input} rows={rows} enhancedShelf={enhancedShelf} pending />
         ) : (
           <kit.KitSkeleton

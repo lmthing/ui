@@ -86,6 +86,8 @@ type ActionProps = {
   value?: string | number | boolean;
   disabled?: boolean;
   copiedLabel?: string;
+  /** A visible status label inside the original, inert control while loading. */
+  pendingLabel?: string;
   /** Copy from the host binding, not a rendered `value`. */
   hostCopy?: boolean;
   /** Tap still activates this part; a continuous press temporarily pauses the addressed sequence. */
@@ -369,9 +371,11 @@ export function KitAction(props: ActionProps) {
     a11y,
     full,
     copiedLabel,
+    pendingLabel,
     holdToPause,
   } = props;
   const { address, loading, inactive, copied, status, handlers, feedback } = useActionBehavior(props);
+  const pending = loading ? pendingLabel : undefined;
   const finish = useActionFinish(kind, !label && !full, !inactive && !copied);
   const { bare, captionTone, frame } = actionAppearance(props, kind, loading, inactive, copied);
   const statusId = useId();
@@ -389,17 +393,20 @@ export function KitAction(props: ActionProps) {
         aria-busy={loading || undefined}
         {...(!isWeb ? { accessibilityState: { disabled: inactive } } : {})}
         {...(inactive ? { "aria-disabled": true, tabIndex: -1 } : {})}
-        accessibilityLabel={(copied ? copiedLabel : undefined) ?? a11y ?? label}
+        accessibilityLabel={pending ?? (copied ? copiedLabel : undefined) ?? a11y ?? label}
         aria-live={props.action === "copy" ? "polite" : undefined}
         aria-describedby={isWeb && status ? statusId : undefined}
         {...handlers}
         {...(feedback ? { backgroundColor: kind === "danger" ? "$badSoft" : "$raised" } : {})}
       >
         <ActionContent
-          label={copied && label ? (copiedLabel ?? label) : label}
-          icon={copied && icon ? "check" : icon}
+          label={pending ?? (copied && label ? (copiedLabel ?? label) : label)}
+          icon={pending ? undefined : copied && icon ? "check" : icon}
           mark={props.mark}
-          {...{ part, tone: feedback && kind === "primary" ? "text" : captionTone, loading, quiet: bare }}
+          part={loading ? null : part}
+          tone={feedback && kind === "primary" ? "text" : captionTone}
+          loading={loading && !pending}
+          quiet={bare}
           {...(contentParts ? { contentParts } : {})}
         />
       </Frame>

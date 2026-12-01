@@ -106,8 +106,8 @@ function photoLabel({ decorative, loading, photo, label, initials }: PhotoProps)
     : (label ?? photo?.replace(/^lib:/, "").replace(/_/g, " ") ?? initials);
 }
 
-function photoBackground(loading: boolean, generated: boolean, hasLayer: boolean) {
-  if (loading) return { backgroundColor: "$line" } as const;
+function photoBackground(loading: boolean, generated: boolean, hasLayer: boolean, cover: boolean) {
+  if (loading) return { backgroundColor: cover ? "$raised" : "$line" } as const;
   return !generated && !hasLayer ? ({ backgroundColor: "$raised" } as const) : {};
 }
 
@@ -142,7 +142,7 @@ export function KitPhoto(props: PhotoProps) {
       {...(part !== null ? address : {})}
       data-kit-photo={isWeb && layer ? "" : undefined}
       shape={shape}
-      {...photoBackground(loading, typeof photo === "object", Boolean(layer))}
+      {...photoBackground(loading, typeof photo === "object", Boolean(layer), shape === "panorama")}
       {...(fallback && { backgroundColor: fallback.tint[mode].accentSoft })}
       {...(circle ? {} : { borderRadius: corners })}
       aria-hidden={loading || decorative || undefined}

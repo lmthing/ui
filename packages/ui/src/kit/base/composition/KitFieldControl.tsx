@@ -74,7 +74,7 @@ function SliderField({ value, label }: FieldProps) {
   return (
     <>
       {value && (
-        <KitText role="number" tabular part={null}>
+        <KitText role="number" numberScale="compact" tabular part={null}>
           {value}
         </KitText>
       )}

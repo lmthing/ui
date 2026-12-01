@@ -64,7 +64,7 @@ function ChipContent(props: ChipContentProps) {
   const segment = look === "segment";
   const box = look === "box";
   const custom = box || Boolean(swatch) || disabled;
-  const edge = !disabled && on ? "$accent" : "$line";
+  const edge = disabled ? "$line" : on ? "$accent" : "$muted";
   const idleFill = disabled ? "$raised" : "$surface";
   const onFill = segment ? "$surface" : "$accent";
   const fill = custom ? (on ? "$accentSoft" : idleFill) : on ? onFill : "transparent";
@@ -89,7 +89,7 @@ function ChipContent(props: ChipContentProps) {
       borderWidth={
         custom ? component.base.strongBorder : segment && !on ? undefined : component.base.borderWidth
       }
-      borderColor={segment && !custom && !on ? undefined : loading || (segment && !custom) ? "$line" : edge}
+      borderColor={segment && !custom && !on ? undefined : loading ? "$line" : edge}
       backgroundColor={loading ? "$line" : fill}
       overflow={slashed ? "hidden" : undefined}
       {...(clip.tracking ? { ref: clipRef, onLayout: clip.onLayout, collapsable: false } : {})}
@@ -295,6 +295,8 @@ function trackStyle(segments: boolean, wrapping: boolean, ks: ReturnType<typeof 
   return segments
     ? {
         backgroundColor: "$raised",
+        borderColor: "$muted",
+        borderWidth: component.base.borderWidth,
         borderRadius: shifted("md", ks.radiusShift),
         paddingHorizontal: space.xs,
         flexWrap: wrapping ? ("wrap" as const) : undefined,

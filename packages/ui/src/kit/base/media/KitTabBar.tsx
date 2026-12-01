@@ -22,12 +22,12 @@ function TabGlyph({ tab, on }: { tab: Tab; on: boolean }) {
     <XStack
       alignItems="center"
       justifyContent="center"
-      minHeight={size.avatar.sm}
+      minHeight={size.control.sm}
       gap={space.xs}
       borderRadius={radius.pill}
       borderWidth={component.base.borderWidth}
       borderColor={on ? "$accent" : "transparent"}
-      paddingHorizontal={badge ? space.xs / 2 : space.md}
+      paddingHorizontal={badge ? space.sm : space.md}
       backgroundColor={on ? "$accentSoft" : undefined}
     >
       <KitIcon name={tab.icon} tone={on ? "accent" : "muted"} scale="lg" part="icon" />
@@ -37,9 +37,9 @@ function TabGlyph({ tab, on }: { tab: Tab; on: boolean }) {
           paddingHorizontal={space.sm}
           paddingVertical={space.xs}
           borderRadius={radius.pill}
-          backgroundColor="$accent"
+          backgroundColor={on ? "$accent" : "$raised"}
         >
-          <KitText role="caption" tone="onAccent" align="center" part="badge">
+          <KitText role="caption" tone={on ? "onAccent" : "text"} align="center" part="badge">
             {badge}
           </KitText>
         </YStack>

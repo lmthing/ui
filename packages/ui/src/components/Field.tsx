@@ -12,7 +12,7 @@ import {
   KitSlider,
   KitText,
 } from "../kit";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import {
   wordsFor,
   attachmentKey,
@@ -299,7 +299,7 @@ function RangeField(input: Props<typeof props, typeof meta>) {
   );
 }
 
-function AttachmentField() {
+function AttachmentField({ hint }: { hint: ReactNode }) {
   const { screen, component } = usePartContext();
   const { controller, interactive } = useKit();
   const { fieldAttachment: copy } = useWords().words;
@@ -334,6 +334,7 @@ function AttachmentField() {
           />
         )}
       </KitGrid>
+      {hint}
       <KitText
         part={state ? "attachment_status" : null}
         announce="status"
@@ -349,6 +350,11 @@ function AttachmentField() {
 export function Field(input: Props<typeof props, typeof meta>) {
   const { repeatLabels, composer } = useWords().words;
   const density = useKit().density;
+  const hint = input.detail === "full" && input.hint && (
+    <KitText role="caption" tone="muted" part="hint" density={density}>
+      {input.hint}
+    </KitText>
+  );
   return (
     <KitCard style="plain" part="root" padded inset="none" density={density}>
       <KitText role="label" part="label" density={density}>
@@ -357,7 +363,7 @@ export function Field(input: Props<typeof props, typeof meta>) {
       {input.kind === "range" ? (
         <RangeField {...input} />
       ) : input.kind === "file" ? (
-        <AttachmentField />
+        <AttachmentField hint={hint} />
       ) : input.kind === "voice" ? (
         <KitMicCapture
           part="voice"
@@ -378,11 +384,7 @@ export function Field(input: Props<typeof props, typeof meta>) {
           chosen={input.kind === "repeat" && input.repeat ? repeatLabels[input.repeat] : input.value}
         />
       )}
-      {input.detail === "full" && input.hint && (
-        <KitText role="caption" tone="muted" part="hint" density={density}>
-          {input.hint}
-        </KitText>
-      )}
+      {input.kind !== "file" && hint}
     </KitCard>
   );
 }
