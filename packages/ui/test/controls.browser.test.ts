@@ -42,21 +42,34 @@ it("gives the record title room above the deadline and still wraps it at larger 
   await title.waitFor();
   await page.evaluate(() => document.fonts.ready);
   const deadline = frame.getByText("Available after Thursday", { exact: true });
-  const lineCount = async () => {
-    const lines = await title.evaluate((node) => {
+  const titleLayout = () =>
+    title.evaluate((node) => {
+      const row = node.closest("[data-kit-row]")!.getBoundingClientRect();
+      const frame = node.closest("[data-look-frame]")!.getBoundingClientRect();
       const range = document.createRange();
       range.selectNodeContents(node);
-      return Array.from(range.getClientRects(), ({ right, top }) => ({ right, top }));
+      const lines = Array.from(range.getClientRects());
+      return {
+        count: new Set(lines.map(({ top }) => top)).size,
+        fits: lines.every(
+          ({ left, right, top, bottom }) =>
+            left >= Math.max(row.left, frame.left) &&
+            right < Math.min(row.right, frame.right) &&
+            top >= row.top &&
+            bottom <= row.bottom,
+        ),
+        bottom: Math.max(...lines.map(({ bottom }) => bottom)),
+      };
     });
-    const bounds = (await frame.boundingBox())!;
-    expect(Math.max(...lines.map(({ right }) => right))).toBeLessThan(bounds.x + bounds.width);
-    return new Set(lines.map(({ top }) => top)).size;
-  };
-  await expect.poll(lineCount).toBe(1);
-  await title.evaluate((node) => node.style.setProperty("font-size", "36px", "important"));
-  expect(await lineCount()).toBeGreaterThan(1);
-  const titleBox = (await title.boundingBox())!;
-  expect((await deadline.boundingBox())!.y).toBeGreaterThanOrEqual(titleBox.y + titleBox.height);
+  await expect.poll(async () => (await titleLayout()).count).toBe(1);
+  await title.evaluate((node) => {
+    node.style.setProperty("font-size", "36px", "important");
+    node.style.setProperty("line-height", "44px", "important");
+  });
+  const enlarged = await titleLayout();
+  expect(enlarged.count).toBeGreaterThan(1);
+  expect(enlarged.fits).toBe(true);
+  expect((await deadline.boundingBox())!.y).toBeGreaterThanOrEqual(enlarged.bottom);
   for (const fact of ["Second edition, reference copy", "West reading room · upper shelf"])
     expect(await frame.getByText(fact, { exact: true }).isVisible()).toBe(true);
   expect(await deadline.isVisible()).toBe(true);
