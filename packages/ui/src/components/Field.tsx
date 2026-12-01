@@ -22,6 +22,7 @@ import {
   clock,
   defineLocalState,
   isoDate,
+  isoDateTime,
   numberLine,
   photo,
   repeatOptions,
@@ -125,9 +126,9 @@ const fits = (kind: string, value: string) =>
   kind === "toggle"
     ? ["on", "off"].includes(value)
     : kind === "date"
-      ? isoDate.safeParse(value).success
+      ? isoDate.safeParse(value).success || isoDateTime.safeParse(value).success
       : kind === "time"
-        ? clock.safeParse(value).success
+        ? clock.safeParse(value).success || isoDateTime.safeParse(value).success
         : kind === "photo"
           ? photo.safeParse(value).success
           : !["number", "slider"].includes(kind) || Number.isFinite(Number(value));
@@ -226,6 +227,7 @@ export const examples = [
   { kind: "code", label: "Text message code", length: 8 },
   { kind: "phone", label: "Phone number", value: "+1 202-555-0142" },
   { kind: "file", label: "Plant care notes", hint: "Choose the notes you want to share." },
+  { kind: "date", label: "Checked in at", value: "2026-11-30T09:00:00Z" },
 ] satisfies z.input<typeof props>[];
 const { choose, write, read } = probesFor("Field");
 export const probes = [
@@ -274,6 +276,20 @@ export const probes = [
       "On the handover form let me attach a document from my device, not type a filename. Label it Walk notes.",
     ),
     expectProps: { kind: "file", label: "Walk notes" },
+  },
+  {
+    ...write("A date input labelled Walk date, with December 5, 2026 already entered."),
+    expectProps: { kind: "date", value: "2026-12-05" },
+  },
+  {
+    ...write("Un champ de type heure nommé « Heure du rendez-vous », prérempli à 09 h 00."),
+    expectProps: { kind: "time", value: "09:00" },
+  },
+  {
+    ...write(
+      "Un champ de type date nommé « Arrivée », prérempli exactement avec 2026-11-30T09:00:00Z, en gardant la date et l’heure.",
+    ),
+    expectProps: { kind: "date", value: "2026-11-30T09:00:00Z" },
   },
 ] satisfies Probe[];
 

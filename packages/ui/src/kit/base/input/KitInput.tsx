@@ -30,16 +30,22 @@ function TextControl({
   onFocusChange,
   hint,
   value,
+  focused,
   kind = "text",
   label,
   ...options
-}: InputProps & { address: ReturnType<typeof usePart>; onFocusChange: (focused: boolean) => void }) {
+}: InputProps & {
+  address: ReturnType<typeof usePart>;
+  focused: boolean;
+  onFocusChange: (focused: boolean) => void;
+}) {
   const ks = useKitStyle();
   const { role, loading, disabled, editable, props } = useInputBinding({
     address,
     hint,
     value,
     kind,
+    focused,
     ...options,
   });
   return (
@@ -125,6 +131,7 @@ export function KitInput(props: InputProps) {
         <TextControl
           {...props}
           address={address}
+          focused={focused}
           onFocusChange={setFocused}
           {...(name === undefined ? {} : { label: name })}
         />

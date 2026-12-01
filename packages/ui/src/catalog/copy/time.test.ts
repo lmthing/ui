@@ -3,6 +3,7 @@ import {
   appointmentDate,
   clockLine,
   durationLine,
+  fieldTimeLine,
   leftLine,
   remainingLine,
   repeatLabels,
@@ -63,4 +64,16 @@ it("formats the full provider date without a timezone shift", () => {
   expect(appointmentDate("2026-11-20")).toBe("20 Nov 2026");
   expect(appointmentDate("2024-02-29")).toBe("29 Feb 2024");
   expect(appointmentDate("9999-12-31")).toBe("31 Dec 9999");
+});
+
+it.each([
+  ["en-US", "Dec 5, 2026", "9:00 AM", "Dec 5, 2026, 11:45 PM UTC-08:00"],
+  ["fr-FR", "5 déc. 2026", "09:00", "5 déc. 2026, 23:45 UTC-08:00"],
+] as const)("localizes dates, clocks and same-wall-time timestamps for %s", (lang, date, time, timestamp) => {
+  expect(fieldTimeLine("2026-12-05", "date", lang)).toBe(date);
+  expect(fieldTimeLine("09:00", "time", lang)).toBe(time);
+  for (const kind of ["text", "date", "time"] as const) {
+    expect(fieldTimeLine("2026-12-05T23:45:00-08:00", kind, lang)).toBe(timestamp);
+  }
+  expect(fieldTimeLine("Meet at 09:00", "text", lang)).toBe("Meet at 09:00");
 });

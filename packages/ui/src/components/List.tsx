@@ -43,7 +43,7 @@ const rowProps = z.strictObject({
   ...c.itemVariantProps(meta.items.variants, { inheritTrail: true }),
   value: c.text(10).optional(), goto: c.screenId.optional(), body: c.text(200).optional(),
   me: z.boolean().optional(), section: c.text(24).optional(), category: c.text(24).meta({ read: false }).optional(),
-  progress: z.number().min(0).max(1).optional(), badge: c.text(24).optional(),
+  progress: z.number().min(0).max(1).optional(), badge: c.text(40).optional(),
   unread: z.boolean().optional(), pinned: z.boolean().optional(),
 });
 // prettier-ignore
@@ -252,6 +252,17 @@ export const examples = [
         trail: "chevron",
       },
       { title: "Windowsill plants", photo: "lib:window_pots", badge: "On loan", tone: "warn" },
+    ],
+  },
+  {
+    rows: [
+      {
+        title: "Morning appointment",
+        badge: "Arrival confirmed · queue updated",
+        tone: "good",
+        goto: "arrival",
+      },
+      { title: "Afternoon appointment", badge: "Awaiting arrival", tone: "warn", goto: "arrival" },
     ],
   },
 ] satisfies z.input<typeof props>[];
