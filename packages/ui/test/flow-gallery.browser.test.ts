@@ -81,6 +81,36 @@ test.each([
     "IS-480",
   ],
   ["book_slot", ["Review time", "Confirm booking", "Cancel booking", "Release time"], "cancelled", "BK-204"],
+  [
+    "recurring_reminders",
+    [
+      "Use this repeat",
+      "Continue",
+      "Review schedule",
+      "Save schedule",
+      "View schedule",
+      "Preview due reminder",
+      "Mark done",
+    ],
+    "completed",
+    "Tue, 15 Dec at 09:00 GMT",
+  ],
+  [
+    "borrow_return",
+    [
+      "Cordless drill",
+      "Reserve item",
+      "Switch to lender sample",
+      "Mark ready",
+      "Switch to lender sample",
+      "Record hand-out",
+      "Switch to lender sample",
+      "Inspect return",
+      "Log clean return",
+    ],
+    "returned",
+    "LN-284",
+  ],
 ] as const)("plays %s through kit controls (%j) to %s", async (id, actions, end, proof) => {
   await open(id);
   for (const action of actions) await act(action);
@@ -89,6 +119,308 @@ test.each([
   expect(await back().count()).toBe(0);
   await page.getByRole("button", { name: "Start over" }).click();
   expect(await phone().getAttribute("data-flow-phone")).not.toBe(end);
+});
+
+async function pickUpLoan(option: string) {
+  await open("borrow_return");
+  await page.getByLabel("Sample path").selectOption(option);
+  for (const action of ["Cordless drill", "Reserve item", "Switch to lender sample"]) await act(action);
+  if (option !== "direct_handoff") {
+    await act("Mark ready");
+    await at("ready");
+    await act("Switch to lender sample");
+  }
+  await phone().getByText("Charger · CH-24", { exact: true }).waitFor();
+  await act("Record hand-out");
+}
+
+test("keeps the returned drill out of circulation through damage review", async () => {
+  await pickUpLoan("direct_handoff");
+  await at("on_loan");
+  for (const action of ["Switch to lender sample", "Inspect return", "Record damage"]) await act(action);
+  const observed = phone().getByRole("textbox", { name: "Observed damage" });
+  await observed.fill("");
+  await act("Check in and hold");
+  await at("state_error");
+  await phone().getByText("Describe the damage before checking in.").waitFor();
+  await act("Review details");
+  await observed.fill("Chuck will not tighten");
+  const tooLong = "Chuck will not tighten after several tries";
+  await observed.fill(tooLong);
+  await act("Check in and hold");
+  await at("state_error");
+  await phone().getByText("Use 40 characters or fewer.").waitFor();
+  await act("Review details");
+  expect(await observed.inputValue()).toBe(tooLong);
+  await observed.fill("Chuck will not tighten");
+  await act("Check in and hold");
+  await at("damage_held");
+  await phone().getByText("Check-in recorded. Condition review pending.").waitFor();
+  await act("Switch to lender sample");
+  await at("review_damage");
+  await phone().getByText("Chuck will not tighten", { exact: true }).waitFor();
+  await act("Keep out for repair");
+  await at("damage_reviewed");
+  await phone().getByText("LN-284", { exact: true }).waitFor();
+  await phone().getByText("Unavailable for new loans.", { exact: true }).waitFor();
+});
+
+test("does not accept a reported drop-off as lender receipt", async () => {
+  await pickUpLoan("documented_drop_off");
+  await act("Document drop-off");
+  const location = phone().getByRole("textbox", { name: "Drop-off location" });
+  await location.fill("Locker 7");
+  const tooLong = "Beside the workbench by the left-hand entrance";
+  await location.fill(tooLong);
+  await act("Send drop-off details");
+  await at("state_error");
+  await phone().getByText("Drop-off not sent", { exact: true }).waitFor();
+  await act("Review details");
+  expect(await location.inputValue()).toBe(tooLong);
+  await location.fill("Locker 7");
+  await act("Send drop-off details");
+  await at("drop_off_sent");
+  await phone().getByText("Locker 7. Receipt not confirmed.", { exact: true }).waitFor();
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+  await act("Switch to lender sample");
+  await at("check_in");
+  await phone().getByText("Locker 7", { exact: true }).waitFor();
+});
+
+test("records a partial return without closing custody of the other units", async () => {
+  await pickUpLoan("partial_return");
+  await act("Switch to lender sample");
+  await act("Record partial return");
+  await at("partial_received");
+  await phone().getByText("Charger · CH-24", { exact: true }).waitFor();
+  await phone()
+    .getByText(/Charger checked in. Drill and case still due/)
+    .waitFor();
+  await act("Switch to lender sample");
+  await at("check_in");
+  expect(await phone().getByText("Charger · CH-24").count()).toBe(0);
+  await act("Inspect return");
+  await act("Log clean return");
+  await at("returned");
+});
+
+test("a failed check-in keeps the same loan and returns focus to the action", async () => {
+  await pickUpLoan("return_save_error");
+  for (const action of ["Switch to lender sample", "Inspect return", "Log clean return"]) await act(action);
+  await at("state_error");
+  await phone().getByText("LN-284", { exact: true }).waitFor();
+  await act("Review details");
+  await at("condition");
+  await phone()
+    .getByText(/Return not yet recorded/)
+    .waitFor();
+  expect(await phone().locator('[data-testid$="/phase"]').count()).toBe(0);
+  await expect
+    .poll(() => page.locator(":focus").getAttribute("data-testid"))
+    .toBe("condition/actions/r1/root");
+  await act("Log clean return");
+  await at("returned");
+});
+
+test("a failed pickup safety check creates no active loan", async () => {
+  await pickUpLoan("pickup_refused");
+  await at("state_refusal");
+  await phone()
+    .getByText(/No loan was opened/)
+    .waitFor();
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+});
+
+test.each(["no-preference", "reduce"] as const)(
+  "puts the next role after the received loan and held return with %s motion",
+  async (reducedMotion) => {
+    await page.emulateMedia({ reducedMotion });
+    await pickUpLoan("direct_handoff");
+    const nextRole = page.getByRole("button", { name: "Switch to lender sample", exact: true });
+    for (const [id, next] of [
+      ["on_loan", "check_in"],
+      ["damage_held", "review_damage"],
+    ]) {
+      await at(id!);
+      await expect.poll(() => page.locator(":focus").getAttribute("data-flow-frame")).toBe(id);
+      const last = id === "damage_held" ? "context/text" : "summary/summary";
+      const content = (await phone().getByTestId(`${id}/${last}`).boundingBox())!;
+      const control = (await nextRole.boundingBox())!;
+      expect(control.y - (content.y + content.height)).toBeLessThanOrEqual(72);
+      await page.keyboard.press("Tab");
+      expect(await nextRole.evaluate((el) => el === document.activeElement)).toBe(true);
+      await page.keyboard.press("Enter");
+      await at(next!);
+      if (next === "check_in")
+        for (const action of ["Inspect return", "Record damage", "Check in and hold"]) await act(action);
+    }
+  },
+);
+
+test("shows inactive navigation cues only while inspecting a loan", async () => {
+  await open("borrow_return");
+  const inspect = page.getByLabel("Inspect a screen");
+  await phone().locator('[data-testid="browse/collection/r1/trail"]').waitFor();
+  await inspect.selectOption("browse");
+  expect(await phone().locator('[data-testid="browse/collection/r1/trail"]').count()).toBe(0);
+  await page.getByLabel("Collection layout").selectOption({ label: "Card" });
+  expect(
+    await phone()
+      .getByRole("button", { name: /Cordless drill/ })
+      .count(),
+  ).toBe(0);
+  await inspect.selectOption("reserve");
+  await phone().getByTestId("reserve/actions/text").waitFor();
+  expect(await phone().getByRole("button", { name: "Reserve item" }).count()).toBe(0);
+  await inspect.selectOption("");
+  await act("Cordless drill");
+  await at("reserve");
+  await phone().getByRole("button", { name: "Reserve item" }).waitFor();
+});
+
+test.each(["no-preference", "reduce"] as const)(
+  "returns focus to an invalid draft (%s)",
+  async (reducedMotion) => {
+    await page.emulateMedia({ reducedMotion });
+    await open("recurring_reminders");
+    const layout = page.getByLabel("Collection layout");
+    await phone().getByRole("radio", { name: "Every 3 days", exact: true }).click();
+    await layout.selectOption({ label: "Choice" });
+    await phone()
+      .getByRole("radio", { name: /Every 3 days/, checked: true })
+      .waitFor();
+    await act("Custom interval");
+    const interval = phone().getByTestId("custom_interval/collection/field");
+    await interval.fill("0");
+    await act("Continue");
+    await at("state_error");
+    await phone().getByText("Enter a whole number from 1 to 365 days.").waitFor();
+    await act("Return to setup");
+    expect(await interval.inputValue()).toBe("0");
+    await expect.poll(() => interval.evaluate((field) => document.activeElement === field)).toBe(true);
+    await phone().getByText("Enter a whole number from 1 to 365 days.").waitFor();
+    await interval.fill("5");
+    expect(await phone().getByText("Enter a whole number from 1 to 365 days.").count()).toBe(0);
+    await act("Continue");
+    const date = phone().getByTestId("first_date/collection/field");
+    await date.fill("2026-12-0");
+    await act("Continue");
+    await at("state_error");
+    await act("Return to setup");
+    expect(await date.inputValue()).toBe("2026-12-0");
+    await date.fill("2026-12-10");
+    await act("Continue");
+    await phone().getByTestId("alert_time/collection/field").fill("10:30");
+    await act("Review schedule");
+    await phone().getByText("Every 5 days from the first due date").waitFor();
+    await phone().getByText("Thu, 10 Dec at 10:30 GMT").waitFor();
+    await back().click();
+    expect(await phone().getByTestId("alert_time/collection/field").inputValue()).toBe("10:30");
+  },
+);
+
+test.each([
+  ["Snooze 2 hours", "snoozed", "Tue, 8 Dec at 11:00 GMT"],
+  ["Skip this one", "skipped", "Tue, 15 Dec at 09:00 GMT"],
+])("handles %s without marking the occurrence complete", async (action, final, expected) => {
+  await open("recurring_reminders");
+  await page.getByLabel("Sample path").selectOption("occurrence_controls");
+  for (const label of [
+    "Use this repeat",
+    "Continue",
+    "Review schedule",
+    "Save schedule",
+    "View schedule",
+    "Preview due reminder",
+  ])
+    await act(label);
+  await at("due_with_controls");
+  await phone().getByText("Tue, 8 Dec 09:00 GMT · Every 7 days").waitFor();
+  const body = (await phone().locator("[data-kit-screen-body]").boundingBox())!;
+  const skip = (await phone().getByTestId("due_with_controls/related/r2/root").boundingBox())!;
+  const primary = (await phone().getByRole("button", { name: "Mark done", exact: true }).boundingBox())!;
+  expect(skip.y + skip.height).toBeLessThanOrEqual(Math.min(body.y + body.height, primary.y));
+  await act(action);
+  await at(final);
+  await phone().getByText(expected, { exact: false }).waitFor();
+  expect(await phone().getByText("Occurrence completed").count()).toBe(0);
+});
+
+test("reanchors the next date to a late completion", async () => {
+  await open("recurring_reminders");
+  await page.getByLabel("Sample path").selectOption("completion_based");
+  for (const label of ["Use this repeat", "Continue", "Review schedule"]) await act(label);
+  await at("completion_rule");
+  await phone()
+    .getByText(/Finishing late moves the next due date/)
+    .waitFor();
+  for (const label of [
+    "Review schedule",
+    "Save schedule",
+    "View schedule",
+    "Preview due reminder",
+    "Mark done",
+  ])
+    await act(label);
+  await at("completed");
+  await phone().getByText("Wed, 16 Dec at 09:00 GMT").waitFor();
+  await phone().getByText("Completed occurrence: Tue, 8 Dec at 09:00 GMT.").waitFor();
+});
+
+test("Start over interrupts a receipt cue and focuses fresh setup", async () => {
+  await open("recurring_reminders");
+  for (const label of ["Use this repeat", "Continue", "Review schedule"]) await act(label);
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      if (!document.querySelector("[data-record-arrival]")) return;
+      const restart = Array.from(document.querySelectorAll<HTMLElement>("button")).find(
+        (node) => node.textContent?.trim() === "Start over",
+      );
+      if (!restart) return;
+      observer.disconnect();
+      document.body.dataset.interruptedArrival = "yes";
+      restart.click();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+  await act("Save schedule");
+  await at("repeat");
+  expect(await page.locator("body").getAttribute("data-interrupted-arrival")).toBe("yes");
+  await expect.poll(() => page.locator(":focus").getAttribute("data-flow-frame")).toBe("repeat");
+  expect(await phone().getByText("RM-107").count()).toBe(0);
+  expect(await page.locator("[data-record-arrival]").count()).toBe(0);
+});
+
+test("does not promise an alert after device permission is refused", async () => {
+  await open("recurring_reminders");
+  await page.getByLabel("Sample path").selectOption("alerts_off");
+  for (const label of ["Use this repeat", "Continue", "Review schedule", "Save schedule"]) await act(label);
+  await at("state_refusal");
+  await phone().getByText("Off", { exact: true }).waitFor();
+  await phone()
+    .getByText(/Your schedule is saved in the app/)
+    .waitFor();
+  expect(await phone().getByText("First alert scheduled").count()).toBe(0);
+});
+
+test("dismisses an alert without creating a completion or changing the cadence", async () => {
+  await open("recurring_reminders");
+  await page.getByLabel("Sample path").selectOption("alert_only");
+  for (const label of [
+    "Use this repeat",
+    "Continue",
+    "Review schedule",
+    "Save schedule",
+    "View schedule",
+    "Preview due reminder",
+  ])
+    await act(label);
+  await at("due_alert");
+  expect(await phone().getByText("Mark done", { exact: true }).count()).toBe(0);
+  await act("Dismiss reminder");
+  await at("alert_dismissed");
+  await phone().getByText("Tue, 15 Dec at 09:00 GMT").waitFor();
+  await phone().getByText("Reminder dismissed. The schedule is unchanged.").waitFor();
 });
 
 test("preserves the picked time through a host request and confirmation", async () => {
