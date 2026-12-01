@@ -12,12 +12,21 @@ const copy = (): FlowBlueprint => structuredClone(flowBlueprints.get("book_slot"
 const collection = (flow: FlowBlueprint) => flow.steps.availability!.slots.collection!;
 
 it("exports the matching preset ids, explicit state screens and researched booking choices", () => {
-  expect(flowBlueprints.list.map(({ id }) => id)).toEqual(["request_approve", "book_slot", "report_issue"]);
+  expect(flowBlueprints.list.map(({ id }) => id)).toEqual([
+    "request_approve",
+    "book_slot",
+    "report_issue",
+    "send_update",
+  ]);
   for (const flow of flowBlueprints.list) {
     expect(Object.keys(flow.states)).toEqual(flowStates);
     expect(
-      Object.values(flow.references).filter(({ app }) => !["Material 3", "Apple HIG"].includes(app)),
-    ).toHaveLength(3);
+      new Set(
+        Object.values(flow.references)
+          .map(({ app }) => app)
+          .filter((app) => !["Material 3", "Apple HIG"].includes(app)),
+      ).size,
+    ).toBeGreaterThanOrEqual(3);
   }
   expect(collection(copy()).map(({ component }) => component)).toEqual(["Chips", "Calendar", "List"]);
   const approval: FlowBlueprint = flowBlueprints.get("request_approve")!;
@@ -25,6 +34,19 @@ it("exports the matching preset ids, explicit state screens and researched booki
   expect(approval.steps.inbox?.slots.collection).toHaveLength(2);
   expect(report.steps.queue?.slots.collection).toHaveLength(2);
   expect(flowBlueprints.get("missing")).toBeUndefined();
+});
+
+it("keeps update publication and reading separate from a decision or acknowledgment", () => {
+  const flow: FlowBlueprint = flowBlueprints.get("send_update")!;
+  expect(flow.roles).toEqual(["sender", "reader"]);
+  expect(flow.steps.review?.role).toBe("sender");
+  expect(flow.steps.shared?.motion).toBe("record_arrive");
+  expect(flow.steps.inbox?.slots.collection?.map(({ component }) => component)).toEqual(["List", "Card"]);
+  expect(flow.steps.read?.role).toBe("reader");
+  expect(flow.steps.read?.slots.actions).toBeUndefined();
+  expect(flow.steps.access_closed?.slots.facts).toBeUndefined();
+  expect(flow.states.waiting).not.toHaveProperty("motion");
+  expect(flow.options.completion_digest?.steps).toEqual(["digest_wait"]);
 });
 
 it.each([
