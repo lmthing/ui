@@ -56,9 +56,9 @@ const hold = alt(
 );
 const returned = success("Return recorded");
 
-export const borrowReturn = {
+export const borrowReturn: FlowBlueprint<"borrow_return"> = {
   ...prompt,
-  id: "borrow_return" as const,
+  id: "borrow_return",
   title: "Borrow and return",
   roles: ["borrower", "lender"],
   references: {
@@ -200,4 +200,4 @@ export const borrowReturn = {
       steps: ["partial_check_in", "partial_received"],
     },
   },
-} satisfies FlowBlueprint;
+};

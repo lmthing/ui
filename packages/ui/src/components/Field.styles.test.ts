@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { components, size, space } from "@lmthing/ui/catalog";
+import { components, fieldTimeLine, size, space } from "@lmthing/ui/catalog";
 import { elementAt, renderInstance, styleAt } from "../../test/render";
 
 const { examples } = components.Field;
@@ -26,8 +26,10 @@ describe("Field rendering", () => {
         example.kind as "choice"
       ] ?? "textbox";
     expect(field).toContain(`role="${role}"`);
-    if (["text", "number", "date", "time"].includes(example.kind) && "value" in example) {
-      expect(field).toContain(`value="${example.value}"`);
+    const { kind } = example;
+    if ((kind === "text" || kind === "number" || kind === "date" || kind === "time") && "value" in example) {
+      const value = kind === "number" ? example.value : fieldTimeLine(example.value, kind);
+      expect(field).toContain(`value="${value}"`);
     }
   });
   it.each(["-12", "0", "5.5", "25"])("preserves slider value %s instead of clamping it", (value) => {
@@ -41,10 +43,14 @@ describe("Field rendering", () => {
     const card = renderInstance("Card", { title: "A title" }, "filled", theme);
     expect(styleAt(card, "home/c1/root")).toContain(`padding-left:${space.md}px`);
   });
-  it("shows a real date in the date example", () => {
+  it("shows the date example in the screen language", () => {
     const date = examples.find((example) => example.kind === "date")!;
     expect(date).toHaveProperty("value", "2026-11-19");
-    expect(renderInstance("Field", date, "filled", theme)).toContain('value="2026-11-19"');
+    const field = elementAt(
+      renderInstance("Field", date, "filled", theme, { lang: "en-US" }),
+      "home/c1/field",
+    );
+    expect(field.attributes).toContain('value="Nov 19, 2026"');
   });
   it("uses visible 44px repeat pills and 8px gaps between rows", () => {
     const html = renderInstance(

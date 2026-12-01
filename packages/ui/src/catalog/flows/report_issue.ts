@@ -21,9 +21,9 @@ const queue = [
   ),
 ];
 
-export const reportIssue = {
+export const reportIssue: FlowBlueprint<"report_issue"> = {
   ...prompt,
-  id: "report_issue" as const,
+  id: "report_issue",
   title: "Report and resolve",
   roles: ["reporter", "resolver"],
   references: {
@@ -81,4 +81,4 @@ export const reportIssue = {
       steps: ["add_context"],
     },
   },
-} satisfies FlowBlueprint;
+};

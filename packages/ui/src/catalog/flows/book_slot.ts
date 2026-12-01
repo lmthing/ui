@@ -32,9 +32,9 @@ const management = alt(
   "airbnb",
 );
 
-export const bookSlot = {
+export const bookSlot: FlowBlueprint<"book_slot"> = {
   ...prompt,
-  id: "book_slot" as const,
+  id: "book_slot",
   title: "Book a slot",
   roles: ["guest", "host"],
   references: {
@@ -146,4 +146,4 @@ export const bookSlot = {
       steps: ["request_review", "awaiting_host", "host_review", "declined"],
     },
   },
-} satisfies FlowBlueprint;
+};

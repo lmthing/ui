@@ -27,9 +27,9 @@ const decisions = alt(
   "material",
 );
 
-export const requestApprove = {
+export const requestApprove: FlowBlueprint<"request_approve"> = {
   ...prompt,
-  id: "request_approve" as const,
+  id: "request_approve",
   title: "Request and approve",
   roles: ["requester", "approver"],
   references: {
@@ -97,4 +97,4 @@ export const requestApprove = {
       steps: ["reason"],
     },
   },
-} satisfies FlowBlueprint;
+};
