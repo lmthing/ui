@@ -58,6 +58,11 @@ describe("Field schema", () => {
       detail: "full",
     });
   });
+  it("accepts offset timestamps at minute precision without changing the stored value", () => {
+    const value = "2026-12-05T23:45-08:00";
+    expect(props.parse({ label: "When", kind: "date", value }).value).toBe(value);
+    expect(props.safeParse({ label: "When", kind: "date", value: "2026-02-30T12:00Z" }).success).toBe(false);
+  });
   it.each([
     {},
     { label: "" },

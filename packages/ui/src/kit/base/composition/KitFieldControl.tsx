@@ -104,7 +104,17 @@ function TextField({ kind, label, value }: FieldProps) {
       ? kind
       : "text";
   const icon = kind === "date" ? "calendar" : kind === "time" ? "clock" : undefined;
-  return <KitInput label={label} hint={label} value={value} kind={inputKind} icon={icon} part="field" />;
+  return (
+    <KitInput
+      label={label}
+      hint={label}
+      value={value}
+      kind={inputKind}
+      icon={icon}
+      part="field"
+      localizeTime
+    />
+  );
 }
 const controls = {
   text: TextField,

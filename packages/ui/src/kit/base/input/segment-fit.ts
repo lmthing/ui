@@ -1,18 +1,5 @@
 import { component, size, space } from "../../../catalog";
-
-// Conservative advances in ems, not measured text. Flex layout still uses the actual font
-// metrics when wrapping, and an unusually wide label can always wrap inside its own chip.
-function advance(char: string) {
-  if (/^[\p{Mark}\u200d]$/u.test(char)) return 0;
-  if (/^[\s'.,:;!ijltI]$/u.test(char)) return 0.45;
-  if (/^[mwMW@%&]$/u.test(char)) return 1;
-  if (/^[A-Z0-9]$/u.test(char)) return 0.8;
-  return /^[\x20-\x7e]$/.test(char) ? 0.65 : 1.2;
-}
-
-function textAdvance(text: string) {
-  return Array.from(text).reduce((sum, char) => sum + advance(char), 0);
-}
+import { textAdvance } from "../text";
 
 export function segmentColumns(
   width: number | undefined,

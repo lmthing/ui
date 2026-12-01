@@ -4,6 +4,7 @@ import {
   accentGlow,
   actionShadow,
   component,
+  fontFamilies,
   layoutType,
   motion,
   radius,
@@ -25,7 +26,16 @@ import { useComponentState, usePart, usePartContext, usePartDisabled, usePartFoc
 import { useKit, useKitStyle } from "../../provider";
 import { minimumTouchSize, webActivation } from "../../a11y";
 import { useSequenceHold, type HoldToPause } from "../controls";
-import { KitIcon, KitText, shifted, type IconTone, type TextTone } from "../text";
+import {
+  KitIcon,
+  KitText,
+  minTwoLineWidth,
+  shifted,
+  textMeasurer,
+  useTextStep,
+  type IconTone,
+  type TextTone,
+} from "../text";
 
 export type ActionKind = "primary" | "secondary" | "quiet" | "danger";
 const Frame = styled(XStack, {
@@ -36,6 +46,7 @@ const Frame = styled(XStack, {
   minWidth: minimumTouchSize,
   maxWidth: "100%",
   gap: space.sm,
+  paddingVertical: space.xs,
   variants: {
     kind: {
       primary: { backgroundColor: "$accent" },
@@ -238,6 +249,42 @@ function ActionMark({ mark, tone }: { mark: string; tone: TextTone }) {
   );
 }
 
+function ActionLabel({
+  label,
+  tone,
+  part,
+  align,
+}: {
+  label: string;
+  tone: TextTone;
+  part: string | null;
+  align?: "start" | undefined;
+}) {
+  const [width, setWidth] = useState<number>();
+  const font = typography[useTextStep({})(layoutType.meta)];
+  const family = fontFamilies[useKitStyle().fonts.text];
+  const compact =
+    width !== undefined && Math.floor(minTwoLineWidth(label, textMeasurer(family, font))) > width;
+  return (
+    <YStack
+      flexShrink={1}
+      minWidth={component.base.none}
+      onLayout={({ nativeEvent: { layout } }) => setWidth(layout.width)}
+    >
+      <KitText
+        role={compact ? layoutType.caption : layoutType.meta}
+        tone={tone}
+        align={align ?? "center"}
+        lines={2}
+        breakLongWords
+        part={part}
+      >
+        {label}
+      </KitText>
+    </YStack>
+  );
+}
+
 function ActionContent({
   label,
   icon,
@@ -247,7 +294,8 @@ function ActionContent({
   tone,
   loading,
   quiet,
-}: Pick<ActionProps, "label" | "icon" | "mark" | "part" | "contentParts"> & {
+  align,
+}: Pick<ActionProps, "label" | "icon" | "mark" | "part" | "contentParts" | "align"> & {
   tone: TextTone & IconTone;
   loading: boolean;
   quiet: boolean;
@@ -274,16 +322,12 @@ function ActionContent({
         )}
         {!icon && mark && <ActionMark mark={mark} tone={tone} />}
         {label && (
-          <YStack flexShrink={1} minWidth={component.base.none}>
-            <KitText
-              role={layoutType.meta}
-              tone={tone}
-              breakLongWords
-              part={loading || part === null ? null : (labelPart ?? null)}
-            >
-              {label}
-            </KitText>
-          </YStack>
+          <ActionLabel
+            label={label}
+            tone={tone}
+            align={align}
+            part={loading || part === null ? null : (labelPart ?? null)}
+          />
         )}
       </XStack>
       {loading && quiet && (
@@ -409,6 +453,7 @@ export function KitAction(props: ActionProps) {
           tone={feedback && kind === "primary" ? "text" : captionTone}
           loading={loading && !pending}
           quiet={bare}
+          {...(props.align ? { align: props.align } : {})}
           {...(contentParts ? { contentParts } : {})}
         />
       </Frame>

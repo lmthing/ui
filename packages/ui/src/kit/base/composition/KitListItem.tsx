@@ -212,7 +212,15 @@ export function recordAccessory(props: AccessoryProps) {
 
 /** A shelf, expandable or ranked row, retaining the same addresses and live controls. */
 export function KitListItem(props: ItemProps) {
-  const { row, style, density, lead, mark, surface, record, tone } = props;
+  const { row, style, density, lead, mark, surface, record, tone, trail } = props;
+  const kind = row.trail ?? trail;
+  const statusLabel =
+    row.badge && (kind === "none" || kind === "chevron" || !row.value)
+      ? row.badge
+      : !row.badge && kind === "badge"
+        ? row.value
+        : undefined;
+  const statusWarning = tone === "warn" && Boolean(statusLabel);
   const kit = useKit();
   const context = usePartContext();
   const open = useControlValue(`${context.screen}/${context.component}/${row.id}`, !kit.controller);
@@ -222,7 +230,12 @@ export function KitListItem(props: ItemProps) {
   const centerRail = record && lead !== "number";
   const recordLead = recordRail && (row.photo || !row.icon);
   const photoLead = row.photo && (lead === undefined || lead === "thumb" || lead === "avatar");
-  const trailing = record ? recordAccessory(props) : itemTrail(props);
+  const separateChevron = record && !!row.badge && kind === "chevron" && !!row.goto && !expand;
+  const trailing = separateChevron
+    ? itemBadge(props, true)
+    : record
+      ? recordAccessory(props)
+      : itemTrail(props);
   return (
     <KitRow
       leadingAlign={centerRail || photoLead ? "row" : "line"}
@@ -234,8 +247,15 @@ export function KitListItem(props: ItemProps) {
       {...(expand ? { role: "button" as const, expanded: open } : {})}
       leading={recordLead ? <KitRecordLead title={row.title} photo={row.photo} /> : itemLead(props)}
       trailing={trailing}
-      {...(centerRail
-        ? ({ centerContent: true, trailingAlign: "row", trailingWidth: "accessory" } as const)
+      end={separateChevron ? itemTrail(props, true) : undefined}
+      {...(centerRail || (record && statusLabel)
+        ? ({
+            centerContent: centerRail,
+            trailingAlign: "row",
+            trailingWidth: "accessory",
+            statusLabel,
+            statusWarning,
+          } as const)
         : {})}
       {...{ density, mark, surface }}
     >
