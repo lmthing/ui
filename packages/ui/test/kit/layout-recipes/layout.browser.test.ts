@@ -117,7 +117,8 @@ it("keeps the full-width button frame and removes the action during loading", as
   expect((await box(root)).width).toBe(filled.width);
   expect((await box(root)).height).toBe(filled.height);
   expect(await root.getAttribute("aria-busy")).toBe("true");
-  expect(await root.getAttribute("role")).toBeNull();
+  expect(await root.and(page.getByRole("progressbar", { name: "Loading" })).count()).toBe(1);
+  expect(await root.and(page.getByRole("button")).count()).toBe(0);
   expect(centerX(await box(root.getByText("Loading", { exact: true })))).toBeCloseTo(centerX(filled), 1);
   expect(await action("root_label").count()).toBe(0);
 });

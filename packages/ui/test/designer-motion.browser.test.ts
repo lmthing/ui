@@ -866,6 +866,12 @@ changed("does not replay an agent reorder on the next human input", async () => 
 });
 
 changed("refreshes reorder origins after height-neutral row edits", async () => {
+  // A trailing badge no longer makes the row taller. Move a fixed amount of space with it
+  // so the middle row still shifts without changing the overall List height.
+  await page.addStyleTag({
+    content:
+      '[data-list-motion]:has([data-testid^="garden/plants/"][data-testid$="/badge"]) {padding-bottom: 24px}',
+  });
   const row = part("garden/plants/r2/root").locator("xpath=ancestor::*[@data-list-motion][1]");
   const layout = () =>
     row.evaluate((node: HTMLElement) => ({
@@ -919,7 +925,9 @@ changed(
     await tap("fern/error/root");
     await expect.poll(() => part("fern/plant_photo/photo").count()).toBe(0);
     await tap("fern/save/root");
-    await part("fern/save/root").getByRole("progressbar", { name: "Loading" }).waitFor();
+    await part("fern/save/root")
+      .and(page.getByRole("progressbar", { name: "Loading" }))
+      .waitFor();
     await part("fern/done/title").waitFor();
     expect(await part("fern/done/title").textContent()).toBe("Watering logged");
     const check = part("fern/done/icon").locator("path");
@@ -935,8 +943,8 @@ changed.each(["no-preference", "reduce"] as const)(
     await tap("garden/plants/r1/root");
     await part("fern/save/root").press("Enter");
     const pending = part("fern/save/root");
-    await pending.getByRole("progressbar", { name: "Loading" }).waitFor();
-    expect(await pending.getByRole("button").count()).toBe(0);
+    await pending.and(page.getByRole("progressbar", { name: "Loading" })).waitFor();
+    expect(await pending.and(page.getByRole("button")).count()).toBe(0);
     expect(
       await page.evaluate(
         () => window.__lmthingUI!.act({ address: "fern/save/root", action: "press" }, { dryRun: true }).ok,

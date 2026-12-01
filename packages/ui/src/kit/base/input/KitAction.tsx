@@ -389,7 +389,7 @@ export function KitAction(props: ActionProps) {
         loading={loading}
         iconOnly={!label}
         alignSelf={full ? "stretch" : "flex-start"}
-        accessibilityRole={loading ? undefined : "button"}
+        accessibilityRole={loading ? (pending ? "progressbar" : undefined) : "button"}
         aria-busy={loading || undefined}
         {...(!isWeb ? { accessibilityState: { disabled: inactive } } : {})}
         {...(inactive ? { "aria-disabled": true, tabIndex: -1 } : {})}

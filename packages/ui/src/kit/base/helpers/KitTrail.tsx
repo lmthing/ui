@@ -116,9 +116,7 @@ function BadgeText({
 }) {
   return warning ? (
     <XStack alignItems="center" gap={space.xs}>
-      <YStack opacity={loading ? component.base.none : undefined}>
-        <KitIcon name="alert" tone="warn" scale="sm" decorative />
-      </YStack>
+      <KitIcon name="alert" tone="warn" scale="sm" decorative hidden={loading} />
       {children}
     </XStack>
   ) : (
