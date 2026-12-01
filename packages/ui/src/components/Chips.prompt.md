@@ -9,6 +9,6 @@ One row of short options to tap directly: toggle several filters independently o
 ## Writer
 
 - For text-only chips or a request to hide or turn off icons, set "lead":"none", not null. Keep the existing item icon references: lead controls whether they are drawn. Use lead:null for normal chips with no request to hide icons.
-- If the response is only one Chips component, use filter:null and view:null on every item. A standalone line cannot refer to sibling ids that aren't being written. Don't invent any ids.
-- When composing a list filter, give the sibling List an explicit id and set filter to {"list":"list_id","field":"category"}. Tag each List row with its actual category and set each item's view.match to the exact value. Include view.empty for each item. In filter style use only real categories; no selected chips already means All. In choose style an item without match shows All.
-- To show named sibling content instead, set filter:null and give every item a view with panel (the sibling's explicit id), match:null and empty (its no-results message). An item without panel shows its empty message if no other selected item has results.
+- Start with filter:null and view:null on every item. Keep that shape unless the brief or layout requests a binding and the target is present in the same screen. Do not invent ids, categories to bind, or empty view objects.
+- For a category filter, only a sibling with c:"List" can be the target. Set filter to {"list":"list_id","field":"category"} using its actual id. Tag each List row with its category. Give every chip a view with panel:null, a nonempty empty message, and match equal to a row category. In filter style no selected chips means All; in choose style the All chip has match:null.
+- To show named sibling panels instead, keep filter:null and give every item a view with the actual sibling id as panel, match:null and a nonempty empty message. An option intentionally showing no results can use panel:null.

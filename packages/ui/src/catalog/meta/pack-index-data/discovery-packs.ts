@@ -4,7 +4,7 @@ export const discoveryPacks = [
     name: "Ticketing",
     purpose:
       "Discover, compare, buy, present and resell passes for live shows, games or concerts, including seat prices and mobile ticket wallets.",
-    pick: "Use ticketing alone for discovering nearby concerts, comparing seats and presenting passes. Near me is a search filter, not another job. Add places only for a separately requested venue directory, not for ticket listings or seat maps. Not organizing your own event (events), retail checkouts (commerce), or cinema showtimes (watch).",
+    pick: "Use ticketing for attendees finding existing shows or games, comparing seats, buying or reselling passes, and presenting them. Do not add it for issuing or scanning tickets or checking in guests at your own event (events alone). Near me and seat maps do not need places unless a separate venue directory is requested. Not retail checkouts (commerce) or cinema showtimes (watch).",
   },
   {
     id: "dating",

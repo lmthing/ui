@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 type Json = {
-  type?: string;
+  type?: string | string[];
   properties?: Record<string, Json>;
   required?: string[];
   items?: Json;
@@ -30,7 +30,7 @@ function scalar(node: Json): string {
       ? `${node.type === "integer" ? "int" : "num"} ${node.minimum ?? ""}..${node.maximum ?? ""}`
       : "number";
   }
-  return node.type ?? "any";
+  return Array.isArray(node.type) ? node.type.join("|") : (node.type ?? "any");
 }
 
 function render(node: Json): string {
@@ -52,5 +52,7 @@ function render(node: Json): string {
 
 /** A compact, token-cheap description of a props schema for prompts. */
 export function signature(schema: z.ZodType): string {
-  return render(z.toJSONSchema(schema, { io: "input", unrepresentable: "any" }) as Json);
+  return schemaSignature(z.toJSONSchema(schema, { io: "input", unrepresentable: "any" }) as Json);
 }
+
+export const schemaSignature = (schema: Json): string => render(schema);

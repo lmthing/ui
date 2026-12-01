@@ -17,6 +17,7 @@ export function packComposition(meta: CompositionInput): CoreArchetypeMeta {
         {
           ...(meta.packOverride ? { packOverride: true as const } : {}),
           ...(layout.writeHints ? { writeHints: layout.writeHints } : {}),
+          ...(layout.deriveDataViews ? { deriveDataViews: true as const } : {}),
           slots: layout.recipe.map((slot, index) => ({
             id: `slot_${index}`,
             allow: slot.allow,
