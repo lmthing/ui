@@ -131,6 +131,15 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
     setInteraction(createInteractionStore());
   }
 
+  function focusPhone() {
+    requestAnimationFrame(() => phone.current?.focus());
+  }
+
+  function restart() {
+    reset();
+    focusPhone();
+  }
+
   function remember(address: string, returnToRoleSwitch = false): Visit {
     return {
       ...visit,
@@ -168,9 +177,11 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
     if (resolved?.data) setData(resolved.data);
     if (resolved?.clear) clearControls(resolved.clear);
     if (resolved?.inspect) {
-      setPath([...path.slice(0, -1), remember(resolved.returnFocus ?? address)]);
+      const field = resolved.fieldError;
+      if (field) interaction.setMany({ [field.address + "/$error"]: field.message });
+      setPath([...path.slice(0, -1), remember(field?.address ?? resolved.returnFocus ?? address)]);
       openInspection(stateKey(resolved.inspect), resolved.copy ?? data);
-      requestAnimationFrame(() => phone.current?.focus());
+      focusPhone();
       return;
     }
     if (resolved?.returnTo) {
@@ -199,7 +210,7 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
           );
       }
     }
-    requestAnimationFrame(() => phone.current?.focus());
+    focusPhone();
   }
 
   return (
@@ -209,7 +220,7 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
           <Text color="$muted" fontSize="$caption">
             {flowWords.simulation}
           </Text>
-          <Button minHeight={size.control.md} onPress={() => reset()}>
+          <Button minHeight={size.control.md} onPress={restart}>
             {flowWords.restart}
           </Button>
         </XStack>

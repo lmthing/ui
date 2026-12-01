@@ -39,6 +39,7 @@ export type FlowFixture = {
         clear?: string;
         returnFocus?: string;
         returnTo?: string;
+        fieldError?: { address: string; message: string };
       }
     | undefined;
 };
