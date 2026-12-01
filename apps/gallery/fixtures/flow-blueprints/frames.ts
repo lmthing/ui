@@ -28,9 +28,19 @@ export type FlowFixture = {
     screen: ScreenLike;
     data: PreviewData;
     address: string;
+    goto?: string;
     option: string;
     get: (address: string) => unknown;
-  }) => { data?: PreviewData; inspect?: FlowState; copy?: PreviewData } | undefined;
+  }) =>
+    | {
+        data?: PreviewData;
+        inspect?: FlowState;
+        copy?: PreviewData;
+        clear?: string;
+        returnFocus?: string;
+        returnTo?: string;
+      }
+    | undefined;
 };
 
 export const fillCopy = (pattern: string, data: PreviewData) =>

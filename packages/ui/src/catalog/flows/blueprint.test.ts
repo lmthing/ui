@@ -12,12 +12,21 @@ const copy = (): FlowBlueprint => structuredClone(flowBlueprints.get("book_slot"
 const collection = (flow: FlowBlueprint) => flow.steps.availability!.slots.collection!;
 
 it("exports the matching preset ids, explicit state screens and researched booking choices", () => {
-  expect(flowBlueprints.list.map(({ id }) => id)).toEqual(["request_approve", "book_slot", "report_issue"]);
+  expect(flowBlueprints.list.map(({ id }) => id)).toEqual([
+    "request_approve",
+    "book_slot",
+    "report_issue",
+    "manage_collection",
+  ]);
   for (const flow of flowBlueprints.list) {
     expect(Object.keys(flow.states)).toEqual(flowStates);
     expect(
-      Object.values(flow.references).filter(({ app }) => !["Material 3", "Apple HIG"].includes(app)),
-    ).toHaveLength(3);
+      new Set(
+        Object.values(flow.references)
+          .map(({ app }) => app)
+          .filter((app) => !["Material 3", "Apple HIG"].includes(app)),
+      ).size,
+    ).toBeGreaterThanOrEqual(3);
   }
   expect(collection(copy()).map(({ component }) => component)).toEqual(["Chips", "Calendar", "List"]);
   const approval: FlowBlueprint = flowBlueprints.get("request_approve")!;
@@ -25,6 +34,15 @@ it("exports the matching preset ids, explicit state screens and researched booki
   expect(approval.steps.inbox?.slots.collection).toHaveLength(2);
   expect(report.steps.queue?.slots.collection).toHaveLength(2);
   expect(flowBlueprints.get("missing")).toBeUndefined();
+});
+
+it("separates collection membership from item creation and waiting from confirmation", () => {
+  const flow: FlowBlueprint = flowBlueprints.get("manage_collection")!;
+  expect(flow.roles).toEqual(["owner"]);
+  expect(flow.steps.filter?.slots.collection?.map(({ component }) => component)).toEqual(["Chips", "Choice"]);
+  expect(flow.options.link_existing?.steps).toEqual(["pick_existing", "link_existing"]);
+  expect(flow.steps.saving?.slots.highlight).toBeUndefined();
+  expect(flow.steps.saved?.slots.highlight?.[0]?.component).toBe("Success");
 });
 
 it.each([

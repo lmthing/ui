@@ -63,14 +63,13 @@ Only the axes needed for a treatment are constrained. The shared values for `emp
 | Filter `collection` | `Chips`: `lead.none` for short names. `Choice`: `detail.full` for options that need explanation. [Letterboxd][lb-filter], [Notion][notion-views] |
 | Detail `facts` / edit `collection` | `KeyValue`: `arrange.rows` for labelled values. `Field`: default labelled input for an editable property. [Notion][notion] |
 | Actions and state feedback | `Actions`: `arrange.grid` for collection shortcuts; `Button` for one next action; `Empty` for zero items, `Note` for pending/refusal (`tone.neutral` for refusal), `Banner` with `tone.bad` for recoverable errors, `Success` with `detail.full` for the saved object. [Notion][notion-views], [HIG][hig] |
-| Added `summary` | `Stats`: `arrange.rows` if a true total adds meaning after an addition. Never invent the total or use it to acknowledge an edit. [HIG][hig] |
 
 ## Motion
 
 No role hand-off, so no hand-off signature. Open item detail or move from save to pending with a cut
-that keeps the item's name legible. Confirm an edit with quiet inline feedback. Use `count_up` only
-after a settled addition when a bound aggregate is shown; reduced motion shows the final value
-immediately. The name and the accepted outcome never depend on the cue. [HIG feedback][hig]
+that keeps the item's name legible. Let `Success` draw the kit's existing confirmation check only
+after the save settles. Reduced motion shows the completed check immediately. No explicit catalog
+signature is needed, and the outcome remains readable from the first confirmation frame. [HIG feedback][hig]
 
 ## Copy patterns and edge cases
 

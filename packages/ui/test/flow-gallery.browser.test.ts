@@ -45,10 +45,10 @@ async function open(id: string) {
 }
 
 test("opens the blueprint menu from the default gallery", async () => {
-  await page.goto(base());
+  await page.goto(base(), { waitUntil: "commit" });
   await page.getByRole("link", { name: "Flow blueprints", exact: true }).click({ timeout: 40_000 });
   await page.getByRole("heading", { name: "Flow blueprints" }).waitFor();
-  expect(await page.locator('a[href^="?flows="]').count()).toBe(3);
+  expect(await page.locator('a[href^="?flows="]').count()).toBe(flowBlueprints.list.length);
   await page.getByRole("link", { name: /Request and approve/ }).click();
   await at("draft");
 }, 60_000);
@@ -264,4 +264,105 @@ test("Back restores the external role switch without reopening the submitted req
   await back().press("Enter");
   await at("pending");
   await expect.poll(() => roleSwitch.evaluate((node) => node === document.activeElement)).toBe(true);
+});
+
+test("filters and edits a plant without losing the prior scope or row focus", async () => {
+  await open("manage_collection");
+  await act("Filter");
+  await phone().getByRole("radio", { name: "Kitchen", exact: true }).click();
+  await page.getByLabel("Collection layout").selectOption({ label: "Choice" });
+  await phone()
+    .getByRole("radio", { name: /Kitchen/, checked: true })
+    .waitFor();
+  await act("Show results");
+  await at("browse");
+  await phone().getByText("Kitchen · 2 plants", { exact: true }).waitFor();
+  expect(await phone().getByText("String of hearts", { exact: true }).count()).toBe(0);
+  const row = phone().getByRole("link", { name: /Sweet basil/ });
+  await row.press("Enter");
+  await at("detail");
+  await back().press("Enter");
+  await expect.poll(() => row.evaluate((node) => node === document.activeElement)).toBe(true);
+  await act("Sweet basil");
+  await act("Edit plant");
+  const name = phone().getByRole("textbox", { name: "Plant name" });
+  await expect.poll(() => name.inputValue()).toBe("Sweet basil");
+  await name.fill("Lemon basil");
+  await act("Save changes");
+  await at("saving");
+  await phone()
+    .getByText(/Lemon basil hasn’t been saved yet/)
+    .waitFor();
+  await back().press("Enter");
+  await expect.poll(() => name.inputValue()).toBe("Lemon basil");
+  await back().press("Enter");
+  await at("detail");
+  await phone().getByText("Sweet basil", { exact: true }).waitFor();
+  await act("Edit plant");
+  await expect.poll(() => name.inputValue()).toBe("Sweet basil");
+  await name.fill("Lemon basil");
+  await act("Save changes");
+  await act("Check save");
+  await at("saved");
+  await phone().getByText("Lemon basil", { exact: true }).waitFor();
+  await act("Back to collection");
+  await phone().getByText("Kitchen · 2 plants", { exact: true }).waitFor();
+  await act("Lemon basil");
+  await phone().getByText("PL-2", { exact: true }).waitFor();
+});
+
+test("recovers from zero results and a rejected draft, then settles a new plant", async () => {
+  await open("manage_collection");
+  await act("Filter");
+  await act("Hallway");
+  await act("Show results");
+  await at("state_empty");
+  await phone().getByText("No plants in Hallway", { exact: true }).waitFor();
+  await act("Change filter");
+  await phone().getByRole("radio", { name: "Hallway", checked: true }).waitFor();
+  await act("All rooms");
+  await act("Show results");
+  await at("browse");
+  await act("Add plant");
+  await act("Save plant");
+  await at("state_error");
+  await phone().getByText("Enter a plant name before saving.", { exact: true }).waitFor();
+  await phone().getByRole("button", { name: "Return to draft", exact: true }).press("Enter");
+  await at("add");
+  const name = phone().getByRole("textbox", { name: "Plant name" });
+  await expect.poll(() => name.evaluate((node) => node === document.activeElement)).toBe(true);
+  await name.fill("Jade plant");
+  await act("Save plant");
+  await at("saving");
+  await act("Check save");
+  await at("saved");
+  await phone().getByText("Jade plant", { exact: true }).waitFor();
+  await act("Back to collection");
+  await phone().getByText("All rooms · 4 plants", { exact: true }).waitFor();
+  await act("Add plant");
+  await expect.poll(() => name.inputValue()).toBe("");
+});
+
+test("links an existing source once and leaves its source details unchanged", async () => {
+  await open("manage_collection");
+  await page.getByLabel("Sample path").selectOption("link_existing");
+  await act("Add plant");
+  await act("Moth orchid");
+  await at("link_existing");
+  await act("Add to my plants");
+  await act("Check save");
+  await at("saved");
+  await act("Back to collection");
+  await act("Add plant");
+  await act("Moth orchid");
+  await phone().getByText("Bright, filtered light", { exact: true }).waitFor();
+  await act("Add to my plants");
+  await at("state_refusal");
+  await phone()
+    .getByText("This plant is already in your collection. Nothing was added.", { exact: true })
+    .waitFor();
+  await act("Back to results");
+  await at("pick_existing");
+  await back().press("Enter");
+  await phone().getByText("All rooms · 4 plants", { exact: true }).waitFor();
 });
