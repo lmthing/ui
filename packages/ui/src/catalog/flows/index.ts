@@ -1,4 +1,5 @@
 import { bookSlot } from "./book_slot";
+import { borrowReturn } from "./borrow_return";
 import { checkInQueue } from "./check_in_queue";
 import { recurringReminders } from "./recurring_reminders";
 import { reportIssue } from "./report_issue";
@@ -22,6 +23,7 @@ export const builtInFlowBlueprints = [
   bookSlot,
   reportIssue,
   recurringReminders,
+  borrowReturn,
   checkInQueue,
 ] as const;
 export type FlowBlueprintId = (typeof builtInFlowBlueprints)[number]["id"];
