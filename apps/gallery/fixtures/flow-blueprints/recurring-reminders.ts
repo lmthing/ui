@@ -215,7 +215,7 @@ export const recurringReminders = {
       },
       due_with_controls: {
         ...due,
-        caption: firstDue,
+        caption: firstDue.replace(" at ", " ") + " · " + rhythm,
         slots: {
           summary: delivered(subject),
           related: links(["Snooze 2 hours", "snoozed"], ["Skip this one", "skipped"]),

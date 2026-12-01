@@ -161,6 +161,7 @@ test.each([
   ])
     await act(label);
   await at("due_with_controls");
+  await phone().getByText("Tue, 8 Dec 09:00 GMT · Every 7 days").waitFor();
   const body = (await phone().locator("[data-kit-screen-body]").boundingBox())!;
   const skip = (await phone().getByTestId("due_with_controls/related/r2/root").boundingBox())!;
   const primary = (await phone().getByRole("button", { name: "Mark done", exact: true }).boundingBox())!;

@@ -224,7 +224,7 @@ export const recurringReminders = {
         summary: receipt,
         related: alt(
           "List",
-          "Put two short secondary choices side by side below the due receipt; keep completion primary.",
+          "Keep completion primary; show two short secondary choices below the receipt, with cadence visible beside the due time.",
           { arrange: ["grid"], lead: ["none"], trail: ["none"] },
           "planta",
           "todoist_alert",
