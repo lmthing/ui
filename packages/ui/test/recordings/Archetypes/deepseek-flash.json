@@ -558119,6 +558119,805 @@
       "{\n  \"id\": \"profile_me\",\n  \"title\": null,\n  \"components\": [\n    {\n      \"id\": \"header_plant_screen\",\n      \"c\": \"Header\",\n      \"density\": null,\n      \"emphasis\": null,\n      \"detail\": null,\n      \"style\": null,\n      \"title\": \"My plants\",\n      \"sub\": \"Three plants in your home\",\n      \"action\": {\n        \"icon\": \"plus\",\n        \"label\": \"Add\",\n        \"goto\": \"new_plant\"\n      }\n    },\n    {\n      \"id\": \"profile_featured_plant\",\n      \"c\": \"Profile\",\n      \"align\": null,\n      \"density\": null,\n      \"detail\": null,\n      \"media\": null,\n      \"name\": \"Fern\",\n      \"meta\": \"Bathroom · Water every seven days\",\n      \"photo\": \"lib:plants\"\n    },\n    {\n      \"id\": \"stats_plant_overview\",\n      \"c\": \"Stats\",\n      \"density\": null,\n      \"arrange\": null,\n      \"tiles\": [\n        {\n          \"label\": \"Plants\",\n          \"value\": \"3\"\n       \t\t,\n          \"unit\": null,\n          \"trend\": null\n        },\n        {\n          \"label\": \"Need water\",\n          \"value\": \"1\",\n          \"unit\": null,\n          \"trend\": null\n        }\n      ]\n    },\n    {\n      \"id\": \"list_other_plants\",\n      \"c\": \"List\",\n      \"density\": null,\n      \"surface\": null,\n      \"detail\": null,\n      \"aspect\": null,\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": null,\n      \"trail\": null,\n      \"style\": null,\n      \"rows\": [\n        {\n          \"title\": \"Basil\",\n          \"meta\": \"Kitchen · Water every three days\",\n          \"icon\": null,\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"plant_basil\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Monstera\",\n          \"meta\": \"Living room · Water every ten days\",\n          \"icon\": null,\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"plant_monstera\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    }\n  ]\n}"
     ]
   },
+  "compose%2Fprofile%2Fme%2F/56396b2d70514944/f754839da9e1d4aa": {
+    "prompt": "Write one complete phone screen as JSON: {id,title?,components:[{id,c,...props}]}. Use unique snake_case ids for components; never put ids on array items. Use only listed props. Use null for absent optional fields, never write empty strings.\n\nLayout: profile/me. Job: Me or the person this screen is about.\n\nRecipe slots: [{\"id\":\"slot1\",\"allow\":[\"Profile\"],\"min\":1,\"max\":1},{\"id\":\"slot2\",\"allow\":[\"Stats\"],\"min\":1,\"max\":1},{\"id\":\"slot3\",\"allow\":[\"List\"],\"min\":1,\"max\":1}]. Match every required slot in order. Variants such as shelf, reply, month or mood are the component's style; Field/Camera variants are kind. prices means every Choice option has a price value; toggle means every List row has trail: toggle.\n\nScreen rules: two to nine content components outside overlays, total weight at most twelve, at most two weight-three components. One primary Button at most. Hero first in the body; a SectionTitle needs following content. Repeated types cannot be adjacent except Card and Field. Reply Composer is last after Bubbles. The host draws the screen title, navigation and toolbar. Write only content components. Do not invent color, size or layout props.\n\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\n\nAn explicit layout rule can request an axis. Catalog examples show JSON shape, not requested styling. Never infer an axis from the data alone. Variant limits: one hero emphasis and one cover collection per screen.\n\nLayout rule: Identify the current subject from the supplied records; never invent an owner, name or status. If only collection records are supplied, name the collection in the screen title (e.g. My plants) and feature one record in Profile.\n\nLayout rule: Use one useful collection action only if it has a specific destination. For plant care use Add plant with goto add_plant. Never emit an Add action without a destination. The other links go to the individual records, not another copy of the collection.\n\nLayout rule: Use Stats for two independently grounded quantities. With plant records and rooms, show Plants and the count of distinct Rooms, not a guessed care status. Carry the supplied room and care interval into both the featured Profile and the other List rows (e.g. Bathroom · Water every seven days, within 36 characters for a List row). Link each List row to its own details, never duplicate the featured row, and keep unrequested axes null.\n\nReal app content: {\"things\":[{\"type\":\"plant\",\"fields\":[\"name\",\"room\",\"care\"]}],\"items\":[{\"id\":\"fern\",\"type\":\"plant\",\"sample\":true,\"name\":\"Fern\",\"room\":\"Bathroom\",\"care\":\"Water every seven days\",\"photo\":\"lib:plants\"},{\"id\":\"basil\",\"type\":\"plant\",\"sample\":true,\"name\":\"Basil\",\"room\":\"Kitchen\",\"care\":\"Water every three days\",\"photo\":\"lib:plants\"},{\"id\":\"monstera\",\"type\":\"plant\",\"sample\":true,\"name\":\"Monstera\",\"room\":\"Living room\",\"care\":\"Water every ten days\",\"photo\":\"lib:plants\"}]}\n\nProfile: Identify the person, pet or plant whose screen this is.\nprops: { detail?: full|brief=\"full\", media?: thumb|none=\"thumb\", name: text≤32, meta?: text≤48, photo?: photo lib:<tag>|local:<n> or { kind: avatar|pet|plant, subject: text≤80 } }\nRule: Put the portrait reference in `photo`. In the usual layout use `\"media\": null`, even with a supplied portrait or a profile at the top of the page. The default already shows the portrait.\nRule: Use `\"media\": \"thumb\"` only for an explicitly requested thumbnail or photo-led treatment. Use `\"media\": \"none\"` only if asked to hide the portrait. Never use `none` when the request says to show a picture.\nRule: Put supplied supporting text in `meta`. To show it, use `\"detail\": null`, including in a photo-led profile. Use `\"detail\": \"brief\"` only on an explicit request to hide the supporting line, and keep that text in `meta`. Hiding the supporting line alone leaves `media` null.\nRule: Use an `avatar` image slot only for a fictional illustrated person; use `pet` or `plant` for those profiles. Preserve supplied photo references for real records. In an image slot, use a short plain noun phrase from the app’s world for `subject`; no style, camera, palette or layout words.\nexample: {\"c\":\"Profile\",\"name\":\"Monstera\",\"meta\":\"Living room\",\"photo\":\"lib:plants\"}\nweight: 2\n\nStats: Up to four known summary numbers, with their units, shared period and optional trends.\nprops: { arrange?: grid|rows=\"grid\", period?: text≤36, tiles: [0..4 { label: text≤20, value: text≤8, unit?: text≤8, trend?: up|down|flat }] }\nRule: Leave arrange null unless explicitly requested. For one metric per line with its label on the left and number on the right, set arrange \"rows\".\nRule: Write only known numeric measurements, with a meaningful label and any unit in unit, not value. Omit unavailable or placeholder tiles entirely: never write blank values, \"—\", \"N/A\", \"Item one\", or a made-up zero. A measured zero is valid; if none are known, omit Stats rather than inventing a measurement.\nRule: Use period for a stated reporting period shared by every tile, for example \"April 2026\". Do not assume a period for unspecified or mixed time ranges.\nexample: {\"c\":\"Stats\",\"period\":\"Today\",\"tiles\":[{\"label\":\"Soil checks\",\"value\":\"12\"},{\"label\":\"Watered\",\"value\":\"3\"},{\"label\":\"Still due\",\"value\":\"2\"}]}\nweight: 2\n\nList: Several things of the same kind, each one tappable.\nprops: { detail?: full|brief=\"full\", aspect?: wide|square|tall=\"wide\", arrange?: rows|grid=\"rows\", group?: none|sections=\"none\", overflow?: all|peek=\"all\", lead?: icon|none|thumb|number=\"icon\", trail?: chevron|none|value|badge|toggle|check=\"chevron\", style?: cards|shelf|expand, rows: [1..6 { title: text≤28, meta?: text≤36, fact?: text≤36, icon?: dot|leaf|drop|dog|cat|calendar|calendar_days|clock|check|chevron_right|plus|minus|close|search|settings|bell|bell_off|heart|star|bookmark|share|send|message|mail|phone|camera|image|video|mic|music|play|pause|square|undo|timer|alarm_clock|sun|moon|cloud|cloud_rain|thermometer|wind|flame|zap|battery|wifi|pin|map|navigation|compass|home|building|store|shopping_cart|shopping_bag|tag|gift|credit_card|wallet|banknote|piggy_bank|receipt|trending_up|trending_down|bar_chart|pie_chart|activity|target|trophy|medal|award|flag|user|users|user_plus|baby|smile|dumbbell|bike|footprints|heart_pulse|pill|stethoscope|apple|coffee|utensils|wine|pizza|carrot|sprout|flower|tree|mountain|waves|car|bus|plane|train|briefcase|graduation_cap|book_open|book|pencil|file_text|clipboard|clipboard_list|checklist|lock|unlock|key|shield|eye|link|paperclip|download|upload|trash|edit|filter|sliders|info|alert|help|sparkles|lightbulb|palette|scissors|wrench|hammer|package|truck|recycle|globe|languages|gamepad|ticket|paw|shirt|bed|bath|sofa|lamp|chevron_left|arrow_left|more|external_link|quote|circle_check, photo?: photo lib:<tag>|local:<n>, trail?: chevron|none|value|badge|toggle|check, tone?: neutral|good|warn|bad=\"neutral\", mark?: none|highlight|muted|new=\"none\", value?: text≤10, goto?: id snake_case, body?: text≤200, me?: boolean, section?: text≤24, category?: text≤24, progress?: num 0..1, badge?: text≤40, unread?: boolean, pinned?: boolean }] }\nRule: Use null for all unrequested List and row axes. Data such as status, urgency or recency does not request a mark or tone. If asked to highlight, use mark \"highlight\" on at most one in three rows (none in a one- or two-row list).\nRule: Use style \"expand\" with a body on every FAQ row. The water icon is \"drop\".\nRule: Put a row's image reference in photo. Use the supplied reference or a matching library image (\"lib:<tag>\"); use \"local:<n>\" only when that reference was supplied. If no matching image is available, leave photo null so there is no photo slot. Do not invent a local reference or substitute a placeholder image.\nRule: Rankings use style null (never expand), lead \"number\", trail \"value\", and each score in value. Only the person’s row gets me.\nRule: For grouped headings use group \"sections\" and a section label on every row; keep rows in section order.\nRule: For a two-row preview with See all, set overflow to \"peek\" and output every row in order, including hidden ones. Keep style and every other axis null unless separately requested.\nRule: Names only is a row-content request: write title and leave all other row fields null. Keep detail null; \"brief\" hides existing metadata and is only for an explicit request to hide it.\nRule: For a photo shelf or sideways rail of covers, set \"style\":\"shelf\" and put each available cover in its row's photo. Shelf already chooses the layout and displays the covers. Leave \"arrange\":null, \"lead\":null and \"overflow\":null, even for two covers. If tall or portrait covers are requested, set \"aspect\":\"tall\"; the crop changes aspect, not arrange. Progress is a fraction (0 to 1).\nRule: Set \"arrange\":\"grid\" only when the request asks for ordinary rows or quick cards in multiple columns, not for a photo shelf. Leave \"arrange\":null for ordinary vertical rows; null already means rows, so do not write \"arrange\":\"rows\". For a grid alone, leave \"style\":null and \"overflow\":null. Only set unread or pinned on rows explicitly described that way.\nRule: For ordinary record rows, use meta for the first distinguishing fact and fact for a second known fact, if useful. Put a short status or deadline in badge, not in the title or trail; for example meta \"Living room\", badge \"Due today\". Use a relevant icon or a known photo reference, never invent a personal photo. Set goto only for a real row destination; only linked rows draw a chevron.\nexample: {\"c\":\"List\",\"trail\":null,\"rows\":[{\"title\":\"Fern\",\"meta\":\"Bathroom · water today\",\"icon\":\"leaf\",\"goto\":\"fern\"},{\"title\":\"Monstera\",\"meta\":\"Living room · in two days\",\"icon\":\"leaf\",\"trail\":null,\"goto\":\"monstera\"},{\"title\":\"Basil\",\"meta\":\"Kitchen · freshly watered\",\"icon\":\"drop\",\"trail\":null,\"goto\":\"basil\"}]}\nweight: 2\n\nA valid default for this layout: {\"id\":\"profile_me\",\"components\":[{\"id\":\"p1\",\"c\":\"Profile\",\"name\":\"Fern\",\"meta\":\"Bathroom\"},{\"id\":\"s1\",\"c\":\"Stats\",\"tiles\":[]},{\"id\":\"l1\",\"c\":\"List\",\"rows\":[{\"title\":\"Fern\",\"meta\":\"Bathroom\"},{\"title\":\"Basil\",\"meta\":\"Kitchen\"},{\"title\":\"Monstera\",\"meta\":\"Living room\"}]}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\n\nUse the supplied facts, not content from examples. Do not invent dates, status, measurements, or zero values for missing data. Keep all components focused on the screen's job; give the main action a clear label and avoid duplicate or unrelated actions. If a list explains a chart, show the corresponding details in chart order. For a grouped or filtered list, make instructions and action destinations clear enough to follow without guessing. Reply with JSON only.",
+    "format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "writer_screen",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "Profile",
+                        "enum": [
+                          "Profile"
+                        ]
+                      },
+                      "detail": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "full",
+                              "brief"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "media": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "thumb",
+                              "none"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 32
+                      },
+                      "meta": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 48
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "photo": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^(lib:[a-z][a-z0-9_]*|local:[1-9][0-9]*)$"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "avatar",
+                                  "pet",
+                                  "plant"
+                                ]
+                              },
+                              "subject": {
+                                "type": "string",
+                                "minLength": 2,
+                                "maxLength": 80
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "subject"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "detail",
+                      "media",
+                      "name",
+                      "meta",
+                      "photo"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "Stats",
+                        "enum": [
+                          "Stats"
+                        ]
+                      },
+                      "arrange": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "grid",
+                              "rows"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "period": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 36
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "tiles": {
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 20
+                            },
+                            "value": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 8
+                            },
+                            "unit": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 8
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "trend": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "up",
+                                    "down",
+                                    "flat"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "value",
+                            "unit",
+                            "trend"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "arrange",
+                      "period",
+                      "tiles"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "List",
+                        "enum": [
+                          "List"
+                        ]
+                      },
+                      "detail": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "full",
+                              "brief"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "aspect": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "wide",
+                              "square",
+                              "tall"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "arrange": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "rows",
+                              "grid"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "group": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "none",
+                              "sections"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "overflow": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "all",
+                              "peek"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "lead": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "icon",
+                              "none",
+                              "thumb",
+                              "number"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "trail": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "chevron",
+                              "none",
+                              "value",
+                              "badge",
+                              "toggle",
+                              "check"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "style": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "cards",
+                              "shelf",
+                              "expand"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "rows": {
+                        "minItems": 1,
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 28
+                            },
+                            "meta": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 36
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "fact": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 36
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "icon": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "dot",
+                                    "leaf",
+                                    "drop",
+                                    "dog",
+                                    "cat",
+                                    "calendar",
+                                    "calendar_days",
+                                    "clock",
+                                    "check",
+                                    "chevron_right",
+                                    "plus",
+                                    "minus",
+                                    "close",
+                                    "search",
+                                    "settings",
+                                    "bell",
+                                    "bell_off",
+                                    "heart",
+                                    "star",
+                                    "bookmark",
+                                    "share",
+                                    "send",
+                                    "message",
+                                    "mail",
+                                    "phone",
+                                    "camera",
+                                    "image",
+                                    "video",
+                                    "mic",
+                                    "music",
+                                    "play",
+                                    "pause",
+                                    "square",
+                                    "undo",
+                                    "timer",
+                                    "alarm_clock",
+                                    "sun",
+                                    "moon",
+                                    "cloud",
+                                    "cloud_rain",
+                                    "thermometer",
+                                    "wind",
+                                    "flame",
+                                    "zap",
+                                    "battery",
+                                    "wifi",
+                                    "pin",
+                                    "map",
+                                    "navigation",
+                                    "compass",
+                                    "home",
+                                    "building",
+                                    "store",
+                                    "shopping_cart",
+                                    "shopping_bag",
+                                    "tag",
+                                    "gift",
+                                    "credit_card",
+                                    "wallet",
+                                    "banknote",
+                                    "piggy_bank",
+                                    "receipt",
+                                    "trending_up",
+                                    "trending_down",
+                                    "bar_chart",
+                                    "pie_chart",
+                                    "activity",
+                                    "target",
+                                    "trophy",
+                                    "medal",
+                                    "award",
+                                    "flag",
+                                    "user",
+                                    "users",
+                                    "user_plus",
+                                    "baby",
+                                    "smile",
+                                    "dumbbell",
+                                    "bike",
+                                    "footprints",
+                                    "heart_pulse",
+                                    "pill",
+                                    "stethoscope",
+                                    "apple",
+                                    "coffee",
+                                    "utensils",
+                                    "wine",
+                                    "pizza",
+                                    "carrot",
+                                    "sprout",
+                                    "flower",
+                                    "tree",
+                                    "mountain",
+                                    "waves",
+                                    "car",
+                                    "bus",
+                                    "plane",
+                                    "train",
+                                    "briefcase",
+                                    "graduation_cap",
+                                    "book_open",
+                                    "book",
+                                    "pencil",
+                                    "file_text",
+                                    "clipboard",
+                                    "clipboard_list",
+                                    "checklist",
+                                    "lock",
+                                    "unlock",
+                                    "key",
+                                    "shield",
+                                    "eye",
+                                    "link",
+                                    "paperclip",
+                                    "download",
+                                    "upload",
+                                    "trash",
+                                    "edit",
+                                    "filter",
+                                    "sliders",
+                                    "info",
+                                    "alert",
+                                    "help",
+                                    "sparkles",
+                                    "lightbulb",
+                                    "palette",
+                                    "scissors",
+                                    "wrench",
+                                    "hammer",
+                                    "package",
+                                    "truck",
+                                    "recycle",
+                                    "globe",
+                                    "languages",
+                                    "gamepad",
+                                    "ticket",
+                                    "paw",
+                                    "shirt",
+                                    "bed",
+                                    "bath",
+                                    "sofa",
+                                    "lamp",
+                                    "chevron_left",
+                                    "arrow_left",
+                                    "more",
+                                    "external_link",
+                                    "quote",
+                                    "circle_check"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "photo": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^(lib:[a-z][a-z0-9_]*|local:[1-9][0-9]*)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "trail": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "chevron",
+                                    "none",
+                                    "value",
+                                    "badge",
+                                    "toggle",
+                                    "check"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "tone": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "neutral",
+                                    "good",
+                                    "warn",
+                                    "bad"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "mark": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "highlight",
+                                    "muted",
+                                    "new"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 10
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "goto": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]*$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "body": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "me": {
+                              "anyOf": [
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "section": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 24
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "category": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 24
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "progress": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "badge": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 40
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "unread": {
+                              "anyOf": [
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "pinned": {
+                              "anyOf": [
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "meta",
+                            "fact",
+                            "icon",
+                            "photo",
+                            "trail",
+                            "tone",
+                            "mark",
+                            "value",
+                            "goto",
+                            "body",
+                            "me",
+                            "section",
+                            "category",
+                            "progress",
+                            "badge",
+                            "unread",
+                            "pinned"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "detail",
+                      "aspect",
+                      "arrange",
+                      "group",
+                      "overflow",
+                      "lead",
+                      "trail",
+                      "style",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "components"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply": "{\n  \"id\": \"profile_plants\",\n  \"title\": \"My plants\",\n  \"components\": [\n    {\n      \"id\": \"profile_featured\",\n      \"c\": \"Profile\",\n      \"detail\": null,\n      \"media\": null,\n      \"name\": \"Fern\",\n      \"meta\": \"Bathroom\",\n      \"photo\": \"lib:plants\"\n    },\n    {\n      \"id\": \"stats_overview\",\n      \"c\": \"Stats\",\n      \"arrange\": null,\n      \"period\": null,\n      \"tiles\": [\n        {\n          \"label\": \"Plants\",\n          \"value\": \"3\",\n          \"unit\": null,\n          \"trend\": null\n        },\n        {\n          \"label\": \"Rooms\",\n          \"value\": \"3\",\n          \"unit\": null,\n          \"trend\": null\n        }\n      ]\n    },\n    {\n      \"id\": \"list_plants\",\n      \"c\": \"List\",\n      \"detail\": null,\n      \"aspect\": null,\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": \"icon\",\n      \"trail\": \"chevron\",\n      \"style\": null,\n      \"rows\": [\n        {\n          \"title\": \"Fern\",\n          \"meta\": \"Bathroom · Water every seven days\",\n          \"fact\": null,\n          \"icon\": \"leaf\",\n          \"photo\": \"lib:plants\",\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"fern\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Basil\",\n          \"meta\": \"Kitchen · Water every three days\",\n          \"fact\": null,\n          \"icon\": \"leaf\",\n          \"photo\": \"lib:plants\",\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"basil\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Monstera\",\n          \"meta\": \"Living room · Water every ten days\",\n          \"fact\": null,\n          \"icon\": \"leaf\",\n          \"photo\": \"lib:plants\",\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"monstera\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    },\n    {\n      \"id\": \"primary_button\",\n      \"c\": \"List\",\n      \"detail\": null,\n      \"aspect\": null,\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": null,\n      \"trail\": null,\n      \"style\": \"cards\",\n      \"rows\": [\n        {\n          \"title\": \"Add plant\",\n          \"meta\": null,\n          \"fact\": null,\n          \"icon\": \"plus\",\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"add_plant\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    }\n  ]\n}",
+    "replies": [
+      "{\n  \"id\": \"profile_plants\",\n  \"title\": \"My plants\",\n  \"components\": [\n    {\n      \"id\": \"profile_featured\",\n      \"c\": \"Profile\",\n      \"detail\": null,\n      \"media\": null,\n      \"name\": \"Fern\",\n      \"meta\": \"Bathroom\",\n      \"photo\": \"lib:plants\"\n    },\n    {\n      \"id\": \"stats_overview\",\n      \"c\": \"Stats\",\n      \"arrange\": null,\n      \"period\": null,\n      \"tiles\": [\n        {\n          \"label\": \"Plants\",\n          \"value\": \"3\",\n          \"unit\": null,\n          \"trend\": null\n        },\n        {\n          \"label\": \"Rooms\",\n          \"value\": \"3\",\n          \"unit\": null,\n          \"trend\": null\n        }\n      ]\n    },\n    {\n      \"id\": \"list_plants\",\n      \"c\": \"List\",\n      \"detail\": null,\n      \"aspect\": null,\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": \"icon\",\n      \"trail\": \"chevron\",\n      \"style\": null,\n      \"rows\": [\n        {\n          \"title\": \"Fern\",\n          \"meta\": \"Bathroom · Water every seven days\",\n          \"fact\": null,\n          \"icon\": \"leaf\",\n          \"photo\": \"lib:plants\",\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"fern\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Basil\",\n          \"meta\": \"Kitchen · Water every three days\",\n          \"fact\": null,\n          \"icon\": \"leaf\",\n          \"photo\": \"lib:plants\",\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"basil\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Monstera\",\n          \"meta\": \"Living room · Water every ten days\",\n          \"fact\": null,\n          \"icon\": \"leaf\",\n          \"photo\": \"lib:plants\",\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"monstera\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    },\n    {\n      \"id\": \"primary_button\",\n      \"c\": \"List\",\n      \"detail\": null,\n      \"aspect\": null,\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": null,\n      \"trail\": null,\n      \"style\": \"cards\",\n      \"rows\": [\n        {\n          \"title\": \"Add plant\",\n          \"meta\": null,\n          \"fact\": null,\n          \"icon\": \"plus\",\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"add_plant\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    }\n  ]\n}",
+      "{\n  \"id\": \"profile_me\",\n  \"title\": \"My plants\",\n  \"components\": [\n    {\n      \"id\": \"profile_featured\",\n      \"c\": \"Profile\",\n      \"detail\": null,\n      \"media\": null,\n      \"name\": \"Fern\",\n      \"meta\": \"Bathroom\",\n      \"photo\": \"lib:plants\"\n    },\n    {\n      \"id\": \"stats_overview\",\n      \"c\": \"Stats\",\n      \"arrange\": null,\n      \"period\": null,\n      \"tiles\": [\n        {\n          \"label\": \"Plants\",\n          \"value\": \"3\",\n          \"unit\": null\n               ,\n        \"trend\": null\n        },\n        {\n          \"label\": \"Rooms\",\n          \"value\": \"3\",\n          \"unit\": null,\n          \"trend\": null\n        }\n      ]\n    },\n    {\n      \"id\": \"list_plants\",\n      \"c\": \"List\",\n      \"detail\": null,\n      \"aspect\": null,\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": null,\n      \"trail\": \"chevron\",\n      \"style\": null,\n      \"rows\": [\n        {\n          \"title\": \"Basil\",\n          \"meta\": \"Kitchen · Water every three days\",\n          \"fact\": null,\n          \"icon\": \"leaf\",\n          \"photo\": \"lib:plants\",\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"basil\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Monstera\",\n          \"meta\": \"Living room · Water every ten days\",\n          \"fact\": null,\n          \"icon\": \"leaf\",\n          \"photo\": \"lib:plants\",\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"monstera\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    },\n    {\n      \"id\": \"action_add_plant\",\n      \"c\": \"List\",\n      \"detail\": null,\n      \"aspect\": null,\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": null,\n      \"trail\": null,\n      \"style\": null,\n      \"rows\": [\n        {\n          \"title\": \"Add plant\",\n          \"meta\": null,\n          \"fact\": null,\n          \"icon\": \"plus\",\n          \"photo\": null,\n          \"trail\": \"chevron\",\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"add_plant\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    }\n  ]\n}",
+      "{\n  \"id\": \"my_plants\",\n  \"title\": \"My Plants\",\n  \"components\": [\n    {\n      \"id\": \"profile_fern\",\n      \"c\": \"Profile\",\n      \"detail\": null,\n      \"media\": null,\n      \"name\": \"Fern\",\n      \"meta\": \"Bathroom · Water every seven days\",\n      \"photo\": \"lib:plants\"\n    },\n    {\n      \"id\": \"stats_plants_rooms\",\n      \"c\": \"Stats\",\n      \"arrange\": null,\n      \"period\": null,\n      \"tiles\": [\n        {\n          \"label\": \"Plants\",\n          \"value\": \"3\",\n          \"unit\": null,\n          \"trend\": null\n        },\n        {\n          \"label\": \"Rooms\",\n          \"value\": \"3\",\n          \"unit\": null,\n          \"trend\": null\n        }\n      ]\n    },\n    {\n      \"id\": \"list_plants\",\n      \"c\": \"List\",\n      \"detail\": null,\n      \"aspect\": null,\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": \"icon\",\n      \"trail\": \"chevron\",\n      \"style\": null,\n      \"rows\": [\n        {\n          \"title\": \"Basil\",\n          \"meta\": \"Kitchen · Water every three days\",\n          \"fact\": null,\n          \"icon\": \"leaf\",\n          \"photo\": \"lib:plants\",\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"basil\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Monstera\",\n          \"meta\": \"Living room · Water every ten days\",\n          \"fact\": null,\n          \"icon\": \"leaf\",\n          \"photo\": \"lib:plants\",\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"monstera\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    }\n  ]\n}"
+    ]
+  },
   "compose%2Fprofile%2Fme%2F/5f04df0dd07eb511/78ca6a9ec8ad3062": {
     "prompt": "Write one complete phone screen as JSON: {id,title?,components:[{id,c,...props}]}. Use unique snake_case ids for components; never put ids on array items. Use only listed props. Use null for absent optional fields, never write empty strings.\n\nLayout: profile/me. Job: Me or the person this screen is about.\n\nRecipe slots: [{\"id\":\"slot1\",\"allow\":[\"Header\"],\"min\":1,\"max\":1},{\"id\":\"slot2\",\"allow\":[\"Profile\"],\"min\":1,\"max\":1},{\"id\":\"slot3\",\"allow\":[\"Stats\"],\"min\":1,\"max\":1},{\"id\":\"slot4\",\"allow\":[\"List\"],\"min\":1,\"max\":1}]. Match every required slot in order. Variants such as shelf, reply, month or mood are the component's style; Field/Camera variants are kind. prices means every Choice option has a price value; toggle means every List row has trail: toggle.\n\nScreen rules: three to nine components outside overlays, total weight at most twelve, at most two weight-three components. One primary Button at most. Hero first in the body; a SectionTitle needs following content. Repeated types cannot be adjacent except Card and Field. Reply Composer is last after Bubbles. Do not invent color, size or layout props.\n\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\n\nAn explicit layout rule can request an axis. Catalog examples show JSON shape, not requested styling. Never infer an axis from the data alone. Variant limits: one hero emphasis and one cover collection per screen.\n\nLayout rule: Identify the current subject from the supplied records; never invent an owner, name or status. If only collection records are supplied, name the collection in Header.title (e.g. My plants), tell the viewer what they can browse in Header.sub, and feature one record in Profile. Keep Header.detail null so the subtitle shows.\n\nLayout rule: Use one useful collection action only if it has a specific destination. For plant care use Add plant with goto add_plant. Never emit an Add action without a destination. The other links go to the individual records, not another copy of the collection.\n\nLayout rule: Use Stats for two independently grounded quantities. With plant records and rooms, show Plants and the count of distinct Rooms, not a guessed care status. Carry the supplied room and care interval into both the featured Profile and the other List rows (e.g. Bathroom · Water every seven days, within 36 characters for a List row). Link each List row to its own details, never duplicate the featured row, and keep unrequested axes null.\n\nReal app content: {\"things\":[{\"type\":\"plant\",\"fields\":[\"name\",\"room\",\"care\"]}],\"items\":[{\"id\":\"fern\",\"type\":\"plant\",\"sample\":true,\"name\":\"Fern\",\"room\":\"Bathroom\",\"care\":\"Water every seven days\",\"photo\":\"lib:plants\"},{\"id\":\"basil\",\"type\":\"plant\",\"sample\":true,\"name\":\"Basil\",\"room\":\"Kitchen\",\"care\":\"Water every three days\",\"photo\":\"lib:plants\"},{\"id\":\"monstera\",\"type\":\"plant\",\"sample\":true,\"name\":\"Monstera\",\"room\":\"Living room\",\"care\":\"Water every ten days\",\"photo\":\"lib:plants\"}]}\n\nHeader: Name the screen and offer one optional shortcut.\nprops: { emphasis?: normal|quiet=\"normal\", detail?: full|brief=\"full\", style?: back, title: text≤28, sub?: text≤40, action?: { icon: dot|leaf|drop|dog|cat|calendar|calendar_days|clock|check|chevron_right|plus|minus|close|search|settings|bell|bell_off|heart|star|bookmark|share|send|message|mail|phone|camera|image|video|mic|music|play|pause|square|undo|timer|alarm_clock|sun|moon|cloud|cloud_rain|thermometer|wind|flame|zap|battery|wifi|pin|map|navigation|compass|home|building|store|shopping_cart|shopping_bag|tag|gift|credit_card|wallet|banknote|piggy_bank|receipt|trending_up|trending_down|bar_chart|pie_chart|activity|target|trophy|medal|award|flag|user|users|user_plus|baby|smile|dumbbell|bike|footprints|heart_pulse|pill|stethoscope|apple|coffee|utensils|wine|pizza|carrot|sprout|flower|tree|mountain|waves|car|bus|plane|train|briefcase|graduation_cap|book_open|book|pencil|file_text|clipboard|clipboard_list|checklist|lock|unlock|key|shield|eye|link|paperclip|download|upload|trash|edit|filter|sliders|info|alert|help|sparkles|lightbulb|palette|scissors|wrench|hammer|package|truck|recycle|globe|languages|gamepad|ticket|paw|shirt|bed|bath|sofa|lamp|chevron_left|arrow_left|more|external_link|quote|circle_check, label: text≤16, goto?: id snake_case } }\nRule: On a pushed screen use style \"back\" for the single return control; do not add a second return action. Leave style null on a root screen.\nRule: To hide a subtitle, use detail \"brief\" and keep the supplied subtitle in sub. Hiding it does not request a smaller title or a denser header: set emphasis to null unless the brief explicitly asks for those changes.\nexample: {\"c\":\"Header\",\"title\":\"My plants\",\"sub\":\"Three need water today\",\"action\":{\"icon\":\"plus\",\"label\":\"Add a plant\",\"goto\":\"new_plant\"}}\nweight: 1\n\nProfile: Identify the person, pet or plant whose screen this is.\nprops: { detail?: full|brief=\"full\", media?: thumb|none=\"thumb\", name: text≤32, meta?: text≤48, photo?: photo lib:<tag>|local:<n> }\nRule: Set detail and media only when explicitly requested. A profile at the top of the page does not change its media.\nRule: Supplying a portrait leaves media null, never \"thumb\". Use media \"none\" only to hide the portrait slot. If only the supporting text should be hidden, set just detail \"brief\" and keep the supplied meta.\nexample: {\"c\":\"Profile\",\"name\":\"Monstera\",\"meta\":\"Living room\",\"photo\":\"lib:plants\"}\nweight: 2\n\nStats: Up to four available summary numbers, with labels, units and optional change arrows.\nprops: { arrange?: grid|rows=\"grid\", tiles: [0..4 { label: text≤20, value: text≤8, unit?: text≤8, trend?: up|down|flat }] }\nRule: Leave arrange null unless explicitly requested. For one metric per line with its label on the left and number on the right, set arrange \"rows\".\nRule: Write only known numeric measurements, with a meaningful label and any unit in unit, not value. Omit unavailable or placeholder tiles entirely: never write blank values, \"—\", \"N/A\", \"Item one\", or a made-up zero. A measured zero is valid; if none are known, omit Stats rather than inventing a measurement.\nexample: {\"c\":\"Stats\",\"tiles\":[{\"label\":\"Plants\",\"value\":\"12\"},{\"label\":\"Watered\",\"value\":\"3\"},{\"label\":\"Due\",\"value\":\"2\"}]}\nweight: 2\n\nList: Several things of the same kind, each one tappable.\nprops: { detail?: full|brief=\"full\", aspect?: wide|square|tall=\"wide\", arrange?: rows|grid=\"rows\", group?: none|sections=\"none\", overflow?: all|peek=\"all\", lead?: icon|none|thumb|number=\"icon\", trail?: chevron|none|value|badge|toggle|check=\"chevron\", style?: cards|shelf|expand, rows: [1..6 { title: text≤28, meta?: text≤36, fact?: text≤36, icon?: dot|leaf|drop|dog|cat|calendar|calendar_days|clock|check|chevron_right|plus|minus|close|search|settings|bell|bell_off|heart|star|bookmark|share|send|message|mail|phone|camera|image|video|mic|music|play|pause|square|undo|timer|alarm_clock|sun|moon|cloud|cloud_rain|thermometer|wind|flame|zap|battery|wifi|pin|map|navigation|compass|home|building|store|shopping_cart|shopping_bag|tag|gift|credit_card|wallet|banknote|piggy_bank|receipt|trending_up|trending_down|bar_chart|pie_chart|activity|target|trophy|medal|award|flag|user|users|user_plus|baby|smile|dumbbell|bike|footprints|heart_pulse|pill|stethoscope|apple|coffee|utensils|wine|pizza|carrot|sprout|flower|tree|mountain|waves|car|bus|plane|train|briefcase|graduation_cap|book_open|book|pencil|file_text|clipboard|clipboard_list|checklist|lock|unlock|key|shield|eye|link|paperclip|download|upload|trash|edit|filter|sliders|info|alert|help|sparkles|lightbulb|palette|scissors|wrench|hammer|package|truck|recycle|globe|languages|gamepad|ticket|paw|shirt|bed|bath|sofa|lamp|chevron_left|arrow_left|more|external_link|quote|circle_check, photo?: photo lib:<tag>|local:<n>, trail?: chevron|none|value|badge|toggle|check, tone?: neutral|good|warn|bad=\"neutral\", mark?: none|highlight|muted|new=\"none\", value?: text≤10, goto?: id snake_case, body?: text≤200, me?: boolean, section?: text≤24, category?: text≤24, progress?: num 0..1, badge?: text≤24, unread?: boolean, pinned?: boolean }] }\nRule: Use null for all unrequested List and row axes. Data such as status, urgency or recency does not request a mark or tone. If asked to highlight, use mark \"highlight\" on at most one in three rows (none in a one- or two-row list).\nRule: Use style \"expand\" with a body on every FAQ row or \"shelf\" with a photo on every sideways rail row. Photos use references like \"lib:plants\" or \"local:1\". The water icon is \"drop\".\nRule: Rankings use style null (never expand), lead \"number\", trail \"value\", and each score in value. Only the person’s row gets me.\nRule: For grouped headings use group \"sections\" and a section label on every row; keep rows in section order.\nRule: For a two-row preview with See all, set overflow to \"peek\" and output every row in order, including hidden ones. Keep style and every other axis null unless separately requested.\nRule: Names only is a row-content request: write title and leave all other row fields null. Keep detail null; \"brief\" hides existing metadata and is only for an explicit request to hide it.\nRule: For a photo shelf with a tall crop or portrait covers, output \"style\":\"shelf\" and \"aspect\":\"tall\". Leave unrequested axes null. Progress is a fraction (0 to 1).\nRule: For two-column quick cards, set only arrange to \"grid\": use \"style\":null and \"overflow\":null, never \"overflow\":\"all\" just because all rows fit. Only set unread or pinned on rows explicitly described that way.\nRule: For ordinary record rows, use meta for the first distinguishing fact and fact for a second known fact, if useful. Put a short status or deadline in badge, not in the title or trail; for example meta \"Living room\", badge \"Due today\". Use a relevant icon or a known photo reference, never invent a personal photo. Set goto only for a real row destination; only linked rows draw a chevron.\nexample: {\"c\":\"List\",\"trail\":null,\"rows\":[{\"title\":\"Fern\",\"meta\":\"Bathroom · water today\",\"icon\":\"leaf\",\"goto\":\"fern\"},{\"title\":\"Monstera\",\"meta\":\"Living room · in two days\",\"icon\":\"leaf\",\"trail\":null,\"goto\":\"monstera\"},{\"title\":\"Basil\",\"meta\":\"Kitchen · freshly watered\",\"icon\":\"drop\",\"trail\":null,\"goto\":\"basil\"}]}\nweight: 2\n\nA valid default for this layout: {\"id\":\"profile_me\",\"components\":[{\"id\":\"h1\",\"c\":\"Header\",\"title\":\"Plant\"},{\"id\":\"p1\",\"c\":\"Profile\",\"name\":\"Fern\",\"meta\":\"Bathroom\"},{\"id\":\"s1\",\"c\":\"Stats\",\"tiles\":[]},{\"id\":\"l1\",\"c\":\"List\",\"rows\":[{\"title\":\"Fern\",\"meta\":\"Bathroom\"},{\"title\":\"Basil\",\"meta\":\"Kitchen\"},{\"title\":\"Monstera\",\"meta\":\"Living room\"}]}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\n\nUse the supplied facts, not content from examples. Do not invent dates, status, measurements, or zero values for missing data. Keep all components focused on the screen's job; give the main action a clear label and avoid duplicate or unrelated actions. If a list explains a chart, show the corresponding details in chart order. For a grouped or filtered list, make instructions and action destinations clear enough to follow without guessing. Reply with JSON only.",
     "format": {
@@ -749333,6 +750132,13 @@
     "reply": "{\n  \"clarity\": 5,\n  \"focus\": 4,\n  \"flow\": 4,\n  \"content\": 4,\n  \"structure\": 4\n}",
     "replies": [
       "{\n  \"clarity\": 5,\n  \"focus\": 4,\n  \"flow\": 4,\n  \"content\": 4,\n  \"structure\": 4\n}"
+    ]
+  },
+  "rubric%2Fprofile%2Fme%2F%2F2/548b872d3e4bb475/182d4357bf7fd83a": {
+    "prompt": "Evaluate this phone screen for clarity, focus, flow, content and structure, each from 1 to 5. Judge its visible content and interaction plan. A useful, coherent, specific screen should score at least 4. Return only JSON numbers with those five keys.\n\nscreen my_plants \"My Plants\"\nprofile_fern Profile \"Fern\" — \"Bathroom · Water every seven days\" — photo:plants\nstats_plants_rooms Stats\n  r1 \"Plants\" · \"3\"\n  r2 \"Rooms\" · \"3\"\nlist_plants List\n  r1 \"Basil\" · \"Kitchen · Water every three days\" · photo:plants [list_plants/r1 press→basil]\n  r2 \"Monstera\" · \"Living room · Water every ten days\" · photo:plants [list_plants/r2 press→monstera]",
+    "reply": "{\"clarity\": 4, \"focus\": 4, \"flow\": 5, \"content\": 4, \"structure\": 4}",
+    "replies": [
+      "{\"clarity\": 4, \"focus\": 4, \"flow\": 5, \"content\": 4, \"structure\": 4}"
     ]
   },
   "rubric%2Fprofile%2Fme%2F%2F2/83d2707c7db0fb5c/9061f1126b9e0673": {
