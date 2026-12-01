@@ -4,13 +4,13 @@ export const meta = createMeta(
   "profile",
   "Me or the person this screen is about",
   {
-    me: "Profile Stats List",
+    me: "Profile Stats List Button?",
     person: "Profile Stats SectionTitle List",
   },
   {
     me: [
       "Identify the current subject from the supplied records; never invent an owner, name or status. If only collection records are supplied, name the collection in the screen title (e.g. My plants) and feature one record in Profile.",
-      "Use one useful collection action only if it has a specific destination. For plant care use Add plant with goto add_plant. Never emit an Add action without a destination. The other links go to the individual records, not another copy of the collection.",
+      "Put one useful collection action in the optional Button after the List, only if it has a specific destination. For plant care use label Add plant with goto add_plant. Keep exactly one List for the other records, not a second List or an extra row for the action. Its row links go to individual records, not another copy of the collection.",
       "Use Stats for two independently grounded quantities. With plant records and rooms, show Plants and the count of distinct Rooms, not a guessed care status. Carry the supplied room and care interval into both the featured Profile and the other List rows (e.g. Bathroom · Water every seven days, within 36 characters for a List row). Link each List row to its own details, never duplicate the featured row, and keep unrequested axes null.",
     ],
     person: [
