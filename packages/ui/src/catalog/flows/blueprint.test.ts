@@ -12,12 +12,21 @@ const copy = (): FlowBlueprint => structuredClone(flowBlueprints.get("book_slot"
 const collection = (flow: FlowBlueprint) => flow.steps.availability!.slots.collection!;
 
 it("exports the matching preset ids, explicit state screens and researched booking choices", () => {
-  expect(flowBlueprints.list.map(({ id }) => id)).toEqual(["request_approve", "book_slot", "report_issue"]);
+  expect(flowBlueprints.list.map(({ id }) => id)).toEqual([
+    "request_approve",
+    "book_slot",
+    "report_issue",
+    "recurring_reminders",
+  ]);
   for (const flow of flowBlueprints.list) {
     expect(Object.keys(flow.states)).toEqual(flowStates);
     expect(
-      Object.values(flow.references).filter(({ app }) => !["Material 3", "Apple HIG"].includes(app)),
-    ).toHaveLength(3);
+      new Set(
+        Object.values(flow.references)
+          .map(({ app }) => app)
+          .filter((app) => !["Material 3", "Apple HIG"].includes(app)),
+      ).size,
+    ).toBeGreaterThanOrEqual(3);
   }
   expect(collection(copy()).map(({ component }) => component)).toEqual(["Chips", "Calendar", "List"]);
   const approval: FlowBlueprint = flowBlueprints.get("request_approve")!;

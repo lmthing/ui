@@ -48,7 +48,7 @@ test("opens the blueprint menu from the default gallery", async () => {
   await page.goto(base());
   await page.getByRole("link", { name: "Flow blueprints", exact: true }).click({ timeout: 40_000 });
   await page.getByRole("heading", { name: "Flow blueprints" }).waitFor();
-  expect(await page.locator('a[href^="?flows="]').count()).toBe(3);
+  expect(await page.locator('a[href^="?flows="]').count()).toBe(flowBlueprints.list.length);
   await page.getByRole("link", { name: /Request and approve/ }).click();
   await at("draft");
 }, 60_000);
@@ -80,6 +80,20 @@ test.each([
     "IS-480",
   ],
   ["book_slot", ["Review time", "Confirm booking", "Cancel booking", "Release time"], "cancelled", "BK-204"],
+  [
+    "recurring_reminders",
+    [
+      "Use this repeat",
+      "Continue",
+      "Review schedule",
+      "Save schedule",
+      "View schedule",
+      "Preview due reminder",
+      "Mark done",
+    ],
+    "completed",
+    "Tue, 15 Dec at 09:00 GMT",
+  ],
 ] as const)("plays %s through kit controls (%j) to %s", async (id, actions, end, proof) => {
   await open(id);
   for (const action of actions) await act(action);
@@ -88,6 +102,151 @@ test.each([
   expect(await back().count()).toBe(0);
   await page.getByRole("button", { name: "Start over" }).click();
   expect(await phone().getAttribute("data-flow-phone")).not.toBe(end);
+});
+
+test.each(["no-preference", "reduce"] as const)(
+  "returns focus to an invalid draft (%s)",
+  async (reducedMotion) => {
+    await page.emulateMedia({ reducedMotion });
+    await open("recurring_reminders");
+    const layout = page.getByLabel("Collection layout");
+    await phone().getByRole("radio", { name: "Every 3 days", exact: true }).click();
+    await layout.selectOption({ label: "Choice" });
+    await phone()
+      .getByRole("radio", { name: /Every 3 days/, checked: true })
+      .waitFor();
+    await act("Custom interval");
+    const interval = phone().getByTestId("custom_interval/collection/field");
+    await interval.fill("0");
+    await act("Continue");
+    await at("state_error");
+    await phone().getByText("Enter a whole number from 1 to 365 days.").waitFor();
+    await act("Return to setup");
+    expect(await interval.inputValue()).toBe("0");
+    await expect.poll(() => interval.evaluate((field) => document.activeElement === field)).toBe(true);
+    await phone().getByText("Enter a whole number from 1 to 365 days.").waitFor();
+    await interval.fill("5");
+    expect(await phone().getByText("Enter a whole number from 1 to 365 days.").count()).toBe(0);
+    await act("Continue");
+    const date = phone().getByTestId("first_date/collection/field");
+    await date.fill("2026-12-0");
+    await act("Continue");
+    await at("state_error");
+    await act("Return to setup");
+    expect(await date.inputValue()).toBe("2026-12-0");
+    await date.fill("2026-12-10");
+    await act("Continue");
+    await phone().getByTestId("alert_time/collection/field").fill("10:30");
+    await act("Review schedule");
+    await phone().getByText("Every 5 days from the first due date").waitFor();
+    await phone().getByText("Thu, 10 Dec at 10:30 GMT").waitFor();
+    await back().click();
+    expect(await phone().getByTestId("alert_time/collection/field").inputValue()).toBe("10:30");
+  },
+);
+
+test.each([
+  ["Snooze 2 hours", "snoozed", "Tue, 8 Dec at 11:00 GMT"],
+  ["Skip this one", "skipped", "Tue, 15 Dec at 09:00 GMT"],
+])("handles %s without marking the occurrence complete", async (action, final, expected) => {
+  await open("recurring_reminders");
+  await page.getByLabel("Sample path").selectOption("occurrence_controls");
+  for (const label of [
+    "Use this repeat",
+    "Continue",
+    "Review schedule",
+    "Save schedule",
+    "View schedule",
+    "Preview due reminder",
+  ])
+    await act(label);
+  await at("due_with_controls");
+  await phone().getByText("Tue, 8 Dec 09:00 GMT · Every 7 days").waitFor();
+  const body = (await phone().locator("[data-kit-screen-body]").boundingBox())!;
+  const skip = (await phone().getByTestId("due_with_controls/related/r2/root").boundingBox())!;
+  const primary = (await phone().getByRole("button", { name: "Mark done", exact: true }).boundingBox())!;
+  expect(skip.y + skip.height).toBeLessThanOrEqual(Math.min(body.y + body.height, primary.y));
+  await act(action);
+  await at(final);
+  await phone().getByText(expected, { exact: false }).waitFor();
+  expect(await phone().getByText("Occurrence completed").count()).toBe(0);
+});
+
+test("reanchors the next date to a late completion", async () => {
+  await open("recurring_reminders");
+  await page.getByLabel("Sample path").selectOption("completion_based");
+  for (const label of ["Use this repeat", "Continue", "Review schedule"]) await act(label);
+  await at("completion_rule");
+  await phone()
+    .getByText(/Finishing late moves the next due date/)
+    .waitFor();
+  for (const label of [
+    "Review schedule",
+    "Save schedule",
+    "View schedule",
+    "Preview due reminder",
+    "Mark done",
+  ])
+    await act(label);
+  await at("completed");
+  await phone().getByText("Wed, 16 Dec at 09:00 GMT").waitFor();
+  await phone().getByText("Completed occurrence: Tue, 8 Dec at 09:00 GMT.").waitFor();
+});
+
+test("Start over interrupts a receipt cue and focuses fresh setup", async () => {
+  await open("recurring_reminders");
+  for (const label of ["Use this repeat", "Continue", "Review schedule"]) await act(label);
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      if (!document.querySelector("[data-record-arrival]")) return;
+      const restart = Array.from(document.querySelectorAll<HTMLElement>("button")).find(
+        (node) => node.textContent?.trim() === "Start over",
+      );
+      if (!restart) return;
+      observer.disconnect();
+      document.body.dataset.interruptedArrival = "yes";
+      restart.click();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+  await act("Save schedule");
+  await at("repeat");
+  expect(await page.locator("body").getAttribute("data-interrupted-arrival")).toBe("yes");
+  await expect.poll(() => page.locator(":focus").getAttribute("data-flow-frame")).toBe("repeat");
+  expect(await phone().getByText("RM-107").count()).toBe(0);
+  expect(await page.locator("[data-record-arrival]").count()).toBe(0);
+});
+
+test("does not promise an alert after device permission is refused", async () => {
+  await open("recurring_reminders");
+  await page.getByLabel("Sample path").selectOption("alerts_off");
+  for (const label of ["Use this repeat", "Continue", "Review schedule", "Save schedule"]) await act(label);
+  await at("state_refusal");
+  await phone().getByText("Off", { exact: true }).waitFor();
+  await phone()
+    .getByText(/Your schedule is saved in the app/)
+    .waitFor();
+  expect(await phone().getByText("First alert scheduled").count()).toBe(0);
+});
+
+test("dismisses an alert without creating a completion or changing the cadence", async () => {
+  await open("recurring_reminders");
+  await page.getByLabel("Sample path").selectOption("alert_only");
+  for (const label of [
+    "Use this repeat",
+    "Continue",
+    "Review schedule",
+    "Save schedule",
+    "View schedule",
+    "Preview due reminder",
+  ])
+    await act(label);
+  await at("due_alert");
+  expect(await phone().getByText("Mark done", { exact: true }).count()).toBe(0);
+  await act("Dismiss reminder");
+  await at("alert_dismissed");
+  await phone().getByText("Tue, 15 Dec at 09:00 GMT").waitFor();
+  await phone().getByText("Reminder dismissed. The schedule is unchanged.").waitFor();
 });
 
 test("preserves the picked time through a host request and confirmation", async () => {
