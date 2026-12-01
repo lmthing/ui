@@ -59,20 +59,20 @@ it("keeps invite composition, approval holds, verification, and refusal distinct
   if (flow?.id !== "invite_accept") throw new Error("Missing invite_accept blueprint");
   const { options, roles, steps, states } = flow;
   expect(roles).toEqual(["inviter", "invitee"]);
-  expect(options.resource_scoped_guest.steps).toEqual(["choose_scope"]);
-  expect(options.explicit_accept_decline.steps).toEqual(["preview_decision", "declined"]);
-  expect(options.admin_approval.steps).toEqual(["awaiting_approval", "admin_review", "approval_denied"]);
-  expect(steps.invite_landing.slots.header.map(({ component }) => component)).toEqual(["Header", "Hero"]);
-  expect(steps.compose.slots.collection?.map(({ component }) => component)).toEqual(["Field", "Chips"]);
-  expect(steps.verify_identity.slots.collection?.map(({ component }) => component)).toEqual([
+  expect(options.resource_scoped_guest?.steps).toEqual(["choose_scope"]);
+  expect(options.explicit_accept_decline?.steps).toEqual(["preview_decision", "declined"]);
+  expect(options.admin_approval?.steps).toEqual(["awaiting_approval", "admin_review", "approval_denied"]);
+  expect(steps.invite_landing?.slots.header.map(({ component }) => component)).toEqual(["Header", "Hero"]);
+  expect(steps.compose?.slots.collection?.map(({ component }) => component)).toEqual(["Field", "Chips"]);
+  expect(steps.verify_identity?.slots.collection?.map(({ component }) => component)).toEqual([
     "Field",
     "Choice",
   ]);
-  expect(steps.invite_sent.motion).toBe("record_arrive");
-  expect(steps.awaiting_approval.motion).toBe("record_arrive");
-  expect(steps.joined.motion).toBe("record_arrive");
-  expect(steps.declined.motion).toBeUndefined();
-  expect(steps.approval_denied.motion).toBeUndefined();
+  expect(steps.invite_sent?.motion).toBe("record_arrive");
+  expect(steps.awaiting_approval?.motion).toBe("record_arrive");
+  expect(steps.joined?.motion).toBe("record_arrive");
+  expect(steps.declined?.motion).toBeUndefined();
+  expect(steps.approval_denied?.motion).toBeUndefined();
   expect(states.refusal.motion).toBeUndefined();
 });
 

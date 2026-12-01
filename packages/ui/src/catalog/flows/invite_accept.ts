@@ -166,7 +166,7 @@ const waitingReceipt = {
   summary: handoff,
 };
 
-export const inviteAccept = {
+export const inviteAccept: FlowBlueprint & { readonly id: "invite_accept" } = {
   ...prompt,
   id: "invite_accept" as const,
   title: "Invite and accept",
@@ -498,4 +498,4 @@ export const inviteAccept = {
       steps: ["awaiting_approval", "admin_review", "approval_denied"],
     },
   },
-} satisfies FlowBlueprint;
+};
