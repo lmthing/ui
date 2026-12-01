@@ -127,6 +127,20 @@ test.each([
     "delivered",
     "OR-518",
   ],
+  [
+    "pay_receipt",
+    [
+      "Continue",
+      "Pay $49.00",
+      "View receipt",
+      "Switch to payee sample",
+      "Maya Lin",
+      "Issue refund",
+      "Issue refund",
+    ],
+    "refunded",
+    "PAY-408",
+  ],
 ] as const)("plays %s through kit controls (%j) to %s", async (id, actions, end, proof) => {
   await open(id);
   for (const action of actions) await act(action);
@@ -1068,4 +1082,108 @@ test("imports tracking numbers and saves post-delivery tip selection in order_tr
   await act("Submit rating");
   await at("rating_saved");
   await phone().getByText("Tip saved: 25% ($6.00) for Nadia Patel.", { exact: true }).waitFor();
+});
+
+test("supports preset and custom tipping with validation recovery on pay_receipt", async () => {
+  await open("pay_receipt");
+  await page.getByLabel("Sample path").selectOption("tipping");
+  await act("Continue");
+  await at("select_tip");
+  await phone().getByRole("radio", { name: "15% ($6.75)", exact: true }).click();
+  await page.getByLabel("Collection layout").selectOption({ label: "Choice" });
+  await phone()
+    .getByRole("radio", { name: /15% \(\$6\.75\)/, checked: true })
+    .waitFor();
+  await act("Custom tip");
+  await at("custom_tip");
+  const tipField = phone().getByTestId("custom_tip/collection/field");
+  await tipField.fill("-5");
+  await act("Apply tip");
+  await at("state_error");
+  await phone().getByText("Enter a tip from $0.00 to $99.99.").waitFor();
+  await act("Check payment status");
+  await at("custom_tip");
+  expect(await tipField.inputValue()).toBe("-5");
+  await expect.poll(() => tipField.evaluate((el) => document.activeElement === el)).toBe(true);
+  await tipField.fill("10.00");
+  await act("Apply tip");
+  await at("review");
+  await phone().getByText("$59.00", { exact: true }).waitFor();
+  await act("Pay $59.00");
+  await at("confirmed");
+  await phone().getByText("$59.00 paid", { exact: true }).waitFor();
+});
+
+test("carries social memo, receipt delivery choice, and related views on pay_receipt", async () => {
+  await open("pay_receipt");
+  await page.getByLabel("Sample path").selectOption("social_memo");
+  await act("Continue");
+  await at("add_memo");
+  const noteField = phone().getByTestId("add_memo/collection/field");
+  await noteField.fill("Thanks for espresso!");
+  await act("Review payment");
+  await at("review");
+  await phone().getByText("Thanks for espresso!", { exact: true }).waitFor();
+  await act("Pay $49.00");
+  await at("confirmed");
+  await act("View receipt");
+  await at("receipt_detail");
+  await phone().getByText("Thanks for espresso!", { exact: true }).waitFor();
+
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByLabel("Sample path").selectOption("receipt_delivery");
+  await act("Continue");
+  await act("Pay $49.00");
+  await at("confirmed");
+  await act("View receipt");
+  await at("delivery_choice");
+  await phone().getByRole("radio", { name: /Text/ }).click();
+  await act("Save delivery choice");
+  await at("delivery_saved");
+  await phone()
+    .getByText(/Sent via text to/)
+    .waitFor();
+  await act("View receipt");
+  await at("receipt_detail");
+  const related = page.getByLabel("Related layout");
+  await related.selectOption({ label: "FileList" });
+  await phone().getByText("Receipt-PAY-408.pdf", { exact: true }).waitFor();
+  await related.selectOption({ label: "Timeline" });
+  await phone().getByText("Payment settled", { exact: true }).waitFor();
+});
+
+test("keeps pending settlement unsettled until payee marks paid, and separates timeout from refusal", async () => {
+  await open("pay_receipt");
+  await page.getByLabel("Sample path").selectOption("pending_settlement");
+  await act("Continue");
+  await act("Pay $49.00");
+  await at("pending");
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+  await act("Switch to payee sample");
+  await at("payee_detail");
+  await act("Mark paid");
+  await at("confirmed");
+  await phone().getByText("$49.00 paid", { exact: true }).waitFor();
+
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByLabel("Sample path").selectOption("gateway_timeout");
+  await act("Continue");
+  await act("Pay $49.00");
+  await at("state_error");
+  await phone().getByText("PAY-408", { exact: true }).waitFor();
+  await act("Check payment status");
+  await at("review");
+  await expect.poll(() => page.locator(":focus").getAttribute("data-testid")).toBe("review/actions/root");
+  await act("Pay $49.00");
+  await at("confirmed");
+
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByLabel("Sample path").selectOption("card_declined");
+  await act("Continue");
+  await act("Pay $49.00");
+  await at("state_refusal");
+  await phone()
+    .getByText(/Card declined — no charge was made/)
+    .waitFor();
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
 });

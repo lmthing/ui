@@ -174,3 +174,30 @@ Job: Let a payer review and authorize a payment cleanly, receive immediate proof
 - **Browser drop before confirmation page loads**: In web redirects (Stripe Checkout), a user may close the tab right after paying; backend webhooks must trigger email receipts and fulfillment independently of whether the confirmation screen rendered.
 - **Guest checkout without an account**: Do not block payment confirmation behind account creation (Apple Pay HIG); show the full receipt immediately and offer optional account creation or receipt email afterward.
 - **Auto-linked POS receipts privacy**: Automatically emailing receipts based on card tokens (Square) speeds up repeat checkouts, but apps should clearly show where the receipt was sent and provide a one-tap way to update or unlink the email address.
+
+## Core blueprint slot mapping
+
+When synthesized into the core catalog blueprint (`packages/ui/src/catalog/flows/pay_receipt.ts`), every screen uses only components registered in `flowSlotFamilies` and shared variant axes:
+
+| Slot | Blueprint component / allowed variants | Role in `pay_receipt` |
+| --- | --- | --- |
+| `header` | `Header` (`emphasis: normal`, `detail: brief`) | Names the current payment step, receipt, or payee ledger without mixing in app chrome ([Stripe][stripe], [Apple HIG][hig]). |
+| `summary` | `HandoffReceipt` (`detail: full`); `Note` (`tone: neutral \| warn`); `Stats` (`arrange: grid \| rows`) | Tracks pending or settled payment proof, subtotal/delivery guidance, and payee period totals (`count_up`) ([Apple Pay][apple], [Square][square]). |
+| `highlight` | `Success` (`detail: full`); `Card` (`emphasis: hero \| normal`, `media: icon \| none`, `detail: full`, `tone: good \| neutral`); `Empty` (default) | Alternates between celebratory confirmation hero and dense transaction card, plus empty receipt history ([Stripe][stripe], [Cash App][cash], [Apple Pay][apple]). |
+| `collection` | `List` (`arrange: rows`, `lead: none \| icon`, `trail: value \| chevron \| none`); `Card` (`emphasis: hero \| normal`, `media: none \| icon`, `detail: full`); `Chips` (`lead: none`); `Choice` (`detail: full`); `Field` (`detail: full`) | Alternates itemized lines vs. flat P2P summary on `charge`, preset vs. custom tip entry, memo/dispute forms, delivery channel picker, and payee ledger items ([Stripe][stripe], [Venmo][venmo], [Square][square]). |
+| `facts` | `KeyValue` (`arrange: rows \| grid`, `lead: none \| icon`); `HandoffReceipt` (`detail: full`) | Holds masked method (`•••• 4242`), reference ID, timestamps, and settled receipt proof ([Stripe][stripe], [Apple Pay][apple], [Apple HIG][hig]). |
+| `related` | `List` (`arrange: rows`, `lead: none`, `trail: value \| chevron`); `FileList` (`detail: full \| brief`); `Timeline` (`detail: full \| brief`) | Links custom tip entry, and alternates itemized lines, downloadable PDF receipt, and authorization/settlement timeline on `receipt_detail` ([Stripe][stripe], [Apple Pay][apple]). |
+| `actions` | `Button` (default); `Actions` (`arrange: grid \| rows`) | Single explicit pay/confirm/refund trigger on task screens; paired share/issue or resend/refund actions on archival detail screens ([Apple Pay][apple], [Square][square]). |
+| `context` | `Note` (`tone: neutral \| warn`); `Banner` (`tone: bad`) | Separates pending-hold warnings, card-declined refusals, and uncertain network-timeout banners with safe status checks ([Apple HIG][hig]). |
+
+- **Proposed component reuse**: `TipSelector` ([component proposal](../components/TipSelector.md)) covers subtotal-calculated tip presets, inline custom entry, and `No tip`. Until it is built, `select_tip` uses `Chips` or `Choice` for presets alongside a `Custom tip` row leading to a numeric `Field` (`custom_tip`).
+- **Motion signatures**: `record_arrive` plays only on settled `HandoffReceipt` outcomes (`confirmed`, `delivery_saved`, `receipt_resent`, `refunded`, `states.success`), and `count_up` plays on `ledger` (`Stats`). Pending holds, refusals, disputes awaiting review, and network-error checks carry no arrival motion ([Apple HIG][hig]).
+
+[Played gallery flow at 390 px](../evidence/pay_receipt-390.png) (calm light, simulated records).
+
+[stripe]: https://docs.stripe.com/payments/checkout/custom-success-page
+[apple]: https://developer.apple.com/design/human-interface-guidelines/apple-pay
+[cash]: https://cash.app/help
+[venmo]: https://help.venmo.com/
+[square]: https://squareup.com/help
+[hig]: https://developer.apple.com/design/human-interface-guidelines/feedback

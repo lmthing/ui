@@ -32,7 +32,16 @@ export function FlowPhone({
     (screen.components.some(({ c }) => c === "Success") &&
       screen.components.some(({ c, summary }) => c === "HandoffReceipt" && Boolean(summary)));
   const context = screen.components.some(({ id }) => id === "context");
-  const extra = compact ? (context ? 4 * space.xl : space.md) : size.control.md * (tall ? 6 : 4);
+  const actionsWithBody =
+    screen.components.some(({ id }) => id === "actions") &&
+    screen.components.some(({ id }) => id === "facts" || id === "related");
+  const extra = compact
+    ? actionsWithBody
+      ? size.control.md * 4
+      : context
+        ? 4 * space.xl
+        : space.md
+    : size.control.md * (tall ? 6 : 4);
   const height = component.Gallery.flowHeight + extra;
   return (
     <YStack height={height} width="100%" backgroundColor="$bg" data-flow-phone={screen.id}>

@@ -25,6 +25,7 @@ it("exports the matching preset ids, explicit state screens and researched booki
     "log_entry",
     "check_in_queue",
     "send_update",
+    "pay_receipt",
   ]);
   for (const flow of flowBlueprints.list) {
     expect(Object.keys(flow.states)).toEqual(flowStates);
@@ -153,6 +154,39 @@ it("keeps live tracking, fulfillment control, and delivery proof distinct in ord
   for (const other of flowBlueprints.list) {
     if (other.id !== flow.id) expect(other.pick).not.toBe(flow.pick);
   }
+});
+
+it("separates payment authorization, pending holds, confirmation, archival receipts and payee settlement", () => {
+  const flow = flowBlueprints.get("pay_receipt");
+  if (flow?.id !== "pay_receipt") throw new Error("Missing pay_receipt blueprint");
+  const { options, roles, steps, states } = flow;
+  expect(roles).toEqual(["payer", "payee"]);
+  expect(options.tipping!.steps).toEqual(["select_tip", "custom_tip"]);
+  expect(options.social_memo!.steps).toEqual(["add_memo"]);
+  expect(options.receipt_delivery!.steps).toEqual(["delivery_choice", "delivery_saved"]);
+  expect(steps.charge!.slots.collection!.map(({ component }) => component)).toEqual(["List", "Card"]);
+  expect(steps.select_tip!.slots.collection!.map(({ component }) => component)).toEqual(["Chips", "Choice"]);
+  expect(steps.confirmed!.slots.highlight!.map(({ component }) => component)).toEqual(["Success", "Card"]);
+  expect(steps.confirmed!.slots.facts!.map(({ component }) => component)).toEqual([
+    "HandoffReceipt",
+    "KeyValue",
+  ]);
+  expect(steps.receipt_detail!.slots.related!.map(({ component }) => component)).toEqual([
+    "List",
+    "FileList",
+    "Timeline",
+  ]);
+  expect(steps.ledger!.slots.collection!.map(({ component }) => component)).toEqual(["List", "Card"]);
+  expect(steps.pending).toBeDefined();
+  expect(steps.dispute_sent).toBeDefined();
+  expect(steps.pending!.motion).toBeUndefined();
+  expect(steps.dispute_sent!.motion).toBeUndefined();
+  expect(states.waiting.motion).toBeUndefined();
+  expect(states.error.motion).toBeUndefined();
+  expect(states.refusal.motion).toBeUndefined();
+  expect(steps.confirmed!.motion).toBe("record_arrive");
+  expect(steps.refunded!.motion).toBe("record_arrive");
+  expect(steps.ledger!.motion).toBe("count_up");
 });
 
 it.each([
