@@ -13,17 +13,22 @@ export type PreviewData = Readonly<Record<string, string>>;
 export type PreviewFrame = {
   slots?: Partial<Record<FlowSlot, Record<string, Record<string, unknown>>>>;
   next?: string;
+  handoff?: string;
+  settled?: boolean;
+  caption?: string;
   captions?: Record<string, string>;
 };
 export type FlowFixture = {
   data: PreviewData;
-  steps: (data: PreviewData, option: string) => Record<string, PreviewFrame>;
-  states: Record<FlowState, PreviewFrame>;
+  steps: (data: PreviewData, option: string, live?: unknown) => Record<string, PreviewFrame>;
+  states: (data: PreviewData) => Record<FlowState, PreviewFrame>;
   options?: Record<string, string>;
+  liveKey?: (id: string) => string;
   resolveLink?: (input: {
     screen: ScreenLike;
     data: PreviewData;
     address: string;
+    option: string;
     get: (address: string) => unknown;
   }) => { data?: PreviewData; inspect?: FlowState; copy?: PreviewData } | undefined;
 };
@@ -64,7 +69,9 @@ export function previewScreen(
   back: boolean,
 ): ScreenLike {
   const title = fillCopy(screen.copy.title, data);
-  const caption = fixture.captions?.[screen.slots.collection?.[choices.collection ?? 0]?.component ?? ""];
+  const caption =
+    fixture.captions?.[screen.slots.collection?.[choices.collection ?? 0]?.component ?? ""] ??
+    fixture.caption;
   return {
     id,
     title,

@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button, Text, XStack, YStack } from "tamagui";
 import {
   flowSlots,
@@ -7,8 +7,14 @@ import {
   space,
   type FlowBlueprint,
   type FlowBlueprintId,
+  type FlowSlot,
 } from "@lmthing/ui/catalog";
-import { createInteractionStore, type ScreenNavigation, type ScreenTransition } from "@lmthing/ui/kit";
+import {
+  createInteractionStore,
+  type ScreenNavigation,
+  type ScreenReturnPoint,
+  type ScreenTransition,
+} from "@lmthing/ui/kit";
 import {
   fillCopy,
   flowFixtures,
@@ -54,9 +60,10 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
   const fixture = flowFixtures[blueprint.id];
   const frames = framesFor(blueprint);
   const first = frames[0]!.id;
-  const [path, setPath] = useState([first]);
+  type Visit = { id: string; choices: Alternatives; returnPoint?: ScreenReturnPoint | undefined };
+  const [path, setPath] = useState<Visit[]>([{ id: first, choices: {} }]);
   const [inspection, inspect] = useState("");
-  const [choices, setChoices] = useState<Alternatives>({});
+  const [inspectChoices, setInspectChoices] = useState<Alternatives>({});
   const [option, setOption] = useState("");
   const [data, setData] = useState<PreviewData>(fixture.data);
   const [inspectCopy, setInspectCopy] = useState<PreviewData>();
@@ -64,75 +71,106 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
   const [transition, setTransition] = useState<ScreenTransition>();
   const navigation = useRef<ScreenNavigation>(null);
   const phone = useRef<HTMLDivElement>(null);
-  const active = frames.find(({ id }) => id === (inspection || path.at(-1)))!;
-  const sample = active.state ? fixture.states[active.state] : fixture.steps(data, option)[active.id]!;
+  const visit = path.at(-1)!;
+  const active = frames.find(({ id }) => id === (inspection || visit.id))!;
+  const live = useSyncExternalStore(interaction.subscribe, () =>
+    inspection ? undefined : interaction.get(fixture.liveKey?.(active.id) ?? ""),
+  );
+  const copy = inspectCopy ?? data;
+  const sample = active.state
+    ? fixture.states(copy)[active.state]
+    : fixture.steps(data, option, live)[active.id]!;
   const readOnly = Boolean(inspection && !inspectCopy);
+  const choices = inspection ? inspectChoices : visit.choices;
   const screen = previewScreen(
     active.id,
     active.screen,
     sample,
-    inspectCopy ?? data,
+    copy,
     choices,
-    !inspection && path.length > 1,
+    !inspection && !sample.settled && path.length > 1,
   );
+  const receivingRole = sample.handoff && frames.find(({ id }) => id === sample.handoff)?.role;
+
+  function updateLayout(slot: FlowSlot, index: number) {
+    const next = { ...choices, [slot]: index };
+    if (inspection) setInspectChoices(next);
+    else setPath([...path.slice(0, -1), { ...visit, choices: next }]);
+  }
 
   function openInspection(id: string, copy?: PreviewData) {
     inspect(id);
     setInspectCopy(copy);
-    setChoices({});
+    setInspectChoices({});
     setTransition(undefined);
   }
 
   function reset(nextOption = option) {
     openInspection("");
     setOption(nextOption);
-    setPath([first]);
+    setPath([{ id: first, choices: {} }]);
     setData(fixture.data);
     setInteraction(createInteractionStore());
   }
 
+  function remember(address: string): Visit {
+    return { ...visit, returnPoint: navigation.current?.getReturnPoint(address || undefined) };
+  }
+
+  function returnTo(index: number) {
+    const source = path[index];
+    if (!source) return;
+    openInspection("");
+    setPath(path.slice(0, index + 1));
+    setTransition(
+      navigation.current?.prepare({
+        kind: "back",
+        to: source.id,
+        ...(source.returnPoint ? { restore: source.returnPoint } : {}),
+      }),
+    );
+  }
+
   function follow(goto: string, address: string) {
-    if (goto === "back") {
-      setTransition(undefined);
-      setPath(path.slice(0, -1));
-    } else {
-      const target = frames.find(({ id }) => id === goto);
-      if (!target) return;
-      const resolved = !inspection
-        ? fixture.resolveLink?.({ screen, data, address, get: interaction.get })
-        : undefined;
-      if (resolved?.inspect) {
-        openInspection(stateKey(resolved.inspect), resolved.copy);
-        requestAnimationFrame(() => phone.current?.focus());
-        return;
-      }
-      if (resolved?.data) setData(resolved.data);
-      if (!inspection && goto === path.at(-1)) return;
-      if (goto !== path.at(-1)) setPath([...path, goto]);
-      openInspection("");
-      // Only a settled sample receipt can play the kit's acknowledgement cue.
-      if (!inspection && !target.state && target.screen.motion === "record_arrive") {
-        const nextData = resolved?.data ?? data;
-        const nextFrame = fixture.steps(nextData, option)[goto]!;
-        const next = previewScreen(goto, target.screen, nextFrame, nextData, {}, true);
-        const receipt = next.components.find(
-          ({ c, phase }) => c === "HandoffReceipt" && phase === "received",
-        );
-        if (receipt) {
-          const { id, reference, fromRole, toRole } = receipt;
-          if (typeof reference === "string" && typeof fromRole === "string" && typeof toRole === "string")
-            setTransition(
-              navigation.current?.prepare({
-                kind: "record",
-                to: goto,
-                address,
-                record: { component: id, reference, fromRole, toRole },
-              }),
-            );
-        }
+    if (goto === "back") return returnTo(path.length - 2);
+    if (inspectCopy) {
+      const previous = path.map(({ id }) => id).lastIndexOf(goto);
+      if (previous !== -1) return returnTo(previous);
+    }
+    const target = frames.find(({ id }) => id === goto);
+    if (!target) return;
+    const resolved = !inspection
+      ? fixture.resolveLink?.({ screen, data, address, option, get: interaction.get })
+      : undefined;
+    if (resolved?.data) setData(resolved.data);
+    if (resolved?.inspect) {
+      setPath([...path.slice(0, -1), remember(address)]);
+      openInspection(stateKey(resolved.inspect), resolved.copy ?? data);
+      requestAnimationFrame(() => phone.current?.focus());
+      return;
+    }
+    if (!inspection && goto === visit.id) return;
+    setPath([...path.slice(0, -1), remember(address), { id: goto, choices: {} }]);
+    openInspection("");
+    // Only a settled sample receipt can play the kit's acknowledgement cue.
+    if (!inspection && !target.state && target.screen.motion === "record_arrive") {
+      const nextData = resolved?.data ?? data;
+      const nextFrame = fixture.steps(nextData, option)[goto]!;
+      const next = previewScreen(goto, target.screen, nextFrame, nextData, {}, true);
+      const receipt = next.components.find(({ c, phase }) => c === "HandoffReceipt" && phase === "received");
+      if (nextFrame.settled && receipt) {
+        const { id, reference, fromRole, toRole } = receipt;
+        if (typeof reference === "string" && typeof fromRole === "string" && typeof toRole === "string")
+          setTransition(
+            navigation.current?.prepare({
+              kind: "record",
+              to: goto,
+              address,
+              record: { component: id, reference, fromRole, toRole },
+            }),
+          );
       }
     }
-    setChoices({});
     requestAnimationFrame(() => phone.current?.focus());
   }
 
@@ -148,9 +186,7 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
           </Button>
         </XStack>
         <XStack gap={space.sm} flexWrap="wrap">
-          {Object.keys(blueprint.options).some(
-            (key) => fixture.options && Object.hasOwn(fixture.options, key),
-          ) && (
+          {fixture.options && (
             <Select label={flowWords.option} value={option} choose={reset}>
               <option value="">{flowWords.defaultOption}</option>
               {Object.entries(fixture.options ?? {}).map(([id, label]) => (
@@ -192,7 +228,7 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
                 key={slot}
                 label={`${readableId(slot)} ${flowWords.layout.toLowerCase()}`}
                 value={String(choices[slot] ?? 0)}
-                choose={(value) => setChoices({ ...choices, [slot]: Number(value) })}
+                choose={(value) => updateLayout(slot, Number(value))}
               >
                 {alternatives.map(({ component }, index) => (
                   <option key={index} value={index}>
@@ -204,12 +240,28 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
           })}
         </XStack>
       </YStack>
-      {(active.role || readOnly) && (
-        <Text paddingHorizontal={space.md} color="$muted" fontSize="$caption" role="status">
-          {[active.role && readableId(active.role), readOnly && flowWords.readOnly]
-            .filter(Boolean)
-            .join(" · ")}
-        </Text>
+      {(active.role || readOnly || receivingRole) && (
+        <XStack
+          paddingHorizontal={space.md}
+          gap={space.sm}
+          alignItems="center"
+          justifyContent="space-between"
+        >
+          <Text color="$muted" fontSize="$caption" role="status">
+            {[
+              active.role && readableId(active.role),
+              readOnly && flowWords.readOnly,
+              !readOnly && sample.settled && flowWords.settled,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </Text>
+          {!inspection && sample.handoff && receivingRole && (
+            <Button minHeight={size.control.md} onPress={() => follow(sample.handoff!, "")}>
+              {flowWords.switchRole(receivingRole.replaceAll("_", " "))}
+            </Button>
+          )}
+        </XStack>
       )}
       <div ref={phone} tabIndex={-1} role="group" aria-label={screen.title} data-flow-frame={active.id}>
         <FlowPhone

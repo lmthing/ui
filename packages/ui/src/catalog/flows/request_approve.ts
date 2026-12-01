@@ -61,16 +61,18 @@ export const requestApprove = {
   },
   steps: {
     draft: requester("form", "New request", { collection: field }, "Send request"),
-    pending: requester(
-      "detail",
-      "Awaiting approval",
-      { summary: handoff },
-      "Open approval inbox",
-      "record_arrive",
-    ),
+    pending: requester("detail", "Awaiting approval", { summary: handoff }),
     inbox: approver("list", "Approval inbox", { collection: queue }),
     review: approver("detail", "Review {request}", { facts, actions: decisions }, "Approve request"),
-    approve: approver("detail", "Confirm approval", { facts }, "Approve request"),
+    approve: approver(
+      "detail",
+      "Confirm approval",
+      {
+        facts,
+        context: alt("Note", "Before committing a consequential approval, explain what the request permits."),
+      },
+      "Approve request",
+    ),
     reason: approver("form", "Reason for declining", { facts, collection: field }, "Send decision"),
     approved: { role: "requester", ...success("Request approved") },
     rejected: { role: "requester", ...refusal("Request declined") },

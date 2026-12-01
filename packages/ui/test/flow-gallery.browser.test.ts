@@ -10,8 +10,13 @@ let page: Page;
 const errors: string[] = [];
 const base = () => server.resolvedUrls!.local[0]!;
 const phone = () => page.locator("[data-flow-phone]");
-const act = (name: string) => phone().getByText(name, { exact: true }).click();
+const act = (name: string) =>
+  (name.startsWith("Switch to")
+    ? page.getByRole("button", { name, exact: true })
+    : phone().getByText(name, { exact: true })
+  ).click();
 const at = (id: string) => page.locator(`[data-flow-phone="${id}"]`).waitFor();
+const back = () => phone().getByRole("button", { name: "Back", exact: true });
 
 beforeAll(async () => {
   server = await createServer(galleryConfig(0));
@@ -51,13 +56,13 @@ test("opens the blueprint menu from the default gallery", async () => {
 test.each([
   [
     "request_approve",
-    ["Send request", "Open approval inbox", "Equipment loan", "Approve request", "Approve request"],
+    ["Send request", "Switch to approver sample", "Equipment loan", "Approve request", "Approve request"],
     "approved",
     "RQ-412",
   ],
   [
     "request_approve",
-    ["Send request", "Open approval inbox", "Equipment loan", "Decline request", "Send decision"],
+    ["Send request", "Switch to approver sample", "Equipment loan", "Decline request", "Send decision"],
     "rejected",
     "RQ-412",
   ],
@@ -66,7 +71,7 @@ test.each([
     [
       "Continue",
       "Send report",
-      "Open resolver queue",
+      "Switch to resolver sample",
       "Loose cabinet hinge",
       "Start work",
       "Resolve and notify",
@@ -80,6 +85,7 @@ test.each([
   for (const action of actions) await act(action);
   await at(end);
   await phone().getByText(proof, { exact: true }).waitFor();
+  expect(await back().count()).toBe(0);
   await page.getByRole("button", { name: "Start over" }).click();
   expect(await phone().getAttribute("data-flow-phone")).not.toBe(end);
 });
@@ -94,7 +100,10 @@ test("preserves the picked time through a host request and confirmation", async 
   await act("Request booking");
   await at("awaiting_host");
   await phone().getByText("BK-204", { exact: true }).waitFor();
-  await act("Open host review");
+  await phone()
+    .getByText(/Tue, 8 Dec at 11:30 GMT/)
+    .waitFor();
+  await act("Switch to host sample");
   await act("Accept booking");
   await at("confirmed");
   await phone().getByText("Tue, 8 Dec at 11:30 GMT · 30 min", { exact: true }).waitFor();
@@ -110,11 +119,63 @@ test("handles no calendar availability, and returns to a valid time", async () =
   await phone().getByText("No times are open on 9 Dec.", { exact: true }).waitFor();
   await act("Choose another date");
   await at("availability");
-  await layout.selectOption({ label: "Calendar" });
+  expect(await layout.inputValue()).toBe("1");
   await phone().getByRole("button", { name: "December 2026 10", exact: true }).click();
-  await act("Review time");
+  await phone().getByText("Consultation · 10 Dec · 14:30 GMT", { exact: true }).waitFor();
+  await phone().getByRole("button", { name: "Review time", exact: true }).press("Enter");
   await at("review");
   await phone().getByText("Thu, 10 Dec at 14:30", { exact: true }).waitFor();
+  await back().press("Enter");
+  await at("availability");
+  expect(await layout.inputValue()).toBe("1");
+  await expect
+    .poll(() => page.locator(":focus").getAttribute("data-testid"))
+    .toBe("availability/actions/root");
+});
+
+test("recovers the same report after one failed send", async () => {
+  await open("report_issue");
+  await page.getByLabel("Sample path").selectOption("retry_send");
+  await act("Continue");
+  await act("Send report");
+  await at("state_error");
+  await phone().getByText("IS-480", { exact: true }).waitFor();
+  await act("Review saved draft");
+  await at("submit");
+  await phone().getByText("Kitchen · cabinet 3", { exact: true }).waitFor();
+  await expect.poll(() => page.locator(":focus").getAttribute("data-testid")).toBe("submit/actions/root");
+  await act("Send report");
+  await at("reported");
+});
+
+test("a taken time stays unbooked and unavailable on retry", async () => {
+  await open("book_slot");
+  await page.getByLabel("Sample path").selectOption("slot_loss");
+  await act("Review time");
+  await act("Confirm booking");
+  await at("state_error");
+  await phone().getByText("Tue, 8 Dec at 10:00", { exact: true }).waitFor();
+  await act("Choose another time");
+  await at("availability");
+  expect(await phone().getByText("10:00", { exact: true }).count()).toBe(0);
+  await act("11:30");
+  await act("Review time");
+  await act("Confirm booking");
+  await at("confirmed");
+  await phone()
+    .getByText(/Tue, 8 Dec at 11:30 GMT/)
+    .waitFor();
+});
+
+test("a host can decline without creating a reservation", async () => {
+  await open("book_slot");
+  await page.getByLabel("Sample path").selectOption("request_confirm");
+  for (const action of ["Review time", "Request booking", "Switch to host sample", "Decline booking"])
+    await act(action);
+  await at("declined");
+  await phone().getByText("BK-204", { exact: true }).waitFor();
+  expect(await back().count()).toBe(0);
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
 });
 
 test("reschedules from the list without overwriting the original booking until review", async () => {

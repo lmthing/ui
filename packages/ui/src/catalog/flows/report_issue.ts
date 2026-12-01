@@ -9,7 +9,7 @@ const queue = [
   ...alt(
     "List",
     "Use one-line rows and a status per report when a resolver triages several reports, like a work queue.",
-    { arrange: ["rows"], trail: ["badge"] },
+    { arrange: ["rows"], trail: ["chevron"] },
     "jira",
   ),
   ...alt(
@@ -59,13 +59,7 @@ export const reportIssue = {
     describe: reporter("form", "Describe the issue", { collection: field }, "Continue"),
     add_context: reporter("form", "Add evidence", { collection: field }, "Review report"),
     submit: reporter("detail", "Review report", { facts }, "Send report"),
-    reported: reporter(
-      "detail",
-      "Issue reported",
-      { summary: handoff },
-      "Open resolver queue",
-      "record_arrive",
-    ),
+    reported: reporter("detail", "Issue reported", { summary: handoff }, undefined, "record_arrive"),
     queue: resolver("list", "Reported issues", { collection: queue }),
     triage: resolver("detail", "Review issue", { facts }, "Start work"),
     finish: resolver("form", "Record the resolution", { collection: field, facts }, "Resolve and notify"),
@@ -75,7 +69,7 @@ export const reportIssue = {
     "Reported issues",
     "No issues need triage.",
     "Awaiting triage",
-    "The report is waiting for {resolver} to review.",
+    "{location}. Waiting for {resolver} to review.",
     error("Report not sent", "Review saved draft"),
     refusal("Report closed without a fix"),
     success("Issue resolved"),

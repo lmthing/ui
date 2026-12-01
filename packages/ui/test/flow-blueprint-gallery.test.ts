@@ -12,7 +12,8 @@ it.each(flowBlueprints.list)(
       const steps = fixture.steps(fixture.data, option);
       expect(Object.keys(steps).sort()).toEqual(Object.keys(blueprint.steps).sort());
       for (const { id, state, screen } of frames) {
-        const sample = state ? fixture.states[state] : steps[id]!;
+        const sample = state ? fixture.states(fixture.data)[state] : steps[id]!;
+        if (sample.handoff) expect(ids).toContain(sample.handoff);
         const selection = flowSlots.flatMap((slot) =>
           (screen.slots[slot] ?? []).slice(1).map((_, i) => ({ [slot]: i + 1 })),
         );
@@ -23,7 +24,7 @@ it.each(flowBlueprints.list)(
             expect(parsed.error?.message ?? "", `${id}/${slot}/${c}`).toBe("");
             if (props.goto) expect(ids).toContain(props.goto);
             for (const row of (props.rows ?? props.items ?? []) as { goto?: string }[])
-              if (row.goto) expect(ids).toContain(row.goto);
+              if (row.goto) expect([...ids, "back"]).toContain(row.goto);
           }
         }
       }

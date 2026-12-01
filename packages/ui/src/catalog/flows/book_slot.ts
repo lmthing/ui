@@ -68,17 +68,27 @@ export const bookSlot = {
     },
   },
   steps: {
-    availability: guest("calendar", "Choose a time", { collection: times }, "Review time", "calendar_sweep"),
+    availability: guest("calendar", "Choose a time", { collection: times }, "Review time"),
     review: guest("detail", "Review booking", { facts }, "Confirm booking"),
     request_review: guest("detail", "Review booking request", { facts }, "Request booking"),
-    awaiting_host: guest(
+    awaiting_host: guest("detail", "Awaiting confirmation", { summary: handoff }, undefined, "record_arrive"),
+    host_review: step("host")(
       "detail",
-      "Awaiting confirmation",
-      { summary: handoff },
-      "Open host review",
-      "record_arrive",
+      "Review booking request",
+      {
+        facts,
+        actions: alt(
+          "Actions",
+          "Give a host two explicit decisions on an actual pending request.",
+          {
+            arrange: ["grid"],
+          },
+          "airbnb",
+        ),
+      },
+      "Accept booking",
     ),
-    host_review: step("host")("detail", "Review booking request", { facts }, "Accept booking"),
+    declined: { role: "guest", ...refusal("Booking request declined") },
     confirmed: guest(
       "success",
       "Booking confirmed",
@@ -99,7 +109,6 @@ export const bookSlot = {
         collection: times,
       },
       "Review change",
-      "calendar_sweep",
     ),
     review_change: guest("detail", "Review change", { facts }, "Confirm change"),
     rescheduled: { role: "guest", ...success("Booking rescheduled") },
@@ -109,15 +118,15 @@ export const bookSlot = {
       {
         facts,
         actions: alt(
-          "Button",
-          "Use a neutral release action beside the reservation it will cancel.",
+          "Actions",
+          "Give a safe exit and a neutral release action beside the reservation it will cancel.",
           {
-            emphasis: ["quiet"],
+            arrange: ["grid"],
           },
           "airbnb",
         ),
       },
-      "Release time",
+      "Keep booking",
     ),
     cancelled: { role: "guest", ...success("Booking cancelled") },
   },
@@ -125,7 +134,7 @@ export const bookSlot = {
     "Availability",
     "No times are open on {unavailable_date}.",
     "Awaiting confirmation",
-    "The host hasn't confirmed {reference} yet.",
+    "{date} at {time} GMT. The host hasn't confirmed this time.",
     error("Time no longer available", "Choose another time"),
     refusal("Booking request declined"),
     success("Booking confirmed"),
@@ -134,7 +143,7 @@ export const bookSlot = {
   options: {
     request_confirm: {
       when: "Use this branch instead of instant review when a host must accept before a time is reserved.",
-      steps: ["request_review", "awaiting_host", "host_review"],
+      steps: ["request_review", "awaiting_host", "host_review", "declined"],
     },
   },
 } satisfies FlowBlueprint;

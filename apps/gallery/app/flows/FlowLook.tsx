@@ -18,7 +18,7 @@ export function FlowLook({ width }: { width: number }) {
                 {blueprint.title}
               </Text>
               {framesFor(blueprint).flatMap(({ id, screen, state }) => {
-                const sample = state ? fixture.states[state] : steps[id]!;
+                const sample = state ? fixture.states(fixture.data)[state] : steps[id]!;
                 const variants = flowSlots.flatMap((slot) =>
                   (screen.slots[slot] ?? []).slice(1).map(({ component }, index) => ({
                     label: component,

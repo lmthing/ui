@@ -1,24 +1,37 @@
 import { banner, facts, field, note, receipt, result, type FlowFixture } from "./frames";
 
-const data = { issue: "Loose cabinet hinge", reporter: "Uma", resolver: "Facilities", reference: "IS-480" };
-const evidence = "Kitchen · cabinet 3";
+const data = {
+  issue: "Loose cabinet hinge",
+  reporter: "Uma",
+  resolver: "Facilities",
+  reference: "IS-480",
+  location: "Kitchen · cabinet 3",
+};
+const evidence = data.location;
+const symptom = "Lower hinge shifts when opened";
 const details = facts([
   ["Issue", data.issue],
   ["Location", evidence],
+  ["Symptom", symptom],
   ["Reference", data.reference],
 ]);
 const waiting = (summary?: string) =>
   receipt(data.issue, data.reference, data.reporter, data.resolver, "waiting", summary);
 const done = {
+  settled: true,
   slots: {
     highlight: result("Hinge tightened", "Facilities checked that the cabinet opens and closes safely."),
-    facts: receipt(data.issue, data.reference, data.resolver, data.reporter, "received"),
+    facts: receipt(data.issue, data.reference, data.resolver, data.reporter, "received", evidence),
   },
 };
 
 export const reportIssue = {
   data,
-  options: { with_evidence: "Include an evidence step" },
+  options: { with_evidence: "Include an evidence step", retry_send: "Connection drops on send" },
+  resolveLink: ({ screen, data, option }) => {
+    if (screen.id === "submit" && option === "retry_send" && !data.send_failed)
+      return { data: { ...data, send_failed: "yes" }, inspect: "error" };
+  },
   steps: (_data, option) => ({
     describe: {
       slots: { collection: field("Issue", data.issue) },
@@ -27,22 +40,22 @@ export const reportIssue = {
     add_context: { slots: { collection: field("Location or evidence", evidence) }, next: "submit" },
     submit: { slots: { facts: details }, next: "reported" },
     reported: {
-      slots: { summary: waiting("The report is waiting for Facilities to review.") },
-      next: "queue",
+      slots: { summary: waiting(`${evidence}. Waiting for Facilities to review.`) },
+      handoff: "queue",
     },
     queue: {
       slots: {
         collection: {
           List: {
             rows: [
-              { title: data.issue, meta: evidence, badge: "New", goto: "triage" },
-              { title: "Hall light out", meta: "Second-floor landing", badge: "Assigned" },
+              { title: data.issue, meta: `${evidence} · New`, goto: "triage" },
+              { title: "Hall light out", meta: "Second-floor landing · Assigned", trail: "none" },
             ],
           },
           Card: {
             title: data.issue,
             meta: evidence,
-            body: "The lower hinge shifts when the cabinet door opens.",
+            body: `${symptom}.`,
             badge: "New",
             goto: "triage",
           },
@@ -56,7 +69,7 @@ export const reportIssue = {
     },
     resolved: done,
   }),
-  states: {
+  states: () => ({
     empty: { next: "describe" },
     waiting: { slots: { summary: waiting() } },
     error: {
@@ -72,5 +85,5 @@ export const reportIssue = {
       },
     },
     success: done,
-  },
+  }),
 } satisfies FlowFixture;

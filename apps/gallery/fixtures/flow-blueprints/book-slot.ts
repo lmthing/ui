@@ -19,31 +19,50 @@ const alternateDays = {
   15: ["Tue, 15 Dec", "11:30"],
 } as const;
 
-function picker(date: string, time: string, next: string, change: boolean, original: string): PreviewFrame {
+const datedSlot = (day: number) => alternateDays[day as keyof typeof alternateDays];
+
+function picker(
+  date: string,
+  time: string,
+  next: string,
+  change: boolean,
+  original: string,
+  lost: string | undefined,
+  live: unknown,
+): PreviewFrame {
+  const times = chipTimes.filter((slot) => slot !== lost);
+  const selected = times.includes(time) ? time : times[0]!;
+  const defaultDay = Number(date.match(/\d+/)?.[0]);
+  const day = typeof live === "number" ? live : defaultDay;
+  const slot = datedSlot(day);
+  const calendarLine = slot && slot[1] !== lost ? `${slot[1]} GMT` : "No open times";
   return {
     next,
     captions: {
-      Chips: `${date} · ${durationAndZone}`,
-      List: date,
-      Calendar: "Marked dates have an open time",
+      Chips: `${data.service} · ${date} · GMT`,
+      List: `${data.service} · ${date}`,
+      Calendar: `${data.service} · ${day} Dec · ${calendarLine}`,
     },
     slots: {
       ...(change ? { summary: note(`Your original booking stays active: ${original}.`) } : {}),
       collection: {
-        Chips: { style: "choose", items: chipTimes.map((label) => ({ label, on: label === time })) },
+        Chips: { style: "choose", items: times.map((label) => ({ label, on: label === selected })) },
         Calendar: {
           style: "month",
           month: "December 2026",
           start: 2,
           days: 31,
-          selected: Number(date.match(/\d+/)?.[0]),
-          marked: Object.keys(alternateDays).map((day) => ({ day: Number(day), tone: "good" })),
+          selected: defaultDay,
+          marked: Object.keys(alternateDays)
+            .map(Number)
+            .filter((day) => datedSlot(day)?.[1] !== lost)
+            .map((day) => ({ day, tone: "good" })),
         },
         List: {
-          rows: chipTimes.map((title) => ({
+          rows: times.map((title) => ({
             title,
             meta: durationAndZone,
-            ...(title === time ? { badge: "Selected" } : {}),
+            ...(title === selected ? { badge: "Selected" } : {}),
             goto: change ? "change_time" : "availability",
           })),
         },
@@ -64,37 +83,55 @@ const details = (date: string, time: string) =>
     ["Reference", data.reference],
   ]);
 const done = (title: string, sub: string) => ({
+  settled: true,
   slots: { highlight: result(title, sub), facts: forGuest() },
+});
+const declined = (date: string, time: string): PreviewFrame => ({
+  settled: true,
+  slots: {
+    facts: details(date, time),
+    context: note("The host couldn't take this consultation. No time was reserved."),
+  },
 });
 
 export const bookSlot = {
   data,
-  options: { request_confirm: "Request and confirm" },
-  resolveLink: ({ screen, data, address, get }) => {
+  options: { request_confirm: "Request and confirm", slot_loss: "Time taken before confirmation" },
+  liveKey: (id) => `${id}/collection/$selected`,
+  resolveLink: ({ screen, data, address, option, get }) => {
+    if (screen.id === "review" && option === "slot_loss" && !data.lost_time)
+      return { data: { ...data, lost_time: data.time! }, inspect: "error" };
     if (screen.id !== "availability" && screen.id !== "change_time") return;
     const scope = `${screen.id}/collection`;
     const changing = screen.id === "change_time";
     const dateKey = changing ? "change_date" : "date";
     const timeKey = changing ? "change_time" : "time";
-    const layout = screen.components.find(({ id }) => id === "collection")!.c;
-    if (layout === "Calendar") {
-      const day = Number(get(`${scope}/$selected`));
-      if (!day) return;
-      const selected = alternateDays[day as keyof typeof alternateDays];
-      return selected
+    const collection = screen.components.find(({ id }) => id === "collection")!;
+    if (collection.c === "Calendar") {
+      const day = Number(get(`${scope}/$selected`) ?? collection.selected);
+      const selected = datedSlot(day);
+      return selected && selected[1] !== data.lost_time
         ? { data: { ...data, [dateKey]: selected[0], [timeKey]: selected[1] } }
         : { inspect: "empty", copy: { ...data, unavailable_date: `${day} Dec` } };
     }
+    const times = chipTimes.filter((slot) => slot !== data.lost_time);
     const index =
-      layout === "List"
+      collection.c === "List"
         ? Number(address.match(/\/r([0-9]+)/)?.[1]) - 1
-        : chipTimes.findIndex((_, index) => get(`${scope}/r${index + 1}`) === true);
-    const time = chipTimes[index];
-    return time === undefined ? undefined : { data: { ...data, [timeKey]: time } };
+        : times.findIndex((_, index) => get(`${scope}/r${index + 1}`) === true);
+    const time = times[index] ?? (times.includes(data[timeKey]!) ? data[timeKey]! : times[0]!);
+    return { data: { ...data, [timeKey]: time } };
   },
   steps: (
-    { date = data.date, time = data.time, change_date = data.change_date, change_time = data.change_time },
+    {
+      date = data.date,
+      time = data.time,
+      change_date = data.change_date,
+      change_time = data.change_time,
+      lost_time,
+    },
     option,
+    live,
   ) => {
     const detail = details(date, time);
     const original = `${date} at ${time} GMT`;
@@ -105,15 +142,27 @@ export const bookSlot = {
         option === "request_confirm" ? "request_review" : "review",
         false,
         original,
+        lost_time,
+        live,
       ),
       review: { slots: { facts: detail }, next: "confirmed" },
       request_review: { slots: { facts: detail }, next: "awaiting_host" },
       awaiting_host: {
-        slots: { summary: waiting("The booking team still needs to accept this time.") },
-        next: "host_review",
+        slots: { summary: waiting(`${original}. Waiting for the booking team to accept.`) },
+        handoff: "host_review",
       },
-      host_review: { slots: { facts: detail }, next: "confirmed" },
+      host_review: {
+        slots: {
+          facts: detail,
+          actions: actions(
+            ["Accept booking", "check", "confirmed"],
+            ["Decline booking", "close", "declined"],
+          ),
+        },
+      },
+      declined: declined(date, time),
       confirmed: {
+        settled: true,
         slots: {
           facts: forGuest(`${original} · 30 min`),
           actions: actions(
@@ -122,7 +171,7 @@ export const bookSlot = {
           ),
         },
       },
-      change_time: picker(change_date, change_time, "review_change", true, original),
+      change_time: picker(change_date, change_time, "review_change", true, original, undefined, live),
       review_change: {
         slots: {
           facts: facts([
@@ -135,26 +184,26 @@ export const bookSlot = {
         next: "rescheduled",
       },
       rescheduled: done("New time reserved", `${change_date} at ${change_time} GMT.`),
-      review_cancel: { slots: { facts: detail }, next: "cancelled" },
+      review_cancel: {
+        slots: {
+          facts: detail,
+          actions: actions(["Keep booking", "arrow_left", "back"], ["Release time", "close", "cancelled"]),
+        },
+      },
       cancelled: done("Time released", "Your consultation won't take place."),
     };
   },
-  states: {
+  states: ({ date = data.date, time = data.time }) => ({
     empty: { next: "availability" },
     waiting: { slots: { summary: waiting() } },
     error: {
       slots: {
-        facts: details(data.date, data.time),
+        facts: details(date, time),
         context: banner("Someone reserved this time. Nothing was booked."),
       },
       next: "availability",
     },
-    refusal: {
-      slots: {
-        facts: details(data.date, data.time),
-        context: note("The host couldn't take this consultation. No time was reserved."),
-      },
-    },
-    success: done("Time reserved", "Tue, 8 Dec at 10:00 GMT."),
-  },
+    refusal: declined(date, time),
+    success: done("Time reserved", `${date} at ${time} GMT.`),
+  }),
 } satisfies FlowFixture;

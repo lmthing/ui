@@ -11,6 +11,8 @@ export const flowWords = {
   stateGroup: "States",
   play: "Play sample",
   restart: "Start over",
+  settled: "Sample settled",
+  switchRole: (role: string) => `Switch to ${role} sample`,
   option: "Sample path",
   defaultOption: "Standard",
   layout: "Layout",
