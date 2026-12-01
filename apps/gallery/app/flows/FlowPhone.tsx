@@ -1,11 +1,19 @@
 import { YStack } from "tamagui";
-import { component, signatures, size, type FlowScreenBlueprint, type ThemeChoice } from "@lmthing/ui/catalog";
+import {
+  component,
+  signatures,
+  size,
+  space,
+  type FlowScreenBlueprint,
+  type ThemeChoice,
+} from "@lmthing/ui/catalog";
 import { PhoneScreen, type PhoneScreenProps } from "@lmthing/ui/kit";
 
 export const flowTheme = { preset: "calm", mode: "light", accent: "moss" } satisfies ThemeChoice;
 
 export function FlowPhone({
   blueprint,
+  compact,
   screen,
   onLink,
   interaction,
@@ -13,6 +21,7 @@ export function FlowPhone({
   navigationTransition,
 }: Pick<PhoneScreenProps, "screen" | "onLink" | "interaction" | "navigationRef" | "navigationTransition"> & {
   blueprint: FlowScreenBlueprint;
+  compact?: boolean;
 }) {
   const motion =
     blueprint.motion && screen.components.some(({ c }) => c === signatures[blueprint.motion!].component)
@@ -22,8 +31,9 @@ export function FlowPhone({
     screen.components.some(({ c }) => c === "Calendar") ||
     (screen.components.some(({ c }) => c === "Success") &&
       screen.components.some(({ c, summary }) => c === "HandoffReceipt" && Boolean(summary)));
-  const extraRows = tall ? 6 : 4;
-  const height = component.Gallery.flowHeight + size.control.md * extraRows;
+  const context = screen.components.some(({ id }) => id === "context");
+  const extra = compact ? (context ? 4 * space.xl : space.md) : size.control.md * (tall ? 6 : 4);
+  const height = component.Gallery.flowHeight + extra;
   return (
     <YStack height={height} width="100%" backgroundColor="$bg" data-flow-phone={screen.id}>
       <PhoneScreen
