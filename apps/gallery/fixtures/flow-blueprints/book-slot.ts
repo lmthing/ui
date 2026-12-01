@@ -6,6 +6,7 @@ const data = {
   host: "Booking team",
   reference: "BK-204",
   date: "Tue, 8 Dec",
+  unavailable_date: "Wed, 9 Dec",
   time: "10:00",
   change_date: "Thu, 10 Dec",
   change_time: "14:30",
@@ -38,7 +39,14 @@ function picker(date: string, time: string, next: string, change: boolean, origi
           selected: Number(date.match(/\d+/)?.[0]),
           marked: Object.keys(alternateDays).map((day) => ({ day: Number(day), tone: "good" })),
         },
-        List: { rows: chipTimes.map((title) => ({ title, meta: durationAndZone, goto: next })) },
+        List: {
+          rows: chipTimes.map((title) => ({
+            title,
+            meta: durationAndZone,
+            ...(title === time ? { badge: "Selected" } : {}),
+            goto: change ? "change_time" : "availability",
+          })),
+        },
       },
     },
   };
@@ -75,7 +83,7 @@ export const bookSlot = {
       const selected = alternateDays[day as keyof typeof alternateDays];
       return selected
         ? { data: { ...data, [dateKey]: selected[0], [timeKey]: selected[1] } }
-        : { inspect: "empty", copy: { ...data, date: `${day} Dec` } };
+        : { inspect: "empty", copy: { ...data, unavailable_date: `${day} Dec` } };
     }
     const index =
       layout === "List"
@@ -107,7 +115,7 @@ export const bookSlot = {
       host_review: { slots: { facts: detail }, next: "confirmed" },
       confirmed: {
         slots: {
-          facts: detail,
+          facts: forGuest(`${original} · 30 min`),
           actions: actions(
             ["Reschedule", "calendar", "change_time"],
             ["Cancel booking", "close", "review_cancel"],

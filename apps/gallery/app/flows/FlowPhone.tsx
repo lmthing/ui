@@ -9,17 +9,20 @@ export function FlowPhone({
   screen,
   onLink,
   interaction,
-}: Pick<PhoneScreenProps, "screen" | "onLink" | "interaction"> & { blueprint: FlowScreenBlueprint }) {
+  navigationRef,
+  navigationTransition,
+}: Pick<PhoneScreenProps, "screen" | "onLink" | "interaction" | "navigationRef" | "navigationTransition"> & {
+  blueprint: FlowScreenBlueprint;
+}) {
   const motion =
     blueprint.motion && screen.components.some(({ c }) => c === signatures[blueprint.motion!].component)
       ? blueprint.motion
       : undefined;
-  const base = component.Gallery.flowHeight;
-  const height = screen.components.some(({ c }) => c === "Calendar") ? base + size.control.md * 4 : base;
+  const height = component.Gallery.flowHeight + size.control.md * 4;
   return (
     <YStack height={height} width="100%" backgroundColor="$bg" data-flow-phone={screen.id}>
       <PhoneScreen
-        {...{ screen, onLink, interaction }}
+        {...{ screen, onLink, interaction, navigationRef, navigationTransition }}
         theme={flowTheme}
         interactive={Boolean(onLink)}
         signature={motion}

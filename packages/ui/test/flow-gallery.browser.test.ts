@@ -97,7 +97,7 @@ test("preserves the picked time through a host request and confirmation", async 
   await act("Open host review");
   await act("Accept booking");
   await at("confirmed");
-  await phone().getByText("Tue, 8 Dec at 11:30", { exact: true }).waitFor();
+  await phone().getByText("Tue, 8 Dec at 11:30 GMT · 30 min", { exact: true }).waitFor();
 });
 
 test("handles no calendar availability, and returns to a valid time", async () => {
@@ -124,6 +124,8 @@ test("reschedules from the list without overwriting the original booking until r
   await act("Reschedule");
   await page.getByLabel("Collection layout").selectOption({ label: "List" });
   await act("11:30");
+  await phone().getByText("Selected", { exact: true }).waitFor();
+  await act("Review change");
   await at("review_change");
   await phone().getByText("Tue, 8 Dec at 10:00", { exact: true }).waitFor();
   await phone().getByText("Thu, 10 Dec at 11:30", { exact: true }).waitFor();

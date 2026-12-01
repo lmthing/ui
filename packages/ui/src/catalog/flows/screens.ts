@@ -56,6 +56,7 @@ export function screenParts(ref: string) {
   const states = (
     subject: string,
     empty: string,
+    waitingTitle: string,
     waiting: string,
     error: FlowScreenBlueprint,
     refusal: FlowScreenBlueprint,
@@ -73,7 +74,7 @@ export function screenParts(ref: string) {
       },
       emptyAction,
     );
-    const waitingScreen = screen("detail", subject, { summary: handoff }, undefined, "record_arrive");
+    const waitingScreen = screen("detail", waitingTitle, { summary: handoff }, undefined, "record_arrive");
     return {
       empty: { ...emptyScreen, copy: { ...emptyScreen.copy, empty } },
       waiting: { ...waitingScreen, copy: { ...waitingScreen.copy, waiting } },

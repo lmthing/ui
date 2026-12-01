@@ -68,17 +68,18 @@ export const reportIssue = {
     ),
     queue: resolver("list", "Reported issues", { collection: queue }),
     triage: resolver("detail", "Review issue", { facts }, "Start work"),
-    finish: resolver("form", "Record the resolution", { collection: field }, "Resolve and notify"),
+    finish: resolver("form", "Record the resolution", { collection: field, facts }, "Resolve and notify"),
     resolved: { role: "reporter", ...success("Issue resolved") },
   },
   states: states(
     "Reported issues",
     "No issues need triage.",
-    "{resolver} has the report. It isn't resolved yet.",
+    "Awaiting triage",
+    "The report is waiting for {resolver} to review.",
     error("Report not sent", "Review saved draft"),
     refusal("Report closed without a fix"),
     success("Issue resolved"),
-    "Back to reports",
+    "Create a report",
   ),
   options: {
     with_evidence: {

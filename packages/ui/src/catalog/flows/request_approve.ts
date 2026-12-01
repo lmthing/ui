@@ -22,7 +22,7 @@ const queue = [
 const decisions = alt(
   "Actions",
   "For a two-way reviewer decision, show separate actions after the facts; don't use a dialog as a queue.",
-  { arrange: ["rows"] },
+  { arrange: ["grid"] },
   "jira",
   "material",
 );
@@ -78,11 +78,12 @@ export const requestApprove = {
   states: states(
     "Approval inbox",
     "No requests need approval.",
+    "Awaiting approval",
     "{approver} hasn't decided on {reference} yet.",
     error("Decision not saved", "Review latest request"),
     refusal("Request declined"),
     success("Request approved"),
-    "Back to requests",
+    "New request",
   ),
   options: {
     confirm_approval: {

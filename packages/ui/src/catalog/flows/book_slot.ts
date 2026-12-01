@@ -21,14 +21,14 @@ const times = [
   ...alt(
     "List",
     "Use rows for a longer appointment list or times with duration or resource metadata, like a daily agenda.",
-    { arrange: ["rows"], trail: ["chevron"] },
+    { arrange: ["rows"], lead: ["none"], trail: ["badge"] },
     "google_calendar",
   ),
 ];
 const management = alt(
   "Actions",
   "Group change and cancel on a settled reservation only; don't make cancel the primary action.",
-  { arrange: ["rows"] },
+  { arrange: ["grid"] },
   "airbnb",
 );
 
@@ -79,7 +79,13 @@ export const bookSlot = {
       "record_arrive",
     ),
     host_review: step("host")("detail", "Review booking request", { facts }, "Accept booking"),
-    confirmed: guest("success", "Booking confirmed", { facts, actions: management }, "Reschedule"),
+    confirmed: guest(
+      "success",
+      "Booking confirmed",
+      { facts: handoff, actions: management },
+      "Reschedule",
+      "record_arrive",
+    ),
     change_time: guest(
       "calendar",
       "Choose a new time",
@@ -97,12 +103,28 @@ export const bookSlot = {
     ),
     review_change: guest("detail", "Review change", { facts }, "Confirm change"),
     rescheduled: { role: "guest", ...success("Booking rescheduled") },
-    review_cancel: guest("detail", "Review cancellation", { facts }, "Release time"),
+    review_cancel: guest(
+      "detail",
+      "Review cancellation",
+      {
+        facts,
+        actions: alt(
+          "Button",
+          "Use a neutral release action beside the reservation it will cancel.",
+          {
+            emphasis: ["quiet"],
+          },
+          "airbnb",
+        ),
+      },
+      "Release time",
+    ),
     cancelled: { role: "guest", ...success("Booking cancelled") },
   },
   states: states(
     "Availability",
-    "No times are open on {date}.",
+    "No times are open on {unavailable_date}.",
+    "Awaiting confirmation",
     "The host hasn't confirmed {reference} yet.",
     error("Time no longer available", "Choose another time"),
     refusal("Booking request declined"),

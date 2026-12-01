@@ -27,7 +27,7 @@ export const reportIssue = {
     add_context: { slots: { collection: field("Location or evidence", evidence) }, next: "submit" },
     submit: { slots: { facts: details }, next: "reported" },
     reported: {
-      slots: { summary: waiting("Facilities has the report. It isn't resolved yet.") },
+      slots: { summary: waiting("The report is waiting for Facilities to review.") },
       next: "queue",
     },
     queue: {
@@ -50,7 +50,10 @@ export const reportIssue = {
       },
     },
     triage: { slots: { facts: details }, next: "finish" },
-    finish: { slots: { collection: field("Resolution", "Hinge tightened and tested.") }, next: "resolved" },
+    finish: {
+      slots: { collection: field("Resolution", "Hinge tightened and tested."), facts: details },
+      next: "resolved",
+    },
     resolved: done,
   }),
   states: {

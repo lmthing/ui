@@ -8,7 +8,7 @@ import {
   type FlowBlueprint,
   type FlowBlueprintId,
 } from "@lmthing/ui/catalog";
-import { createInteractionStore } from "@lmthing/ui/kit";
+import { createInteractionStore, type ScreenNavigation, type ScreenTransition } from "@lmthing/ui/kit";
 import {
   fillCopy,
   flowFixtures,
@@ -61,9 +61,12 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
   const [data, setData] = useState<PreviewData>(fixture.data);
   const [inspectCopy, setInspectCopy] = useState<PreviewData>();
   const [interaction, setInteraction] = useState(createInteractionStore);
+  const [transition, setTransition] = useState<ScreenTransition>();
+  const navigation = useRef<ScreenNavigation>(null);
   const phone = useRef<HTMLDivElement>(null);
   const active = frames.find(({ id }) => id === (inspection || path.at(-1)))!;
   const sample = active.state ? fixture.states[active.state] : fixture.steps(data, option)[active.id]!;
+  const readOnly = Boolean(inspection && !inspectCopy);
   const screen = previewScreen(
     active.id,
     active.screen,
@@ -77,6 +80,7 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
     inspect(id);
     setInspectCopy(copy);
     setChoices({});
+    setTransition(undefined);
   }
 
   function reset(nextOption = option) {
@@ -89,9 +93,11 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
 
   function follow(goto: string, address: string) {
     if (goto === "back") {
+      setTransition(undefined);
       setPath(path.slice(0, -1));
     } else {
-      if (!frames.some(({ id }) => id === goto)) return;
+      const target = frames.find(({ id }) => id === goto);
+      if (!target) return;
       const resolved = !inspection
         ? fixture.resolveLink?.({ screen, data, address, get: interaction.get })
         : undefined;
@@ -101,8 +107,30 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
         return;
       }
       if (resolved?.data) setData(resolved.data);
+      if (!inspection && goto === path.at(-1)) return;
       if (goto !== path.at(-1)) setPath([...path, goto]);
       openInspection("");
+      // Only a settled sample receipt can play the kit's acknowledgement cue.
+      if (!inspection && !target.state && target.screen.motion === "record_arrive") {
+        const nextData = resolved?.data ?? data;
+        const nextFrame = fixture.steps(nextData, option)[goto]!;
+        const next = previewScreen(goto, target.screen, nextFrame, nextData, {}, true);
+        const receipt = next.components.find(
+          ({ c, phase }) => c === "HandoffReceipt" && phase === "received",
+        );
+        if (receipt) {
+          const { id, reference, fromRole, toRole } = receipt;
+          if (typeof reference === "string" && typeof fromRole === "string" && typeof toRole === "string")
+            setTransition(
+              navigation.current?.prepare({
+                kind: "record",
+                to: goto,
+                address,
+                record: { component: id, reference, fromRole, toRole },
+              }),
+            );
+        }
+      }
     }
     setChoices({});
     requestAnimationFrame(() => phone.current?.focus());
@@ -176,8 +204,22 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
           })}
         </XStack>
       </YStack>
+      {(active.role || readOnly) && (
+        <Text paddingHorizontal={space.md} color="$muted" fontSize="$caption" role="status">
+          {[active.role && readableId(active.role), readOnly && flowWords.readOnly]
+            .filter(Boolean)
+            .join(" · ")}
+        </Text>
+      )}
       <div ref={phone} tabIndex={-1} role="group" aria-label={screen.title} data-flow-frame={active.id}>
-        <FlowPhone blueprint={active.screen} screen={screen} interaction={interaction} onLink={follow} />
+        <FlowPhone
+          blueprint={active.screen}
+          screen={screen}
+          interaction={readOnly ? undefined : interaction}
+          onLink={readOnly ? undefined : follow}
+          navigationRef={navigation}
+          navigationTransition={transition}
+        />
       </div>
     </YStack>
   );

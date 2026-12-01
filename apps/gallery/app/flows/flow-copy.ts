@@ -5,6 +5,7 @@ export const flowWords = {
   gallery: "Back to gallery",
   missing: "This blueprint is not in the catalog.",
   simulation: "Sample only. Nothing is sent or booked.",
+  readOnly: "Read-only preview.",
   inspect: "Inspect a screen",
   stepGroup: "Steps",
   stateGroup: "States",
