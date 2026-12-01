@@ -1,5 +1,5 @@
 import { XStack, YStack } from "tamagui";
-import { useKit, useWords } from "../../provider";
+import { useKit } from "../../provider";
 import { usePartContext } from "../../part";
 import { useControlValue } from "../../interact";
 import {
@@ -82,33 +82,20 @@ function ItemText(props: ItemProps) {
 
 function RecordText(props: ItemProps) {
   const { row, density, detail } = props;
-  const { metaSeparator } = useWords().words.listLabels;
   return (
     <>
       <KitText role="heading" part="title" tone={titleTone(props)} density={density} breakLongWords>
         {row.title}
       </KitText>
       {detail !== "brief" && (row.meta || row.fact) && (
-        <XStack flexWrap="wrap" alignItems="baseline" columnGap={space.xs}>
-          {row.meta && (
-            <KitText role="caption" part="meta" tone="muted" density={density} breakLongWords>
-              {row.meta}
-            </KitText>
-          )}
-          {row.fact && (
-            <XStack maxWidth="100%" alignItems="baseline" gap={space.xs}>
-              {row.meta && (
-                <KitText role="caption" part={null} tone="muted" density={density}>
-                  {metaSeparator.trim()}
-                </KitText>
-              )}
-              <YStack flexShrink={1}>
-                <KitText role="caption" part="fact" tone="muted" density={density} breakLongWords>
-                  {row.fact}
-                </KitText>
-              </YStack>
-            </XStack>
-          )}
+        <XStack flexWrap="wrap" alignItems="baseline" columnGap={space.sm}>
+          {(["meta", "fact"] as const).map((part) => (
+            <KitLayoutText
+              key={part}
+              line={{ text: row[part], role: "caption", part, tone: "muted", breakLongWords: true }}
+              density={density}
+            />
+          ))}
         </XStack>
       )}
     </>

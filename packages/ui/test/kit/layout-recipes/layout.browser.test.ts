@@ -276,6 +276,9 @@ it("fits one numeric column beside its pinned rail and draws only one rule befor
 });
 
 it("draws a non-interactive outline inside the swatch without changing its footprint", async () => {
+  const banded = base("banded_swatch");
+  expect(await banded.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
+  expect(await box(banded.locator(":scope > [aria-hidden=true]"))).toEqual(await box(banded));
   const swatch = base("swatch");
   const outline = swatch.locator(":scope > [aria-hidden=true]");
   const before = await box(swatch);

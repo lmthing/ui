@@ -287,7 +287,6 @@ function PairRow({
       {...(!loading && !pair.status && { tone: pair.tone, mark: pair.mark })}
       inline={!horizontal}
       fitContent={!horizontal}
-      inset="none"
       density={density}
       leading={lead}
       leadingAlign={linked && horizontal ? "row" : "line"}
@@ -381,11 +380,9 @@ export function KeyValue({ arrange, pairs, masked = false }: Props<typeof props,
           {rows}
         </kit.KitGrid>
       ) : (
-        <kit.KitContent inset="md" density={spacing}>
-          <kit.KitRowGroup leadingWidth={hasIcons ? "avatar" : undefined} density={spacing}>
-            {rows}
-          </kit.KitRowGroup>
-        </kit.KitContent>
+        <kit.KitRowGroup leadingWidth={hasIcons ? "avatar" : undefined} density={spacing} separatorInset="md">
+          {rows}
+        </kit.KitRowGroup>
       )}
     </kit.KitCard>
   );

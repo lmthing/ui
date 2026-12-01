@@ -165,6 +165,7 @@ export function KitCard(props: CardProps) {
             ? {
                 backgroundColor: loading ? "$line" : component.swatch[swatch],
                 borderWidth: component.base.none,
+                borderTopWidth: component.base.none,
               }
             : {})}
           {...(swatch && isWeb ? { className: `kit-swatch-${swatch}` } : {})}

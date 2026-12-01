@@ -117,7 +117,7 @@ export function Header(input: Props<typeof props, typeof meta>) {
             kind="quiet"
             icon={action.icon}
             part="action"
-            label={style === "back" ? undefined : action.label}
+            label={action.label}
             a11y={action.label}
             goto={action.goto}
             contentParts={{}}

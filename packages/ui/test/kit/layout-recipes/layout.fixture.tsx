@@ -331,6 +331,9 @@ function BaseControls({ state }: { state: StateName }) {
         <KitAction part="close" icon="close" a11y="Close editor" kind="quiet" tone="neutral" />
         <KitAction part="keep" label="Keep entry" kind="secondary" />
         <KitCard part="swatch" swatch="navy" children={null} />
+        <KitProvider theme={{ ...theme, preset: "bold" }}>
+          <KitCard part="banded_swatch" swatch="navy" children={null} />
+        </KitProvider>
         <KitEmpty part="message" noun="record" decorativeIcon />
         <KitEmpty part="explicit" noun="record" title="No saved entries" decorativeIcon />
         <KitEmpty part="cast" decorativeIcon />

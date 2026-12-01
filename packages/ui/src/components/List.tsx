@@ -325,9 +325,13 @@ function CardDetails({ row, aspect, density, lead, index, grid }: CardDetailProp
         {!grid && !lead && row.photo && (
           <kit.KitPhoto photo={row.photo} aspect={aspect} part="icon" label={row.title} />
         )}
-        <kit.KitContent lead={grid ? undefined : trail} lineRole="body" density={density}>
-          {title}
-        </kit.KitContent>
+        {!grid && trail ? (
+          <kit.KitRow part={null} label={row.title} density={density} inline fitContent trailing={trail}>
+            {title}
+          </kit.KitRow>
+        ) : (
+          title
+        )}
         {(["meta", "fact"] as const).map((part) => (
           <kit.KitLayoutText
             key={part}
@@ -477,19 +481,19 @@ function CardExtras(row: ListRow, listLabels: c.Words["listLabels"], lang?: stri
   };
 }
 
-function skeletonRow(row: ListRow, lead: ListProps["lead"], separator?: string) {
+function skeletonRow(row: ListRow, lead: ListProps["lead"], record = false) {
   const media = (lead === "icon" || lead === "thumb") && (row.photo || !row.icon);
   const details = [row.meta, row.fact].filter((text): text is string => Boolean(text));
-  const supporting = separator && details.length ? [details.join(separator)] : details;
+  const supporting = record && details.length ? [details.join(" ")] : details;
   return {
     ...row,
     photo: media ? (row.photo ?? row.title) : undefined,
     lead: lead === "none" ? ("none" as const) : ("box" as const),
-    trail: separator && row.badge ? "badge" : row.trail === "chevron" && !row.goto ? undefined : row.trail,
+    trail: row.trail === "chevron" && !row.goto ? undefined : row.trail,
     lines: [
-      { text: row.title, role: separator ? ("heading" as const) : ("body" as const) },
+      { text: row.title, role: record ? ("heading" as const) : ("body" as const) },
       ...supporting.map((text) => ({ text, role: "caption" as const })),
-      ...(!separator && row.badge ? [{ text: row.badge, role: "label" as const }] : []),
+      ...(!record && row.badge ? [{ text: row.badge, role: "label" as const }] : []),
     ],
   };
 }
@@ -571,7 +575,8 @@ export function List(input: ListProps) {
         ) : (
           <kit.KitSkeleton
             rows={rows.length}
-            items={rows.map((row) => skeletonRow(row, input.lead, words.listLabels.metaSeparator))}
+            items={rows.map((row) => skeletonRow(row, input.lead, style !== "shelf"))}
+            {...(style !== "shelf" && { rowAlign: "center" as const })}
             {...{ density }}
           />
         )
