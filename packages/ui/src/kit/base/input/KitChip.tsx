@@ -55,7 +55,6 @@ type ChipProps = {
 type ChipContentProps = ChipProps & {
   stamped: boolean;
   loading: boolean;
-  segmentLabel: boolean;
   reportClipping: string | undefined;
 };
 function ChipContent(props: ChipContentProps) {
@@ -111,23 +110,14 @@ function ChipContent(props: ChipContentProps) {
 }
 
 function ChipLabel(props: ChipContentProps & { tone: TextTone; fill: string }) {
-  const {
-    label,
-    stamped,
-    labelPart = "label",
-    disabled,
-    loading,
-    segmentLabel,
-    reportClipping,
-    tone,
-    fill,
-  } = props;
+  const { label, stamped, labelPart = "label", disabled, loading, reportClipping, tone, fill } = props;
   const part = stamped ? labelPart : null;
   const labelProps = {
     role: "label",
     tone,
     part,
-    ...(segmentLabel ? { align: "center" as const, breakLongWords: true } : { lines: 1 }),
+    align: "center",
+    breakLongWords: true,
     reportClipping: loading ? undefined : reportClipping,
   } as const;
   const text = <KitText {...labelProps}>{label}</KitText>;
@@ -137,13 +127,11 @@ function ChipLabel(props: ChipContentProps & { tone: TextTone; fill: string }) {
     : slashed
       ? { position: "relative" as const }
       : undefined;
-  return layer || segmentLabel ? (
-    <YStack {...layer} flexShrink={segmentLabel ? component.base.bodyFlex : undefined}>
+  return (
+    <YStack {...layer} flexShrink={component.base.bodyFlex} minWidth={component.base.none}>
       {slashed && <YStack fullscreen backgroundColor={fill} aria-hidden />}
       {slashed ? <YStack position="relative">{text}</YStack> : text}
     </YStack>
-  ) : (
-    text
   );
 }
 function DisabledSlash() {
@@ -206,7 +194,7 @@ function Chip(input: ChipProps & { stamped: boolean }) {
   return (
     <Hit
       {...(addressed ? address : {})}
-      {...(draw === "segment" ? segmentFlex(fit) : segment ? { maxWidth: "100%" as const } : {})}
+      {...(draw === "segment" ? segmentFlex(fit) : { maxWidth: "100%" as const })}
       paddingHorizontal={draw === "segment" && variant ? space.xs : undefined}
       {...(disabled && !isWeb ? { accessibilityState: { disabled: true } } : {})}
       {...(press ? { onPress: press } : {})}
@@ -224,7 +212,6 @@ function Chip(input: ChipProps & { stamped: boolean }) {
         look={draw}
         loading={loading}
         stamped={stamped && !loading}
-        segmentLabel={segment}
         reportClipping={parent && !stamped ? parent : parent || segment ? address.testID : undefined}
       />
     </Hit>

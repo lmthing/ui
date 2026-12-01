@@ -134,7 +134,7 @@ components, only its own items, so screens stay flat.
 - **Writes:** `title` text(40), `sub` text(100) optional, `style` (`detail` default, `picker`, `menu`), and
   one `items` array for every style. Each item has `label` text(28), optional `meta` text(36), `value`
   text(28), `icon` and `goto`, and `danger` boolean (default false).
-  - `detail`: 1–6 facts, each with a `value`; `action` (label text(24), `goto` optional) optional.
+  - `detail`: 1–6 facts, each with a `value`; `action` (label text(40), `goto` optional) optional.
   - `picker`: 6–12 options, `at` index optional and picker-only. The selected option stays visible.
   - `menu`: 2–6 actions; `danger` marks an item. There is no separate picker `label`.
 - **Parts → actions:** `close dismiss`; detail `action press`; picker items `root select`; menu items
@@ -321,7 +321,7 @@ or badge), each tappable.
 - Pick: several things of one kind to scan and tap. Not one featured thing (`Card`), facts about one thing
   (`KeyValue`), jobs to tick off (`Checklist`).
 - Writes: `rows` of `title` text(28), `meta` text(36), `icon`, `photo`, `trail`, `value` text(10), `goto`,
-  1–6; `body` text(200) optional per row; `me` boolean optional per row (at most one). A `body` makes the
+  1–6; `badge` text(40), `body` text(200) and `me` boolean optional per row (at most one `me`). A `body` makes the
   list `expand`; otherwise a `me` row makes it `ranked`, whatever style was written. Write a body on every
   expandable row and a photo on every shelf row.
 - Styles: `inset` (default), `plain`, `cards`, `shelf` (a sideways rail of 2–6 photo cards with the next one
@@ -464,6 +464,8 @@ One labelled piece of information, including contact details or a private accoun
   `label` text(24), `value` text(40) optional (one line), `hint` text(60) optional, `options` text(16),
   2–4 (required for `choice` only). Kind `repeat` uses its own `repeat` prop (`never`, `daily`, `weekdays`,
   `weekly`, `monthly`, `yearly`), never `value`; omit `repeat` for other kinds.
+- Date and time values retain their wire representation (`YYYY-MM-DD`, `HH:MM`, or ISO date-time).
+  The field displays them in the screen language. A date-time shows both the source date and clock time.
 - `email` and `phone` use the corresponding keyboards. `password` starts masked and has a local Show/Hide
   control. `code` uses 4–8 digit boxes (`length`, six if omitted). Do not prefill either private kind.
 - Parts → actions: `field` `type`, `select`, `toggle`, `set` or `press` (photo) by kind.
@@ -515,7 +517,7 @@ See section 2.
 ### `Button` · built · action · phone · bottom · weight 1
 The one thing to do next as a full-width button (`primary` at most once per screen), or a quieter one.
 - Pick: the main thing the person does. Not 2 to 4 shortcuts (`Actions`).
-- Writes: `label` text(24), `kind`, `icon`, `goto` (a screen id or `sheet`); `confirm`
+- Writes: `label` text(40), `kind`, `icon`, `goto` (a screen id or `sheet`); `confirm`
   text(60) optional: pressing first shows a standard confirm sheet with this sentence, a confirm button in
   the button's tone and cancel. `PhoneScreen` draws it through the shared tap/agent dispatcher and waits
   for `confirm/confirm press` or `confirm/cancel dismiss` before the original action runs. It is not a

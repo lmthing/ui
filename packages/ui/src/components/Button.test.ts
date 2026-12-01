@@ -37,7 +37,7 @@ describe("Button schema", () => {
     {},
     { label: "" },
     { label: " ".repeat(4) },
-    { label: "a".repeat(25) },
+    { label: "a".repeat(41) },
     { label: 4 },
     { label: "Continue", kind: "filled" },
     { label: "Continue", kind: null },
@@ -58,7 +58,7 @@ describe("Button schema", () => {
     { label: "Continue", id: "b1" },
   ])("rejects invalid input", (input) => expect(props.safeParse(input).success).toBe(false));
   it("accepts exact maximum lengths", () => {
-    expect(props.safeParse({ label: "a".repeat(24), icon: "drop", goto: "a".repeat(64) }).success).toBe(true);
+    expect(props.safeParse({ label: "a".repeat(40), icon: "drop", goto: "a".repeat(64) }).success).toBe(true);
     expect(props.safeParse({ label: "Continue", goto: "next_screen_1" }).success).toBe(true);
   });
 });

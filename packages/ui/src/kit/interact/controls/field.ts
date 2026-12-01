@@ -1,4 +1,4 @@
-import { clock, isoDate, wordsFor, repeatOptions, type Values } from "../../../catalog";
+import { clock, isoDate, isoDateTime, wordsFor, repeatOptions, type Values } from "../../../catalog";
 import { valueKey, type ControlChange } from "../index";
 import type { ControlContext } from "./types";
 function fieldValue(ctx: ControlContext) {
@@ -25,8 +25,10 @@ export function fieldControl(ctx: ControlContext): ControlChange {
   if (result.error) return bad(result.error);
   const value = result.value;
   const text = value === undefined ? "" : String(value);
-  if (input.kind === "date" && text && !isoDate.safeParse(text).success) return bad(words.fieldDateError);
-  if (input.kind === "time" && text && !clock.safeParse(text).success) return bad(words.fieldTimeError);
+  if (text && !isoDateTime.safeParse(text).success) {
+    if (input.kind === "date" && !isoDate.safeParse(text).success) return bad(words.fieldDateError);
+    if (input.kind === "time" && !clock.safeParse(text).success) return bad(words.fieldTimeError);
+  }
   const raw = { ...entry } as Values;
   delete raw.id;
   delete raw.c;

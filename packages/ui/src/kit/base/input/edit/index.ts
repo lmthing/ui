@@ -1,7 +1,7 @@
 import { useControlValue, useDateEdit, useNumericControl } from "../../../interact";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { isWeb } from "tamagui";
-import { snapNumber, type IconName } from "../../../../catalog";
+import { fieldTimeLine, isoDateTime, snapNumber, type IconName } from "../../../../catalog";
 import { useKit } from "../../../provider";
 import { useComponentState, type usePart } from "../../../part";
 
@@ -25,6 +25,8 @@ export type InputProps = {
   visibleBoundary?: boolean;
   /** Display the supplied live value, not a per-address edit or draft. */
   projected?: boolean;
+  /** Show temporal values in the screen language outside the active editor. */
+  localizeTime?: boolean;
   action?: "type" | "set";
   disabled?: boolean;
   min?: number | undefined;
@@ -91,13 +93,39 @@ function privateBinding(entry: NonNullable<InputProps["privateEntry"]>, editable
   };
 }
 
+function useTemporalEdit(
+  enabled: boolean | undefined,
+  kind: NonNullable<InputProps["kind"]>,
+  value: string | undefined,
+  focused: boolean,
+  lang: string,
+) {
+  const [draft, setDraft] = useState<{ original: string; typed: string }>();
+  if (!enabled || (kind !== "date" && kind !== "time" && kind !== "text")) return undefined;
+  const formatted = value && fieldTimeLine(value, kind, lang);
+  if (formatted === value && !draft && kind === "text") return undefined;
+  return {
+    type: "text",
+    value: focused && draft ? draft.typed : formatted,
+    selectTextOnFocus: formatted !== value,
+    finish: () => setDraft(undefined),
+    toWire(next: string) {
+      const original = draft?.original ?? value ?? "";
+      setDraft({ original, typed: next });
+      const offset = original.match(/(?:Z|[+-]\d{2}:\d{2})$/)?.[0];
+      return offset && isoDateTime.safeParse(`${next}${offset}`).success ? `${next}${offset}` : next;
+    },
+  };
+}
+
 export function useInputBinding({
   address,
   hint,
   value,
   kind = "text",
+  focused,
   ...options
-}: InputProps & { address: ReturnType<typeof usePart> }) {
+}: InputProps & { address: ReturnType<typeof usePart>; focused: boolean }) {
   const kit = useKit();
   const stored = useControlValue(address.testID, value ?? "");
   const draft = useControlValue<string | undefined>(`${address.testID}/$draft`, undefined);
@@ -117,6 +145,10 @@ export function useInputBinding({
         ? (draft ?? stored)
         : value;
   const dateEdit = useDateEdit(address.testID, shown, dateSet && editable);
+  const { toWire, finish, ...temporal } =
+    useTemporalEdit(options.localizeTime, kind, shown, focused, kit.lang) ?? {};
+  const onChangeText =
+    editable && kit.controller ? (next: string) => edit(toWire ? toWire(next) : next) : undefined;
   const role = loading ? undefined : numericSet ? "spinbutton" : kind === "search" ? "searchbox" : "textbox";
   const privateEntry = options.privateEntry;
   return {
@@ -127,8 +159,10 @@ export function useInputBinding({
     props: {
       ...(numericSet && !loading ? numericRange(shown, options) : {}),
       onFocus: () => kit.nativeHost?.ensureVisible?.(address.ref.current),
-      ...(dateSet ? dateEdit : { value: shown, onChangeText: editable && kit.controller ? edit : undefined }),
+      ...(dateSet ? dateEdit : { value: shown, onChangeText }),
       ...inputKind(kind),
+      ...temporal,
+      ...(finish ? { onBlur: finish } : {}),
       ...(privateEntry ? privateBinding(privateEntry, editable) : {}),
       ...(numericSet ? { type: "number" } : {}),
       ...(dateSet ? { type: "text", autoCorrect: false, autoCapitalize: "none" } : {}),

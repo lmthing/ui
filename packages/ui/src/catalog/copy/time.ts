@@ -1,5 +1,6 @@
 import { digitsLine, numberLine, pluralForm } from "../format";
 import { dateLocaleOf, defaultLang, localeOf, wordsFor } from "../lang";
+import { clock, isoDate, isoDateTime } from "../props";
 
 /** A duration as a clock: "4:05", "21:00", "1:02:03". */
 export function clockLine(seconds: number, lang?: string): string {
@@ -62,4 +63,25 @@ export function timeOfDayLine(time: string, lang?: string): string {
         hourCycle: "h23",
         timeZone: "UTC",
       }).format(date);
+}
+
+/** Localize a field's wall time; an explicit source offset does not shift its calendar day. */
+export function fieldTimeLine(value: string, kind: "date" | "time" | "text", lang?: string) {
+  const timestamp = isoDateTime.safeParse(value).success;
+  const date = timestamp || (kind === "date" && isoDate.safeParse(value).success);
+  const time = timestamp || (kind === "time" && clock.safeParse(value).success);
+  if (!date && !time) return value;
+  const wallTime = timestamp
+    ? value.replace(/(?:Z|[+-]\d{2}:\d{2})$/, "")
+    : date
+      ? `${value}T00:00`
+      : `2000-01-01T${value}`;
+  const localized = new Intl.DateTimeFormat(localeOf(lang), {
+    ...(date && { dateStyle: "medium" }),
+    ...(time && { timeStyle: "short" }),
+    timeZone: "UTC",
+  }).format(new Date(`${wallTime}Z`));
+  // Preserve the source offset even on hosts without Intl fixed-offset time zones.
+  const zone = timestamp ? value.slice(wallTime.length) : "";
+  return zone ? `${localized} ${zone === "Z" ? "UTC" : `UTC${zone}`}` : localized;
 }
