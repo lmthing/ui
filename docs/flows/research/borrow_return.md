@@ -32,10 +32,10 @@ labels are examples in our own words. The same loan reference follows the record
 | Borrower · Reservation saved / Ready | Loan reference, current phase, when and where to collect | No required commit; the lender prepares, then confirms pickup separately | [myTurn][my-prep] |
 | Borrower · On loan | Confirmed hand-out receipt, reference, where and when to return | Bring item back; if unmanned, open drop-off instructions → Document drop-off | [myTurn][my-life], [Turo][turo-return] |
 | Borrower · Document drop-off / Drop-off sent | Reported drop-off location or evidence, loan facts, then receipt pending verification | Send drop-off details → Lender verifies the physical return | [Turo][turo-return] |
-| Lender · Prepare | Loan, borrower and pickup; exact item and accessories; item-specific preparation note | Mark ready → Borrower sees pickup details, not a received loan | [myTurn][my-prep], [myTurn][my-prompt] |
-| Lender · Hand out | Exact copy ID, same reference and borrower, due date, outbound condition | Record hand-out → Borrower sees On loan | [myTurn][my-life], [Cheqroom][cq-loan], [Turo][turo-host] |
+| Lender · Prepare | Item-specific preparation note; loan, borrower and pickup; exact item and accessories | Mark ready → Borrower sees pickup details, not a received loan | [myTurn][my-prep], [myTurn][my-prompt] |
+| Lender · Hand out | Same reference and borrower, due date and outbound condition; exact copy and accessory IDs | Record hand-out → Borrower sees On loan | [myTurn][my-life], [Cheqroom][cq-loan], [Turo][turo-host] |
 | Lender · Check in (all or part) | Open loan and borrower or reported drop-off; present and expected units | Inspect return; for a verified partial return, record received units and leave the rest owing | [Cheqroom][cq-return], [myTurn][my-life] |
-| Lender · Condition | Exact unit and baseline condition; clear choices for clean return or an exception | No damage → Return recorded; Record damage → Note the observation, check in and hold | [myTurn][my-prompt], [Cheqroom][cq-return] |
+| Lender · Condition | Last verified hand-out, including exact unit and baseline condition; clear choices for clean return or an exception | Log clean return → Return recorded; Record damage → Note the observation, check in and hold | [myTurn][my-prompt], [Cheqroom][cq-return] |
 | Lender · Review damage | Same reference and exact unit; at-hand-out and at-return condition; checked-in status and current hold | Keep out for repair → Damage review recorded. Does not imply repaired, charged or restocked | [Turo][turo-damage], [Cheqroom][cq-return] |
 | Borrower · Return proof | Verified receipt, same reference, what is still due or whether an item is under review | No further action on a complete return; a partial return stays open | [Cheqroom][cq-return], [myTurn][my-life], [Turo][turo-return] |
 
@@ -56,7 +56,7 @@ The sources document the antecedents in the links; state copy and recovery below
 | Classification | Difference and when it matters |
 | --- | --- |
 | SLOT · `collection` | Item rows in the browsing and equipment lists support scanning many similar items. A panel like myTurn's reservation panel works when one item has pickup context worth showing upfront. Same open-item action ([myTurn browse][my-reserve], [myTurn panels][my-prep], [Cheqroom][cq-loan]). |
-| SLOT · `related` and `context` | A loan's item rows keep physical units in view; put a per-item handling reminder beside them rather than treating it as another inventory status. Staff can match by scan or manual selection; the visible verified match is the same ([myTurn][my-prep], [myTurn prompts][my-prompt], [Cheqroom][cq-return]). |
+| SLOT · `related` and `summary` | A loan's item rows keep physical units in view; put a per-item handling reminder above them rather than treating it as another inventory status. Staff can match by scan or manual selection; the visible verified match is the same ([myTurn][my-prep], [myTurn prompts][my-prompt], [Cheqroom][cq-return]). |
 | SLOT · `facts` and `collection` | A short flag and observation suit routine inspection; comparisons require the baseline and return observations. Turo needs dated photos to support a claim, while Cheqroom can act on an item flag alone. Show image evidence only when it exists and the host supports collecting it ([Cheqroom][cq-return], [Turo][turo-damage]). |
 | OPTION · `direct_handoff` | Skip advance preparation and ready notice when the lender can verify the item at pickup. Keep the hand-out event in both paths ([myTurn advance prep][my-prep], [Cheqroom quick checkout][cq-loan]). |
 | OPTION · `partial_return` | Accept individually returnable units and leave the rest out. A single indivisible asset uses one check-in ([Cheqroom][cq-return], [Turo][turo-return]). |
@@ -78,8 +78,8 @@ offered; every other axis stays at the component default. No private variant nam
 | `related` | `List`: `arrange: rows`, `lead: none`, `trail: none` | Show expected or outstanding units on one loan. Nearest existing presentation for the proposed [LoanReconciliation](../components/LoanReconciliation.md) ([myTurn][my-prep], [Cheqroom][cq-return]). |
 | `facts` / `summary` | `KeyValue`: `arrange: rows`; `HandoffReceipt`: `detail: full` | Use named facts before commit and a durable receipt for a stable reference and the actual custody phase ([myTurn][my-life], [Cheqroom][cq-loan]). |
 | `actions` | `Button` (default); `Actions`: `arrange: rows` | One explicit commit; condition forks use two distinct, labelled actions ([myTurn][my-life], [Cheqroom][cq-return]). |
-| `context` | `Note`: `tone: neutral` or `warn` as appropriate; `Banner`: `tone: bad` | Explain the next inspection, verified hold/refusal or recoverable failure in text ([myTurn][my-prompt], [Turo][turo-damage], [Apple HIG][hig]). |
-| `highlight` | `Empty` (default); `Success`: `detail: full` | Distinguish no matching records from a verified return; keep the evidence on the result ([myTurn][my-prep], [Apple HIG][hig]). |
+| `summary` / `context` | `Note`: `tone: neutral` or `warn` as appropriate; `Banner`: `tone: bad` | Explain the next inspection, verified hold/refusal or recoverable failure in text ([myTurn][my-prompt], [Turo][turo-damage], [Apple HIG][hig]). |
+| `highlight` | `Card`: `media: none`, `detail: full`; `Empty` (default); `Success`: `detail: full` | Preview outbound condition on the specific unit without showing a receipt badge. Distinguish no matching records from a verified return; keep the evidence on the result ([myTurn][my-prep], [Turo][turo-damage], [Apple HIG][hig]). |
 
 ## Motion
 
@@ -104,6 +104,8 @@ reference uses this animation ([Apple HIG][hig]).
 - Keep the check-in receipt even if a condition review is pending. Don't make unsafe stock available or assign fault from a missing baseline ([Cheqroom][cq-return], [Turo][turo-damage]).
 
 Covers jobs: Shelf `member/reserve_tool`, `volunteer/prepare_reservation`, `volunteer/hand_out_tool`, `volunteer/check_in_tool`, and post-return damage review.
+
+[Played gallery flow at 390 px](../evidence/borrow_return-390.png) (calm light, simulated records).
 
 [my-reserve]: https://support.myturn.com/hc/en-us/articles/212531058-Reserving-items
 [my-prep]: https://support.myturn.com/hc/en-us/articles/205664728-Managing-Reservations-and-Building-Orders

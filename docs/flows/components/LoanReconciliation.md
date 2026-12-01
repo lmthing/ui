@@ -22,7 +22,7 @@ exists, the Borrow and return blueprint uses `List` to show expected and outstan
 Settled input is an authorized, current order or open loan and its pre-existing outstanding rows. Matching outcomes
 come from the host; do not infer an eligible substitute or acceptance from the scanner alone. The host deduplicates
 events, validates the revision at commit, and supplies the settled receipt. Don't offer this for one indivisible item,
-unsigned pickup, unknown loan identity, missing unit keys, or read-only access. Use ordinary facts and manual review instead.
+unknown loan identity, missing unit keys, or read-only access. Use ordinary facts and manual review instead.
 
 States: empty batch with manual entry; matching pending; verified match; ambiguous match with choices; unexpected or
 duplicate with no extra accepted unit; stale order or failed commit with batch retained; partial success with explicit

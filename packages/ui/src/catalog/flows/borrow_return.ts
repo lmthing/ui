@@ -113,11 +113,11 @@ export const borrowReturn = {
     prepare: lender(
       "detail",
       "Prepare reservation",
-      { facts, related: expected, context: instructions },
+      { summary: instructions, facts, related: expected },
       "Mark ready",
     ),
     ready: borrower("detail", "Ready for pickup", { summary: handoff }),
-    hand_out: lender("detail", "Hand out {item}", { facts }, "Record hand-out"),
+    hand_out: lender("detail", "Hand out {item}", { facts, related: expected }, "Record hand-out"),
     on_loan: borrower("detail", "On loan", { summary: handoff }, undefined, "record_arrive"),
     on_loan_drop_off: borrower(
       "detail",
@@ -149,7 +149,16 @@ export const borrowReturn = {
       "Record partial return",
     ),
     partial_received: borrower("detail", "Part of loan returned", { summary: handoff }),
-    condition: lender("detail", "Check return condition", { facts, actions: conditionActions }),
+    condition: lender("detail", "Check return condition", {
+      highlight: alt(
+        "Card",
+        "Preview the outbound unit and its baseline condition; make clear that no return has been recorded yet.",
+        { media: ["none"], detail: ["full"] },
+        "myturn_prompts",
+        "turo_damage",
+      ),
+      actions: conditionActions,
+    }),
     flag_damage: lender(
       "form",
       "Record return damage",
@@ -172,7 +181,7 @@ export const borrowReturn = {
     "No items are available to borrow.",
     "Awaiting pickup",
     "{item} is reserved. {lender} will let you know when it is ready.",
-    error("Return not saved", "Review details"),
+    error("{error_title}", "Review details"),
     refusal("Item not handed out"),
     returned,
     "Browse items",

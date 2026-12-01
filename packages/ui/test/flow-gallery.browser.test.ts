@@ -91,7 +91,7 @@ test.each([
       "Record hand-out",
       "Switch to lender sample",
       "Inspect return",
-      "No damage",
+      "Log clean return",
     ],
     "returned",
     "LN-284",
@@ -115,6 +115,7 @@ async function pickUpLoan(option: string) {
     await at("ready");
     await act("Switch to lender sample");
   }
+  await phone().getByText("Charger · CH-24", { exact: true }).waitFor();
   await act("Record hand-out");
 }
 
@@ -128,6 +129,14 @@ test("keeps the returned drill out of circulation through damage review", async 
   await at("state_error");
   await phone().getByText("Describe the damage before checking in.").waitFor();
   await act("Review details");
+  await observed.fill("Chuck will not tighten");
+  const tooLong = "Chuck will not tighten after several tries";
+  await observed.fill(tooLong);
+  await act("Check in and hold");
+  await at("state_error");
+  await phone().getByText("Use 40 characters or fewer.").waitFor();
+  await act("Review details");
+  expect(await observed.inputValue()).toBe(tooLong);
   await observed.fill("Chuck will not tighten");
   await act("Check in and hold");
   await at("damage_held");
@@ -144,7 +153,16 @@ test("keeps the returned drill out of circulation through damage review", async 
 test("does not accept a reported drop-off as lender receipt", async () => {
   await pickUpLoan("documented_drop_off");
   await act("Document drop-off");
-  await phone().getByRole("textbox", { name: "Drop-off location" }).fill("Locker 7");
+  const location = phone().getByRole("textbox", { name: "Drop-off location" });
+  await location.fill("Locker 7");
+  const tooLong = "Beside the workbench by the left-hand entrance";
+  await location.fill(tooLong);
+  await act("Send drop-off details");
+  await at("state_error");
+  await phone().getByText("Drop-off not sent", { exact: true }).waitFor();
+  await act("Review details");
+  expect(await location.inputValue()).toBe(tooLong);
+  await location.fill("Locker 7");
   await act("Send drop-off details");
   await at("drop_off_sent");
   await phone().getByText("Locker 7. Receipt not confirmed.", { exact: true }).waitFor();
@@ -159,6 +177,7 @@ test("records a partial return without closing custody of the other units", asyn
   await act("Switch to lender sample");
   await act("Record partial return");
   await at("partial_received");
+  await phone().getByText("Charger · CH-24", { exact: true }).waitFor();
   await phone()
     .getByText(/Charger checked in. Drill and case still due/)
     .waitFor();
@@ -166,21 +185,25 @@ test("records a partial return without closing custody of the other units", asyn
   await at("check_in");
   expect(await phone().getByText("Charger · CH-24").count()).toBe(0);
   await act("Inspect return");
-  await act("No damage");
+  await act("Log clean return");
   await at("returned");
 });
 
 test("a failed check-in keeps the same loan and returns focus to the action", async () => {
   await pickUpLoan("return_save_error");
-  for (const action of ["Switch to lender sample", "Inspect return", "No damage"]) await act(action);
+  for (const action of ["Switch to lender sample", "Inspect return", "Log clean return"]) await act(action);
   await at("state_error");
   await phone().getByText("LN-284", { exact: true }).waitFor();
   await act("Review details");
   await at("condition");
+  await phone()
+    .getByText(/Return not yet recorded/)
+    .waitFor();
+  expect(await phone().locator('[data-testid$="/phase"]').count()).toBe(0);
   await expect
     .poll(() => page.locator(":focus").getAttribute("data-testid"))
     .toBe("condition/actions/r1/root");
-  await act("No damage");
+  await act("Log clean return");
   await at("returned");
 });
 
@@ -191,6 +214,53 @@ test("a failed pickup safety check creates no active loan", async () => {
     .getByText(/No loan was opened/)
     .waitFor();
   expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+});
+
+test.each(["no-preference", "reduce"] as const)(
+  "puts the next role after the received loan and held return with %s motion",
+  async (reducedMotion) => {
+    await page.emulateMedia({ reducedMotion });
+    await pickUpLoan("direct_handoff");
+    const nextRole = page.getByRole("button", { name: "Switch to lender sample", exact: true });
+    for (const [id, next] of [
+      ["on_loan", "check_in"],
+      ["damage_held", "review_damage"],
+    ]) {
+      await at(id!);
+      await expect.poll(() => page.locator(":focus").getAttribute("data-flow-frame")).toBe(id);
+      const last = id === "damage_held" ? "context/text" : "summary/summary";
+      const content = (await phone().getByTestId(`${id}/${last}`).boundingBox())!;
+      const control = (await nextRole.boundingBox())!;
+      expect(control.y - (content.y + content.height)).toBeLessThanOrEqual(72);
+      await page.keyboard.press("Tab");
+      expect(await nextRole.evaluate((el) => el === document.activeElement)).toBe(true);
+      await page.keyboard.press("Enter");
+      await at(next!);
+      if (next === "check_in")
+        for (const action of ["Inspect return", "Record damage", "Check in and hold"]) await act(action);
+    }
+  },
+);
+
+test("shows inactive navigation cues only while inspecting a loan", async () => {
+  await open("borrow_return");
+  const inspect = page.getByLabel("Inspect a screen");
+  await phone().locator('[data-testid="browse/collection/r1/trail"]').waitFor();
+  await inspect.selectOption("browse");
+  expect(await phone().locator('[data-testid="browse/collection/r1/trail"]').count()).toBe(0);
+  await page.getByLabel("Collection layout").selectOption({ label: "Card" });
+  expect(
+    await phone()
+      .getByRole("button", { name: /Cordless drill/ })
+      .count(),
+  ).toBe(0);
+  await inspect.selectOption("reserve");
+  await phone().getByTestId("reserve/actions/text").waitFor();
+  expect(await phone().getByRole("button", { name: "Reserve item" }).count()).toBe(0);
+  await inspect.selectOption("");
+  await act("Cordless drill");
+  await at("reserve");
+  await phone().getByRole("button", { name: "Reserve item" }).waitFor();
 });
 
 test("preserves the picked time through a host request and confirmation", async () => {

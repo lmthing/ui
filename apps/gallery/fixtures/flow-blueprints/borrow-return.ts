@@ -11,16 +11,19 @@ const sample = {
   location: "North branch",
   drop_off: "North branch return locker 3",
   damage: "Chuck slips under load",
+  error_title: "Return not saved",
 };
+const unit = `${sample.item} · ${sample.unit}`;
+const charger = "Charger · CH-24";
 const identity = [
-  ["Item", `${sample.item} · ${sample.unit}`],
+  ["Item", unit],
   ["Loan reference", sample.reference],
 ] as const;
 const equipment = {
   List: {
     rows: [
-      { title: `${sample.item} · ${sample.unit}`, meta: "Drill and case" },
-      { title: "Charger · CH-24", meta: "Matched accessory" },
+      { title: unit, meta: "Drill and case" },
+      { title: charger, meta: "Matched accessory" },
     ],
   },
 };
@@ -31,7 +34,7 @@ const pending = (summary?: string) =>
   receipt(sample.item, sample.reference, sample.borrower, sample.lender, "waiting", summary);
 const confirmed = (summary: string, returning = true) =>
   receipt(
-    sample.item,
+    unit,
     sample.reference,
     returning ? sample.borrower : sample.lender,
     returning ? sample.lender : sample.borrower,
@@ -41,7 +44,7 @@ const confirmed = (summary: string, returning = true) =>
 const cleanReturn = {
   settled: true,
   slots: {
-    highlight: result("Checked in", "All items received in good condition.", "check"),
+    highlight: result("Checked in", "All items received in good condition.", "package"),
     facts: confirmed(sample.location),
   },
 };
@@ -66,12 +69,27 @@ export const borrowReturn = {
     )
       return { data: { ...data, return_failed: "yes" }, inspect: "error" };
     if ((screen.id === "flag_damage" || screen.id === "drop_off") && address === `${screen.id}/actions`) {
-      const value = get(`${screen.id}/collection/field`);
+      const fieldAddress = `${screen.id}/collection/field`;
+      const value = get(`${fieldAddress}/$draft`) ?? get(fieldAddress);
       if (typeof value === "string") {
         const text = value.trim();
-        if (!text) return { inspect: "error", copy: { ...data, missing_field: screen.id } };
+        const invalid = Boolean(get(`${fieldAddress}/$error`));
+        if (invalid || !text)
+          return {
+            inspect: "error",
+            copy: {
+              ...data,
+              error_title: screen.id === "drop_off" ? "Drop-off not sent" : data.error_title!,
+              retry_field: screen.id,
+              field_error: invalid
+                ? "Use 40 characters or fewer."
+                : screen.id === "drop_off"
+                  ? "Enter the drop-off location."
+                  : "Describe the damage before checking in.",
+            },
+          };
         return {
-          data: { ...data, [screen.id === "flag_damage" ? "damage" : "drop_off"]: text.slice(0, 40) },
+          data: { ...data, [screen.id === "flag_damage" ? "damage" : "drop_off"]: text },
         };
       }
     }
@@ -113,24 +131,38 @@ export const borrowReturn = {
     },
     prepare: {
       slots: {
-        facts: facts([...identity, ["Borrower", data.borrower], ["Pickup", data.pickup]]),
+        summary: note("Set aside this copy with its case and charger."),
+        facts: facts([
+          ["Loan reference", data.reference],
+          ["Borrower", data.borrower],
+          ["Pickup", data.pickup],
+        ]),
         related: equipment,
-        context: note("Set aside this copy with its case and charger."),
       },
       next: "ready",
     },
     ready: {
-      slots: { summary: pending(`Collect at ${data.location}, ${data.pickup}. Bring your loan reference.`) },
+      slots: {
+        summary: receipt(
+          unit,
+          data.reference,
+          data.lender,
+          data.borrower,
+          "waiting",
+          `Collect at ${data.location}, ${data.pickup}. Bring your loan reference.`,
+        ),
+      },
       handoff: "hand_out",
     },
     hand_out: {
       slots: {
         facts: facts([
-          ...identity,
+          ["Loan reference", data.reference],
           ["Borrower", data.borrower],
           ["Due back", data.due],
-          ["Condition", initialCondition],
+          ["At hand-out", initialCondition],
         ]),
+        related: equipment,
       },
       next: option === "documented_drop_off" ? "on_loan_drop_off" : "on_loan",
     },
@@ -169,8 +201,8 @@ export const borrowReturn = {
         related: {
           List: {
             rows: [
-              { title: "Charger · CH-24", meta: "Received · Good condition" },
-              { title: `${data.item} · ${data.unit}`, meta: "Still out · With case" },
+              { title: charger, meta: "Received · Good condition" },
+              { title: unit, meta: "Still out · With case" },
             ],
           },
         },
@@ -178,13 +210,31 @@ export const borrowReturn = {
       next: "partial_received",
     },
     partial_received: {
-      slots: { summary: confirmed(`Charger checked in. Drill and case still due ${data.due}.`) },
+      slots: {
+        summary: receipt(
+          charger,
+          data.reference,
+          data.borrower,
+          data.lender,
+          "received",
+          `Charger checked in. Drill and case still due ${data.due}.`,
+        ),
+      },
       handoff: "check_in",
     },
     condition: {
       slots: {
-        facts: returnDetails,
-        actions: actions(["No damage", "check", "returned"], ["Record damage", "wrench", "flag_damage"]),
+        highlight: {
+          Card: {
+            title: unit,
+            meta: `Loan ${data.reference}`,
+            body: `At hand-out: ${initialCondition}. Return not yet recorded.`,
+          },
+        },
+        actions: actions(
+          ["Log clean return", "check", "returned"],
+          ["Record damage", "wrench", "flag_damage"],
+        ),
       },
     },
     flag_damage: {
@@ -218,17 +268,13 @@ export const borrowReturn = {
   states: (data) => ({
     empty: { next: "browse" },
     waiting: { slots: { summary: pending() } },
-    error: data.missing_field
+    error: data.retry_field
       ? {
           slots: {
             facts: facts(identity),
-            context: banner(
-              data.missing_field === "drop_off"
-                ? "Enter the drop-off location."
-                : "Describe the damage before checking in.",
-            ),
+            context: banner(data.field_error!),
           },
-          next: data.missing_field,
+          next: data.retry_field,
         }
       : {
           slots: {
