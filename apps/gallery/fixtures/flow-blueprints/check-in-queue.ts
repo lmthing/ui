@@ -23,7 +23,7 @@ const waiting = (minutes: string, from: string, summary?: string) => ({
   handoff: "service_queue",
   slots: {
     summary: {
-      ...note(`About ${minutes} min. ${waitHere}`),
+      ...note(`About ${minutes} min until your turn.`),
       Stats: { tiles: [{ label: "Estimated wait", value: minutes, unit: "min" }] },
     },
     facts: receipt(service, reference, from, "Attendant", "received", summary),

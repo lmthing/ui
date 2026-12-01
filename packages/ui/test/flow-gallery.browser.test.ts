@@ -284,7 +284,8 @@ test("admits and calls one queue ticket, then settles only after service", async
   await at("waiting");
   await phone().getByText("Estimated wait", { exact: true }).waitFor();
   await page.getByLabel("Summary layout").selectOption({ label: "Note" });
-  await phone().getByText("About 12 min. Wait in the main lobby.", { exact: true }).waitFor();
+  await phone().getByText("About 12 min until your turn.", { exact: true }).waitFor();
+  await phone().getByText("Wait in the main lobby.", { exact: true }).waitFor();
   await act("Switch to attendant sample");
   await page.getByLabel("Collection layout").selectOption({ label: "Card" });
   await act("Q-024");
@@ -325,7 +326,7 @@ test("keeps a ticket if a move is cancelled and shows its new wait only after mo
   await act("Move back");
   await at("deferred");
   await page.getByLabel("Summary layout").selectOption({ label: "Note" });
-  await phone().getByText("About 18 min. Wait in the main lobby.", { exact: true }).waitFor();
+  await phone().getByText("About 18 min until your turn.", { exact: true }).waitFor();
   await phone().getByText("Q-024", { exact: true }).waitFor();
 });
 

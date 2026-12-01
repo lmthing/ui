@@ -167,7 +167,7 @@ export const checkInQueue = {
     },
     waiting: {
       ...waiting,
-      copy: { ...waiting.copy, waiting: "Wait at {location}. We'll show where to go when it's your turn." },
+      copy: { ...waiting.copy, waiting: "Wait in {location}. We'll show where to go when it's your turn." },
     },
     error: error("Check-in not confirmed", "Review check-in"),
     refusal: refusal("Check-in not accepted"),

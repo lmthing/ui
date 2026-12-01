@@ -72,7 +72,7 @@ Use `record_arrive` when admission is acknowledged, the attendant's call is rece
 ## Copy patterns
 
 - Before admission: “Arrival sent” and “You don't have a place in line yet.”
-- Active queue: “Waiting for your turn”, “About {minutes} min” if supplied, and “Wait at {location}.” Don't imply a fixed time or rank.
+- Active queue: “Waiting for your turn”, “About {minutes} min” if supplied, and “Wait in {location}.” Don't imply a fixed time or rank.
 - Call: “It's your turn” and “Go to {destination}.” Don't assume the visitor saw a push notification.
 - Refusal or error: identify the retained ticket, explain whether there is still a place in line, and give one safe next step.
 - Completion: “Service complete”, same reference, out of the active queue.
