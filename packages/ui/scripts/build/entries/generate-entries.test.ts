@@ -195,3 +195,18 @@ it("regenerates a new scaffold without changing the draft index or Director prom
   expect(prompts).toHaveLength(2);
   expect(prompts[1]).toBe(prompts[0]);
 });
+
+it("emits bounded FlowBlueprintRegistry types in catalog.ts when flows exist", async () => {
+  const root = await fixture();
+  const prompt = "## Purpose\n\nSample.\n\n## Pick\n\nPick sample.\n\n## Avoid\n\nAvoid.\n\n## Writer\n\n- Hint.\n";
+  await mkdir(join(root, "src/catalog/flows"), { recursive: true });
+  await writeFile(join(root, "src/catalog/flows/sample.prompt.md"), prompt);
+  await generateEntries(root);
+  const catalog = await readFile(join(root, "src/entry/catalog.ts"), "utf8");
+  expect(catalog).toContain(
+    'import { builtInFlowBlueprints, flowBlueprintRegistryOf, type FlowBlueprintId, type FlowBlueprintRegistry } from "../catalog";',
+  );
+  expect(catalog).toContain(
+    "export const flowBlueprints: FlowBlueprintRegistry<FlowBlueprintId> = flowBlueprintRegistryOf(builtInFlowBlueprints, components);",
+  );
+});

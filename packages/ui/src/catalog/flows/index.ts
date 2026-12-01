@@ -1,3 +1,4 @@
+import type { FlowBlueprint } from "./blueprint";
 import { bookSlot } from "./book_slot";
 import { logEntry } from "./log_entry";
 import { recurringReminders } from "./recurring_reminders";
@@ -19,14 +20,14 @@ export {
   type FlowState,
 } from "./blueprint";
 export { flowDesignGuidance } from "./screens";
-export type BuiltInFlowBlueprints = readonly [
-  typeof requestApprove,
-  typeof bookSlot,
-  typeof reportIssue,
-  typeof recurringReminders,
-  typeof borrowReturn,
-  typeof logEntry,
-];
+export type FlowBlueprintId =
+  | (typeof requestApprove)["id"]
+  | (typeof bookSlot)["id"]
+  | (typeof reportIssue)["id"]
+  | (typeof recurringReminders)["id"]
+  | (typeof borrowReturn)["id"]
+  | (typeof logEntry)["id"];
+export type BuiltInFlowBlueprints = readonly FlowBlueprint<FlowBlueprintId>[];
 export const builtInFlowBlueprints: BuiltInFlowBlueprints = [
   requestApprove,
   bookSlot,
@@ -35,4 +36,3 @@ export const builtInFlowBlueprints: BuiltInFlowBlueprints = [
   borrowReturn,
   logEntry,
 ];
-export type FlowBlueprintId = (typeof builtInFlowBlueprints)[number]["id"];

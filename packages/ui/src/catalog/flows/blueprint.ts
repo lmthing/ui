@@ -87,18 +87,18 @@ export const flowBlueprintSchema = z.strictObject({
 
 export type FlowAlternative = z.infer<typeof alternative>;
 export type FlowScreenBlueprint = z.infer<typeof screen>;
-export type FlowBlueprint = z.infer<typeof flowBlueprintSchema>;
+export type FlowBlueprint<Id extends string = string> = z.infer<typeof flowBlueprintSchema> & { id: Id };
 
-export type FlowBlueprintRegistry<T extends readonly FlowBlueprint[]> = {
-  list: T;
-  get: (id: string) => T[number] | undefined;
+export type FlowBlueprintRegistry<Id extends string = string> = {
+  readonly list: readonly FlowBlueprint<Id>[];
+  readonly get: (id: string) => FlowBlueprint<Id> | undefined;
 };
 
-export function flowBlueprintRegistryOf<const T extends readonly FlowBlueprint[]>(
-  sources: T,
+export function flowBlueprintRegistryOf<const Id extends string = string>(
+  sources: readonly FlowBlueprint<Id>[],
   components: Readonly<Record<string, Definition>>,
-): FlowBlueprintRegistry<T> {
-  const byId = new Map<string, T[number]>();
+): FlowBlueprintRegistry<Id> {
+  const byId = new Map<string, FlowBlueprint<Id>>();
   for (const source of sources) {
     const blueprint = flowBlueprintSchema.parse(source);
     const fail = (message: string): never => {

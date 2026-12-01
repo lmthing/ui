@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, expectTypeOf, it } from "vitest";
 import {
   components,
   flowBlueprints,
@@ -6,6 +6,8 @@ import {
   flowBlueprintSchema,
   flowStates,
   type FlowBlueprint,
+  type FlowBlueprintId,
+  type FlowBlueprintRegistry,
 } from "@lmthing/ui/catalog";
 
 const copy = (): FlowBlueprint => structuredClone(flowBlueprints.get("book_slot")!);
@@ -43,15 +45,30 @@ it("keeps physical custody and condition review distinct from reservation and dr
   if (flow?.id !== "borrow_return") throw new Error("Missing borrow_return blueprint");
   const { options, roles, steps } = flow;
   expect(roles).toEqual(["borrower", "lender"]);
-  expect(options.direct_handoff.steps).toEqual(["hand_out"]);
-  expect(options.documented_drop_off.steps).toEqual(["on_loan_drop_off", "drop_off", "drop_off_sent"]);
-  expect(options.partial_return.steps).toEqual(["partial_check_in", "partial_received"]);
-  expect(steps.reserved.motion).toBeUndefined();
-  expect(steps.ready.motion).toBeUndefined();
-  expect(steps.drop_off_sent.motion).toBeUndefined();
-  expect(steps.on_loan.motion).toBe("record_arrive");
-  expect(steps.damage_held.motion).toBe("record_arrive");
-  expect(steps.review_damage.role).toBe("lender");
+  expect(options.direct_handoff?.steps).toEqual(["hand_out"]);
+  expect(options.documented_drop_off?.steps).toEqual(["on_loan_drop_off", "drop_off", "drop_off_sent"]);
+  expect(options.partial_return?.steps).toEqual(["partial_check_in", "partial_received"]);
+  expect(steps.reserved).toBeDefined();
+  expect(steps.reserved?.motion).toBeUndefined();
+  expect(steps.ready).toBeDefined();
+  expect(steps.ready?.motion).toBeUndefined();
+  expect(steps.drop_off_sent).toBeDefined();
+  expect(steps.drop_off_sent?.motion).toBeUndefined();
+  expect(steps.on_loan?.motion).toBe("record_arrive");
+  expect(steps.damage_held?.motion).toBe("record_arrive");
+  expect(steps.review_damage?.role).toBe("lender");
+});
+
+it("bounds registry types to the blueprint id union and FlowBlueprint values", () => {
+  expectTypeOf(flowBlueprints).toEqualTypeOf<FlowBlueprintRegistry<FlowBlueprintId>>();
+  expectTypeOf(flowBlueprints.list).toEqualTypeOf<readonly FlowBlueprint<FlowBlueprintId>[]>();
+  expectTypeOf(flowBlueprints.get("book_slot")).toEqualTypeOf<FlowBlueprint<FlowBlueprintId> | undefined>();
+  const alpha: FlowBlueprint<"alpha"> = { ...copy(), id: "alpha" };
+  const beta: FlowBlueprint<"beta"> = { ...copy(), id: "beta" };
+  const registry = flowBlueprintRegistryOf([alpha, beta], components);
+  expectTypeOf(registry).toEqualTypeOf<FlowBlueprintRegistry<"alpha" | "beta">>();
+  expect(registry.get("alpha")?.id).toBe("alpha");
+  expect(registry.get("beta")?.id).toBe("beta");
 });
 
 it.each([
