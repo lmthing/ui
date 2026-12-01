@@ -21,3 +21,9 @@ it("balances the rows when labels outgrow their slots", () => {
   expect(columns(302, ["ＷＷＷＷＷＷＷＷＷＷＷＷ", "US", "UK"])).toBe(1);
   expect(columns(undefined, ["Today", "Week", "All"])).toBe(1);
 });
+
+it("keeps labels with nonbreaking spaces together when reflowing", () => {
+  for (const space of ["\u00a0", "\u202f"]) {
+    expect(columns(302, [`Strength${space}circuit`, "Spin express", "Mobility flow"])).toBe(1);
+  }
+});
