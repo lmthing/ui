@@ -37,10 +37,12 @@ function SkeletonLead({
   lead,
   first,
   thumbnail = false,
+  round = false,
 }: {
   lead: "dot" | "box" | "time" | "none";
   first: number;
   thumbnail?: boolean;
+  round?: boolean;
 }) {
   if (lead === "none") return null;
   const box = lead === "box";
@@ -61,49 +63,25 @@ function SkeletonLead({
       <Bar
         width={time ? "58%" : box ? square : size.icon.md}
         height={time ? space.sm : box ? square : size.icon.md}
-        borderRadius={lead === "dot" ? size.icon.md : radius.sm}
+        borderRadius={round ? radius.pill : lead === "dot" ? size.icon.md : radius.sm}
       />
     </Line>
   );
 }
-function SkeletonRowTrail({
-  item,
-  center,
-  first,
-}: {
-  item: SkeletonItem | undefined;
-  center: boolean;
-  first: number;
-}) {
+function SkeletonRowTrail({ item, first }: { item: SkeletonItem | undefined; first: number }) {
+  if (item?.accessory !== undefined) {
+    return item.accessory ? (
+      <YStack alignItems="flex-end" maxWidth={component.base.rowAccessoryWidth} aria-hidden>
+        {item.accessory}
+      </YStack>
+    ) : null;
+  }
   const trail = item?.trail && item.trail !== "none" ? item.trail : item?.done;
-  const badge = center && item?.badge;
-  if (!trail && !badge) return null;
-  const compactChevron = badge && trail === "chevron";
-  const line = (
-    <Line height={center && !compactChevron ? size.control.md : first}>
-      <Bar
-        width={compactChevron ? size.icon.sm : typeof trail === "string" ? size.control.md : size.icon.md}
-        height={space.sm}
-      />
+  return trail ? (
+    <Line height={first}>
+      <Bar width={typeof trail === "string" ? size.control.md : size.icon.md} height={space.sm} />
     </Line>
-  );
-  if (!badge) return line;
-  const placeholder = (
-    <Line height={typography.caption.lineHeight + space.xs * 2}>
-      <Bar width={size.control.md} height={space.sm} />
-    </Line>
-  );
-  return compactChevron ? (
-    <XStack gap={space.xs} alignItems="center">
-      {placeholder}
-      {line}
-    </XStack>
-  ) : (
-    <YStack gap={space.xs} alignItems="flex-end">
-      {placeholder}
-      {trail && line}
-    </YStack>
-  );
+  ) : null;
 }
 
 function SkeletonRows({
@@ -137,6 +115,7 @@ function SkeletonRows({
             lead={items?.[index]?.lead ?? lead}
             first={first}
             thumbnail={Boolean(items?.some((item) => item.photo))}
+            round={items?.[index]?.roundLead ?? false}
           />
           <YStack flex={1}>
             {items ? (
@@ -157,7 +136,7 @@ function SkeletonRows({
               </>
             )}
           </YStack>
-          <SkeletonRowTrail item={items?.[index]} center={rowAlign === "center"} first={first} />
+          <SkeletonRowTrail item={items?.[index]} first={first} />
         </XStack>
       ))}
     </YStack>

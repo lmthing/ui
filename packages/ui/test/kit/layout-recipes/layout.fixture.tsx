@@ -413,12 +413,27 @@ const facts = stampItemIds(
     ],
   }),
 ) as Parameters<typeof KeyValue>[0];
+const pendingRecord = stampItemIds(
+  listMeta,
+  listProps.parse({
+    lead: "none",
+    rows: [
+      {
+        title: "Long walk",
+        badge: "Waiting for confirmation",
+        trail: "value",
+        value: "30 min",
+        tone: "warn",
+      },
+    ],
+  }),
+) as Parameters<typeof List>[0];
 const tabs = [
   { id: "r1", label: "Walks", icon: "dog", goto: "walks" },
   { id: "r2", label: "Calendar", icon: "calendar", goto: "calendar", count: 6 },
 ] as const;
 
-function Records() {
+function Records({ state }: { state: StateName }) {
   const [at, setAt] = useState(0);
   return (
     <KitProvider
@@ -431,6 +446,9 @@ function Records() {
     >
       <PartScope screen="fixture" component="records" state="filled" rev={1}>
         <List {...records} />
+      </PartScope>
+      <PartScope screen="fixture" component="pending_record" state={state} rev={1}>
+        <List {...pendingRecord} />
       </PartScope>
       <PartScope screen="fixture" component="facts" state="filled" rev={1}>
         <KeyValue {...facts} />
@@ -473,7 +491,7 @@ function Fixture() {
         <Hours density="comfortable" />
         <Hours density="compact" />
         <Actions />
-        <Records />
+        <Records state={state} />
       </KitProvider>
     </TamaguiProvider>
   );

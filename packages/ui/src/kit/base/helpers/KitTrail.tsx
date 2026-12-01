@@ -55,7 +55,7 @@ type TrailProps = {
   label?: string;
   value?: string | undefined;
   on?: boolean;
-  part?: string;
+  part?: string | null;
   disabled?: boolean;
   tone?: TextTone | undefined;
   density?: ThemeDensity | undefined;
@@ -105,10 +105,20 @@ function badgeFill(tone?: TextTone) {
   return tone === "onAccent" ? "$accent" : "$accentSoft";
 }
 
-function BadgeText({ warning, children }: { warning: boolean; children: ReactNode }) {
+function BadgeText({
+  warning,
+  loading,
+  children,
+}: {
+  warning: boolean;
+  loading: boolean;
+  children: ReactNode;
+}) {
   return warning ? (
     <XStack alignItems="center" gap={space.xs}>
-      <KitIcon name="alert" tone="warn" scale="sm" decorative />
+      <YStack opacity={loading ? component.base.none : undefined}>
+        <KitIcon name="alert" tone="warn" scale="sm" decorative />
+      </YStack>
       {children}
     </XStack>
   ) : (
@@ -154,7 +164,9 @@ function ValueTrail({
       backgroundColor={loading ? "$line" : badgeFill(tone)}
       {...(environment.reduceMotion ? { opacity: pose } : { scale: pose })}
     >
-      <BadgeText warning={tone === "warn" && !loading}>{text}</BadgeText>
+      <BadgeText warning={tone === "warn"} loading={loading}>
+        {text}
+      </BadgeText>
     </Badge>
   ) : (
     <YStack position="relative" borderRadius={radius.sm}>
@@ -178,12 +190,14 @@ function ValueTrail({
 /** The end of a row: chevron (goes somewhere), check (done), switch (on/off), value or badge. */
 export function KitTrail(props: TrailProps) {
   const { kind, label, value, on = false, part = "trail", disabled = false, tone, density } = props;
-  const address = usePart(part, kind !== "none");
+  const target = usePart(part ?? undefined, part !== null && kind !== "none");
+  const address = part === null ? {} : target;
   const kit = useKit();
   const rowLabel = useContext(RowLabelContext);
   const loading = useComponentState() === "loading";
+  const hidden = loading || part === null;
   const initial = value === "on" ? true : value === "off" ? false : on;
-  const stored = useControlValue<unknown>(address.testID, initial);
+  const stored = useControlValue<unknown>(target.testID, initial);
   const active =
     typeof stored === "boolean" ? stored : stored === "on" ? true : stored === "off" ? false : on;
   if (kind === "none") return null;
@@ -191,20 +205,20 @@ export function KitTrail(props: TrailProps) {
     return (
       <Frame
         {...address}
-        accessibilityRole={loading ? undefined : "switch"}
-        accessibilityLabel={loading ? undefined : (label ?? rowLabel)}
-        aria-checked={loading ? undefined : active}
+        accessibilityRole={hidden ? undefined : "switch"}
+        accessibilityLabel={hidden ? undefined : (label ?? rowLabel)}
+        aria-checked={hidden ? undefined : active}
         aria-disabled={disabled || undefined}
-        aria-hidden={loading || undefined}
+        aria-hidden={hidden || undefined}
         aria-busy={loading || undefined}
-        {...(disabled || loading
+        {...(disabled || hidden
           ? { tabIndex: -1, ...(!isWeb ? { accessibilityState: { disabled: true } } : {}) }
           : {})}
-        {...(kit.interactive && kit.controller && !disabled && !loading
+        {...(kit.interactive && kit.controller && !disabled && !hidden
           ? {
               onPress: (event: { stopPropagation?(): void }) => {
                 event.stopPropagation?.();
-                kit.controller!.press(address.testID);
+                kit.controller!.press(target.testID);
               },
             }
           : {})}
@@ -236,14 +250,16 @@ export function KitTrail(props: TrailProps) {
   if (kind === "chevron" && props.compactChevron) {
     return (
       <YStack {...address} flexShrink={0} aria-hidden>
-        <ChevronRight size={size.icon.sm} color="$muted" />
+        <ChevronRight size={size.icon.sm} color={loading ? "$line" : "$muted"} />
       </YStack>
     );
   }
   return (
     <Frame {...address} aria-hidden>
-      {kind === "chevron" && <ChevronRight size={size.icon.md} color="$muted" />}
-      {kind === "check" && <Check size={size.icon.md} color={tone ? `$${tone}` : "$accent"} />}
+      {kind === "chevron" && <ChevronRight size={size.icon.md} color={loading ? "$line" : "$muted"} />}
+      {kind === "check" && (
+        <Check size={size.icon.md} color={loading ? "$line" : tone ? `$${tone}` : "$accent"} />
+      )}
     </Frame>
   );
 }

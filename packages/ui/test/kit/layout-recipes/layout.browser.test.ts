@@ -218,6 +218,17 @@ it("groups the facts, aligns tabular values and moves the selected tab on keyboa
   expect(errors).toEqual([]);
 });
 
+it("keeps the layout of a wrapping badge above a second accessory during loading", async () => {
+  const part = (name: string) => page.getByTestId(`fixture/pending_record/${name}`);
+  const before = await box(part("root"));
+  expect((await box(part("r1/badge"))).height).toBeGreaterThan(typography.caption.lineHeight + space.sm);
+  expect(await part("r1/trail").textContent()).toBe("30 min");
+  await state("loading");
+  expect((await box(part("root"))).height).toBeCloseTo(before.height, 0);
+  expect(await part("r1/badge").count()).toBe(0);
+  expect(await part("r1/trail").count()).toBe(0);
+});
+
 it("keeps negative glyphs distinct from neutral actions and gives secondary actions a boundary", async () => {
   const tone = (el: Element) => getComputedStyle(el.querySelector("svg")!).color;
   const border = (el: Element) => getComputedStyle(el).borderTopColor;

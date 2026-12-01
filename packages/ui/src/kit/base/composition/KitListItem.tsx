@@ -102,13 +102,17 @@ function RecordText(props: ItemProps) {
   );
 }
 
-function itemBadge({ row, tone, density, record, style }: ItemProps) {
+type AccessoryProps = Pick<ItemProps, "row" | "tone" | "density" | "trail" | "style"> & {
+  pending?: boolean;
+};
+
+function itemBadge({ row, tone, density, pending }: Omit<AccessoryProps, "style">, end = false) {
   return row.badge ? (
     <KitTrail
       kind="badge"
-      inline={record && style !== "shelf" ? "end" : true}
+      inline={end ? "end" : true}
       value={row.badge}
-      part="badge"
+      part={pending ? null : "badge"}
       tone={tone === "neutral" ? "text" : tone}
       density={density}
     />
@@ -166,7 +170,7 @@ function itemLead({ row, style, index, lead, density, record }: ItemProps) {
 export function KitRecordLead({ title, photo }: Pick<ListItemRow, "title" | "photo">) {
   return <KitPhoto photo={photo} monogram={title} part="icon" decorative />;
 }
-function itemTrail({ row, style, trail, density, tone }: ItemProps) {
+function itemTrail({ row, style, trail, density, tone, pending }: AccessoryProps, end = false) {
   if (trail === undefined && (style === "expand" || style === "shelf")) return null;
   const kind =
     style === "ranked" && trail === undefined
@@ -180,11 +184,29 @@ function itemTrail({ row, style, trail, density, tone }: ItemProps) {
     <KitTrail
       kind={kind}
       value={row.value}
-      part="trail"
+      part={pending ? null : "trail"}
       density={density}
       tone={kind === "badge" && tone !== "neutral" ? tone : undefined}
-      compactChevron={!!row.badge}
+      compactChevron={end && !!row.badge}
     />
+  );
+}
+
+/** Filled and loading records keep exactly the same arrangement and wrapping of accessories. */
+export function recordAccessory(props: AccessoryProps) {
+  const trail = itemTrail(props, true);
+  const badge = itemBadge(props, true);
+  if (!badge || !trail) return badge ?? trail;
+  return (props.row.trail ?? props.trail) === "chevron" ? (
+    <XStack alignItems="center" gap={space.xs} maxWidth="100%">
+      {badge}
+      {trail}
+    </XStack>
+  ) : (
+    <YStack alignItems="flex-end" gap={space.xs}>
+      {badge}
+      {trail}
+    </YStack>
   );
 }
 
@@ -199,25 +221,7 @@ export function KitListItem(props: ItemProps) {
   const recordRail = record && (lead === "icon" || lead === "thumb");
   const recordLead = recordRail && (row.photo || !row.icon);
   const photoLead = row.photo && (lead === undefined || lead === "thumb" || lead === "avatar");
-  const trail = itemTrail(props);
-  const badge = record ? itemBadge(props) : null;
-  const chevron = (row.trail ?? props.trail) === "chevron";
-  const trailing =
-    badge && trail ? (
-      chevron ? (
-        <XStack alignItems="center" gap={space.xs} maxWidth="100%">
-          {badge}
-          {trail}
-        </XStack>
-      ) : (
-        <YStack alignItems="flex-end" gap={space.xs}>
-          {badge}
-          {trail}
-        </YStack>
-      )
-    ) : (
-      (badge ?? trail)
-    );
+  const trailing = record ? recordAccessory(props) : itemTrail(props);
   return (
     <KitRow
       leadingAlign={record || photoLead ? "row" : "line"}

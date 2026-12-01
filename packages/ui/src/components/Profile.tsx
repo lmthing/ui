@@ -119,6 +119,7 @@ function ProfileLoading({
         items={[
           {
             photo: media === "none" ? undefined : (photo ?? heading),
+            roundLead: true,
             lines: [
               { role: "heading", text: heading },
               ...(secondary ? [{ role: "body" as const, text: secondary }] : []),
