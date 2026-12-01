@@ -7,7 +7,7 @@ const guest = step("guest");
 const times = [
   ...alt(
     "Chips",
-    "Use single-choice chips for two to six times on one known day, like a quick pick strip.",
+    "Use single-choice chips for two to six quick picks; include the date when the times span days.",
     { lead: ["none"] },
     "calendly",
   ),
@@ -128,7 +128,7 @@ export const bookSlot = {
       },
       "Keep booking",
     ),
-    cancelled: { role: "guest", ...success("Booking cancelled") },
+    cancelled: guest("detail", "Booking cancelled", { facts: handoff }),
   },
   states: states(
     "Availability",

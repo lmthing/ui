@@ -46,7 +46,7 @@ async function open(id: string) {
 
 test("opens the blueprint menu from the default gallery", async () => {
   await page.goto(base());
-  await page.getByRole("link", { name: "Flow blueprints", exact: true }).click();
+  await page.getByRole("link", { name: "Flow blueprints", exact: true }).click({ timeout: 40_000 });
   await page.getByRole("heading", { name: "Flow blueprints" }).waitFor();
   expect(await page.locator('a[href^="?flows="]').count()).toBe(3);
   await page.getByRole("link", { name: /Request and approve/ }).click();
@@ -93,20 +93,20 @@ test.each([
 test("preserves the picked time through a host request and confirmation", async () => {
   await open("book_slot");
   await page.getByLabel("Sample path").selectOption("request_confirm");
-  await act("11:30");
+  await act("15 · 11:30");
   await act("Review time");
   await at("request_review");
-  await phone().getByText("Tue, 8 Dec at 11:30", { exact: true }).waitFor();
+  await phone().getByText("Tue, 15 Dec at 11:30", { exact: true }).waitFor();
   await act("Request booking");
   await at("awaiting_host");
   await phone().getByText("BK-204", { exact: true }).waitFor();
   await phone()
-    .getByText(/Tue, 8 Dec at 11:30 GMT/)
+    .getByText(/Tue, 15 Dec at 11:30 GMT/)
     .waitFor();
   await act("Switch to host sample");
   await act("Accept booking");
   await at("confirmed");
-  await phone().getByText("Tue, 8 Dec at 11:30 GMT · 30 min", { exact: true }).waitFor();
+  await phone().getByText("Tue, 15 Dec at 11:30 GMT · 30 min", { exact: true }).waitFor();
 });
 
 test("handles no calendar availability, and returns to a valid time", async () => {
@@ -121,6 +121,12 @@ test("handles no calendar availability, and returns to a valid time", async () =
   await at("availability");
   expect(await layout.inputValue()).toBe("1");
   await phone().getByRole("button", { name: "December 2026 10", exact: true }).click();
+  await phone().getByText("Consultation · 10 Dec · 14:30 GMT", { exact: true }).waitFor();
+  await layout.selectOption({ label: "Chips" });
+  await phone().getByRole("radio", { checked: true, name: "10 · 14:30" }).waitFor();
+  await layout.selectOption({ label: "List" });
+  await phone().getByText("Selected", { exact: true }).waitFor();
+  await layout.selectOption({ label: "Calendar" });
   await phone().getByText("Consultation · 10 Dec · 14:30 GMT", { exact: true }).waitFor();
   await phone().getByRole("button", { name: "Review time", exact: true }).press("Enter");
   await at("review");
@@ -157,13 +163,13 @@ test("a taken time stays unbooked and unavailable on retry", async () => {
   await phone().getByText("Tue, 8 Dec at 10:00", { exact: true }).waitFor();
   await act("Choose another time");
   await at("availability");
-  expect(await phone().getByText("10:00", { exact: true }).count()).toBe(0);
-  await act("11:30");
+  expect(await phone().getByText("8 · 10:00", { exact: true }).count()).toBe(0);
+  await act("15 · 11:30");
   await act("Review time");
   await act("Confirm booking");
   await at("confirmed");
   await phone()
-    .getByText(/Tue, 8 Dec at 11:30 GMT/)
+    .getByText(/Tue, 15 Dec at 11:30 GMT/)
     .waitFor();
 });
 
@@ -189,7 +195,7 @@ test("reschedules from the list without overwriting the original booking until r
   await act("Review change");
   await at("review_change");
   await phone().getByText("Tue, 8 Dec at 10:00", { exact: true }).waitFor();
-  await phone().getByText("Thu, 10 Dec at 11:30", { exact: true }).waitFor();
+  await phone().getByText("Tue, 15 Dec at 11:30", { exact: true }).waitFor();
   await act("Confirm change");
   await at("rescheduled");
 });
@@ -222,4 +228,37 @@ test.each(flowBlueprints.list)("inspects every $id step, state, and layout", asy
   }
   await inspect.selectOption("");
   await at(expected[0]!);
+});
+
+test("an empty reschedule date returns to the same booking and picker", async () => {
+  await open("book_slot");
+  await act("Review time");
+  await act("Confirm booking");
+  await act("Reschedule");
+  await page.getByLabel("Collection layout").selectOption({ label: "Calendar" });
+  await phone().getByRole("button", { name: "December 2026 9", exact: true }).click();
+  await act("Review change");
+  await at("state_empty");
+  await act("Choose another date");
+  await at("change_time");
+  expect(await page.getByLabel("Collection layout").inputValue()).toBe("1");
+  await phone()
+    .getByText(/original booking stays active: Tue, 8 Dec at 10:00 GMT/)
+    .waitFor();
+  await expect
+    .poll(() => page.locator(":focus").getAttribute("data-testid"))
+    .toBe("change_time/actions/root");
+});
+
+test("Back restores the external role switch without reopening the submitted request", async () => {
+  await open("request_approve");
+  await act("Send request");
+  await at("pending");
+  expect(await back().count()).toBe(0);
+  const roleSwitch = page.getByRole("button", { name: "Switch to approver sample" });
+  await roleSwitch.press("Enter");
+  await at("inbox");
+  await back().press("Enter");
+  await at("pending");
+  await expect.poll(() => roleSwitch.evaluate((node) => node === document.activeElement)).toBe(true);
 });

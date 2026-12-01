@@ -12,57 +12,59 @@ const data = {
   change_time: "14:30",
 };
 const durationAndZone = "30 min · GMT";
-const chipTimes = ["10:00", "11:30", "14:30"];
-const alternateDays = {
-  8: ["Tue, 8 Dec", "10:00"],
-  10: ["Thu, 10 Dec", "14:30"],
-  15: ["Tue, 15 Dec", "11:30"],
-} as const;
+const schedule = [
+  { day: 8, date: "Tue, 8 Dec", time: "10:00" },
+  { day: 10, date: "Thu, 10 Dec", time: "14:30" },
+  { day: 15, date: "Tue, 15 Dec", time: "11:30" },
+  { day: 17, date: "Thu, 17 Dec", time: "16:00" },
+];
 
-const datedSlot = (day: number) => alternateDays[day as keyof typeof alternateDays];
+const openSlots = (...excludedTimes: (string | undefined)[]) =>
+  schedule.filter(({ time }) => !excludedTimes.includes(time));
 
 function picker(
-  date: string,
   time: string,
   next: string,
   change: boolean,
   original: string,
-  lost: string | undefined,
+  available: typeof schedule,
   live: unknown,
 ): PreviewFrame {
-  const times = chipTimes.filter((slot) => slot !== lost);
-  const selected = times.includes(time) ? time : times[0]!;
-  const defaultDay = Number(date.match(/\d+/)?.[0]);
+  const selected = available.find((slot) => slot.time === time) ?? available[0]!;
+  const defaultDay = selected.day;
   const day = typeof live === "number" ? live : defaultDay;
-  const slot = datedSlot(day);
-  const calendarLine = slot && slot[1] !== lost ? `${slot[1]} GMT` : "No open times";
+  const slot = available.find((slot) => slot.day === day);
+  const calendarLine = slot ? `${slot.time} GMT` : "No open times";
   return {
     next,
     captions: {
-      Chips: `${data.service} · ${date} · GMT`,
-      List: `${data.service} · ${date}`,
+      Chips: `${data.service} · December · GMT`,
+      List: `${data.service} · December`,
       Calendar: `${data.service} · ${day} Dec · ${calendarLine}`,
     },
     slots: {
       ...(change ? { summary: note(`Your original booking stays active: ${original}.`) } : {}),
       collection: {
-        Chips: { style: "choose", items: times.map((label) => ({ label, on: label === selected })) },
+        Chips: {
+          style: "choose",
+          items: available.map(({ day, time }) => ({
+            label: `${day} · ${time}`,
+            on: time === selected.time,
+          })),
+        },
         Calendar: {
           style: "month",
           month: "December 2026",
           start: 2,
           days: 31,
           selected: defaultDay,
-          marked: Object.keys(alternateDays)
-            .map(Number)
-            .filter((day) => datedSlot(day)?.[1] !== lost)
-            .map((day) => ({ day, tone: "good" })),
+          marked: available.map(({ day }) => ({ day, tone: "good" })),
         },
         List: {
-          rows: times.map((title) => ({
-            title,
-            meta: durationAndZone,
-            ...(title === selected ? { badge: "Selected" } : {}),
+          rows: available.map(({ time, day }) => ({
+            title: time,
+            meta: `${day} Dec · ${durationAndZone}`,
+            ...(time === selected.time ? { badge: "Selected" } : {}),
             goto: change ? "change_time" : "availability",
           })),
         },
@@ -84,7 +86,7 @@ const details = (date: string, time: string) =>
   ]);
 const done = (title: string, sub: string) => ({
   settled: true,
-  slots: { highlight: result(title, sub), facts: forGuest() },
+  slots: { highlight: result(title, sub, "calendar"), facts: forGuest() },
 });
 const declined = (date: string, time: string): PreviewFrame => ({
   settled: true,
@@ -107,27 +109,29 @@ export const bookSlot = {
     const dateKey = changing ? "change_date" : "date";
     const timeKey = changing ? "change_time" : "time";
     const collection = screen.components.find(({ id }) => id === "collection")!;
+    const available = openSlots(data.lost_time, changing ? data.time : undefined);
+    const select = ({ date, time }: (typeof schedule)[number]) => ({
+      data: { ...data, [dateKey]: date, [timeKey]: time },
+    });
     if (collection.c === "Calendar") {
       const day = Number(get(`${scope}/$selected`) ?? collection.selected);
-      const selected = datedSlot(day);
-      return selected && selected[1] !== data.lost_time
-        ? { data: { ...data, [dateKey]: selected[0], [timeKey]: selected[1] } }
-        : { inspect: "empty", copy: { ...data, unavailable_date: `${day} Dec` } };
+      const selected = available.find((slot) => slot.day === day);
+      return selected
+        ? select(selected)
+        : { inspect: "empty", copy: { ...data, unavailable_date: `${day} Dec`, retry_step: screen.id } };
     }
-    const times = chipTimes.filter((slot) => slot !== data.lost_time);
     const index =
       collection.c === "List"
         ? Number(address.match(/\/r([0-9]+)/)?.[1]) - 1
-        : times.findIndex((_, index) => get(`${scope}/r${index + 1}`) === true);
-    const time = times[index] ?? (times.includes(data[timeKey]!) ? data[timeKey]! : times[0]!);
-    return { data: { ...data, [timeKey]: time } };
+        : available.findIndex((_, index) => get(`${scope}/r${index + 1}`) === true);
+    return select(available[index] ?? available.find(({ time }) => time === data[timeKey]) ?? available[0]!);
   },
   steps: (
     {
       date = data.date,
       time = data.time,
-      change_date = data.change_date,
       change_time = data.change_time,
+      change_date = data.change_date,
       lost_time,
     },
     option,
@@ -137,12 +141,11 @@ export const bookSlot = {
     const original = `${date} at ${time} GMT`;
     return {
       availability: picker(
-        date,
         time,
         option === "request_confirm" ? "request_review" : "review",
         false,
         original,
-        lost_time,
+        openSlots(lost_time),
         live,
       ),
       review: { slots: { facts: detail }, next: "confirmed" },
@@ -171,7 +174,7 @@ export const bookSlot = {
           ),
         },
       },
-      change_time: picker(change_date, change_time, "review_change", true, original, undefined, live),
+      change_time: picker(change_time, "review_change", true, original, openSlots(lost_time, time), live),
       review_change: {
         slots: {
           facts: facts([
@@ -190,11 +193,14 @@ export const bookSlot = {
           actions: actions(["Keep booking", "arrow_left", "back"], ["Release time", "close", "cancelled"]),
         },
       },
-      cancelled: done("Time released", "Your consultation won't take place."),
+      cancelled: {
+        settled: true,
+        slots: { facts: forGuest("Time released. Your consultation won't take place.") },
+      },
     };
   },
-  states: ({ date = data.date, time = data.time }) => ({
-    empty: { next: "availability" },
+  states: ({ date = data.date, time = data.time, retry_step }) => ({
+    empty: { next: retry_step ?? "availability" },
     waiting: { slots: { summary: waiting() } },
     error: {
       slots: {

@@ -18,7 +18,11 @@ export function FlowPhone({
     blueprint.motion && screen.components.some(({ c }) => c === signatures[blueprint.motion!].component)
       ? blueprint.motion
       : undefined;
-  const extraRows = screen.components.some(({ c }) => c === "Calendar") ? 6 : 4;
+  const tall =
+    screen.components.some(({ c }) => c === "Calendar") ||
+    (screen.components.some(({ c }) => c === "Success") &&
+      screen.components.some(({ c, summary }) => c === "HandoffReceipt" && Boolean(summary)));
+  const extraRows = tall ? 6 : 4;
   const height = component.Gallery.flowHeight + size.control.md * extraRows;
   return (
     <YStack height={height} width="100%" backgroundColor="$bg" data-flow-phone={screen.id}>

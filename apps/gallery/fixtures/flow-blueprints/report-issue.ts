@@ -20,7 +20,11 @@ const waiting = (summary?: string) =>
 const done = {
   settled: true,
   slots: {
-    highlight: result("Hinge tightened", "Facilities checked that the cabinet opens and closes safely."),
+    highlight: result(
+      "Hinge tightened",
+      "Facilities checked that the cabinet opens and closes safely.",
+      "wrench",
+    ),
     facts: receipt(data.issue, data.reference, data.resolver, data.reporter, "received", evidence),
   },
 };

@@ -60,7 +60,12 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
   const fixture = flowFixtures[blueprint.id];
   const frames = framesFor(blueprint);
   const first = frames[0]!.id;
-  type Visit = { id: string; choices: Alternatives; returnPoint?: ScreenReturnPoint | undefined };
+  type Visit = {
+    id: string;
+    choices: Alternatives;
+    returnPoint?: ScreenReturnPoint | undefined;
+    returnToRoleSwitch?: boolean;
+  };
   const [path, setPath] = useState<Visit[]>([{ id: first, choices: {} }]);
   const [inspection, inspect] = useState("");
   const [inspectChoices, setInspectChoices] = useState<Alternatives>({});
@@ -71,6 +76,7 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
   const [transition, setTransition] = useState<ScreenTransition>();
   const navigation = useRef<ScreenNavigation>(null);
   const phone = useRef<HTMLDivElement>(null);
+  const roleSwitch = useRef<HTMLElement>(null);
   const visit = path.at(-1)!;
   const active = frames.find(({ id }) => id === (inspection || visit.id))!;
   const live = useSyncExternalStore(interaction.subscribe, () =>
@@ -88,14 +94,21 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
     sample,
     copy,
     choices,
-    !inspection && !sample.settled && path.length > 1,
+    !inspection && !sample.settled && !sample.handoff && path.length > 1,
   );
   const receivingRole = sample.handoff && frames.find(({ id }) => id === sample.handoff)?.role;
 
   function updateLayout(slot: FlowSlot, index: number) {
     const next = { ...choices, [slot]: index };
     if (inspection) setInspectChoices(next);
-    else setPath([...path.slice(0, -1), { ...visit, choices: next }]);
+    else {
+      const resolved = fixture.resolveLink?.({ screen, data, option, address: "", get: interaction.get });
+      if (resolved?.data) setData(resolved.data);
+      const prefix = `${active.id}/${slot}/`;
+      const previous = Object.keys(interaction.snapshot(active.id)).filter((key) => key.startsWith(prefix));
+      if (previous.length) interaction.setMany(Object.fromEntries(previous.map((key) => [key, undefined])));
+      setPath([...path.slice(0, -1), { ...visit, choices: next }]);
+    }
   }
 
   function openInspection(id: string, copy?: PreviewData) {
@@ -113,8 +126,12 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
     setInteraction(createInteractionStore());
   }
 
-  function remember(address: string): Visit {
-    return { ...visit, returnPoint: navigation.current?.getReturnPoint(address || undefined) };
+  function remember(address: string, returnToRoleSwitch = false): Visit {
+    return {
+      ...visit,
+      returnPoint: navigation.current?.getReturnPoint(address || undefined),
+      returnToRoleSwitch,
+    };
   }
 
   function returnTo(index: number) {
@@ -129,6 +146,7 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
         ...(source.returnPoint ? { restore: source.returnPoint } : {}),
       }),
     );
+    if (source.returnToRoleSwitch) requestAnimationFrame(() => roleSwitch.current?.focus());
   }
 
   function follow(goto: string, address: string) {
@@ -150,7 +168,7 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
       return;
     }
     if (!inspection && goto === visit.id) return;
-    setPath([...path.slice(0, -1), remember(address), { id: goto, choices: {} }]);
+    setPath([...path.slice(0, -1), remember(address, sample.handoff === goto), { id: goto, choices: {} }]);
     openInspection("");
     // Only a settled sample receipt can play the kit's acknowledgement cue.
     if (!inspection && !target.state && target.screen.motion === "record_arrive") {
@@ -257,7 +275,13 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
               .join(" · ")}
           </Text>
           {!inspection && sample.handoff && receivingRole && (
-            <Button minHeight={size.control.md} onPress={() => follow(sample.handoff!, "")}>
+            <Button
+              ref={(node) => {
+                roleSwitch.current = node instanceof HTMLElement ? node : null;
+              }}
+              minHeight={size.control.md}
+              onPress={() => follow(sample.handoff!, "")}
+            >
               {flowWords.switchRole(receivingRole.replaceAll("_", " "))}
             </Button>
           )}

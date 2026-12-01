@@ -20,7 +20,11 @@ const waiting = (summary?: string) =>
 const done = {
   settled: true,
   slots: {
-    highlight: result("You can collect the kit", "Pick it up from the equipment desk on Thursday."),
+    highlight: result(
+      "You can collect the kit",
+      "Pick it up from the equipment desk on Thursday.",
+      "package",
+    ),
     facts: receipt(data.request, data.reference, data.approver, data.requester, "received"),
   },
 };

@@ -126,4 +126,4 @@ export function receipt(
   return { HandoffReceipt: { subject, reference, fromRole, toRole, phase, ...(summary ? { summary } : {}) } };
 }
 
-export const result = (title: string, sub: string) => ({ Success: { title, sub } });
+export const result = (title: string, sub: string, icon: IconName) => ({ Success: { title, sub, icon } });
