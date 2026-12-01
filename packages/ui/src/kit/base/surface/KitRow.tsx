@@ -261,6 +261,13 @@ function RowTextRail({
   warningId: string | undefined;
   trailingLimit: number | undefined;
 }) {
+  const title = (
+    <>
+      {children}
+      {selected && <KitStateMark kind="selected" />}
+      {rowTone === "warn" && <KitStateMark kind="warning" id={warningId} />}
+    </>
+  );
   return (
     <RowLabelContext.Provider value={label}>
       {(leading || groupLead) && <RowLeading {...{ leading, leadingAlign, leadingWidth, line }} />}
@@ -270,27 +277,27 @@ function RowTextRail({
           minWidth={component.base.none}
           alignSelf={centerContent ? "center" : undefined}
         >
-          <XStack gap={space.sm} alignItems={centerContent ? "center" : "flex-start"}>
-            <YStack flex={component.base.bodyFlex} minWidth={component.base.none}>
-              {children}
-              {selected && <KitStateMark kind="selected" />}
-              {rowTone === "warn" && <KitStateMark kind="warning" id={warningId} />}
-            </YStack>
-            {end && trailingLimit !== 0 && (
-              <RowTrailing
-                line={line}
-                align={trailingAlign}
-                width={trailingWidth}
-                limit={trailingLimit}
-                slot={trailing}
-              />
-            )}
-            {end && (
+          {end ? (
+            <XStack gap={space.sm} alignItems={centerContent ? "center" : "flex-start"}>
+              <YStack flex={component.base.bodyFlex} minWidth={component.base.none}>
+                {title}
+              </YStack>
+              {trailingLimit !== 0 && (
+                <RowTrailing
+                  line={line}
+                  align={trailingAlign}
+                  width={trailingWidth}
+                  limit={trailingLimit}
+                  slot={trailing}
+                />
+              )}
               <YStack flexShrink={component.base.none} alignSelf="center">
                 {end}
               </YStack>
-            )}
-          </XStack>
+            </XStack>
+          ) : (
+            title
+          )}
           {trailingLimit === 0 && (
             <YStack alignSelf="flex-start" maxWidth="100%" marginTop={space.xs}>
               {trailing}
