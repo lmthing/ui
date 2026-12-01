@@ -44,20 +44,23 @@ it("renders supplied thumbnails and keeps a real record readable when its local 
   await expectLoaded("browse_thumbnails/records/r2/icon");
   const fallback = page.getByTestId("browse_thumbnails/records/r3/icon");
   expect(await fallback.locator("img").count()).toBe(0);
-  expect(await fallback.locator('[data-kit-photo-initial="W"]').count()).toBe(1);
+  expect(await fallback.locator('[data-kit-photo-initial="WN"]').count()).toBe(1);
   expect(await frame("browse_thumbnails").getByText("Watering notes").isVisible()).toBe(true);
 });
 
-it("gives rows without trail content the full text rail, while keeping real badges", async () => {
+it("leaves no empty trail slot beside real badges and stacks a supplied trail below its badge", async () => {
   await look("List");
   const walks = page.locator("[data-look-frame]").filter({ hasText: "Lunch walk" });
   const rowPart = (row: number, part: string) => walks.getByTestId(new RegExp(`/c1/r${row}/${part}$`));
   await rowPart(3, "trail").waitFor();
-  const [missing, none, filled] = await Promise.all(
-    [1, 2, 3].map((row) => rowPart(row, "title").boundingBox()),
-  );
+  const [missing, none, badge, filled] = await Promise.all([
+    rowPart(1, "title").boundingBox(),
+    rowPart(2, "title").boundingBox(),
+    rowPart(3, "badge").boundingBox(),
+    rowPart(3, "trail").boundingBox(),
+  ]);
   expect(missing?.width).toBe(none?.width);
-  expect(none!.width).toBeGreaterThan(filled!.width);
+  expect(filled!.y).toBeGreaterThanOrEqual(badge!.y + badge!.height);
   expect(await rowPart(1, "trail").count()).toBe(0);
   expect(await rowPart(2, "trail").count()).toBe(0);
   expect(await rowPart(1, "badge").textContent()).toBe("Requested");
