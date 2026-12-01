@@ -2,6 +2,7 @@ import type { FlowBlueprint } from "./blueprint";
 import { bookSlot } from "./book_slot";
 import { borrowReturn } from "./borrow_return";
 import { checkInQueue } from "./check_in_queue";
+import { manageCollection } from "./manage_collection";
 import { logEntry } from "./log_entry";
 import { recurringReminders } from "./recurring_reminders";
 import { reportIssue } from "./report_issue";
@@ -26,6 +27,7 @@ export type FlowBlueprintId =
   | (typeof requestApprove)["id"]
   | (typeof bookSlot)["id"]
   | (typeof reportIssue)["id"]
+  | (typeof manageCollection)["id"]
   | (typeof recurringReminders)["id"]
   | (typeof borrowReturn)["id"]
   | (typeof logEntry)["id"]
@@ -36,6 +38,7 @@ export const builtInFlowBlueprints: BuiltInFlowBlueprints = [
   requestApprove,
   bookSlot,
   reportIssue,
+  manageCollection,
   recurringReminders,
   borrowReturn,
   logEntry,

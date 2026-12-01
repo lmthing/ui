@@ -29,6 +29,7 @@ export type FlowFixture = {
     screen: ScreenLike;
     data: PreviewData;
     address: string;
+    goto?: string;
     option: string;
     get: (address: string) => unknown;
   }) =>
@@ -36,6 +37,9 @@ export type FlowFixture = {
         data?: PreviewData;
         inspect?: FlowState;
         copy?: PreviewData;
+        clear?: string;
+        returnFocus?: string;
+        returnTo?: string;
         fieldError?: { address: string; message: string };
       }
     | undefined;

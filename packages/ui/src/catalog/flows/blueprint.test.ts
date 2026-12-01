@@ -18,6 +18,7 @@ it("exports the matching preset ids, explicit state screens and researched booki
     "request_approve",
     "book_slot",
     "report_issue",
+    "manage_collection",
     "recurring_reminders",
     "borrow_return",
     "log_entry",
@@ -70,6 +71,15 @@ it("keeps update publication and reading separate from a decision or acknowledgm
   expect(flow.steps.access_closed?.slots.facts).toBeUndefined();
   expect(flow.states.waiting).not.toHaveProperty("motion");
   expect(flow.options.completion_digest?.steps).toEqual(["digest_wait"]);
+});
+
+it("separates collection membership from item creation and waiting from confirmation", () => {
+  const flow: FlowBlueprint = flowBlueprints.get("manage_collection")!;
+  expect(flow.roles).toEqual(["owner"]);
+  expect(flow.steps.filter?.slots.collection?.map(({ component }) => component)).toEqual(["Chips", "Choice"]);
+  expect(flow.options.link_existing?.steps).toEqual(["pick_existing", "link_existing"]);
+  expect(flow.steps.saving?.slots.highlight).toBeUndefined();
+  expect(flow.steps.saved?.slots.highlight?.[0]?.component).toBe("Success");
 });
 
 it("keeps physical custody and condition review distinct from reservation and drop-off", () => {
