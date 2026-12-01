@@ -553,9 +553,21 @@ changed("wraps the action, row and five-tab labels at larger type", async () => 
     expect(box?.height).toBeGreaterThanOrEqual(44);
     expect(box?.width).toBeGreaterThanOrEqual(44);
   }
-  const selected = page.getByRole("tab", { selected: true });
-  expect(await selected.getByText("Selected").count()).toBe(1);
-  expect(await selected.locator("svg").count()).toBeGreaterThan(1);
+  const selected = page.getByRole("tab", { name: "Daily care", selected: true });
+  const idle = page.getByRole("tab", { name: "Care visits", selected: false });
+  expect(await selected.innerText()).toBe("Daily care");
+  const pill = (tab: typeof selected) =>
+    tab.locator('[data-testid$="/icon"]').evaluate((icon) => {
+      const style = getComputedStyle(icon.parentElement!);
+      const transparent = "rgba(0, 0, 0, 0)";
+      return {
+        filled: style.backgroundColor !== transparent,
+        outlined: parseFloat(style.borderTopWidth) > 0 && style.borderTopColor !== transparent,
+      };
+    });
+  expect(await selected.locator("svg").isVisible()).toBe(true);
+  expect(await pill(selected)).toEqual({ filled: true, outlined: true });
+  expect(await pill(idle)).toEqual({ filled: false, outlined: false });
   const warning = part("controls/list/r1/root");
   expect(await warning.getByText("Warning").count()).toBe(1);
   expect(await warning.locator("svg").count()).toBeGreaterThan(1);

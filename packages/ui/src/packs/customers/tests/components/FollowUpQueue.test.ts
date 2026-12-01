@@ -91,8 +91,8 @@ describe("FollowUpQueue states, parts and actions", () => {
     expect(grouped.get(`${prefix}today`)?.text).toEqual(["Due today"]);
     expect(flat.has(`${prefix}r2/due`)).toBe(true);
     expect(flat.has(`${prefix}r4/due`)).toBe(true);
-    expect(flatHtml).toContain(">Overdue · 20 Nov 2026<");
-    expect(flatHtml).toContain(">Done · 19 Nov 2026<");
+    expect(flatHtml).toContain(">Overdue\u00a0· 20 Nov 2026<");
+    expect(flatHtml).toContain(">Done\u00a0· 19 Nov 2026<");
     expect([...grouped.keys()].filter((key) => !flat.has(key))).toEqual(
       ["overdue", "today", "upcoming", "completed"].map((part) => prefix + part),
     );
