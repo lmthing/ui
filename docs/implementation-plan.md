@@ -922,62 +922,31 @@ Update live recipes and probes at the cutover; do not advertise a legacy alias t
   `Steps`. Assert the component, requested style, exact goal values, units and caption storage
   even in brief mode. Record one live run of the affected probes for each change.
 
-### 4.15 Flow templates
+### 4.15 Flow blueprints
 
-Flow templates are authoring guidance in the full, data-only `@lmthing/ui/catalog`, not screens or
-rules for the runtime. The Journey Writer can fill name and record slots, omit optional steps and
-add steps for the person's job. If nothing fits, it writes the journey without a template.
+A flow preset has a data-only screen half in the UI catalog and a behavior half in protocol.
+Both use the same preset id. The blueprint owns the presentation choices; the recipe owns
+the business steps, bindings, transitions and completion proof. A free job keeps the normal
+archetype and slot selection.
 
-- A strict Zod definition has a stable id, prompt (`purpose`, `pick`, `avoid`), declared name slots
-  and a shared record shape. Record fields declare scalar types. Each role slot has a journey id,
-  name, goal and ordered steps. Name and record references in prose use `{name.slot}` and
-  `{record.field}`. Each step has an id, `see`, an archetype or component list, and states to cover
-  (`empty`, `waiting`, `error`, `success`). Steps can be optional. Nonterminal steps describe an
-  action (`do`), a hand-off (`hands_off_to`), or both. A hand-off names a required step in another
-  role's journey; both roles see the same sample record.
-- Each template definition and its examples and probes live in `src/catalog/flow-templates/templates/<id>.ts`,
-  with model guidance in `<id>.prompt.md`. Pack definitions may live next to their pack components.
-  The full catalog exposes an ordered list and lookup by id for the built-in definitions. Hosts
-  can use `flowTemplateRegistryOf` to check scoped definitions with the caller's component and
-  archetype lookups. Same-role `next` and labeled `choices` model branches. Only implicit sequential
-  steps may be optional, so omitting one cannot strand a hand-off or choice. `fillFlow` substitutes
-  one binding across the journey, checks reachable endings, and keeps screen ids out of model output.
-  An optional step `tier` describes the real work, not the local preview tap. `preview.demoInputs`
-  supplies blank email/password/code Fields separate from editable record bindings.
-- Catalog checks reject duplicate ids, undeclared slots, unknown layout ids, broken hand-offs and
-  invalid examples. Each example fills all names and one typed record for the whole journey.
-  Positive and near-miss pick probes exercise the closed menu. Fill probes validate model output
-  as journeys and replay actions and hand-offs to completion. Run `pnpm llm:check --flows`
-  (or `--flows <id> --flow-probe <pick_1|pick_2|fill_1>` for one changed probe) and record
-  replies under `test/recordings/flows/<id>/`. Add `--replay` to use those replies offline.
-  The Node suite runs the same replay checks without model access.
-- The gallery's Flow templates link opens `?flows`. Use `?flows=<id>` to open a template directly.
-  Play an example or inspect a step/state, including the next role at a hand-off, using existing kit
-  components. No template supplies a renderer. `pnpm look --component FlowTemplates --widths 390`
-  captures a calm-light reference step from each flow, including empty, waiting, error and success.
-- Study 3–5 shipped apps per template before drafting. Use Material 3 and Apple HIG as design
-  guidance. Use our own words and components; do not copy product assets, text or visuals.
+- Definitions live in `packages/ui/src/catalog/flows/<id>.ts`, with model guidance in
+  `<id>.prompt.md`. Each role's steps and the empty, waiting, error, refusal and success
+  states have their own screen kind, copy patterns and an ordered set of screen slots.
+- An occupied slot allows one to four eligible components. Each alternative names its
+  allowed shared variant values, when it fits, and source observations in our own words.
+  The catalog checks component membership, variant values, reference ids, states and existing
+  motion signatures. Only consider alternatives supported by the bound data; preserve the
+  record across role handoffs and don't claim success until it is settled.
+- The gallery's Flow blueprints link opens `?flows`; `?flows=<id>` plays a sample or inspects
+  its steps, states and alternatives. `pnpm look --component FlowBlueprints --widths 390
+  --preset calm --mode light` captures the same phone screens. The gallery does not run a recipe
+  or send a transaction.
 
-| Id                | Journey                                                 |
-| ----------------- | ------------------------------------------------------- |
-| `book_slot`       | Choose a slot, confirm, reschedule or cancel            |
-| `invite_accept`   | Send an invitation and accept it as the recipient       |
-| `request_approve` | Submit a request, approve it or reject it with a reason |
-| `order_track`     | Place an order and follow it through delivery            |
-| `report_issue`    | Report an issue, track it and resolve it                |
-| `check_in`        | Check in and confirm attendance                         |
-| `pay_receipt`     | Make a payment and get the receipt                       |
-| `signup_onboard`  | Create an account and complete first-run onboarding      |
-| `login_recovery`  | Log in, verify access, or recover and log in again       |
-
-`login_recovery` is for generated apps with accounts, never lmthing identity or its private keep
-link. The gallery opens on a complete form and changes steps on explicit taps, using the kit's
-existing non-spatial entrance fade. Inspect replaces instructions with readable waiting or error
-feedback. Leaving a step unmounts demo inputs and their drafts, with no delayed work or decorative
-exit. The gallery uses the same reduced-motion presentation and destination at either system setting.
-Verification requires six sample digits; it never sends or saves them. The player moves keyboard
-focus to the opened frame, and Inspect can reopen the request step without committing anything.
-Steps are not separate browser history entries.
+| Id                | Job                                                      |
+| ----------------- | -------------------------------------------------------- |
+| `request_approve` | Submit a request and settle it as approved or declined   |
+| `book_slot`       | Reserve a time, with instant or host-confirmed booking   |
+| `report_issue`    | File a problem, hand it to a resolver and return the fix |
 
 ### 4.16 App graph slots, parts and notification surfaces
 

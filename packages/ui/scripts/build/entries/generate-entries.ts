@@ -41,11 +41,7 @@ function catalogLines(hasFlows: boolean) {
   return [
     "import { registryOf, packReady as packReadyOf, buildPackIndex as packIndexOf, " +
       'slotsOfDefinition, partsOfDefinition, type Definition, type RegistryOptions, type PackId } from "../catalog";',
-    ...(hasFlows
-      ? [
-          `import { archetypes, builtInFlowTemplates, flowTemplateRegistryOf, type FlowTemplateRegistry } from "../catalog";`,
-        ]
-      : []),
+    ...(hasFlows ? [`import { builtInFlowBlueprints, flowBlueprintRegistryOf } from "../catalog";`] : []),
     `import { components as coreComponents } from "./core";`,
     `import { components as surfaceComponents } from "./surfaces";`,
     "import { components as packComponents, packOf, packs, packArchetypes, packArchetypeOverrides, " +
@@ -64,12 +60,7 @@ function catalogLines(hasFlows: boolean) {
     "export const slotsOf = (component: string | Definition) => slotsOfDefinition(graphDefinition(component));",
     "export const partsOf = (component: string | Definition) => partsOfDefinition(graphDefinition(component));",
     ...(hasFlows
-      ? [
-          `export const flowTemplates: FlowTemplateRegistry = flowTemplateRegistryOf(builtInFlowTemplates, {`,
-          `  component: (id) => Object.hasOwn(components, id),`,
-          `  archetype: (id) => Object.hasOwn(archetypes, id),`,
-          `});`,
-        ]
+      ? [`export const flowBlueprints = flowBlueprintRegistryOf(builtInFlowBlueprints, components);`]
       : []),
     "export function packReady(id: PackId) {",
     "  return packReadyOf(id, { components, packOf, packs, packExamples });",

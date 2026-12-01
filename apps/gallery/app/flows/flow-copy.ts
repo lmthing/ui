@@ -1,40 +1,24 @@
 export const flowWords = {
-  gallery: "UI gallery",
-  all: "All flow templates",
-  title: "Flow templates",
-  intro: "Play a journey from the first action to the last result.",
-  missing: "That flow template is not available.",
-  example: "Example",
-  inspect: "Inspect steps and states",
-  play: "Default appearance",
-  state: "Preview state",
-  role: "Role",
-  simulation: "Demo only",
-  readOnly: "Inspect only",
-  resume: "Return to playback",
-  restart: "Play again",
-  codeLength: "Enter six sample digits.",
-  codeRetry: "Return to playback and enter six sample digits, or play again to request a new code.",
-  tiers: {
-    phone: "Works on the phone",
-    ok: "Needs your OK",
-    people: "Needs other people",
-    service: "Needs an outside service",
-  },
-  figures: {
-    slot: "Time",
-    new_slot: "New time",
-    eta: "Estimated arrival",
-    arrival: "Check-in time",
-  } as Record<string, string>,
-  labels: {
-    empty: "Empty",
-    waiting: "Waiting",
-    error: "Error",
-    success: "Success",
-  },
-};
+  title: "Flow blueprints",
+  intro: "Play a sample job, or inspect its screens, states and layout alternatives.",
+  all: "All flow blueprints",
+  gallery: "Back to gallery",
+  missing: "This blueprint is not in the catalog.",
+  simulation: "Sample only. Nothing is sent or booked.",
+  readOnly: "Read-only preview.",
+  inspect: "Inspect a screen",
+  stepGroup: "Steps",
+  stateGroup: "States",
+  play: "Play sample",
+  restart: "Start over",
+  settled: "Sample settled",
+  switchRole: (role: string) => `Switch to ${role} sample`,
+  option: "Sample path",
+  defaultOption: "Standard",
+  layout: "Layout",
+  states: { empty: "Empty", waiting: "Waiting", error: "Error", refusal: "Refusal", success: "Success" },
+} as const;
 
 export function readableId(id: string) {
-  return (id[0]!.toUpperCase() + id.slice(1)).replaceAll("_", " ");
+  return id.charAt(0).toUpperCase() + id.slice(1).replaceAll("_", " ");
 }

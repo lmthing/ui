@@ -21,7 +21,7 @@ export function parseFlowPrompt(file: string, markdown: string) {
 }
 
 export async function flowPrompts(root: string) {
-  const folder = join(root, "src/catalog/flow-templates/templates");
+  const folder = join(root, "src/catalog/flows");
   const files = await readdir(folder).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") return [];
     throw error;

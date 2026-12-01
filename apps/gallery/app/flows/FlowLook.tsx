@@ -1,66 +1,51 @@
 import { TamaguiProvider, Text, YStack } from "tamagui";
-import { fillFlow, flowTemplates, space, themeName, type FlowState } from "@lmthing/ui/catalog";
+import { flowBlueprints, flowSlots, space, themeName } from "@lmthing/ui/catalog";
 import { config } from "../../index";
+import { fillCopy, flowFixtures, framesFor, previewScreen } from "../../fixtures/flow-blueprints";
 import { FlowPhone, flowTheme } from "./FlowPhone";
-
-const cases = [
-  ["book_slot", "guest/confirmed"],
-  ["invite_accept", "invitee/review"],
-  ["request_approve", "approver/reason", "error"],
-  ["order_track", "customer/in_transit"],
-  ["report_issue", "reporter/describe", "empty"],
-  ["check_in", "attendee/arrived"],
-  ["pay_receipt", "payer/processing", "waiting"],
-  ["signup_onboard", "member/first_task"],
-  ["login_recovery", "member/login"],
-  ["class_waitlist", "member/offer"],
-  ["assign_work_order", "dispatcher/verify"],
-  ["lead_to_client", "prospect/review"],
-  ["transfer_acknowledge", "receiver/review"],
-  ["find_and_filter", "browser/results"],
-  ["find_and_filter", "browser/results", "empty"],
-  ["message_reply", "recipient/incoming"],
-  ["change_preference", "member/edit"],
-  ["edit_profile", "owner/edit"],
-  ["complete_form", "applicant/review"],
-  ["review_notification", "member/unread"],
-  ["cart_to_order", "customer/review_pickup"],
-] as const satisfies readonly (readonly [string, string, FlowState?])[];
-
-function LookPhone({
-  id,
-  step,
-  state,
-  width,
-}: {
-  id: string;
-  step: string;
-  state?: FlowState;
-  width: number;
-}) {
-  const template = flowTemplates.get(id)!;
-  const { id: _id, ...example } = template.examples[0]!;
-  const flow = fillFlow(template, example);
-  const index = flow.frames.findIndex(({ key }) => key === step);
-  return (
-    <YStack gap={space.xs}>
-      <Text color="$muted" data-look-label fontSize="$caption">
-        {template.title}
-      </Text>
-      <YStack width={width} backgroundColor="$surface" data-look-frame={state ? `${id}-${state}` : id}>
-        <FlowPhone {...{ flow, index, state }} />
-      </YStack>
-    </YStack>
-  );
-}
+import { flowWords } from "./flow-copy";
 
 export function FlowLook({ width }: { width: number }) {
   return (
     <TamaguiProvider config={config} defaultTheme={themeName(flowTheme)}>
-      <YStack padding={space.lg} gap={space.md} backgroundColor="$bg">
-        {cases.map(([id, step, state]) => (
-          <LookPhone key={`${id}/${state ?? "play"}`} {...{ id, step, width, ...(state ? { state } : {}) }} />
-        ))}
+      <YStack gap={space.lg} alignItems="center" paddingVertical={space.lg} backgroundColor="$bg">
+        {flowBlueprints.list.map((blueprint) => {
+          const fixture = flowFixtures[blueprint.id];
+          const steps = fixture.steps(fixture.data, "");
+          return (
+            <YStack key={blueprint.id} width={width} gap={space.md}>
+              <Text tag="h1" color="$text" fontSize="$heading">
+                {blueprint.title}
+              </Text>
+              {framesFor(blueprint).flatMap(({ id, screen, state }) => {
+                const sample = state ? fixture.states(fixture.data)[state] : steps[id]!;
+                const variants = flowSlots.flatMap((slot) =>
+                  (screen.slots[slot] ?? []).slice(1).map(({ component }, index) => ({
+                    label: component,
+                    choices: { [slot]: index + 1 },
+                  })),
+                );
+                return [{ label: "", choices: {} }, ...variants].map(({ label, choices }) => {
+                  const key = `${blueprint.id}_${id}${label ? `_${label.toLowerCase()}` : ""}`;
+                  const title = fillCopy(screen.copy.title, fixture.data);
+                  return (
+                    <YStack key={key} gap={space.xs}>
+                      <Text color="$muted" fontSize="$label" data-look-label>
+                        {[state && flowWords.states[state], title, label].filter(Boolean).join(" · ")}
+                      </Text>
+                      <YStack width={width} data-look-frame={key}>
+                        <FlowPhone
+                          blueprint={screen}
+                          screen={previewScreen(key, screen, sample, fixture.data, choices, false)}
+                        />
+                      </YStack>
+                    </YStack>
+                  );
+                });
+              })}
+            </YStack>
+          );
+        })}
       </YStack>
     </TamaguiProvider>
   );
