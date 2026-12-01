@@ -7,7 +7,7 @@ One lmthing design runs on iOS, Android and web. These rules govern components, 
 | [Principles](principles.md)                              | Layout, visual hierarchy, copy and accessibility decisions          |
 | [Motion](motion.md)                                      | The five-part motion contract and kit behavior                      |
 | [Component families](components/README.md)               | Anatomy, states, variants, movement and common mistakes             |
-| [Patterns and flows](patterns-and-flows.md)              | Choosing templates, carrying state and finding missing journeys     |
+| [Patterns and flows](patterns-and-flows.md)              | Choosing blueprints, carrying state and finding missing journeys     |
 | [Uniqueness](uniqueness.md)                              | Making apps distinguishable without free-form styling               |
 | [Gap matrix](gap-matrix.md) and [expert lanes](lanes.md) | Current gaps, priorities and ownership                              |
 | [Review rubric](rubric.md)                               | Still and motion evidence, including the fresh design-expert review |

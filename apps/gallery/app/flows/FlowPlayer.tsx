@@ -1,205 +1,184 @@
-import { useLayoutEffect, useRef } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Button, Text, XStack, YStack } from "tamagui";
-import { publishBrowserAgent } from "@lmthing/ui/kit";
 import {
-  component,
+  flowSlots,
   radius,
   size,
   space,
-  type FilledFlow,
-  type FlowState,
-  type FlowTemplateSource,
+  type FlowBlueprint,
+  type FlowBlueprintId,
 } from "@lmthing/ui/catalog";
-import { flowWords, readableId } from "./flow-copy";
+import { createInteractionStore } from "@lmthing/ui/kit";
+import {
+  fillCopy,
+  flowFixtures,
+  framesFor,
+  previewScreen,
+  stateKey,
+  type Alternatives,
+  type PreviewData,
+} from "../../fixtures/flow-blueprints";
 import { FlowPhone } from "./FlowPhone";
-import { activateFlowControl } from "./flow-keyboard";
-import { useFlowPlayback } from "./useFlowPlayback";
+import { flowWords, readableId } from "./flow-copy";
 
-type Playback = ReturnType<typeof useFlowPlayback>;
+type Blueprint = FlowBlueprint & { id: FlowBlueprintId };
 
-function FlowPlaybackPhone({
-  flow,
-  frame,
-  index,
-  state,
-  inspection,
-  incompleteCode,
-  interaction,
-  validationError,
-  onLink,
-  onSend,
-  showCodeError,
-}: Playback) {
-  const phone = useRef<HTMLDivElement>(null);
-  const previousView = useRef({ index, state });
-  useLayoutEffect(() => {
-    const previous = previousView.current;
-    previousView.current = { index, state };
-    if (
-      (frame.demoInputs || flow.frames[previous.index]?.demoInputs) &&
-      (previous.index !== index || previous.state !== state)
-    )
-      phone.current?.focus();
-  }, [flow, frame.demoInputs, index, state]);
-  const needsCode = frame.demoInputs?.some(({ kind }) => kind === "code");
-  function follow(goto: string, address: string) {
-    // The input owns its demo draft. Never copy it into the flow record.
-    const code = phone.current?.querySelector<HTMLInputElement>('input[inputmode="numeric"]');
-    if (needsCode && code?.value.length !== 6) showCodeError();
-    else onLink(goto, address);
-  }
+function Select({
+  label,
+  value,
+  choose,
+  children,
+}: {
+  label: string;
+  value: string;
+  choose: (value: string) => void;
+  children: ReactNode;
+}) {
   return (
-    <div ref={phone} data-flow-phone role="group" aria-label={frame.title} tabIndex={-1}>
-      <YStack
-        backgroundColor="$bg"
-        borderColor="$line"
-        borderWidth={component.base.borderWidth}
-        borderRadius={radius.lg}
-        overflow="hidden"
-        onKeyDown={inspection ? undefined : activateFlowControl}
-      >
-        <FlowPhone
-          {...{ flow, index, state, inspection, incompleteCode, interaction, validationError }}
-          onLink={inspection ? undefined : follow}
-          onSend={inspection ? undefined : onSend}
-          onReady={inspection ? undefined : publishBrowserAgent}
-        />
-      </YStack>
-    </div>
-  );
-}
-
-type StateControlProps = {
-  active: boolean;
-  children: string;
-  onPress: () => void;
-};
-
-export function FlowControl({ active, children, onPress }: StateControlProps) {
-  return (
-    <Button
-      aria-pressed={active}
-      minHeight={size.control.md}
-      paddingHorizontal={space.md}
-      color="$text"
-      backgroundColor={active ? "$accentSoft" : "$surface"}
-      borderColor="$line"
-      borderWidth={component.base.borderWidth}
-      borderRadius={radius.md}
-      onPress={onPress}
-      fontSize="$label"
-    >
-      {children}
-    </Button>
-  );
-}
-
-type InspectorProps = {
-  flow: FilledFlow;
-  index: number;
-  state: FlowState | undefined;
-  openStep: (index: number) => void;
-  inspect: (state: FlowState | undefined) => void;
-};
-
-function FlowInspector({ flow, index, state, openStep, inspect }: InspectorProps) {
-  const frame = flow.frames[index]!;
-  return (
-    <YStack
-      tag="details"
-      gap={space.sm}
-      padding={space.md}
-      backgroundColor="$surface"
-      borderRadius={radius.md}
-    >
-      <Text tag="summary" color="$text" fontSize="$label">
-        {flowWords.inspect}
+    <YStack tag="label" gap={space.xs} flexGrow={1} minWidth={0}>
+      <Text color="$muted" fontSize="$label">
+        {label}
       </Text>
-      <YStack gap={space.md} paddingTop={space.md}>
-        <XStack gap={space.xs} flexWrap="wrap">
-          {flow.frames.map((candidate, i) => (
-            <FlowControl key={candidate.key} active={i === index} onPress={() => openStep(i)}>
-              {candidate.title}
-            </FlowControl>
-          ))}
-        </XStack>
-        <Text color="$muted" fontSize="$caption">
-          {flowWords.state}
-        </Text>
-        <XStack gap={space.xs} flexWrap="wrap">
-          <FlowControl active={!state} onPress={() => inspect(undefined)}>
-            {flowWords.play}
-          </FlowControl>
-          {frame.states.map((id) => (
-            <FlowControl key={id} active={state === id} onPress={() => inspect(id)}>
-              {flowWords.labels[id]}
-            </FlowControl>
-          ))}
-        </XStack>
-        <Text color="$muted" fontSize="$label">
-          {frame.goal}
-        </Text>
-        {frame.tier && (
-          <Text color="$muted" fontSize="$label">
-            {flowWords.tiers[frame.tier]}
-          </Text>
-        )}
-        {frame.do && (
-          <Text color="$text" fontSize="$label">
-            {frame.do}
-          </Text>
-        )}
-      </YStack>
+      <select
+        value={value}
+        onChange={(event) => choose(event.currentTarget.value)}
+        style={{ font: "inherit", minHeight: size.control.md, maxWidth: "100%", borderRadius: radius.sm }}
+      >
+        {children}
+      </select>
     </YStack>
   );
 }
 
-export function FlowPlayer({
-  template,
-  example,
-}: {
-  template: FlowTemplateSource;
-  example: FlowTemplateSource["examples"][number];
-}) {
-  const playback = useFlowPlayback(template, example);
-  const { flow, frame, index, state, inspection, inspect, openStep, restart, resume } = playback;
-  const complete = !inspection && !frame.forward.length && !frame.back;
-  const expiredCode =
-    inspection &&
-    state === "error" &&
-    !playback.incompleteCode &&
-    frame.demoInputs?.some(({ kind }) => kind === "code");
+export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
+  const fixture = flowFixtures[blueprint.id];
+  const frames = framesFor(blueprint);
+  const first = frames[0]!.id;
+  const [path, setPath] = useState([first]);
+  const [inspection, inspect] = useState("");
+  const [choices, setChoices] = useState<Alternatives>({});
+  const [option, setOption] = useState("");
+  const [data, setData] = useState<PreviewData>(fixture.data);
+  const [inspectCopy, setInspectCopy] = useState<PreviewData>();
+  const [interaction, setInteraction] = useState(createInteractionStore);
+  const phone = useRef<HTMLDivElement>(null);
+  const active = frames.find(({ id }) => id === (inspection || path.at(-1)))!;
+  const sample = active.state ? fixture.states[active.state] : fixture.steps(data, option)[active.id]!;
+  const screen = previewScreen(
+    active.id,
+    active.screen,
+    sample,
+    inspectCopy ?? data,
+    choices,
+    !inspection && path.length > 1,
+  );
+
+  function openInspection(id: string, copy?: PreviewData) {
+    inspect(id);
+    setInspectCopy(copy);
+    setChoices({});
+  }
+
+  function reset(nextOption = option) {
+    openInspection("");
+    setOption(nextOption);
+    setPath([first]);
+    setData(fixture.data);
+    setInteraction(createInteractionStore());
+  }
+
+  function follow(goto: string, address: string) {
+    if (goto === "back") {
+      setPath(path.slice(0, -1));
+    } else {
+      if (!frames.some(({ id }) => id === goto)) return;
+      const resolved = !inspection
+        ? fixture.resolveLink?.({ screen, data, address, get: interaction.get })
+        : undefined;
+      if (resolved?.inspect) {
+        openInspection(stateKey(resolved.inspect), resolved.copy);
+        requestAnimationFrame(() => phone.current?.focus());
+        return;
+      }
+      if (resolved?.data) setData(resolved.data);
+      if (goto !== path.at(-1)) setPath([...path, goto]);
+      openInspection("");
+    }
+    setChoices({});
+    requestAnimationFrame(() => phone.current?.focus());
+  }
+
   return (
-    <YStack
-      gap={space.sm}
-      data-flow-player={frame.key}
-      data-flow-state={state ?? (inspection ? "inspect" : "play")}
-    >
-      <XStack justifyContent="space-between" gap={space.sm} role="status">
-        <Text color="$muted" fontSize="$caption">{`${flowWords.role}: ${readableId(frame.role)}`}</Text>
-        <Text color="$muted" fontSize="$caption">
-          {inspection ? flowWords.readOnly : flowWords.simulation}
-        </Text>
-      </XStack>
-      <FlowPlaybackPhone {...playback} />
-      {expiredCode && (
-        <Text color="$muted" fontSize="$label">
-          {flowWords.codeRetry}
-        </Text>
-      )}
-      {(inspection || complete) && (
-        <XStack gap={space.xs} justifyContent="flex-end">
-          {expiredCode && (
-            <FlowControl active={false} onPress={restart}>
-              {flowWords.restart}
-            </FlowControl>
-          )}
-          <FlowControl active={false} onPress={inspection ? resume : restart}>
-            {inspection ? flowWords.resume : flowWords.restart}
-          </FlowControl>
+    <YStack gap={space.md} data-flow-player={blueprint.id}>
+      <YStack paddingHorizontal={space.md} gap={space.sm}>
+        <XStack gap={space.sm} alignItems="center" justifyContent="space-between">
+          <Text color="$muted" fontSize="$caption">
+            {flowWords.simulation}
+          </Text>
+          <Button minHeight={size.control.md} onPress={() => reset()}>
+            {flowWords.restart}
+          </Button>
         </XStack>
-      )}
-      <FlowInspector {...{ flow, index, state, openStep, inspect }} />
+        <XStack gap={space.sm} flexWrap="wrap">
+          {Object.keys(blueprint.options).some(
+            (key) => fixture.options && Object.hasOwn(fixture.options, key),
+          ) && (
+            <Select label={flowWords.option} value={option} choose={reset}>
+              <option value="">{flowWords.defaultOption}</option>
+              {Object.entries(fixture.options ?? {}).map(([id, label]) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          )}
+          <Select label={flowWords.inspect} value={inspection} choose={openInspection}>
+            <option value="">{flowWords.play}</option>
+            <optgroup label={flowWords.stepGroup}>
+              {frames
+                .filter(({ state }) => !state)
+                .map(({ id, role, screen }) => (
+                  <option
+                    key={id}
+                    value={id}
+                  >{`${readableId(role!)} · ${fillCopy(screen.copy.title, data)}`}</option>
+                ))}
+            </optgroup>
+            <optgroup label={flowWords.stateGroup}>
+              {frames.flatMap(({ id, state }) =>
+                state ? (
+                  <option key={id} value={id}>
+                    {flowWords.states[state]}
+                  </option>
+                ) : (
+                  []
+                ),
+              )}
+            </optgroup>
+          </Select>
+          {flowSlots.map((slot) => {
+            const alternatives = active.screen.slots[slot];
+            if (!alternatives || alternatives.length === 1) return null;
+            return (
+              <Select
+                key={slot}
+                label={`${readableId(slot)} ${flowWords.layout.toLowerCase()}`}
+                value={String(choices[slot] ?? 0)}
+                choose={(value) => setChoices({ ...choices, [slot]: Number(value) })}
+              >
+                {alternatives.map(({ component }, index) => (
+                  <option key={index} value={index}>
+                    {component}
+                  </option>
+                ))}
+              </Select>
+            );
+          })}
+        </XStack>
+      </YStack>
+      <div ref={phone} tabIndex={-1} role="group" aria-label={screen.title} data-flow-frame={active.id}>
+        <FlowPhone blueprint={active.screen} screen={screen} interaction={interaction} onLink={follow} />
+      </div>
     </YStack>
   );
 }

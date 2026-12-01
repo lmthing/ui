@@ -27,7 +27,7 @@ export function Gallery() {
   if (only === "Notifications") return <NotificationGallery width={width || component.Gallery.flowWidth} />;
   if (query.has("flows")) return <FlowGallery id={query.get("flows")!} />;
   if (only === "SignatureHomes") return <SignatureHomes />;
-  if (only === "FlowTemplates" && width) return <FlowLook width={width} />;
+  if (only === "FlowBlueprints" && width) return <FlowLook width={width} />;
   if (only === "ScreenShell")
     return (
       <ScreenShellGallery

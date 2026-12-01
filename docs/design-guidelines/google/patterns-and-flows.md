@@ -24,7 +24,7 @@ At 390 let one action lead. Example: `Add a plant` on the first empty collection
 
 ### For lmthing
 
-`Hero`/`Steps`/`Choice`/`Button` can start an unfamiliar task; `Empty` and `Search` are better for immediate use. Preserve the spec's no-account start, optional host permissions and typed equivalent to voice. Gap: flow template fixtures from first empty state through skip/deny and the first useful outcome, not through a row of feature slides.
+`Hero`/`Steps`/`Choice`/`Button` can start an unfamiliar task; `Empty` and `Search` are better for immediate use. Preserve the spec's no-account start, optional host permissions and typed equivalent to voice. Gap: flow fixtures from first empty state through skip/deny and the first useful outcome, not through a row of feature slides.
 
 ## Forms, recovery and feedback
 

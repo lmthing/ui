@@ -10,7 +10,7 @@ export function GalleryLinks() {
         Motion lab
       </Text>
       <Text tag="a" href="?flows" color="$accent" fontSize="$label">
-        Flow templates
+        Flow blueprints
       </Text>
       <Text tag="a" href="?c=SignatureHomes" color="$accent" fontSize="$label">
         Signature homes
