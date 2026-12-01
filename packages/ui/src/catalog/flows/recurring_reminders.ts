@@ -35,6 +35,16 @@ const confirmed = {
   ),
   facts: receipt,
 };
+const completed = {
+  ...confirmed,
+  facts: alt(
+    "HandoffReceipt",
+    "Identify the completed occurrence by its original due time, separate from the next alert.",
+    { detail: ["full"] },
+    "todoist_complete",
+    "feedback",
+  ),
+};
 const due = {
   summary: receipt,
   facts,
@@ -214,8 +224,8 @@ export const recurringReminders = {
         summary: receipt,
         related: alt(
           "List",
-          "Offer separate snooze and skip rows on the due occurrence and keep completion primary.",
-          { arrange: ["rows"], lead: ["none"], trail: ["chevron"] },
+          "Put two short secondary choices side by side below the due receipt; keep completion primary.",
+          { arrange: ["grid"], lead: ["none"], trail: ["none"] },
           "planta",
           "todoist_alert",
         ),
@@ -223,7 +233,7 @@ export const recurringReminders = {
       "Mark done",
       "record_arrive",
     ),
-    completed: owner("success", "Occurrence completed", confirmed, undefined, "record_arrive"),
+    completed: owner("success", "Occurrence completed", completed, undefined, "record_arrive"),
     snoozed: owner("detail", "Reminder snoozed", { facts, context: timing }),
     skipped: owner("detail", "Occurrence skipped", { facts, context: timing }),
   },

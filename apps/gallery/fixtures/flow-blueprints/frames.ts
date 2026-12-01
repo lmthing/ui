@@ -30,7 +30,14 @@ export type FlowFixture = {
     address: string;
     option: string;
     get: (address: string) => unknown;
-  }) => { data?: PreviewData; inspect?: FlowState; copy?: PreviewData } | undefined;
+  }) =>
+    | {
+        data?: PreviewData;
+        inspect?: FlowState;
+        copy?: PreviewData;
+        fieldError?: { address: string; message: string };
+      }
+    | undefined;
 };
 
 export const fillCopy = (pattern: string, data: PreviewData) =>

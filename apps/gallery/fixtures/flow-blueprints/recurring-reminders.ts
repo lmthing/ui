@@ -32,9 +32,8 @@ const dueAt = (date: string, time: string, days = 0, hours = 0) => {
   due.setUTCHours(due.getUTCHours() + hours);
   return dateFormat.format(due).replace(" ", ", ") + " at " + due.toISOString().slice(11, 16) + " GMT";
 };
-const delivered = (subject: string, summary?: string) =>
-  receipt(subject, reference, "Schedule", "You", "received", summary);
-const accepted = (subject: string, summary?: string) =>
+const delivered = (subject: string) => receipt(subject, reference, "Schedule", "You", "received");
+const accepted = (subject: string, summary: string) =>
   receipt(subject, reference, "You", "Schedule", "received", summary);
 const input = (label: string, value: string, kind: string, hint?: string) => ({
   Field: { kind, label, value, ...(hint ? { hint } : {}) },
@@ -112,8 +111,14 @@ export const recurringReminders = {
     }
     if (!address || !Object.hasOwn(fields, screen.id)) return;
     const { key, valid, error } = fields[screen.id as keyof typeof fields];
-    const value = String(get(screen.id + "/collection/field") ?? data[key]);
-    if (!valid(value)) return { inspect: "error", copy: { ...data, issue: error, retry_step: screen.id } };
+    const field = screen.id + "/collection/field";
+    const value = String(get(field + "/$draft") ?? get(field) ?? data[key]);
+    if (!valid(value))
+      return {
+        inspect: "error",
+        copy: { ...data, issue: error, retry_step: screen.id },
+        fieldError: { address: field, message: error },
+      };
     return {
       data: {
         ...data,
@@ -167,7 +172,7 @@ export const recurringReminders = {
       },
       custom_interval: {
         caption: subject,
-        slots: { collection: input("Interval in days", interval, "number", "Enter 1 to 365 whole days.") },
+        slots: { collection: input("Interval in days", interval, "number", "Use whole days.") },
         next: "first_date",
       },
       first_date: {
@@ -210,8 +215,9 @@ export const recurringReminders = {
       },
       due_with_controls: {
         ...due,
+        caption: firstDue,
         slots: {
-          summary: delivered(subject, "Due " + firstDue + " · " + rhythm),
+          summary: delivered(subject),
           related: links(["Snooze 2 hours", "snoozed"], ["Skip this one", "skipped"]),
         },
         next: "completed",
@@ -220,7 +226,7 @@ export const recurringReminders = {
         settled: true,
         slots: {
           highlight: result("Next reminder scheduled", nextDue, "check"),
-          facts: accepted(subject),
+          facts: accepted(subject, "Completed occurrence: " + firstDue + "."),
         },
       },
       snoozed: {
