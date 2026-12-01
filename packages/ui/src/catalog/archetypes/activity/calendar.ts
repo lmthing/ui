@@ -17,7 +17,7 @@ const timelineHint = [
 export const meta = createMeta(
   "calendar",
   "Things by date",
-  { week: "Calendar:week Timeline", month: "Calendar:month Note Timeline" },
+  { week: "Calendar:week Timeline", month: "Calendar:month Note List" },
   {
     week: [
       ...timelineHint,
@@ -26,9 +26,9 @@ export const meta = createMeta(
       "Keep every event’s date and purpose visible. Emit literal null for Timeline.detail.",
     ],
     month: [
-      ...timelineHint,
+      "Use only the supplied dated events and calendar month/start/days/selected values. Mark their event dates with tone good in the month Calendar. This is a month overview, not a selected-day filter.",
       'Use a specific screen title naming what is scheduled and in which month, e.g. "November appointments".',
-      'Show the full Calendar as month_calendar with the supplied month, year and selected date. Use tone good on event dates. Follow it with one Note introducing the month agenda and its total event count; that same Note explains that dots mark event dates, not a separate heading. Then month_agenda, a Timeline, shows every supplied event in this month in date and time order, not just the selected day. Keep each event’s readable date and actual purpose in meta, e.g. "Nov 18 · Routine review". The agenda is the whole month and does not filter when a date is selected. Keep Timeline.detail and every item’s done null.',
+      'After month_calendar, use one Note explaining the dots and the next step: open an event below for its details. Then month_agenda, one List, shows every supplied event in the month in date and time order. Each row keeps the event title, a readable date and time in meta (e.g. "Nov 18 · 09:00"), and the supplied purpose in fact. Link goto to the supplied event id so the next action opens that event. Keep List detail and unrequested axes null. Do not imply that selecting a calendar date filters this full-month agenda.',
     ],
   },
 ) satisfies ArchetypeMeta;

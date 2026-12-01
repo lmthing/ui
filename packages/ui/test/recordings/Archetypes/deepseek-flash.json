@@ -283405,6 +283405,1032 @@
       "{\n  \"id\": \"calendar_month\",\n  \"title\": \"November appointments\",\n  \"components\": [\n    {\n      \"id\": \"header\",\n      \"c\": \"Header\",\n      \"emphasis\": null,\n      \"detail\": null,\n      \"style\": null,\n      \"title\": \"November appointments\",\n      \"sub\": \"Event dots · Nov 18: 1 appointment\",\n      \"action\": null\n    },\n    {\n      \"id\": \"month_calendar\",\n      \"c\": \"Calendar\",\n      \"emphasis\": null,\n      \"style\": \"month\",\n      \"month\": \"Nov 2026\",\n      \"marked\": [\n        {\"day\": 18, \"tone\": \"good\"},\n        {\"day\": 20, \"tone\": \"good\"},\n        {\"day\": 23, \"tone\": \"good\"}\n      ],\n      \"selected\": 18,\n      \"start\": 7,\n      \"days\": 30,\n      \"range\": null,\n      \"yearMonth\": null,\n      \"checkIn\": null,\n      \"checkOut\": null,\n      \"unavailable\": null\n    },\n    {\n      \"id\": \"selected_day_agenda\",\n      \"c\": \"Timeline\",\n      \"detail\": null,\n      \"style\": \"day\",\n      \"items\": [\n        {\n          \"tone\": null,\n          \"time\": \"09:00\",\n          \"title\": \"Check-in\",\n          \"meta\": \"Nov 18 · Routine review\",\n          \"done\": null,\n          \"end\": null,\n          \"goto\": null\n        }\n      ]\n    }\n  ]\n}"
     ]
   },
+  "compose%2Fcalendar%2Fmonth%2F/f591eb0f7c94a23f/3338af01a022b381": {
+    "prompt": "Write one complete phone screen as JSON: {id,title?,components:[{id,c,...props}]}. Use unique snake_case ids for components; never put ids on array items. Use only listed props. Use null for absent optional fields, never write empty strings.\n\nLayout: calendar/month. Job: Things by date.\n\nRecipe slots: [{\"id\":\"slot1\",\"allow\":[\"Calendar\"],\"min\":1,\"max\":1,\"variant\":\"month\"},{\"id\":\"slot2\",\"allow\":[\"Note\"],\"min\":1,\"max\":1},{\"id\":\"slot3\",\"allow\":[\"List\"],\"min\":1,\"max\":1}]. Match every required slot in order. Variants such as shelf, reply, month or mood are the component's style; Field/Camera variants are kind. prices means every Choice option has a price value; toggle means every List row has trail: toggle.\n\nScreen rules: two to nine content components outside overlays, total weight at most twelve, at most two weight-three components. One primary Button at most. Hero first in the body; a SectionTitle needs following content. Repeated types cannot be adjacent except Card and Field. Reply Composer is last after Bubbles. The host draws the screen title, navigation and toolbar. Write only content components. Do not invent color, size or layout props.\n\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\n\nAn explicit layout rule can request an axis. Catalog examples show JSON shape, not requested styling. Never infer an axis from the data alone. Variant limits: one hero emphasis and one cover collection per screen.\n\nLayout rule: Use only the supplied dated events and calendar month/start/days/selected values. Mark their event dates with tone good in the month Calendar. This is a month overview, not a selected-day filter.\n\nLayout rule: Use a specific screen title naming what is scheduled and in which month, e.g. \"November appointments\".\n\nLayout rule: After month_calendar, use one Note explaining the dots and the next step: open an event below for its details. Then month_agenda, one List, shows every supplied event in the month in date and time order. Each row keeps the event title, a readable date and time in meta (e.g. \"Nov 18 · 09:00\"), and the supplied purpose in fact. Link goto to the supplied event id so the next action opens that event. Keep List detail and unrequested axes null. Do not imply that selecting a calendar date filters this full-month agenda.\n\nReal app content: {\"things\":[{\"type\":\"event\",\"fields\":[\"title\",\"date\",\"time\",\"detail\",\"month\",\"start\",\"days\",\"selected\"]}],\"items\":[{\"id\":\"check_in\",\"type\":\"event\",\"sample\":true,\"title\":\"Check-in\",\"date\":\"2026-11-18\",\"time\":\"09:00\",\"detail\":\"Routine review\",\"month\":\"Nov 2026\",\"start\":7,\"days\":30,\"selected\":18},{\"id\":\"follow_up\",\"type\":\"event\",\"sample\":true,\"title\":\"Follow-up\",\"date\":\"2026-11-20\",\"time\":\"14:30\",\"detail\":\"Review next steps\"},{\"id\":\"planning\",\"type\":\"event\",\"sample\":true,\"title\":\"Planning\",\"date\":\"2026-11-23\",\"time\":\"10:00\",\"detail\":\"Plan the coming week\"}]}\n\nCalendar: See which dates have something planned and open a day.\nprops: { emphasis?: normal|quiet=\"normal\", style?: week|month=\"week\", month: text≤16, marked: [0..12 { day: int 1..31, tone?: neutral|good|warn|bad=\"neutral\" }], selected?: int 1..31, start?: int 1..7=1, days?: int 28..31=30, range?: boolean, yearMonth?: text≤7, checkIn?: date YYYY-MM-DD, checkOut?: date YYYY-MM-DD, unavailable?: [0..31 int 1..31] }\nRule: Write JSON null for an unrequested emphasis or day tone. Never write emphasis \"normal\" just to apply the default. Use \"quiet\" only for an explicitly subdued month heading. A dot without a requested status needs only the day.\nRule: For check-in and check-out use range: true, a display month, and yearMonth \"YYYY-MM\"; use checkIn and checkOut as full ISO dates in that month for a preselected span, not selected. Use unavailable for blocked day numbers.\nexample: {\"c\":\"Calendar\",\"style\":\"month\",\"month\":\"June 2026\",\"start\":1,\"days\":30,\"selected\":12,\"marked\":[{\"day\":5},{\"day\":12},{\"day\":19},{\"day\":26}]}\nweight: 3\n\nNote: One short sentence of supporting information.\nprops: { emphasis?: normal|quiet|hero=\"normal\", media?: icon|none=\"icon\", tone?: neutral|good|warn|bad=\"neutral\", text: text≤120, icon?: dot|leaf|drop|dog|cat|calendar|calendar_days|clock|check|chevron_right|plus|minus|close|search|settings|bell|bell_off|heart|star|bookmark|share|send|message|mail|phone|camera|image|video|mic|music|play|pause|square|undo|timer|alarm_clock|sun|moon|cloud|cloud_rain|thermometer|wind|flame|zap|battery|wifi|pin|map|navigation|compass|home|building|store|shopping_cart|shopping_bag|tag|gift|credit_card|wallet|banknote|piggy_bank|receipt|trending_up|trending_down|bar_chart|pie_chart|activity|target|trophy|medal|award|flag|user|users|user_plus|baby|smile|dumbbell|bike|footprints|heart_pulse|pill|stethoscope|apple|coffee|utensils|wine|pizza|carrot|sprout|flower|tree|mountain|waves|car|bus|plane|train|briefcase|graduation_cap|book_open|book|pencil|file_text|clipboard|clipboard_list|checklist|lock|unlock|key|shield|eye|link|paperclip|download|upload|trash|edit|filter|sliders|info|alert|help|sparkles|lightbulb|palette|scissors|wrench|hammer|package|truck|recycle|globe|languages|gamepad|ticket|paw|shirt|bed|bath|sofa|lamp|chevron_left|arrow_left|more|external_link|quote|circle_check }\nRule: An ordinary icon uses the icon field alone. To hide a supplied icon, keep the icon field and use media \"none\"; emphasis and tone remain null unless specifically requested.\nRule: A supporting line is a normal Note, not a request for quiet emphasis. Use \"quiet\" only for a smaller, muted treatment, or \"hero\" for an explicitly prominent quotation with the quote icon.\nexample: {\"c\":\"Note\",\"text\":\"Keep your fern in indirect light.\",\"icon\":\"sun\"}\nweight: 1\n\nList: Several things of the same kind, each one tappable.\nprops: { detail?: full|brief=\"full\", aspect?: wide|square|tall=\"wide\", arrange?: rows|grid=\"rows\", group?: none|sections=\"none\", overflow?: all|peek=\"all\", lead?: icon|none|thumb|number=\"icon\", trail?: chevron|none|value|badge|toggle|check=\"chevron\", style?: cards|shelf|expand, rows: [1..6 { title: text≤28, meta?: text≤36, fact?: text≤36, icon?: dot|leaf|drop|dog|cat|calendar|calendar_days|clock|check|chevron_right|plus|minus|close|search|settings|bell|bell_off|heart|star|bookmark|share|send|message|mail|phone|camera|image|video|mic|music|play|pause|square|undo|timer|alarm_clock|sun|moon|cloud|cloud_rain|thermometer|wind|flame|zap|battery|wifi|pin|map|navigation|compass|home|building|store|shopping_cart|shopping_bag|tag|gift|credit_card|wallet|banknote|piggy_bank|receipt|trending_up|trending_down|bar_chart|pie_chart|activity|target|trophy|medal|award|flag|user|users|user_plus|baby|smile|dumbbell|bike|footprints|heart_pulse|pill|stethoscope|apple|coffee|utensils|wine|pizza|carrot|sprout|flower|tree|mountain|waves|car|bus|plane|train|briefcase|graduation_cap|book_open|book|pencil|file_text|clipboard|clipboard_list|checklist|lock|unlock|key|shield|eye|link|paperclip|download|upload|trash|edit|filter|sliders|info|alert|help|sparkles|lightbulb|palette|scissors|wrench|hammer|package|truck|recycle|globe|languages|gamepad|ticket|paw|shirt|bed|bath|sofa|lamp|chevron_left|arrow_left|more|external_link|quote|circle_check, photo?: photo lib:<tag>|local:<n>, trail?: chevron|none|value|badge|toggle|check, tone?: neutral|good|warn|bad=\"neutral\", mark?: none|highlight|muted|new=\"none\", value?: text≤10, goto?: id snake_case, body?: text≤200, me?: boolean, section?: text≤24, category?: text≤24, progress?: num 0..1, badge?: text≤40, unread?: boolean, pinned?: boolean }] }\nRule: Use null for all unrequested List and row axes. Data such as status, urgency or recency does not request a mark or tone. If asked to highlight, use mark \"highlight\" on at most one in three rows (none in a one- or two-row list).\nRule: Use style \"expand\" with a body on every FAQ row. The water icon is \"drop\".\nRule: Put a row's image reference in photo. Use the supplied reference or a matching library image (\"lib:<tag>\"); use \"local:<n>\" only when that reference was supplied. If no matching image is available, leave photo null so there is no photo slot. Do not invent a local reference or substitute a placeholder image.\nRule: Rankings use style null (never expand), lead \"number\", trail \"value\", and each score in value. Only the person’s row gets me.\nRule: For grouped headings use group \"sections\" and a section label on every row; keep rows in section order.\nRule: For a two-row preview with See all, set overflow to \"peek\" and output every row in order, including hidden ones. Keep style and every other axis null unless separately requested.\nRule: Names only is a row-content request: write title and leave all other row fields null. Keep detail null; \"brief\" hides existing metadata and is only for an explicit request to hide it.\nRule: For a photo shelf or sideways rail of covers, set \"style\":\"shelf\" and put each available cover in its row's photo. Shelf already chooses the layout and displays the covers. Leave \"arrange\":null, \"lead\":null and \"overflow\":null, even for two covers. If tall or portrait covers are requested, set \"aspect\":\"tall\"; the crop changes aspect, not arrange. Progress is a fraction (0 to 1).\nRule: Set \"arrange\":\"grid\" only when the request asks for ordinary rows or quick cards in multiple columns, not for a photo shelf. Leave \"arrange\":null for ordinary vertical rows; null already means rows, so do not write \"arrange\":\"rows\". For a grid alone, leave \"style\":null and \"overflow\":null. Only set unread or pinned on rows explicitly described that way.\nRule: For ordinary record rows, use meta for the first distinguishing fact and fact for a second known fact, if useful. Put a short status or deadline in badge, not in the title or trail; for example meta \"Living room\", badge \"Due today\". Use a relevant icon or a known photo reference, never invent a personal photo. Set goto only for a real row destination; only linked rows draw a chevron.\nexample: {\"c\":\"List\",\"trail\":null,\"rows\":[{\"title\":\"Fern\",\"meta\":\"Bathroom · water today\",\"icon\":\"leaf\",\"goto\":\"fern\"},{\"title\":\"Monstera\",\"meta\":\"Living room · in two days\",\"icon\":\"leaf\",\"trail\":null,\"goto\":\"monstera\"},{\"title\":\"Basil\",\"meta\":\"Kitchen · freshly watered\",\"icon\":\"drop\",\"trail\":null,\"goto\":\"basil\"}]}\nweight: 2\n\nA valid default for this layout: {\"id\":\"calendar_month\",\"components\":[{\"id\":\"c1\",\"c\":\"Calendar\",\"month\":\"This month\",\"marked\":[],\"style\":\"month\"},{\"id\":\"n1\",\"c\":\"Note\",\"text\":\"2026-11-18\"},{\"id\":\"l1\",\"c\":\"List\",\"rows\":[{\"title\":\"Check-in\",\"meta\":\"2026-11-18\"},{\"title\":\"Follow-up\",\"meta\":\"2026-11-20\"},{\"title\":\"Planning\",\"meta\":\"2026-11-23\"}]}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\n\nUse the supplied facts, not content from examples. Do not invent dates, status, measurements, or zero values for missing data. Keep all components focused on the screen's job; give the main action a clear label and avoid duplicate or unrelated actions. If a list explains a chart, show the corresponding details in chart order. For a grouped or filtered list, make instructions and action destinations clear enough to follow without guessing. Reply with JSON only.",
+    "format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "writer_screen",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "Calendar",
+                        "enum": [
+                          "Calendar"
+                        ]
+                      },
+                      "emphasis": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "quiet"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "style": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "week",
+                              "month"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "month": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 16
+                      },
+                      "marked": {
+                        "minItems": 0,
+                        "maxItems": 12,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "day": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 31
+                            },
+                            "tone": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "neutral",
+                                    "good",
+                                    "warn",
+                                    "bad"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "day",
+                            "tone"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "selected": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 31
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "start": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 7
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "days": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 28,
+                            "maximum": 31
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "range": {
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "yearMonth": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 7
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "checkIn": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "checkOut": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "unavailable": {
+                        "anyOf": [
+                          {
+                            "minItems": 0,
+                            "maxItems": 31,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 31
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "emphasis",
+                      "style",
+                      "month",
+                      "marked",
+                      "selected",
+                      "start",
+                      "days",
+                      "range",
+                      "yearMonth",
+                      "checkIn",
+                      "checkOut",
+                      "unavailable"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "Note",
+                        "enum": [
+                          "Note"
+                        ]
+                      },
+                      "emphasis": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "quiet",
+                              "hero"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "media": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "icon",
+                              "none"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "tone": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "neutral",
+                              "good",
+                              "warn",
+                              "bad"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "icon": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "dot",
+                              "leaf",
+                              "drop",
+                              "dog",
+                              "cat",
+                              "calendar",
+                              "calendar_days",
+                              "clock",
+                              "check",
+                              "chevron_right",
+                              "plus",
+                              "minus",
+                              "close",
+                              "search",
+                              "settings",
+                              "bell",
+                              "bell_off",
+                              "heart",
+                              "star",
+                              "bookmark",
+                              "share",
+                              "send",
+                              "message",
+                              "mail",
+                              "phone",
+                              "camera",
+                              "image",
+                              "video",
+                              "mic",
+                              "music",
+                              "play",
+                              "pause",
+                              "square",
+                              "undo",
+                              "timer",
+                              "alarm_clock",
+                              "sun",
+                              "moon",
+                              "cloud",
+                              "cloud_rain",
+                              "thermometer",
+                              "wind",
+                              "flame",
+                              "zap",
+                              "battery",
+                              "wifi",
+                              "pin",
+                              "map",
+                              "navigation",
+                              "compass",
+                              "home",
+                              "building",
+                              "store",
+                              "shopping_cart",
+                              "shopping_bag",
+                              "tag",
+                              "gift",
+                              "credit_card",
+                              "wallet",
+                              "banknote",
+                              "piggy_bank",
+                              "receipt",
+                              "trending_up",
+                              "trending_down",
+                              "bar_chart",
+                              "pie_chart",
+                              "activity",
+                              "target",
+                              "trophy",
+                              "medal",
+                              "award",
+                              "flag",
+                              "user",
+                              "users",
+                              "user_plus",
+                              "baby",
+                              "smile",
+                              "dumbbell",
+                              "bike",
+                              "footprints",
+                              "heart_pulse",
+                              "pill",
+                              "stethoscope",
+                              "apple",
+                              "coffee",
+                              "utensils",
+                              "wine",
+                              "pizza",
+                              "carrot",
+                              "sprout",
+                              "flower",
+                              "tree",
+                              "mountain",
+                              "waves",
+                              "car",
+                              "bus",
+                              "plane",
+                              "train",
+                              "briefcase",
+                              "graduation_cap",
+                              "book_open",
+                              "book",
+                              "pencil",
+                              "file_text",
+                              "clipboard",
+                              "clipboard_list",
+                              "checklist",
+                              "lock",
+                              "unlock",
+                              "key",
+                              "shield",
+                              "eye",
+                              "link",
+                              "paperclip",
+                              "download",
+                              "upload",
+                              "trash",
+                              "edit",
+                              "filter",
+                              "sliders",
+                              "info",
+                              "alert",
+                              "help",
+                              "sparkles",
+                              "lightbulb",
+                              "palette",
+                              "scissors",
+                              "wrench",
+                              "hammer",
+                              "package",
+                              "truck",
+                              "recycle",
+                              "globe",
+                              "languages",
+                              "gamepad",
+                              "ticket",
+                              "paw",
+                              "shirt",
+                              "bed",
+                              "bath",
+                              "sofa",
+                              "lamp",
+                              "chevron_left",
+                              "arrow_left",
+                              "more",
+                              "external_link",
+                              "quote",
+                              "circle_check"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "emphasis",
+                      "media",
+                      "tone",
+                      "text",
+                      "icon"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "List",
+                        "enum": [
+                          "List"
+                        ]
+                      },
+                      "detail": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "full",
+                              "brief"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "aspect": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "wide",
+                              "square",
+                              "tall"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "arrange": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "rows",
+                              "grid"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "group": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "none",
+                              "sections"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "overflow": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "all",
+                              "peek"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "lead": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "icon",
+                              "none",
+                              "thumb",
+                              "number"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "trail": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "chevron",
+                              "none",
+                              "value",
+                              "badge",
+                              "toggle",
+                              "check"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "style": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "cards",
+                              "shelf",
+                              "expand"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "rows": {
+                        "minItems": 1,
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 28
+                            },
+                            "meta": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 36
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "fact": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 36
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "icon": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "dot",
+                                    "leaf",
+                                    "drop",
+                                    "dog",
+                                    "cat",
+                                    "calendar",
+                                    "calendar_days",
+                                    "clock",
+                                    "check",
+                                    "chevron_right",
+                                    "plus",
+                                    "minus",
+                                    "close",
+                                    "search",
+                                    "settings",
+                                    "bell",
+                                    "bell_off",
+                                    "heart",
+                                    "star",
+                                    "bookmark",
+                                    "share",
+                                    "send",
+                                    "message",
+                                    "mail",
+                                    "phone",
+                                    "camera",
+                                    "image",
+                                    "video",
+                                    "mic",
+                                    "music",
+                                    "play",
+                                    "pause",
+                                    "square",
+                                    "undo",
+                                    "timer",
+                                    "alarm_clock",
+                                    "sun",
+                                    "moon",
+                                    "cloud",
+                                    "cloud_rain",
+                                    "thermometer",
+                                    "wind",
+                                    "flame",
+                                    "zap",
+                                    "battery",
+                                    "wifi",
+                                    "pin",
+                                    "map",
+                                    "navigation",
+                                    "compass",
+                                    "home",
+                                    "building",
+                                    "store",
+                                    "shopping_cart",
+                                    "shopping_bag",
+                                    "tag",
+                                    "gift",
+                                    "credit_card",
+                                    "wallet",
+                                    "banknote",
+                                    "piggy_bank",
+                                    "receipt",
+                                    "trending_up",
+                                    "trending_down",
+                                    "bar_chart",
+                                    "pie_chart",
+                                    "activity",
+                                    "target",
+                                    "trophy",
+                                    "medal",
+                                    "award",
+                                    "flag",
+                                    "user",
+                                    "users",
+                                    "user_plus",
+                                    "baby",
+                                    "smile",
+                                    "dumbbell",
+                                    "bike",
+                                    "footprints",
+                                    "heart_pulse",
+                                    "pill",
+                                    "stethoscope",
+                                    "apple",
+                                    "coffee",
+                                    "utensils",
+                                    "wine",
+                                    "pizza",
+                                    "carrot",
+                                    "sprout",
+                                    "flower",
+                                    "tree",
+                                    "mountain",
+                                    "waves",
+                                    "car",
+                                    "bus",
+                                    "plane",
+                                    "train",
+                                    "briefcase",
+                                    "graduation_cap",
+                                    "book_open",
+                                    "book",
+                                    "pencil",
+                                    "file_text",
+                                    "clipboard",
+                                    "clipboard_list",
+                                    "checklist",
+                                    "lock",
+                                    "unlock",
+                                    "key",
+                                    "shield",
+                                    "eye",
+                                    "link",
+                                    "paperclip",
+                                    "download",
+                                    "upload",
+                                    "trash",
+                                    "edit",
+                                    "filter",
+                                    "sliders",
+                                    "info",
+                                    "alert",
+                                    "help",
+                                    "sparkles",
+                                    "lightbulb",
+                                    "palette",
+                                    "scissors",
+                                    "wrench",
+                                    "hammer",
+                                    "package",
+                                    "truck",
+                                    "recycle",
+                                    "globe",
+                                    "languages",
+                                    "gamepad",
+                                    "ticket",
+                                    "paw",
+                                    "shirt",
+                                    "bed",
+                                    "bath",
+                                    "sofa",
+                                    "lamp",
+                                    "chevron_left",
+                                    "arrow_left",
+                                    "more",
+                                    "external_link",
+                                    "quote",
+                                    "circle_check"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "photo": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^(lib:[a-z][a-z0-9_]*|local:[1-9][0-9]*)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "trail": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "chevron",
+                                    "none",
+                                    "value",
+                                    "badge",
+                                    "toggle",
+                                    "check"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "tone": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "neutral",
+                                    "good",
+                                    "warn",
+                                    "bad"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "mark": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "highlight",
+                                    "muted",
+                                    "new"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 10
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "goto": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]*$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "body": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "me": {
+                              "anyOf": [
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "section": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 24
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "category": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 24
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "progress": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "badge": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 40
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "unread": {
+                              "anyOf": [
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "pinned": {
+                              "anyOf": [
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "meta",
+                            "fact",
+                            "icon",
+                            "photo",
+                            "trail",
+                            "tone",
+                            "mark",
+                            "value",
+                            "goto",
+                            "body",
+                            "me",
+                            "section",
+                            "category",
+                            "progress",
+                            "badge",
+                            "unread",
+                            "pinned"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "detail",
+                      "aspect",
+                      "arrange",
+                      "group",
+                      "overflow",
+                      "lead",
+                      "trail",
+                      "style",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "components"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply": "{\n  \"id\": \"november_events\",\n  \"title\": \"November events\",\n  \"components\": [\n    {\n      \"id\": \"month_calendar\",\n      \"c\": \"Calendar\",\n      \"emphasis\": null,\n      \"style\": \"month\",\n      \"month\": \"Nov 2026\",\n      \"marked\": [\n        {\"day\": 18, \"tone\": \"good\"},\n        {\"day\": 20, \"tone\": \"good\"},\n        {\"day\": 23, \"tone\": \"good\"}\n      ],\n      \"selected\": 18,\n      \"start\": 7,\n      \"days\": 30,\n      \"range\": null,\n      \"yearMonth\": null,\n      \"checkIn\": null,\n      \"checkOut\": null,\n      \"unavailable\": null\n    },\n    {\n      \"id\": \"note_dots\",\n      \"c\": \"Note\",\n      \"emphasis\": null,\n      \"media\": \"icon\",\n      \"tone\": \"neutral\",\n      \"text\": \"Dates with a dot have an event. Open one below for details.\",\n      \"icon\": \"calendar\"\n    },\n    {\n      \"id\": \"month_agenda\",\n      \"c\": \"List\",\n      \"detail\": null,\n      \"aspect\": null,\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": null,\n      \"trail\": null,\n      \"style\": null,\n      \"rows\": [\n        {\n          \"title\": \"Check-in\",\n          \"meta\": \"Nov 18 · 09:00\",\n          \"fact\": \"Routine review\",\n          \"icon\": null,\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"check_in\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Follow-up\",\n          \"meta\": \"Nov 20 · 14:30\",\n          \"fact\": \"Review next steps\",\n          \"icon\": null,\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"follow_up\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Planning\",\n          \"meta\": \"Nov 23 · 10:00\",\n          \"fact\": \"Plan the coming week\",\n          \"icon\": null,\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"planning\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    }\n  ]\n}",
+    "replies": [
+      "{\n  \"id\": \"november_events\",\n  \"title\": \"November events\",\n  \"components\": [\n    {\n      \"id\": \"month_calendar\",\n      \"c\": \"Calendar\",\n      \"emphasis\": null,\n      \"style\": \"month\",\n      \"month\": \"Nov 2026\",\n      \"marked\": [\n        {\"day\": 18, \"tone\": \"good\"},\n        {\"day\": 20, \"tone\": \"good\"},\n        {\"day\": 23, \"tone\": \"good\"}\n      ],\n      \"selected\": 18,\n      \"start\": 7,\n      \"days\": 30,\n      \"range\": null,\n      \"yearMonth\": null,\n      \"checkIn\": null,\n      \"checkOut\": null,\n      \"unavailable\": null\n    },\n    {\n      \"id\": \"note_dots\",\n      \"c\": \"Note\",\n      \"emphasis\": null,\n      \"media\": \"icon\",\n      \"tone\": \"neutral\",\n      \"text\": \"Dates with a dot have an event. Open one below for details.\",\n      \"icon\": \"calendar\"\n    },\n    {\n      \"id\": \"month_agenda\",\n      \"c\": \"List\",\n      \"detail\": null,\n      \"aspect\": null,\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": null,\n      \"trail\": null,\n      \"style\": null,\n      \"rows\": [\n        {\n          \"title\": \"Check-in\",\n          \"meta\": \"Nov 18 · 09:00\",\n          \"fact\": \"Routine review\",\n          \"icon\": null,\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"check_in\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Follow-up\",\n          \"meta\": \"Nov 20 · 14:30\",\n          \"fact\": \"Review next steps\",\n          \"icon\": null,\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"follow_up\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Planning\",\n          \"meta\": \"Nov 23 · 10:00\",\n          \"fact\": \"Plan the coming week\",\n          \"icon\": null,\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"planning\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    }\n  ]\n}",
+      "{\n  \"id\": \"november_events\",\n  \"title\": \"November events\",\n  \"components\": [\n    {\n      \"id\": \"month_calendar\",\n      \"c\": \"Calendar\",\n      \"emphasis\": null,\n      \"style\": \"month\",\n      \"month\": \"Nov 2026\",\n      \"marked\": [\n        {\"day\": 18, \"tone\": \"good\"},\n        {\"day\": 20, \"tone\": \"good\"},\n        {\"day\": 23, \"tone\": \"good\"}\n      ],\n      \"selected\": 18,\n      \"start\": 7,\n      \"days\": 30,\n      \"range\": null,\n      \"yearMonth\": null,\n      \"checkIn\": null,\n      \"checkOut\": null,\n      \"unavailable\": null\n    },\n    {\n      \"id\": \"calendar_note\",\n      \"c\": \"Note\",\n      \"emphasis\": null,\n      \"media\": \"icon\",\n      \"tone\": null,\n      \"text\": \"Green dots mark days with an event. Tap an event below to see its details.\",\n      \"icon\": \"calendar\"\n    },\n    {\n      \"id\": \"month_agenda\",\n      \"c\": \"List\",\n      \"detail\": null,\n      \"aspect\": null,\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": null,\n      \"trail\": null,\n      \"style\": null,\n      \"rows\": [\n        {\n          \"title\": \"Check-in\",\n          \"meta\": \"Nov 18 · 09:00\",\n          \"fact\": \"Routine review\",\n          \"icon\": \"calendar_days\",\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"check_in\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Follow-up\",\n          \"meta\": \"Nov 20 · 14:30\",\n          \"fact\": \"Review next steps\",\n          \"icon\": \"calendar_days\",\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"follow_up\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Planning\",\n          \"meta\": \"Nov 23 · 10:00\",\n          \"fact\": \"Plan the coming week\",\n          \"icon\": \"calendar_days\",\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"planning\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    }\n  ]\n}",
+      "{\n  \"id\": \"november_appointments_screen\",\n  \"title\": \"November appointments\",\n  \"components\": [\n    {\n      \"id\": \"appointments_calendar\",\n      \"c\": \"Calendar\",\n      \"emphasis\": null,\n      \"style\": \"month\",\n      \"month\": \"Nov 2026\",\n      \"marked\": [\n        { \"day\": 18, \"tone\": \"good\" },\n        { \"day\": 20, \"tone\": \"good\" },\n        { \"day\": 23, \"tone\": \"good\" }\n      ],\n      \"selected\": 18,\n      \"start\": 7,\n      \"days\": 30,\n      \"range\": null,\n      \"yearMonth\": null,\n      \"checkIn\": null,\n      \"checkOut\": null,\n      \"unavailable\": null\n    },\n    {\n      \"id\": \"calendar_explainer_note\",\n      \"c\": \"Note\",\n      \"emphasis\": null,\n      \"media\": null,\n      \"tone\": null,\n      \"text\": \"Dots show days with events. Open an event below for details.\",\n      \"icon\": \"calendar_days\"\n    },\n    {\n      \"id\": \"november_agenda_list\",\n      \"c\": \"List\",\n      \"detail\": null,\n      \"aspect\": null,\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": null,\n      \"trail\": null,\n      \"style\": null,\n      \"rows\": [\n        {\n          \"title\": \"Check-in\",\n          \"meta\": \"Nov 18 · 09:00\",\n          \"fact\": \"Routine review\",\n          \"icon\": \"calendar\",\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"check_in\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Follow-up\",\n          \"meta\": \"Nov 20 · 14:30\",\n          \"fact\": \"Review next steps\",\n          \"icon\": \"calendar\",\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"follow_up\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Planning\",\n          \"meta\": \"Nov 23 · 10:00\",\n          \"fact\": \"Plan the coming week\",\n          \"icon\": \"calendar\",\n          \"photo\": null,\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"planning\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    }\n  ]\n}"
+    ]
+  },
   "compose%2Fcalendar%2Fweek%2F/0054fac5633a12b7/ab439c52999cbc6c": {
     "prompt": "Write one complete phone screen as JSON: {id,title?,components:[{id,c,...props}]}. Use unique snake_case ids for components; never put ids on array items. Use only listed props. Use null for absent optional fields, never write empty strings.\n\nLayout: calendar/week. Job: Things by date.\n\nRecipe slots: [{\"id\":\"slot1\",\"allow\":[\"Header\"],\"min\":1,\"max\":1},{\"id\":\"slot2\",\"allow\":[\"Calendar\"],\"min\":1,\"max\":1,\"variant\":\"week\"},{\"id\":\"slot3\",\"allow\":[\"Timeline\"],\"min\":1,\"max\":1}]. Match every required slot in order. Variants such as shelf, reply, month or mood are the component's style; Field/Camera variants are kind. prices means every Choice option has a price value; toggle means every List row has trail: toggle.\n\nScreen rules: three to nine components outside overlays, total weight at most twelve, at most two weight-three components. One primary Button at most. Hero first in the body; a SectionTitle needs following content. Repeated types cannot be adjacent except Card and Field. Reply Composer is last after Bubbles. Do not invent color, size or layout props.\n\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\n\nAn explicit layout rule can request an axis. Catalog examples show JSON shape, not requested styling. Never infer an axis from the data alone. Variant limits: one hero emphasis and one cover collection per screen.\n\nLayout rule: Use only the supplied dated events and calendar month/start/days/selected values. Mark their event dates. Timeline uses day style with supplied times and titles, and the date and detail in meta. On EVERY Timeline item end, tone and goto must be literal null, even when time and title have values; do not replace those nulls with end times, status tones or links. This is not hours style. Header action is null.\n\nLayout rule: Lead with a Header naming the week’s agenda, e.g. \"Appointments this week\". In its subtitle give the span from first to last event and the event count, e.g. \"Nov 18–20 · 2 appointments\". Next show the week Calendar under its supplied month and year, with tone good on event dates.\n\nLayout rule: Below the Calendar, list all the supplied events for that week in date and time order. Keep the names and times, then put the readable date and supplied purpose in each meta, e.g. \"Nov 18 · Routine review\". This is an agenda: done is null.\n\nLayout rule: The subtitle and every event's date and purpose must stay visible. Emit literal null for Header.density, Header.emphasis, Header.detail, Timeline.density and Timeline.detail.\n\nReal app content: {\"things\":[{\"type\":\"event\",\"fields\":[\"title\",\"date\",\"time\",\"detail\",\"month\",\"start\",\"days\",\"selected\"]}],\"items\":[{\"id\":\"check_in\",\"type\":\"event\",\"sample\":true,\"title\":\"Check-in\",\"date\":\"2026-11-18\",\"time\":\"09:00\",\"detail\":\"Routine review\",\"month\":\"Nov 2026\",\"start\":7,\"days\":30,\"selected\":18},{\"id\":\"follow_up\",\"type\":\"event\",\"sample\":true,\"title\":\"Follow-up\",\"date\":\"2026-11-20\",\"time\":\"14:30\",\"detail\":\"Review next steps\"}]}\n\nHeader: Name the screen and offer one optional shortcut.\nprops: { emphasis?: normal|quiet=\"normal\", detail?: full|brief=\"full\", style?: back, title: text≤28, sub?: text≤40, action?: { icon: dot|leaf|drop|dog|cat|calendar|calendar_days|clock|check|chevron_right|plus|minus|close|search|settings|bell|bell_off|heart|star|bookmark|share|send|message|mail|phone|camera|image|video|mic|music|play|pause|square|undo|timer|alarm_clock|sun|moon|cloud|cloud_rain|thermometer|wind|flame|zap|battery|wifi|pin|map|navigation|compass|home|building|store|shopping_cart|shopping_bag|tag|gift|credit_card|wallet|banknote|piggy_bank|receipt|trending_up|trending_down|bar_chart|pie_chart|activity|target|trophy|medal|award|flag|user|users|user_plus|baby|smile|dumbbell|bike|footprints|heart_pulse|pill|stethoscope|apple|coffee|utensils|wine|pizza|carrot|sprout|flower|tree|mountain|waves|car|bus|plane|train|briefcase|graduation_cap|book_open|book|pencil|file_text|clipboard|clipboard_list|checklist|lock|unlock|key|shield|eye|link|paperclip|download|upload|trash|edit|filter|sliders|info|alert|help|sparkles|lightbulb|palette|scissors|wrench|hammer|package|truck|recycle|globe|languages|gamepad|ticket|paw|shirt|bed|bath|sofa|lamp|chevron_left|arrow_left|more|external_link|quote|circle_check, label: text≤16, goto?: id snake_case } }\nRule: Use style \"back\" only when a back button is needed. To hide a subtitle, use detail \"brief\" and keep the supplied subtitle in sub. Hiding it does not request a smaller title or a denser header: set emphasis to null unless the brief explicitly asks for those changes.\nexample: {\"c\":\"Header\",\"title\":\"My plants\",\"sub\":\"Three need water today\",\"action\":{\"icon\":\"plus\",\"label\":\"Add a plant\",\"goto\":\"new_plant\"}}\nweight: 1\n\nCalendar: See which dates have something planned and open a day.\nprops: { emphasis?: normal|quiet=\"normal\", style?: week|month=\"week\", month: text≤16, marked: [0..12 { day: int 1..31, tone?: neutral|good|warn|bad=\"neutral\" }], selected?: int 1..31, start?: int 1..7=1, days?: int 28..31=30, range?: boolean, yearMonth?: text≤7, checkIn?: date YYYY-MM-DD, checkOut?: date YYYY-MM-DD, unavailable?: [0..31 int 1..31] }\nRule: Write JSON null for an unrequested emphasis or day tone. Never write emphasis \"normal\" just to apply the default. Use \"quiet\" only for an explicitly subdued month heading. A dot without a requested status needs only the day.\nRule: For check-in and check-out use range: true, a display month, and yearMonth \"YYYY-MM\"; use checkIn and checkOut as full ISO dates in that month for a preselected span, not selected. Use unavailable for blocked day numbers.\nexample: {\"c\":\"Calendar\",\"style\":\"month\",\"month\":\"June 2026\",\"start\":1,\"days\":30,\"selected\":12,\"marked\":[{\"day\":5},{\"day\":12},{\"day\":19},{\"day\":26}]}\nweight: 3\n\nTimeline: Events in time order, or activities sized by duration on an hour rail.\nprops: { detail?: full|brief=\"full\", style?: day|history|hours=\"day\", items: [1..8 { tone?: neutral|good|warn|bad=\"neutral\", time: text≤12, title: text≤32, meta?: text≤32, done?: boolean=false, end?: time HH:MM, goto?: id snake_case }] }\nRule: Use day for a schedule of events with only single times, even if some are already done. Use history for an explicitly past-only log. Either takes up to six items. To show time and title only, set detail brief and keep supplied notes in meta.\nRule: Use hours for duration blocks on an hour rail: up to eight items, time as the start in HH:MM and a later end in HH:MM. Only hours uses end and goto; omit meta and done in hours.\nRule: Set detail and each event tone to null unless explicitly requested. Times, notes, completion and scheduling are data, not requests for a variant.\nexample: {\"c\":\"Timeline\",\"style\":\"history\",\"items\":[{\"time\":\"Mon\",\"title\":\"Watered fern\",\"meta\":\"Bathroom · Ledge\",\"done\":true},{\"time\":\"Wed\",\"title\":\"Repotted basil\",\"meta\":\"Kitchen\",\"done\":true}]}\nweight: 2\n\nA valid default for this layout: {\"id\":\"calendar_week\",\"components\":[{\"id\":\"h1\",\"c\":\"Header\",\"title\":\"Event\"},{\"id\":\"c1\",\"c\":\"Calendar\",\"month\":\"This month\",\"marked\":[],\"style\":\"week\"},{\"id\":\"t1\",\"c\":\"Timeline\",\"style\":\"day\",\"items\":[{\"time\":\"—\",\"title\":\"Check-in\",\"meta\":\"2026-11-18\"},{\"time\":\"—\",\"title\":\"Follow-up\",\"meta\":\"2026-11-20\"}]}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\n\nUse the supplied facts, not content from examples. Do not invent dates, status, measurements, or zero values for missing data. Keep all components focused on the screen's job; give the main action a clear label and avoid duplicate or unrelated actions. If a list explains a chart, show the corresponding details in chart order. For a grouped or filtered list, make instructions and action destinations clear enough to follow without guessing. Reply with JSON only.",
     "format": {
@@ -748160,6 +749186,13 @@
       "{\n  \"clarity\": 4,\n  \"focus\": 4,\n  \"flow\": 4,\n  \"content\": 4,\n  \"structure\": 4\n}"
     ]
   },
+  "rubric%2Fcalendar%2Fmonth%2F%2F0/e4645c4fa10442da/d600df009208f0a2": {
+    "prompt": "Evaluate this phone screen for clarity, focus, flow, content and structure, each from 1 to 5. Judge its visible content and interaction plan. A useful, coherent, specific screen should score at least 4. Return only JSON numbers with those five keys.\n\nscreen november_events \"November events\"\nmonth_calendar Calendar[month] r1: 1 — r2: 2 — r3: 3 — r4: 4 — r5: 5 — r6: 6 — r7: 7 — r8: 8 — r9: 9 — r10: 10 — r11: 11 — r12: 12 — r13: 13 — r14: 14 — r15: 15 — r16: 16 — r17: 17 — r18: 18 (good) — r19: 19 — r20: 20 (good) — r21: 21 — r22: 22 — r23: 23 (good) — r24: 24 — r25: 25 — r26: 26 — r27: 27 — r28: 28 — r29: 29 — r30: 30 — \"Nov 2026\"\n  r1 [month_calendar/r1 select]\n  r2 [month_calendar/r2 select]\n  r3 [month_calendar/r3 select]\n  r4 [month_calendar/r4 select]\n  r5 [month_calendar/r5 select]\n  r6 [month_calendar/r6 select]\n  r7 [month_calendar/r7 select]\n  r8 [month_calendar/r8 select]\n  r9 [month_calendar/r9 select]\n  r10 [month_calendar/r10 select]\n  r11 [month_calendar/r11 select]\n  r12 [month_calendar/r12 select]\n  r13 [month_calendar/r13 select]\n  r14 [month_calendar/r14 select]\n  r15 [month_calendar/r15 select]\n  r16 [month_calendar/r16 select]\n  r17 [month_calendar/r17 select]\n  r18 [month_calendar/r18 select]\n  r19 [month_calendar/r19 select]\n  r20 [month_calendar/r20 select]\n  r21 [month_calendar/r21 select]\n  r22 [month_calendar/r22 select]\n  r23 [month_calendar/r23 select]\n  r24 [month_calendar/r24 select]\n  r25 [month_calendar/r25 select]\n  r26 [month_calendar/r26 select]\n  r27 [month_calendar/r27 select]\n  r28 [month_calendar/r28 select]\n  r29 [month_calendar/r29 select]\n  r30 [month_calendar/r30 select]\nnote_dots Note \"Dates with a dot have an event. Open one below for details.\"\nmonth_agenda List\n  r1 \"Check-in\" · \"Nov 18 · 09:00\" · \"Routine review\" [month_agenda/r1 press→check_in]\n  r2 \"Follow-up\" · \"Nov 20 · 14:30\" · \"Review next steps\" [month_agenda/r2 press→follow_up]\n  r3 \"Planning\" · \"Nov 23 · 10:00\" · \"Plan the coming week\" [month_agenda/r3 press→planning]",
+    "reply": "{\n  \"clarity\": 4,\n  \"focus\": 4,\n  \"flow\": 4,\n  \"content\": 4,\n  \"structure\": 4\n}",
+    "replies": [
+      "{\n  \"clarity\": 4,\n  \"focus\": 4,\n  \"flow\": 4,\n  \"content\": 4,\n  \"structure\": 4\n}"
+    ]
+  },
   "rubric%2Fcalendar%2Fmonth%2F%2F0/f71f716b348a1313/6d37cf26b4bab210": {
     "prompt": "Evaluate this phone screen for clarity, focus, flow, content and structure, each from 1 to 5. Judge its visible content and interaction plan. A useful, coherent, specific screen should score at least 4. Return only JSON numbers with those five keys.\n\nscreen november_events \"November appointments\"\nmonth_calendar Calendar[month] r1: 1 — r2: 2 — r3: 3 — r4: 4 — r5: 5 — r6: 6 — r7: 7 — r8: 8 — r9: 9 — r10: 10 — r11: 11 — r12: 12 — r13: 13 — r14: 14 — r15: 15 — r16: 16 — r17: 17 — r18: 18 (good) — r19: 19 — r20: 20 (good) — r21: 21 — r22: 22 — r23: 23 (good) — r24: 24 — r25: 25 — r26: 26 — r27: 27 — r28: 28 — r29: 29 — r30: 30 — \"Nov 2026\"\n  r1 [month_calendar/r1 select]\n  r2 [month_calendar/r2 select]\n  r3 [month_calendar/r3 select]\n  r4 [month_calendar/r4 select]\n  r5 [month_calendar/r5 select]\n  r6 [month_calendar/r6 select]\n  r7 [month_calendar/r7 select]\n  r8 [month_calendar/r8 select]\n  r9 [month_calendar/r9 select]\n  r10 [month_calendar/r10 select]\n  r11 [month_calendar/r11 select]\n  r12 [month_calendar/r12 select]\n  r13 [month_calendar/r13 select]\n  r14 [month_calendar/r14 select]\n  r15 [month_calendar/r15 select]\n  r16 [month_calendar/r16 select]\n  r17 [month_calendar/r17 select]\n  r18 [month_calendar/r18 select]\n  r19 [month_calendar/r19 select]\n  r20 [month_calendar/r20 select]\n  r21 [month_calendar/r21 select]\n  r22 [month_calendar/r22 select]\n  r23 [month_calendar/r23 select]\n  r24 [month_calendar/r24 select]\n  r25 [month_calendar/r25 select]\n  r26 [month_calendar/r26 select]\n  r27 [month_calendar/r27 select]\n  r28 [month_calendar/r28 select]\n  r29 [month_calendar/r29 select]\n  r30 [month_calendar/r30 select]\ncalendar_note Note \"Green dots mark days with planned events. 18 Nov has 1 event.\"\nselected_day_agenda Timeline\n  r1 \"09:00\" · \"Check-in\" · \"Nov 18 · Routine review\"",
     "reply": "{\n  \"clarity\": 4,\n  \"focus\": 4,\n  \"flow\": 4,\n  \"content\": 4,\n  \"structure\": 4\n}",
@@ -748207,6 +749240,13 @@
     "reply": "{\n  \"clarity\": 5,\n  \"focus\": 4,\n  \"flow\": 4,\n  \"content\": 5,\n  \"structure\": 5\n}",
     "replies": [
       "{\n  \"clarity\": 5,\n  \"focus\": 4,\n  \"flow\": 4,\n  \"content\": 5,\n  \"structure\": 5\n}"
+    ]
+  },
+  "rubric%2Fcalendar%2Fmonth%2F%2F1/a9ef138e5a23b633/7dee2453ce74da14": {
+    "prompt": "Evaluate this phone screen for clarity, focus, flow, content and structure, each from 1 to 5. Judge its visible content and interaction plan. A useful, coherent, specific screen should score at least 4. Return only JSON numbers with those five keys.\n\nscreen november_events \"November events\"\nmonth_calendar Calendar[month] r1: 1 — r2: 2 — r3: 3 — r4: 4 — r5: 5 — r6: 6 — r7: 7 — r8: 8 — r9: 9 — r10: 10 — r11: 11 — r12: 12 — r13: 13 — r14: 14 — r15: 15 — r16: 16 — r17: 17 — r18: 18 (good) — r19: 19 — r20: 20 (good) — r21: 21 — r22: 22 — r23: 23 (good) — r24: 24 — r25: 25 — r26: 26 — r27: 27 — r28: 28 — r29: 29 — r30: 30 — \"Nov 2026\"\n  r1 [month_calendar/r1 select]\n  r2 [month_calendar/r2 select]\n  r3 [month_calendar/r3 select]\n  r4 [month_calendar/r4 select]\n  r5 [month_calendar/r5 select]\n  r6 [month_calendar/r6 select]\n  r7 [month_calendar/r7 select]\n  r8 [month_calendar/r8 select]\n  r9 [month_calendar/r9 select]\n  r10 [month_calendar/r10 select]\n  r11 [month_calendar/r11 select]\n  r12 [month_calendar/r12 select]\n  r13 [month_calendar/r13 select]\n  r14 [month_calendar/r14 select]\n  r15 [month_calendar/r15 select]\n  r16 [month_calendar/r16 select]\n  r17 [month_calendar/r17 select]\n  r18 [month_calendar/r18 select]\n  r19 [month_calendar/r19 select]\n  r20 [month_calendar/r20 select]\n  r21 [month_calendar/r21 select]\n  r22 [month_calendar/r22 select]\n  r23 [month_calendar/r23 select]\n  r24 [month_calendar/r24 select]\n  r25 [month_calendar/r25 select]\n  r26 [month_calendar/r26 select]\n  r27 [month_calendar/r27 select]\n  r28 [month_calendar/r28 select]\n  r29 [month_calendar/r29 select]\n  r30 [month_calendar/r30 select]\ncalendar_note Note \"Green dots mark days with an event. Tap an event below to see its details.\"\nmonth_agenda List\n  r1 \"Check-in\" · \"Nov 18 · 09:00\" · \"Routine review\" [month_agenda/r1 press→check_in]\n  r2 \"Follow-up\" · \"Nov 20 · 14:30\" · \"Review next steps\" [month_agenda/r2 press→follow_up]\n  r3 \"Planning\" · \"Nov 23 · 10:00\" · \"Plan the coming week\" [month_agenda/r3 press→planning]",
+    "reply": "{\n  \"clarity\": 4,\n  \"focus\": 4,\n  \"flow\": 3,\n  \"content\": 4,\n  \"structure\": 4\n}",
+    "replies": [
+      "{\n  \"clarity\": 4,\n  \"focus\": 4,\n  \"flow\": 3,\n  \"content\": 4,\n  \"structure\": 4\n}"
     ]
   },
   "rubric%2Fcalendar%2Fmonth%2F%2F1/aeb2c3652cafac3c/1a2cb417eb0103b9": {
@@ -748284,6 +749324,13 @@
     "reply": "{\n  \"clarity\": 4,\n  \"focus\": 5,\n  \"flow\": 4,\n  \"content\": 4,\n  \"structure\": 4\n}",
     "replies": [
       "{\n  \"clarity\": 4,\n  \"focus\": 5,\n  \"flow\": 4,\n  \"content\": 4,\n  \"structure\": 4\n}"
+    ]
+  },
+  "rubric%2Fcalendar%2Fmonth%2F%2F2/9d0195f40a5ccb3e/8fab633e9ebc249d": {
+    "prompt": "Evaluate this phone screen for clarity, focus, flow, content and structure, each from 1 to 5. Judge its visible content and interaction plan. A useful, coherent, specific screen should score at least 4. Return only JSON numbers with those five keys.\n\nscreen november_appointments_screen \"November appointments\"\nappointments_calendar Calendar[month] r1: 1 — r2: 2 — r3: 3 — r4: 4 — r5: 5 — r6: 6 — r7: 7 — r8: 8 — r9: 9 — r10: 10 — r11: 11 — r12: 12 — r13: 13 — r14: 14 — r15: 15 — r16: 16 — r17: 17 — r18: 18 (good) — r19: 19 — r20: 20 (good) — r21: 21 — r22: 22 — r23: 23 (good) — r24: 24 — r25: 25 — r26: 26 — r27: 27 — r28: 28 — r29: 29 — r30: 30 — \"Nov 2026\"\n  r1 [appointments_calendar/r1 select]\n  r2 [appointments_calendar/r2 select]\n  r3 [appointments_calendar/r3 select]\n  r4 [appointments_calendar/r4 select]\n  r5 [appointments_calendar/r5 select]\n  r6 [appointments_calendar/r6 select]\n  r7 [appointments_calendar/r7 select]\n  r8 [appointments_calendar/r8 select]\n  r9 [appointments_calendar/r9 select]\n  r10 [appointments_calendar/r10 select]\n  r11 [appointments_calendar/r11 select]\n  r12 [appointments_calendar/r12 select]\n  r13 [appointments_calendar/r13 select]\n  r14 [appointments_calendar/r14 select]\n  r15 [appointments_calendar/r15 select]\n  r16 [appointments_calendar/r16 select]\n  r17 [appointments_calendar/r17 select]\n  r18 [appointments_calendar/r18 select]\n  r19 [appointments_calendar/r19 select]\n  r20 [appointments_calendar/r20 select]\n  r21 [appointments_calendar/r21 select]\n  r22 [appointments_calendar/r22 select]\n  r23 [appointments_calendar/r23 select]\n  r24 [appointments_calendar/r24 select]\n  r25 [appointments_calendar/r25 select]\n  r26 [appointments_calendar/r26 select]\n  r27 [appointments_calendar/r27 select]\n  r28 [appointments_calendar/r28 select]\n  r29 [appointments_calendar/r29 select]\n  r30 [appointments_calendar/r30 select]\ncalendar_explainer_note Note \"Dots show days with events. Open an event below for details.\"\nnovember_agenda_list List\n  r1 \"Check-in\" · \"Nov 18 · 09:00\" · \"Routine review\" [november_agenda_list/r1 press→check_in]\n  r2 \"Follow-up\" · \"Nov 20 · 14:30\" · \"Review next steps\" [november_agenda_list/r2 press→follow_up]\n  r3 \"Planning\" · \"Nov 23 · 10:00\" · \"Plan the coming week\" [november_agenda_list/r3 press→planning]",
+    "reply": "{\n  \"clarity\": 4,\n  \"focus\": 4,\n  \"flow\": 4,\n  \"content\": 4,\n  \"structure\": 4\n}",
+    "replies": [
+      "{\n  \"clarity\": 4,\n  \"focus\": 4,\n  \"flow\": 4,\n  \"content\": 4,\n  \"structure\": 4\n}"
     ]
   },
   "rubric%2Fcalendar%2Fmonth%2F%2F2/bb7a8586259efcf0/9b5295a83a793587": {
