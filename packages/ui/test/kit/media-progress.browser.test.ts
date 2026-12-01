@@ -53,13 +53,15 @@ it("leaves no empty trail slot beside real badges and stacks a supplied trail be
   const walks = page.locator("[data-look-frame]").filter({ hasText: "Lunch walk" });
   const rowPart = (row: number, part: string) => walks.getByTestId(new RegExp(`/c1/r${row}/${part}$`));
   await rowPart(3, "trail").waitFor();
-  const [missing, none, badge, filled] = await Promise.all([
+  const [missing, none, title, badge, filled] = await Promise.all([
     rowPart(1, "title").boundingBox(),
     rowPart(2, "title").boundingBox(),
+    rowPart(3, "title").boundingBox(),
     rowPart(3, "badge").boundingBox(),
     rowPart(3, "trail").boundingBox(),
   ]);
   expect(missing?.width).toBe(none?.width);
+  expect(Math.min(badge!.x, filled!.x)).toBeGreaterThanOrEqual(title!.x + title!.width);
   expect(filled!.y).toBeGreaterThanOrEqual(badge!.y + badge!.height);
   expect(await rowPart(1, "trail").count()).toBe(0);
   expect(await rowPart(2, "trail").count()).toBe(0);
