@@ -67,8 +67,22 @@ it("bounds registry types to the blueprint id union and FlowBlueprint values", (
   const beta: FlowBlueprint<"beta"> = { ...copy(), id: "beta" };
   const registry = flowBlueprintRegistryOf([alpha, beta], components);
   expectTypeOf(registry).toEqualTypeOf<FlowBlueprintRegistry<"alpha" | "beta">>();
+  expectTypeOf(registry.list[0]!.steps).toEqualTypeOf<FlowBlueprint["steps"]>();
+  expectTypeOf(registry.list[0]!.states).toEqualTypeOf<FlowBlueprint["states"]>();
   expect(registry.get("alpha")?.id).toBe("alpha");
   expect(registry.get("beta")?.id).toBe("beta");
+  expect(registry.get("alpha")).toBe(alpha);
+  expect(registry.list).toEqual([alpha, beta]);
+
+  const inferred = flowBlueprintRegistryOf(
+    [
+      { ...copy(), id: "gamma" },
+      { ...copy(), id: "delta" },
+    ],
+    components,
+  );
+  expectTypeOf(inferred).toEqualTypeOf<FlowBlueprintRegistry<"gamma" | "delta">>();
+  expectTypeOf(flowBlueprintRegistryOf([copy()], components)).toEqualTypeOf<FlowBlueprintRegistry>();
 });
 
 it.each([
