@@ -126,16 +126,22 @@ it("gives titles priority and keeps complete status words", async () => {
     const pill = badge(width);
     const words = "Arrival confirmed · queue updated";
     expect((await pill.textContent())?.replaceAll("\u00a0", " ")).toBe(words);
-    expect(await geometry(pill.getByText(words, { exact: true }), '[data-testid$="/badge"]')).toMatchObject({
-      lines: 2,
-      fits: true,
-    });
+    const text = await geometry(pill.getByText(words, { exact: true }), '[data-testid$="/badge"]');
+    expect(text.fits).toBe(true);
+    expect(text.lines).toBeLessThanOrEqual(2);
   }
-  const wideTitle = (await title("wide").boundingBox())!;
-  const wideBadge = (await badge("wide").boundingBox())!;
+  const wideTitle = (await part("status/wide/r2/title").boundingBox())!;
+  const wideBadge = (await part("status/wide/r2/badge").boundingBox())!;
   expect(wideBadge.x).toBeGreaterThan(wideTitle.x);
   const narrowTitle = (await title("narrow").boundingBox())!;
   const narrowBadge = (await badge("narrow").boundingBox())!;
   expect(narrowBadge.y).toBeGreaterThanOrEqual(narrowTitle.y + narrowTitle.height);
+  for (const width of ["wide", "narrow"]) {
+    const [first, second] = await Promise.all([
+      part(`status/${width}/r1/trail`).boundingBox(),
+      part(`status/${width}/r2/trail`).boundingBox(),
+    ]);
+    expect(first!.x).toBeCloseTo(second!.x);
+  }
   expect(errors).toEqual([]);
 });

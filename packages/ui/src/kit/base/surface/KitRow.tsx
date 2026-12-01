@@ -186,14 +186,9 @@ export function Row(props: RowProps) {
           {...props}
           {...{ groupLead, leadingAlign, leadingWidth, line }}
           warningId={warning.id}
-          stackTrailing={trailingLimit === 0}
           trailingLimit={trailingLimit}
+          end={props.end}
         />
-        {props.end && (
-          <YStack flexShrink={component.base.none} alignSelf="center">
-            {props.end}
-          </YStack>
-        )}
       </Content>
       {status && <RowStatusRule tone={status} />}
       {(selected || mark === "highlight" || mark === "new") && (
@@ -223,14 +218,14 @@ function statusRoom({
   warning: boolean;
 }) {
   const available = width - Math.ceil(textMeasurer(font, titleType)(label));
-  const endWidth = chevron ? size.icon.sm + space.xs : 0;
+  const endWidth = chevron ? size.icon.sm + space.sm : 0;
   const chrome = 2 * (space.sm + space.xs / 2) + (warning ? size.icon.sm + space.xs : 0);
   const badge = textMeasurer(font, badgeType);
   const statusText = status.replaceAll(" ·", "\u00a0·");
   const expected = badge(statusText) + chrome;
   // Keep short statuses on one line; a longer one can use two if the title remains whole.
   const need = expected < size.control.lg * 2 ? expected : minTwoLineWidth(statusText, badge) + chrome;
-  return Math.ceil(need) + endWidth <= available ? Math.ceil(need) : 0;
+  return Math.ceil(need) + endWidth <= available ? Math.ceil(need) + component.base.strongBorder : 0;
 }
 
 function useWarning(tone: TextTone | undefined, id: string) {
@@ -258,13 +253,12 @@ function RowTextRail({
   selected,
   rowTone,
   warningId,
-  stackTrailing,
   trailingLimit,
+  end,
 }: RowProps & {
   line: number;
   groupLead: RowProps["leadingWidth"];
   warningId: string | undefined;
-  stackTrailing: boolean;
   trailingLimit: number | undefined;
 }) {
   return (
@@ -276,16 +270,34 @@ function RowTextRail({
           minWidth={component.base.none}
           alignSelf={centerContent ? "center" : undefined}
         >
-          {children}
-          {selected && <KitStateMark kind="selected" />}
-          {rowTone === "warn" && <KitStateMark kind="warning" id={warningId} />}
-          {stackTrailing && (
+          <XStack gap={space.sm} alignItems={centerContent ? "center" : "flex-start"}>
+            <YStack flex={component.base.bodyFlex} minWidth={component.base.none}>
+              {children}
+              {selected && <KitStateMark kind="selected" />}
+              {rowTone === "warn" && <KitStateMark kind="warning" id={warningId} />}
+            </YStack>
+            {end && trailingLimit !== 0 && (
+              <RowTrailing
+                line={line}
+                align={trailingAlign}
+                width={trailingWidth}
+                limit={trailingLimit}
+                slot={trailing}
+              />
+            )}
+            {end && (
+              <YStack flexShrink={component.base.none} alignSelf="center">
+                {end}
+              </YStack>
+            )}
+          </XStack>
+          {trailingLimit === 0 && (
             <YStack alignSelf="flex-start" maxWidth="100%" marginTop={space.xs}>
               {trailing}
             </YStack>
           )}
         </YStack>
-        {!stackTrailing && (
+        {!end && trailingLimit !== 0 && (
           <RowTrailing
             line={line}
             align={trailingAlign}

@@ -61,7 +61,7 @@ type TrailProps = {
   tone?: TextTone | undefined;
   density?: ThemeDensity | undefined;
   /** A passive badge laid out without a reserved control slot. */
-  inline?: boolean | "end";
+  inline?: boolean | "end" | undefined;
   /** A visual disclosure glyph only; the containing row owns the touch target. */
   compactChevron?: boolean;
 };

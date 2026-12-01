@@ -186,6 +186,7 @@ function itemTrail({ row, style, trail, density, tone, pending }: AccessoryProps
       value={row.value}
       part={pending ? null : "trail"}
       density={density}
+      inline={end && kind === "badge" ? "end" : undefined}
       tone={kind === "badge" && tone !== "neutral" ? tone : undefined}
       compactChevron={end && !!row.badge}
     />
