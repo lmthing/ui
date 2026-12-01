@@ -12,12 +12,21 @@ const copy = (): FlowBlueprint => structuredClone(flowBlueprints.get("book_slot"
 const collection = (flow: FlowBlueprint) => flow.steps.availability!.slots.collection!;
 
 it("exports the matching preset ids, explicit state screens and researched booking choices", () => {
-  expect(flowBlueprints.list.map(({ id }) => id)).toEqual(["request_approve", "book_slot", "report_issue"]);
+  expect(flowBlueprints.list.map(({ id }) => id)).toEqual([
+    "request_approve",
+    "book_slot",
+    "report_issue",
+    "check_in_queue",
+  ]);
   for (const flow of flowBlueprints.list) {
     expect(Object.keys(flow.states)).toEqual(flowStates);
     expect(
-      Object.values(flow.references).filter(({ app }) => !["Material 3", "Apple HIG"].includes(app)),
-    ).toHaveLength(3);
+      new Set(
+        Object.values(flow.references)
+          .map(({ app }) => app)
+          .filter((app) => !["Material 3", "Apple HIG"].includes(app)),
+      ).size,
+    ).toBeGreaterThanOrEqual(3);
   }
   expect(collection(copy()).map(({ component }) => component)).toEqual(["Chips", "Calendar", "List"]);
   const approval: FlowBlueprint = flowBlueprints.get("request_approve")!;
@@ -25,6 +34,19 @@ it("exports the matching preset ids, explicit state screens and researched booki
   expect(approval.steps.inbox?.slots.collection).toHaveLength(2);
   expect(report.steps.queue?.slots.collection).toHaveLength(2);
   expect(flowBlueprints.get("missing")).toBeUndefined();
+});
+
+it("separates queue admission, calling and completion, with two optional behavior changes", () => {
+  const flow = flowBlueprints.get("check_in_queue")!;
+  expect(flow.roles).toEqual(["visitor", "reception", "attendant"]);
+  expect(flow.steps.arrival_pending.motion).toBeUndefined();
+  expect(flow.steps.confirm_arrival.role).toBe("reception");
+  expect(flow.steps.call_turn.role).toBe("attendant");
+  expect(flow.steps.complete_service.role).toBe("attendant");
+  expect(flow.steps.completed.kind).toBe("success");
+  expect(flow.states.waiting.slots.summary?.map(({ component }) => component)).toEqual(["Stats", "Note"]);
+  expect(flow.options.self_check_in.steps).toEqual(["self_check_in"]);
+  expect(flow.options.defer_turn.steps).toEqual(["waiting_with_defer", "defer_turn", "deferred"]);
 });
 
 it.each([

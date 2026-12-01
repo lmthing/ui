@@ -48,7 +48,10 @@ test("opens the blueprint menu from the default gallery", async () => {
   await page.goto(base());
   await page.getByRole("link", { name: "Flow blueprints", exact: true }).click({ timeout: 40_000 });
   await page.getByRole("heading", { name: "Flow blueprints" }).waitFor();
-  expect(await page.locator('a[href^="?flows="]').count()).toBe(3);
+  expect(await page.locator('a[href^="?flows="]').count()).toBe(4);
+  await page.getByRole("link", { name: /Check in and wait/ }).click();
+  await at("check_in");
+  await page.getByRole("link", { name: "All flow blueprints" }).click();
   await page.getByRole("link", { name: /Request and approve/ }).click();
   await at("draft");
 }, 60_000);
@@ -264,4 +267,77 @@ test("Back restores the external role switch without reopening the submitted req
   await back().press("Enter");
   await at("pending");
   await expect.poll(() => roleSwitch.evaluate((node) => node === document.activeElement)).toBe(true);
+});
+
+async function admitVisitor() {
+  await act("Check in");
+  await at("arrival_pending");
+  await phone().getByText("You don't have a place in line yet.", { exact: true }).waitFor();
+  await act("Switch to reception sample");
+  await act("Q-024");
+  await act("Confirm arrival");
+}
+
+test("admits and calls one queue ticket, then settles only after service", async () => {
+  await open("check_in_queue");
+  await admitVisitor();
+  await at("waiting");
+  await phone().getByText("Estimated wait", { exact: true }).waitFor();
+  await page.getByLabel("Summary layout").selectOption({ label: "Note" });
+  await phone().getByText("About 12 min. Wait in the main lobby.", { exact: true }).waitFor();
+  await act("Switch to attendant sample");
+  await page.getByLabel("Collection layout").selectOption({ label: "Card" });
+  await act("Q-024");
+  await act("Call visitor");
+  await at("called");
+  await phone().getByText("Go to Room 3.", { exact: true }).waitFor();
+  await phone().getByText("Q-024", { exact: true }).waitFor();
+  expect(await phone().getByText("Your visit is complete").count()).toBe(0);
+  await act("Switch to attendant sample");
+  await act("Mark complete");
+  await at("completed");
+  await phone().getByText("Your visit is complete", { exact: true }).waitFor();
+  await phone().getByText("Q-024", { exact: true }).waitFor();
+  expect(await back().count()).toBe(0);
+});
+
+test("joins directly without presenting a staff confirmation", async () => {
+  await open("check_in_queue");
+  await page.getByLabel("Sample path").selectOption("self_check_in");
+  await act("Check in");
+  await act("Join queue");
+  await at("waiting");
+  await phone().getByText("Q-024", { exact: true }).waitFor();
+  expect(await page.getByRole("button", { name: "Switch to reception sample" }).count()).toBe(0);
+});
+
+test("keeps a ticket if a move is cancelled and shows its new wait only after moving back", async () => {
+  await open("check_in_queue");
+  await page.getByLabel("Sample path").selectOption("defer_turn");
+  await admitVisitor();
+  await act("Need more time");
+  await act("Keep my place");
+  await at("waiting_with_defer");
+  await expect
+    .poll(() => page.locator(":focus").getAttribute("data-testid"))
+    .toBe("waiting_with_defer/actions/root");
+  await act("Need more time");
+  await act("Move back");
+  await at("deferred");
+  await page.getByLabel("Summary layout").selectOption({ label: "Note" });
+  await phone().getByText("About 18 min. Wait in the main lobby.", { exact: true }).waitFor();
+  await phone().getByText("Q-024", { exact: true }).waitFor();
+});
+
+test("recovers from an uncertain arrival without losing the queue reference", async () => {
+  await open("check_in_queue");
+  await page.getByLabel("Sample path").selectOption("retry_arrival");
+  await act("Check in");
+  await at("state_error");
+  await phone().getByText("Q-024", { exact: true }).waitFor();
+  await act("Review check-in");
+  await at("check_in");
+  await act("Check in");
+  await at("arrival_pending");
+  await phone().getByText("Q-024", { exact: true }).waitFor();
 });
