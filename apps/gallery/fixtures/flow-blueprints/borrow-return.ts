@@ -79,7 +79,7 @@ export const borrowReturn = {
             inspect: "error",
             copy: {
               ...data,
-              error_title: screen.id === "drop_off" ? "Drop-off not sent" : data.error_title!,
+              error_title: screen.id === "drop_off" ? "Drop-off not sent" : sample.error_title,
               retry_field: screen.id,
               field_error: invalid
                 ? "Use 40 characters or fewer."
@@ -94,19 +94,19 @@ export const borrowReturn = {
       }
     }
   },
-  steps: (data, option) => ({
+  steps: ({ damage = sample.damage, drop_off = sample.drop_off }, option) => ({
     browse: {
       slots: {
         collection: {
           List: {
             rows: [
-              { title: data.item, meta: `${data.location} · Available`, goto: "reserve" },
+              { title: sample.item, meta: `${sample.location} · Available`, goto: "reserve" },
               { title: "Orbital sander", meta: "On loan", trail: "none" },
             ],
           },
           Card: {
-            title: data.item,
-            meta: data.location,
+            title: sample.item,
+            meta: sample.location,
             body: "Drill, case and charger. Pick up at the tool desk.",
             badge: "Available",
             goto: "reserve",
@@ -117,25 +117,25 @@ export const borrowReturn = {
     reserve: {
       slots: {
         facts: facts([
-          ["Item", data.item],
-          ["Pickup", data.pickup],
-          ["Location", data.location],
-          ["Due back", data.due],
+          ["Item", sample.item],
+          ["Pickup", sample.pickup],
+          ["Location", sample.location],
+          ["Due back", sample.due],
         ]),
       },
       next: "reserved",
     },
     reserved: {
-      slots: { summary: pending(`${data.pickup}, ${data.location}. The item has not been handed out.`) },
+      slots: { summary: pending(`${sample.pickup}, ${sample.location}. The item has not been handed out.`) },
       handoff: option === "direct_handoff" ? "hand_out" : "prepare",
     },
     prepare: {
       slots: {
         summary: note("Set aside this copy with its case and charger."),
         facts: facts([
-          ["Loan reference", data.reference],
-          ["Borrower", data.borrower],
-          ["Pickup", data.pickup],
+          ["Loan reference", sample.reference],
+          ["Borrower", sample.borrower],
+          ["Pickup", sample.pickup],
         ]),
         related: equipment,
       },
@@ -145,11 +145,11 @@ export const borrowReturn = {
       slots: {
         summary: receipt(
           unit,
-          data.reference,
-          data.lender,
-          data.borrower,
+          sample.reference,
+          sample.lender,
+          sample.borrower,
           "waiting",
-          `Collect at ${data.location}, ${data.pickup}. Bring your loan reference.`,
+          `Collect at ${sample.location}, ${sample.pickup}. Bring your loan reference.`,
         ),
       },
       handoff: "hand_out",
@@ -157,9 +157,9 @@ export const borrowReturn = {
     hand_out: {
       slots: {
         facts: facts([
-          ["Loan reference", data.reference],
-          ["Borrower", data.borrower],
-          ["Due back", data.due],
+          ["Loan reference", sample.reference],
+          ["Borrower", sample.borrower],
+          ["Due back", sample.due],
           ["At hand-out", initialCondition],
         ]),
         related: equipment,
@@ -167,28 +167,28 @@ export const borrowReturn = {
       next: option === "documented_drop_off" ? "on_loan_drop_off" : "on_loan",
     },
     on_loan: {
-      slots: { summary: confirmed(`Return by ${data.due} to ${data.location}.`, false) },
+      slots: { summary: confirmed(`Return by ${sample.due} to ${sample.location}.`, false) },
       settled: true,
       handoff: option === "partial_return" ? "partial_check_in" : "check_in",
     },
     on_loan_drop_off: {
-      slots: { summary: confirmed(`Use the return locker at ${data.location} by ${data.due}.`, false) },
+      slots: { summary: confirmed(`Use the return locker at ${sample.location} by ${sample.due}.`, false) },
       settled: true,
       next: "drop_off",
     },
     drop_off: {
-      slots: { collection: field("Drop-off location", data.drop_off), facts: loanFacts },
+      slots: { collection: field("Drop-off location", drop_off), facts: loanFacts },
       next: "drop_off_sent",
     },
     drop_off_sent: {
-      slots: { summary: pending(`${data.drop_off}. Receipt not confirmed.`) },
+      slots: { summary: pending(`${drop_off}. Receipt not confirmed.`) },
       handoff: "check_in",
     },
     check_in: {
       slots: {
         facts:
           option === "documented_drop_off"
-            ? facts([...identity, ["Reported drop-off", data.drop_off]])
+            ? facts([...identity, ["Reported drop-off", drop_off]])
             : loanFacts,
         related:
           option === "partial_return" ? { List: { rows: equipment.List.rows.slice(0, 1) } } : equipment,
@@ -213,11 +213,11 @@ export const borrowReturn = {
       slots: {
         summary: receipt(
           charger,
-          data.reference,
-          data.borrower,
-          data.lender,
+          sample.reference,
+          sample.borrower,
+          sample.lender,
           "received",
-          `Charger checked in. Drill and case still due ${data.due}.`,
+          `Charger checked in. Drill and case still due ${sample.due}.`,
         ),
       },
       handoff: "check_in",
@@ -227,7 +227,7 @@ export const borrowReturn = {
         highlight: {
           Card: {
             title: unit,
-            meta: `Loan ${data.reference}`,
+            meta: `Loan ${sample.reference}`,
             body: `At hand-out: ${initialCondition}. Return not yet recorded.`,
           },
         },
@@ -238,7 +238,7 @@ export const borrowReturn = {
       },
     },
     flag_damage: {
-      slots: { collection: field("Observed damage", data.damage), facts: returnDetails },
+      slots: { collection: field("Observed damage", damage), facts: returnDetails },
       next: "damage_held",
     },
     returned: cleanReturn,
@@ -252,7 +252,7 @@ export const borrowReturn = {
     },
     review_damage: {
       slots: {
-        facts: facts([...identity, ["At hand-out", initialCondition], ["At return", data.damage]]),
+        facts: facts([...identity, ["At hand-out", initialCondition], ["At return", damage]]),
         context: note("Already checked in. Review its condition before making it available again."),
       },
       next: "damage_reviewed",
@@ -261,7 +261,7 @@ export const borrowReturn = {
       settled: true,
       slots: {
         highlight: result("Held for repair", "Unavailable for new loans.", "wrench"),
-        facts: confirmed(data.damage),
+        facts: confirmed(damage),
       },
     },
   }),

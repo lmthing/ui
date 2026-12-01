@@ -34,7 +34,9 @@ it("exports the matching preset ids, explicit state screens and researched booki
 });
 
 it("keeps physical custody and condition review distinct from reservation and drop-off", () => {
-  const { options, roles, steps } = flowBlueprints.get("borrow_return")!;
+  const flow = flowBlueprints.get("borrow_return");
+  if (flow?.id !== "borrow_return") throw new Error("Missing borrow_return blueprint");
+  const { options, roles, steps } = flow;
   expect(roles).toEqual(["borrower", "lender"]);
   expect(options.direct_handoff.steps).toEqual(["hand_out"]);
   expect(options.documented_drop_off.steps).toEqual(["on_loan_drop_off", "drop_off", "drop_off_sent"]);
