@@ -27,6 +27,13 @@ it("normalises repeat labels and rejects unavailable options", () => {
     error: "Choose an available field option",
   });
 });
+it.each(["date", "time", "text"])("keeps the exact ISO timestamp after editing a %s field", (kind) => {
+  const value = "2026-12-05T23:45:02-08:00";
+  expect(field({ kind }, { address: "c1/field", action: "type", value })).toMatchObject({
+    values: { "test/c1/field": value },
+    value,
+  });
+});
 it("clears fields, toggles their value and returns a photo address without storing one", () => {
   expect(
     field({ value: "Old" }, { address: "c1/field", action: "type", value: "" }).values["test/c1/field"],

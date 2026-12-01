@@ -66,7 +66,7 @@ const item = z.strictObject({
 export const props = z.strictObject({
   ...variantProps(meta.variants), style: z.enum(["detail", "picker", "menu"]).default("detail"),
   title: text(40), sub: text(100).optional(), items: z.array(item).min(1).max(12),
-  at: z.int().min(0).optional(), action: z.strictObject({ label: text(24), goto: screenId.optional() }).optional(),
+  at: z.int().min(0).optional(), action: z.strictObject({ label: text(40), goto: screenId.optional() }).optional(),
 })
   .refine(({ style, items }) => style !== "detail" || (items.length <= 6 && items.every((row) => row.value)),
     { path: ["items"], message: "Detail takes one to six facts, each with a value" })
@@ -138,6 +138,7 @@ export const examples = [
   { ...walkDetails },
   { ...fernMenu, lead: "none" },
   { ...fernMenu, items: fernMenu.items.map(({ tone: _tone, ...row }) => row) },
+  { ...walkDetails, action: { label: "Confirm arrival and update queue" } },
 ] satisfies z.input<typeof props>[];
 
 const { choose, write, read } = probesFor("Sheet");
