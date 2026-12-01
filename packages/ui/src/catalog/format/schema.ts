@@ -65,7 +65,10 @@ export function strictSchema(raw: JsonSchema): JsonSchema {
     schema.properties = Object.fromEntries(
       Object.entries(raw.properties).map(([key, prop]) => {
         const value = strictSchema(prop);
-        return [key, raw.required?.includes(key) ? value : { anyOf: [value, { type: "null" }] }];
+        // A union-only wrapper contributes no constraints. Flatten it before adding optional null:
+        // Azure rejects an anyOf branch without a type, including a nested photo-reference union.
+        const alternatives = Object.keys(value).length === 1 && value.anyOf ? value.anyOf : [value];
+        return [key, raw.required?.includes(key) ? value : { anyOf: [...alternatives, { type: "null" }] }];
       }),
     );
     schema.required = Object.keys(raw.properties);

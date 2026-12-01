@@ -54,3 +54,32 @@ it("preserves the half-step vocabulary as an exact enum without unsupported mult
     enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5],
   });
 });
+
+it("flattens optional unions without widening any branch or changing required unions", () => {
+  const photo = z.union([
+    z.string().regex(/^lib:[a-z]+$/),
+    z.strictObject({
+      kind: z.enum(["avatar", "plant"]),
+      subject: z.string().min(2).max(80),
+    }),
+  ]);
+  const raw = inputSchema(z.strictObject({ photo: photo.optional(), requiredPhoto: photo }));
+  const before = JSON.stringify(raw);
+  const schema = strictSchema(raw);
+  const branches = [
+    { type: "string", pattern: "^lib:[a-z]+$" },
+    {
+      type: "object",
+      properties: {
+        kind: { type: "string", enum: ["avatar", "plant"] },
+        subject: { type: "string", minLength: 2, maxLength: 80 },
+      },
+      required: ["kind", "subject"],
+      additionalProperties: false,
+    },
+  ];
+  expect(schema.properties?.photo).toEqual({ anyOf: [...branches, { type: "null" }] });
+  expect(schema.properties?.requiredPhoto).toEqual({ anyOf: branches });
+  expect(schema.required).toEqual(["photo", "requiredPhoto"]);
+  expect(JSON.stringify(raw)).toBe(before);
+});

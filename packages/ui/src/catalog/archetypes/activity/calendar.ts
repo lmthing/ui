@@ -28,7 +28,7 @@ export const meta = createMeta(
     month: [
       ...timelineHint,
       'Use a specific screen title naming what is scheduled and in which month, e.g. "November appointments".',
-      'Show the full Calendar as month_calendar with the supplied month, year and selected date. Use tone good on event dates. Follow it with a Note that explains the dots and gives the selected date and its event count, then selected_day_agenda, a Timeline for that date in time order. Use readable dates and actual purposes in meta, e.g. "Nov 18 · Routine review". Do not promise that tapping another date refreshes the agenda. Keep Timeline.detail and every item’s done null.',
+      'Show the full Calendar as month_calendar with the supplied month, year and selected date. Use tone good on event dates. Follow it with one Note introducing the month agenda and its total event count; that same Note explains that dots mark event dates, not a separate heading. Then month_agenda, a Timeline, shows every supplied event in this month in date and time order, not just the selected day. Keep each event’s readable date and actual purpose in meta, e.g. "Nov 18 · Routine review". The agenda is the whole month and does not filter when a date is selected. Keep Timeline.detail and every item’s done null.',
     ],
   },
 ) satisfies ArchetypeMeta;
