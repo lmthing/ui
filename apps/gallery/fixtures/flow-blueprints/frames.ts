@@ -12,6 +12,7 @@ import {
 export type PreviewData = Readonly<Record<string, string>>;
 export type PreviewFrame = {
   slots?: Partial<Record<FlowSlot, Record<string, Record<string, unknown>>>>;
+  hideActions?: boolean;
   next?: string;
   handoff?: string;
   settled?: boolean;
@@ -77,7 +78,7 @@ export function previewScreen(
     title,
     components: flowSlots.flatMap((slot) => {
       const alternative = screen.slots[slot]?.[choices[slot] ?? 0];
-      if (!alternative) return [];
+      if (!alternative || (slot === "actions" && fixture.hideActions)) return [];
       const { component: c, variants } = alternative;
       const values = fixture.slots?.[slot]?.[c];
       const props =

@@ -26,8 +26,8 @@ The order below is a synthesis for the preset, not a claim that these apps share
 | Draft | Entry kind and subject, one focused field for needed entry data, occurrence facts, save. | Save entry | Submit one draft; protect what the person entered. | [Planta journal][planta], [Huckleberry][huckleberry], [Strava manual][strava] |
 | Quick log (option) | Known subject, entry kind and actual occurrence, log action. No open-ended field. | Log now | Record the stated occurrence without a form. | [Planta quick care][planta-quick], [Huckleberry][huckleberry] |
 | Correction (option) | Subject and existing kind, prefilled editable fact, original occurrence, save. | Save correction | Update the selected entry, not the subject or a second entry. | [Huckleberry][huckleberry], [Strava manual][strava] |
-| Saving | Pending status, retained facts, a way to check the same save if needed. | Check save | Wait for acceptance, a recoverable error or a refusal. Checking never starts another write. | [Strava save and sync][strava-record], [Apple HIG][hig] |
-| Acknowledgement | Same subject, settled count if useful and changed, confirmed outcome with the saved occurrence time, history action. | View history | Show the new or corrected entry and its full detail in the same subject and date scope. | [Huckleberry reports][huckleberry], [Strava save and sync][strava-record], [Apple HIG][hig] |
+| Saving | Pending status, retained facts, a way to check the same save if needed. On correction, the original entry stays unchanged until acceptance. | Check save | Wait for acceptance, a recoverable error or a refusal. Checking never starts another write. | [Strava save and sync][strava-record], [Apple HIG][hig] |
+| Acknowledgement | Outcome, then the same subject and saved occurrence time; any real period count is secondary. | View history | Show the new or corrected entry and its full detail in the same subject and date scope. | [Huckleberry reports][huckleberry], [Strava save and sync][strava-record], [Apple HIG][hig] |
 | Updated history | Subject and date scope, saved facts, ordered settled entries. | Read the entry | Verify the occurrence without repeating the write. | [Planta journal][planta], [Huckleberry][huckleberry], [Strava save and sync][strava-record] |
 | Read-only history | Same subject, read-only scope, existing dated entries with no write affordance. | Read the entries | No retry or write on this path. | Preset treatment based on unavailable actions in [Apple HIG][hig]. |
 
@@ -64,9 +64,9 @@ Only the applicable values from the catalog's 13 shared axes are listed. With no
 | `related` | `Timeline`, `detail: full` | A short history with real dates, where sequence matters and rows need not drill down. [Planta][planta], [Huckleberry][huckleberry]. |
 | `collection` | `Field`, `detail: full` | Keep the label or hint visible for one editable occurrence fact. [Planta][planta], [Huckleberry][huckleberry], [Strava][strava]. |
 | `facts` | `KeyValue`, `arrange: rows` | Put the actual occurrence and any saved detail in named rows. [Strava][strava], [Huckleberry][huckleberry]. |
-| `summary` | `Note`, `tone: neutral` | A plain pending line alongside the draft, or a date scope instead of a count in a sparse journal. No handoff receipt when no other person receives it. [Strava][strava-record], [Planta][planta], [Apple HIG][hig]. |
+| `summary` | `Note`, `tone: neutral` | A pending line alongside the draft, a date scope instead of a count in a sparse journal, or a confirmation that the original was updated. No handoff receipt when no other person receives it. [Strava][strava-record], [Planta][planta], [Apple HIG][hig]. |
 | `summary` | `Stats`, `arrange: rows` | A real count in a named period, on the new-entry acknowledgement only when the count is meaningful. [Huckleberry][huckleberry]. |
-| `highlight` | `Empty`, `Success` (`detail: full`) | Distinguish scoped first use from acknowledged persistence. [Planta][planta], [Apple HIG][hig]. |
+| `highlight` | `Empty`, default axes | Explain scoped first use. The separate acknowledgement names the outcome in its header before any secondary facts. [Planta][planta], [Apple HIG][hig]. |
 | `context` | `Banner`, `tone: bad`; `Note`, `tone: neutral` | An actionable, recoverable failure versus a reason the write is not allowed. [Apple HIG][hig]. |
 | `actions` | `Button`, default axes; `Actions`, `arrange: grid` | Use one next action on focused screens; on history group capture and any eligible correction separately. [Planta quick care][planta-quick], [Huckleberry][huckleberry], [Strava][strava]. |
 
@@ -87,6 +87,7 @@ No inter-role handoff. The draft-to-store handoff is a cut with immediate plain 
 
 - Backdated entries sort by when they occurred, not by upload time. Keep the local time, zone or date-only precision that was actually supplied; do not infer missing values. [Strava manual][strava].
 - A draft left during save must not create another occurrence on return. Keep pending distinct from settled, and resolve the original operation before retrying an uncertain write. [Strava save and sync][strava-record], [Apple HIG][hig].
+- Keep drafts separate by occurrence, and don't save the last valid value if the field still shows an invalid edit. Give the recorder the field's constraint and a chance to fix it. [Apple HIG][hig].
 - Separate a skipped task or abandoned draft from a recorded occurrence. [Planta quick care][planta-quick], [Strava save and sync][strava-record].
 - Correction preserves the entry's identity and prior accepted facts until the change succeeds. Two legitimate events with the same timestamp are not duplicates. [Huckleberry][huckleberry], [Strava manual][strava].
 

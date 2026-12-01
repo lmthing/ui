@@ -1,5 +1,5 @@
 import { prompt } from "../../entry/flow-log_entry.generated";
-import type { FlowBlueprint, FlowScreenBlueprint } from "./blueprint";
+import type { FlowBlueprint } from "./blueprint";
 import { flowDesignGuidance, screenParts } from "./screens";
 
 const { alt, screen, step, facts, error, refusal } = screenParts("huckleberry");
@@ -49,32 +49,26 @@ const empty = screen(
   },
   "Log an entry",
 );
-const waiting = screen(
-  "detail",
-  "Saving {entry_kind}",
-  {
-    facts,
-    summary: alt(
-      "Note",
-      "Keep pending feedback beside the draft facts while storage settles; don't imply a second person is deciding.",
-      { tone: ["neutral"] },
-      "strava_record",
-      "hig",
-    ),
-  },
-  "Check save",
-);
-const outcome = alt(
-  "Success",
-  "Name the acknowledged outcome for this subject, not a draft or pending write.",
-  { detail: ["full"] },
+const pendingNote = alt(
+  "Note",
+  "Keep pending feedback beside the draft facts while storage settles; distinguish an unsaved entry from an unchanged original.",
+  { tone: ["neutral"] },
+  "strava_record",
   "hig",
+);
+function waiting(title: string, status: string) {
+  const frame = screen("detail", title, { facts, summary: pendingNote }, "Check save");
+  return { ...frame, copy: { ...frame.copy, waiting: status } };
+}
+const saving = waiting("Saving {entry_kind}", "Saving {entry_kind} for {subject}. It isn't in history yet.");
+const savingCorrection = waiting(
+  "Updating {entry_kind}",
+  "The original entry stays unchanged until this correction is saved.",
 );
 const saved = screen(
   "success",
-  "{subject}",
+  "Logged {entry_kind}",
   {
-    highlight: outcome,
     summary: [
       ...alt(
         "Stats",
@@ -150,18 +144,29 @@ export const logEntry = {
       { collection: capture, facts },
       "Save correction",
     ),
-    saving: { role: "recorder", ...waiting },
+    saving: { role: "recorder", ...saving },
+    saving_correction: { role: "recorder", ...savingCorrection },
     saved: { role: "recorder", ...saved },
-    corrected: recorder("success", "{subject}", { highlight: outcome }, "View history"),
+    corrected: recorder(
+      "success",
+      "Corrected {entry_kind}",
+      {
+        summary: alt(
+          "Note",
+          "Confirm that the existing entry changed, without suggesting another was added.",
+          { tone: ["neutral"] },
+          "huckleberry",
+          "strava",
+        ),
+      },
+      "View history",
+    ),
     updated_history: recorder("list", "{subject} · history", { facts, related: history }),
     read_only_history: recorder("list", "{subject} · history", { related: history }),
   },
   states: {
     empty: { ...empty, copy: { ...empty.copy, empty: "No entries for {subject} yet." } },
-    waiting: {
-      ...waiting,
-      copy: { ...waiting.copy, waiting: "Saving {entry_kind} for {subject}. It isn't in history yet." },
-    },
+    waiting: saving,
     error: error("Entry not saved", "Return to draft"),
     refusal: screen(
       "detail",
@@ -178,7 +183,7 @@ export const logEntry = {
     },
     correction: {
       when: "Offer a separate edit path only when the recorder may update an existing entry in place.",
-      steps: ["correct_entry", "corrected"],
+      steps: ["correct_entry", "saving_correction", "corrected"],
     },
   },
 } satisfies FlowBlueprint;

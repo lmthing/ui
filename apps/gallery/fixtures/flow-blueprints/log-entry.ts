@@ -1,7 +1,7 @@
 import { flowBlueprints } from "@lmthing/ui/catalog";
-import { actions, banner, facts, fillCopy, note, result, type FlowFixture, type PreviewData } from "./frames";
+import { actions, banner, facts, fillCopy, note, type FlowFixture, type PreviewData } from "./frames";
 
-const states = flowBlueprints.get("log_entry")!.states;
+const { steps, states } = flowBlueprints.list.find((flow) => flow.id === "log_entry")!;
 const data = { subject: "Kitchen fern", entry_kind: "watering" };
 const newEntry = { title: "Watered", date: "30 Nov", time: "09:20", note: "", icon: "drop" };
 const earlier = [
@@ -11,7 +11,8 @@ const earlier = [
 
 function entryDetails(sample: PreviewData, includeNote = false) {
   const base = sample.operation === "correct_entry" ? earlier[0]! : newEntry;
-  const savedNote = sample.draft_note ?? base.note;
+  const savedNote =
+    (sample.operation === "quick_log" ? "" : sample[`${sample.operation ?? "draft"}_note`]) ?? base.note;
   return {
     entry: { ...base, note: savedNote },
     facts: facts([
@@ -37,45 +38,51 @@ function history(entries: readonly (typeof newEntry)[]) {
 function confirmation(sample: PreviewData, corrected = false) {
   const { entry } = entryDetails({ ...sample, operation: corrected ? "correct_entry" : "draft" });
   return {
+    caption: `${sample.subject} · ${entry.date} 2026 · ${entry.time}`,
     settled: true,
     next: "updated_history",
     slots: {
-      highlight: result(
-        corrected ? "Watering corrected" : "Watering logged",
-        `${entry.date} 2026 · ${entry.time}`,
-        "drop",
-      ),
-      ...(!corrected && {
-        summary: {
-          ...note("Find this entry in November 2026."),
-          Stats: {
-            period: "November 2026",
-            tiles: [{ label: "Care entries", value: String(earlier.length + 1) }],
+      summary: corrected
+        ? note("The original entry was updated.")
+        : {
+            ...note("Find this entry in the November 2026 care history."),
+            Stats: {
+              period: "November 2026",
+              tiles: [{ label: "Care entries", value: String(earlier.length + 1) }],
+            },
           },
-        },
-      }),
     },
   };
 }
 
-const draft = (id: string, sample: PreviewData) => {
+const fieldKey = (id: string) => `${id}/collection/field`;
+const draft = (id: "draft" | "correct_entry", sample: PreviewData, invalid: boolean) => {
   const { entry, facts } = entryDetails({ ...sample, operation: id });
   return {
     caption: sample.subject!,
+    hideActions: invalid,
     slots: {
-      collection: { Field: { label: "Note (optional)", ...(entry.note ? { value: entry.note } : {}) } },
+      collection: {
+        Field: {
+          label: "Note (optional)",
+          hint: "Up to 40 characters.",
+          ...(entry.note ? { value: entry.note } : {}),
+        },
+      },
       facts,
     },
-    next: "saving",
+    next: id === "correct_entry" ? "saving_correction" : "saving",
   };
 };
 
-const waiting = (sample: PreviewData) => ({
+const waiting = (sample: PreviewData, corrected = false) => ({
   slots: {
-    summary: note(fillCopy(states.waiting.copy.waiting, sample)),
-    facts: entryDetails(sample, true).facts,
+    summary: note(
+      fillCopy(corrected ? steps.saving_correction.copy.waiting : states.waiting.copy.waiting, sample),
+    ),
+    facts: entryDetails(corrected ? { ...sample, operation: "correct_entry" } : sample, true).facts,
   },
-  next: sample.operation === "correct_entry" ? "corrected" : "saved",
+  next: corrected ? "corrected" : "saved",
 });
 
 export const logEntry = {
@@ -86,17 +93,18 @@ export const logEntry = {
     retry_save: "Connection drops on save",
     write_refused: "Plant becomes read-only",
   },
+  liveKey: (id) => `${fieldKey(id)}/$error`,
   resolveLink: ({ screen, data, address, option, get }) => {
     if (!address) return;
     switch (screen.id) {
       case "draft":
       case "quick_log":
       case "correct_entry": {
-        const value = get(`${screen.id}/collection/field`);
+        const value = get(fieldKey(screen.id));
         const sample = {
           ...data,
           operation: screen.id,
-          ...(typeof value === "string" ? { draft_note: value.trim().slice(0, 40) } : {}),
+          ...(typeof value === "string" ? { [`${screen.id}_note`]: value.trim() } : {}),
         };
         if (option === "retry_save" && !data.save_failed) {
           const failed = { ...sample, save_failed: "yes" };
@@ -108,7 +116,7 @@ export const logEntry = {
         if (option === "write_refused") return { inspect: "refusal", copy: data };
     }
   },
-  steps: (sample, option) => {
+  steps: (sample, option, invalid) => {
     const corrected = sample.operation === "correct_entry";
     const latest = entryDetails(sample, true);
     const logTarget = option === "quick_entry" ? "quick_log" : "draft";
@@ -128,14 +136,15 @@ export const logEntry = {
       last_entry: {
         slots: { facts: entryDetails({ subject: sample.subject!, operation: "correct_entry" }, true).facts },
       },
-      draft: draft("draft", sample),
+      draft: draft("draft", sample, Boolean(invalid)),
       quick_log: {
         caption: sample.subject!,
         slots: { facts: entryDetails({ ...sample, operation: "quick_log" }).facts },
         next: "saving",
       },
-      correct_entry: draft("correct_entry", sample),
+      correct_entry: draft("correct_entry", sample, Boolean(invalid)),
       saving: waiting(sample),
+      saving_correction: waiting(sample, true),
       saved: confirmation(sample),
       corrected: confirmation(sample, true),
       updated_history: {

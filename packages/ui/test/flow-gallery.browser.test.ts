@@ -172,7 +172,8 @@ test("logs a new occurrence and finds the same entry in both history layouts", a
   await act("Save entry");
   await act("Check save");
   await at("saved");
-  await phone().getByText("Watering logged", { exact: true }).waitFor();
+  await phone().getByText("Logged watering", { exact: true }).waitFor();
+  await phone().getByText("Kitchen fern · 30 Nov 2026 · 09:20", { exact: true }).waitFor();
   await act("View history");
   await at("updated_history");
   await phone().getByText("Soil had dried evenly", { exact: true }).waitFor();
@@ -201,14 +202,50 @@ test("can quick-log a known occurrence or correct a settled entry without adding
   expect(await note.inputValue()).toBe("Soil dry at the surface");
   await note.fill("Dry below the surface");
   await act("Save correction");
+  await at("saving_correction");
+  await phone().getByText("Updating watering", { exact: true }).waitFor();
+  await phone().getByText("The original entry stays unchanged until this correction is saved.").waitFor();
+  await back().press("Enter");
+  await at("correct_entry");
+  await back().press("Enter");
+  await at("history");
+  await act("Log an entry");
+  await at("draft");
+  expect(await phone().getByRole("textbox", { name: "Note (optional)" }).inputValue()).toBe("");
+  await back().press("Enter");
+  await at("history");
+  await act("Edit last entry");
+  await at("correct_entry");
+  expect(await note.inputValue()).toBe("Dry below the surface");
+  await act("Save correction");
   await act("Check save");
   await at("corrected");
-  await phone().getByText("Watering corrected", { exact: true }).waitFor();
+  await phone().getByText("Corrected watering", { exact: true }).waitFor();
+  await phone().getByText("Kitchen fern · 26 Nov 2026 · 08:40", { exact: true }).waitFor();
   await act("View history");
   await at("updated_history");
   await phone().getByText("Dry below the surface", { exact: true }).waitFor();
   await phone().getByText("26 Nov · 08:40", { exact: true }).waitFor();
   expect(await phone().getByText("Watered", { exact: true }).count()).toBe(1);
+});
+
+test("blocks saving an invalid note rather than saving the last valid value", async () => {
+  await open("log_entry");
+  await act("Log an entry");
+  const note = phone().getByRole("textbox", { name: "Note (optional)" });
+  const save = phone().getByRole("button", { name: "Save entry", exact: true });
+  await phone().getByText("Up to 40 characters.", { exact: true }).waitFor();
+  await note.fill("Previous valid note");
+  await note.fill("a".repeat(41));
+  await save.waitFor({ state: "hidden" });
+  await note.press("Enter");
+  await at("draft");
+  expect(await note.inputValue()).toBe("a".repeat(41));
+  const validNote = "a".repeat(40);
+  await note.fill(validNote);
+  await save.click();
+  await at("saving");
+  await phone().getByText(validNote, { exact: true }).waitFor();
 });
 
 test("retains a failed draft for retry and does not add a refused entry", async () => {
