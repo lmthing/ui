@@ -19,27 +19,28 @@ function TabGlyph({ tab, on }: { tab: Tab; on: boolean }) {
   const { lang } = useWords();
   const badge = tab.count ? badgeLine(tab.count, lang) : undefined;
   return (
-    <XStack
-      alignItems="center"
-      justifyContent="center"
-      minHeight={size.control.sm}
-      gap={space.xs}
-      borderRadius={radius.pill}
-      borderWidth={component.base.borderWidth}
-      borderColor={on ? "$accent" : "transparent"}
-      paddingHorizontal={badge ? space.sm : space.md}
-      backgroundColor={on ? "$accentSoft" : undefined}
-    >
-      <KitIcon name={tab.icon} tone={on ? "accent" : "muted"} scale="lg" part="icon" />
+    <XStack alignItems="center" minHeight={size.control.sm} gap={space.xs}>
+      <YStack
+        alignItems="center"
+        justifyContent="center"
+        width={badge ? size.icon.lg + space.xs : size.control.lg}
+        height={size.avatar.sm}
+        borderRadius={radius.pill}
+        borderWidth={component.base.borderWidth}
+        borderColor={on ? "$accent" : "transparent"}
+        backgroundColor={on ? "$accentSoft" : undefined}
+      >
+        <KitIcon name={tab.icon} tone={on ? "accent" : "muted"} part="icon" />
+      </YStack>
       {badge && (
         <YStack
           minWidth={size.icon.sm}
-          paddingHorizontal={space.sm}
+          paddingHorizontal={space.sm - component.base.strongBorder}
           paddingVertical={space.xs}
           borderRadius={radius.pill}
           backgroundColor={on ? "$accent" : "$raised"}
         >
-          <KitText role="caption" tone={on ? "onAccent" : "text"} align="center" part="badge">
+          <KitText role="caption" tone={on ? "onAccent" : "text"} align="center" part="badge" tabular>
             {badge}
           </KitText>
         </YStack>

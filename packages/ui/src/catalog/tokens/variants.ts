@@ -77,7 +77,7 @@ export const variants = {
       soft: { ...card, elevation: "card" },
       solid: card,
       hairline,
-      flat: hairline,
+      flat: card,
       accentBlock: { ...card, band: "line" },
       tinted: hairline,
       pastel: { ...card, elevation: "card" },
