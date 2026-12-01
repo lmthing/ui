@@ -381,7 +381,9 @@ export function KitAction(props: ActionProps) {
   const statusId = useId();
   return (
     <>
+      {/* Retire the focused button when it becomes an inert progress indicator. */}
       <Frame
+        key={pending ? "pending" : "action"}
         {...(part === null ? {} : address)}
         kind={kind}
         {...frame}

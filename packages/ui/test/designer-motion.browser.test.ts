@@ -870,7 +870,7 @@ changed("refreshes reorder origins after height-neutral row edits", async () => 
   // so the middle row still shifts without changing the overall List height.
   await page.addStyleTag({
     content:
-      '[data-list-motion]:has([data-testid^="garden/plants/"][data-testid$="/badge"]) {padding-bottom: 24px}',
+      '[data-list-motion]:has([data-testid^="garden/plants/"][data-testid$="/badge"])::after {content: ""; height: 24px}',
   });
   const row = part("garden/plants/r2/root").locator("xpath=ancestor::*[@data-list-motion][1]");
   const layout = () =>
@@ -945,6 +945,7 @@ changed.each(["no-preference", "reduce"] as const)(
     const pending = part("fern/save/root");
     await pending.and(page.getByRole("progressbar", { name: "Loading" })).waitFor();
     expect(await pending.and(page.getByRole("button")).count()).toBe(0);
+    expect(await focused("fern/save/root")).toBe(false);
     expect(
       await page.evaluate(
         () => window.__lmthingUI!.act({ address: "fern/save/root", action: "press" }, { dryRun: true }).ok,
