@@ -18,6 +18,7 @@ it("exports the matching preset ids, explicit state screens and researched booki
     "report_issue",
     "recurring_reminders",
     "borrow_return",
+    "order_track",
   ]);
   for (const flow of flowBlueprints.list) {
     expect(Object.keys(flow.states)).toEqual(flowStates);
@@ -51,6 +52,32 @@ it("keeps physical custody and condition review distinct from reservation and dr
   expect(steps.on_loan.motion).toBe("record_arrive");
   expect(steps.damage_held.motion).toBe("record_arrive");
   expect(steps.review_damage.role).toBe("lender");
+});
+
+it("keeps live tracking, fulfillment control, and delivery proof distinct in order_track", () => {
+  const flow = flowBlueprints.get("order_track");
+  if (flow?.id !== "order_track") throw new Error("Missing order_track blueprint");
+  const { options, roles, steps, states } = flow;
+  expect(roles).toEqual(["customer", "fulfillment"]);
+  expect(options.courier_contact.steps).toEqual(["live_tracking_contact", "contact_courier"]);
+  expect(options.post_delivery_tip.steps).toEqual(["delivered_tip", "rate_and_tip", "rating_saved"]);
+  expect(options.multi_order_hub.steps).toEqual(["add_tracking"]);
+  expect(steps.live_tracking.slots.summary?.map(({ component }) => component)).toEqual(["Banner", "Stats"]);
+  expect(steps.live_tracking.slots.highlight?.map(({ component }) => component)).toEqual([
+    "Card",
+    "HandoffReceipt",
+  ]);
+  expect(steps.live_tracking.slots.related?.map(({ component }) => component)).toEqual(["Timeline", "List"]);
+  expect(steps.order_placed.motion).toBeUndefined();
+  expect(states.waiting.motion).toBeUndefined();
+  expect(steps.delivered.motion).toBe("record_arrive");
+  expect(steps.delivered_tip.motion).toBe("record_arrive");
+  expect(steps.rating_saved.motion).toBe("record_arrive");
+  expect(states.success.motion).toBe("record_arrive");
+  expect(steps.fulfillment_detail.role).toBe("fulfillment");
+  for (const other of flowBlueprints.list) {
+    if (other.id !== flow.id) expect(other.pick).not.toBe(flow.pick);
+  }
 });
 
 it.each([
