@@ -24,13 +24,18 @@ type Id = keyof typeof renderers;
 function listTrailVariant(value: Props, index: number) {
   const row = (value.rows as Props[])[index]!;
   const trail = String(row.trail ?? value.trail);
-  return trail === "chevron" && (!row.goto || value.style === "expand") ? "none" : trail;
+  if (trail === "chevron" && (!row.goto || value.style === "expand")) return "none";
+  if ((trail === "badge" || trail === "value") && !row.value) return "none";
+  return trail;
 }
 
 function checkListTrail(item: string, trail: string, addresses: string[]) {
   const row = `home/c1/${item}`;
   if (addresses.includes(`${row}/root`))
-    expect(addresses.includes(`${row}/trail`), `${row}/trail with ${trail}`).toBe(trail !== "none");
+    expect(
+      addresses.filter((address) => address === `${row}/trail`),
+      `${row}/trail with ${trail}`,
+    ).toHaveLength(trail === "none" ? 0 : 1);
 }
 
 function listTrailChange(
@@ -83,10 +88,23 @@ function checkPair(
   const items = derived ? derivedItemIds(before) : authoredIds;
   const { hidden, issues } = variantOverflow(choice, baseline.overflow, input.overflow, items, before, after);
   const item = itemIndex === undefined ? undefined : items[itemIndex];
+  const isListTrail = id === "List" && choice.axis === "trail";
   const trailChange =
-    id === "List" && choice.axis === "trail" && item && itemIndex !== undefined
+    isListTrail && item && itemIndex !== undefined
       ? listTrailChange(item, itemIndex, { props: baseProps, addresses: before }, { props, addresses: after })
       : undefined;
+  // Collection changes can hide a trail on individual rows with no content. Check those addresses directly.
+  const hiddenTrails = new Set<string>();
+  if (isListTrail && itemIndex === undefined)
+    items.forEach((id, index) => {
+      const { from, to } = listTrailChange(
+        id,
+        index,
+        { props: baseProps, addresses: before },
+        { props, addresses: after },
+      );
+      if (from !== "none" && to === "none") hiddenTrails.add(`home/c1/${id}/trail`);
+    });
   const inheritedTrail =
     trailChange?.from ??
     (inheritsTrail && itemIndex !== undefined ? (rows[itemIndex]?.trail ?? baseProps.trail) : undefined);
@@ -97,12 +115,18 @@ function checkPair(
       ? [...derivedItemIssues(def.meta, baseProps, before), ...derivedItemIssues(def.meta, props, after)]
       : []),
     ...rowAddressIssues(rows, beforeHTML, afterHTML),
-    ...variantPartIssues(def.meta, variant, before, after, {
-      ...(item ? { item } : {}),
-      ...(typeof inheritedTrail === "string" ? { inheritedTrail } : {}),
-      items,
-      hidden,
-    }),
+    ...variantPartIssues(
+      def.meta,
+      variant,
+      before.filter((address) => !hiddenTrails.has(address)),
+      after,
+      {
+        ...(item ? { item } : {}),
+        ...(typeof inheritedTrail === "string" ? { inheritedTrail } : {}),
+        items,
+        hidden,
+      },
+    ),
     ...(hidden.length
       ? variantPeekIssues(
           def,
