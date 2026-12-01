@@ -198,7 +198,7 @@ describe.each(ready)("%s reads as text and can be acted on", (id) => {
       const values = source && ("prop" in source ? picker?.row[source.prop] : source);
       return Array.isArray(values) ? values : [];
     });
-    const quoted = [...readText.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]!.replace(/\\"/g, '"'));
+    const quoted = [...read.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]!.replace(/\\"/g, '"'));
     if (time) {
       expect(addressed.get("home/c1/field")?.attributes).toContain(`value="${time.display}"`);
       expect(quoted).toContain(time.wire);
@@ -208,7 +208,9 @@ describe.each(ready)("%s reads as text and can be acted on", (id) => {
       expect(readText, `visible text missing from the read: "${text}"`).toContain(mask ? "(secret)" : text);
     }
     for (const text of quoted) {
-      const shown = seen.some((s) => s.includes(text)) || named.includes(text) || choices.includes(text);
+      const display = plainSpaces(text);
+      const shown =
+        seen.some((s) => s.includes(display)) || named.includes(display) || choices.includes(text);
       expect(shown, `read offers text that is not on screen: "${text}"`).toBe(true);
     }
     const { hidden, issues } = peekForExample(def.meta, props, html);
