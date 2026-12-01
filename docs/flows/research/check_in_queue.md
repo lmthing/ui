@@ -28,7 +28,7 @@ These are synthesized screen orders, not walkthroughs behind a login. Public sou
 | Role | Screen | Top to bottom | Primary action → next | Source |
 | --- | --- | --- | --- | --- |
 | Visitor | Check in | Service, ticket if assigned, check-in point, arrival control | **Check in** → arrival receipt. For direct admission, **Join queue** → waiting with an active ticket. | [Solv](https://www.solvhealth.com/for-providers/blog/solv-goes-contactless), [QLess](https://apps.apple.com/us/app/qless/id1033286225) |
-| Visitor | Arrival sent | Pending title, same ticket, receiving desk, no place yet | None → waiting once reception admits the visitor. | [Yelp kiosk and guest arrival](https://business.yelp.com/restaurants/products/new-yelp-for-restaurants-products-features/) |
+| Visitor | Arrival sent | Pending title, same ticket, receiving desk, no place yet | None → waiting once reception admits the visitor. If submission is uncertain, look up the same ticket and offer a retry only if no arrival was recorded. | [Yelp kiosk and guest arrival](https://business.yelp.com/restaurants/products/new-yelp-for-restaurants-products-features/), [Eventbrite ticket verification](https://www.eventbrite.com/help/en-us/articles/741083/) |
 | Visitor | Waiting | Active state and where to wait, estimate or plain status, ticket | None → called on staff's signal; optional **Need more time** → review the effect and keep or move back under the same ticket. | [Yelp live status](https://business.yelp.com/restaurants/products/new-yelp-for-restaurants-products-features/), [QLess](https://apps.apple.com/us/app/qless/id1033286225) |
 | Visitor | Called, then complete | On call: destination, action in the real world, ticket. On completion: outcome and the same reference. | Go to the named place → attendant ends service → durable completion. | [Solv room-ready message](https://www.solvhealth.com/for-providers/blog/solv-goes-contactless), [Yelp status and seating actions](https://apps.apple.com/us/app/yelp-guest-manager/id404226510) |
 | Reception | Arrivals | Scoped heading, arrivals with ticket, service and readiness | Open one arrival → review. | [Yelp staff listing](https://apps.apple.com/us/app/yelp-guest-manager/id404226510), [Solv staff case study](https://www.solvhealth.com/for-providers/case-studies/mederi-urgent-care-faster-check-in-athena) |
@@ -81,10 +81,10 @@ Use `record_arrive` when admission is acknowledged, the attendant's call is rece
 ## Copy patterns
 
 - Before admission: “Arrival sent” and “You don't have a place in line yet.”
-- Active queue: “Waiting for your turn”, “About {minutes} min” if supplied, and “Wait in {location}.” Don't imply a fixed time or rank.
+- Active queue: “Waiting for your turn”, “About {minutes} min” if supplied, and “{location} · We'll show where to go.” Don't imply a fixed time or rank.
 - Call: “It's your turn” and “Go to {destination}.” Don't assume the visitor saw a push notification.
 - Refusal or error: identify the retained ticket, explain whether there is still a place in line, and give one safe next step.
-- Completion: “Service complete”, same reference, out of the active queue.
+- Completion: “Service complete”, the service and same reference, and whether any action is needed.
 
 ## Edge cases
 

@@ -44,7 +44,7 @@ const wait = [
 const waitingSlots = {
   header: alt(
     "Header",
-    "Name the waiting state and put the immediate instruction for where to wait above the estimate and receipt.",
+    "Name the waiting state and explain where to wait and how directions will arrive above the estimate and receipt.",
     { detail: ["full"] },
     "solv",
   ),
@@ -212,6 +212,19 @@ export const checkInQueue = {
       "Keep my place",
     ),
     deferred: visitor("detail", "Moved back in line", waitingSlots),
+    check_in_status: visitor(
+      "detail",
+      "Check-in status",
+      {
+        facts: alt(
+          "KeyValue",
+          "Show the latest arrival status for the same ticket; offer a retry only when the lookup confirms no arrival was recorded.",
+          { arrange: ["rows"] },
+          "eventbrite",
+        ),
+      },
+      "Check in again",
+    ),
   },
   states: {
     empty: {
@@ -220,7 +233,7 @@ export const checkInQueue = {
     },
     waiting: {
       ...waiting,
-      copy: { ...waiting.copy, waiting: "We'll show where to go when it's your turn." },
+      copy: { ...waiting.copy, waiting: "Keep this ticket open to see your call." },
     },
     error: error("Check-in not confirmed", "Review check-in"),
     refusal: screen("detail", "Check-in not accepted", {

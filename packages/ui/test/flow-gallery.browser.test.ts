@@ -615,9 +615,11 @@ test("admits and calls one queue ticket, then settles only after service", async
   await admitVisitor();
   await at("waiting");
   await phone().getByText("Estimated wait", { exact: true }).waitFor();
+  const directions = phone().getByText("Main lobby · We'll show where to go.", { exact: true });
+  await directions.waitFor();
   await page.getByLabel("Summary layout").selectOption({ label: "Note" });
   await phone().getByText("About 12 min until your turn.", { exact: true }).waitFor();
-  await phone().getByText("Wait in the main lobby.", { exact: true }).waitFor();
+  await directions.waitFor();
   await act("Switch to attendant sample");
   await page.getByLabel("Collection layout").selectOption({ label: "Card" });
   await act("Q-024");
@@ -625,12 +627,12 @@ test("admits and calls one queue ticket, then settles only after service", async
   await at("called");
   await phone().getByText("Go to Room 3.", { exact: true }).waitFor();
   await phone().getByText("Q-024", { exact: true }).waitFor();
-  expect(await phone().getByText("Your visit is complete").count()).toBe(0);
+  expect(await phone().getByText("No further action is needed.").count()).toBe(0);
   await act("Switch to attendant sample");
   await act("Mark complete");
   await at("completed");
-  await phone().getByText("Your visit is complete", { exact: true }).waitFor();
-  await phone().getByText("Q-024", { exact: true }).waitFor();
+  await phone().getByText("Walk-in visit · Q-024", { exact: true }).waitFor();
+  await phone().getByText("No further action is needed.", { exact: true }).waitFor();
   expect(await back().count()).toBe(0);
 });
 
@@ -641,6 +643,7 @@ test("joins directly without presenting a staff confirmation", async () => {
   await act("Join queue");
   await at("waiting");
   await phone().getByText("Q-024", { exact: true }).waitFor();
+  expect(await phone().getByTestId("waiting/facts/sender").textContent()).toBe("Visitor");
   expect(await page.getByRole("button", { name: "Switch to reception sample" }).count()).toBe(0);
 });
 
@@ -659,6 +662,7 @@ test("keeps a ticket if a move is cancelled and shows its new wait only after mo
   await at("deferred");
   await page.getByLabel("Summary layout").selectOption({ label: "Note" });
   await phone().getByText("About 18 min until your turn.", { exact: true }).waitFor();
+  await phone().getByText("Main lobby · We'll show where to go.", { exact: true }).waitFor();
   await phone().getByText("Q-024", { exact: true }).waitFor();
 });
 
@@ -668,9 +672,12 @@ test("recovers from an uncertain arrival without losing the queue reference", as
   await act("Check in");
   await at("state_error");
   await phone().getByText("Q-024", { exact: true }).waitFor();
+  expect(await phone().getByText("Check in again", { exact: true }).count()).toBe(0);
   await act("Review check-in");
-  await at("check_in");
-  await act("Check in");
+  await at("check_in_status");
+  await phone().getByText("Not recorded", { exact: true }).waitFor();
+  await phone().getByText("Q-024", { exact: true }).waitFor();
+  await act("Check in again");
   await at("arrival_pending");
   await phone().getByText("Q-024", { exact: true }).waitFor();
 });

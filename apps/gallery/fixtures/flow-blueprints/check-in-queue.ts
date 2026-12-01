@@ -3,21 +3,21 @@ import { actions, banner, facts, note, receipt, result, type FlowFixture } from 
 const data = {
   reference: "Q-024",
   service: "Walk-in visit",
-  location: "the main lobby",
+  location: "Main lobby",
   destination: "Room 3",
 };
 const { reference, service, location, destination } = data;
-const place = "Main lobby";
-const details = facts([
+const ticketFacts = [
   ["Ticket", reference],
   ["Service", service],
-  ["Check-in point", place],
-]);
-const waitHere = `Wait in ${location}.`;
+  ["Check-in point", location],
+] as const;
+const details = facts(ticketFacts);
+const waitHere = `${location} · We'll show where to go.`;
 const closed = "This queue is closed. Ask reception what to do next.";
 const queue = (status: string, goto: string) => ({
   List: { rows: [{ title: reference, meta: `${service} · ${status}`, goto }] },
-  Card: { title: reference, meta: service, body: `Check-in point: ${place}`, badge: status, goto },
+  Card: { title: reference, meta: service, body: `Check-in point: ${location}`, badge: status, goto },
 });
 const waiting = (minutes: string, from: string) => ({
   settled: true,
@@ -34,7 +34,7 @@ const waiting = (minutes: string, from: string) => ({
 const complete = {
   settled: true,
   slots: {
-    highlight: result("Your visit is complete", "You're no longer in the queue.", "check"),
+    highlight: result(`${service} · ${reference}`, "No further action is needed.", "check"),
     facts: receipt(service, reference, "Attendant", "Visitor", "received"),
   },
 };
@@ -46,9 +46,9 @@ export const checkInQueue = {
     defer_turn: "Allow moving back",
     retry_arrival: "Connection drops on check-in",
   },
-  resolveLink: ({ screen, data, option, address }) => {
-    if (screen.id === "check_in" && address && option === "retry_arrival" && !data.arrival_failed) {
-      return { data: { ...data, arrival_failed: "yes" }, inspect: "error" };
+  resolveLink: ({ screen, option, address }) => {
+    if (screen.id === "check_in" && address && option === "retry_arrival") {
+      return { inspect: "error" };
     }
   },
   steps: (_data, option) => {
@@ -121,6 +121,10 @@ export const checkInQueue = {
         },
       },
       deferred: waiting("18", admittedBy),
+      check_in_status: {
+        slots: { facts: facts([...ticketFacts, ["Arrival", "Not recorded"]]) },
+        next: "arrival_pending",
+      },
     };
   },
   states: () => ({
@@ -129,9 +133,9 @@ export const checkInQueue = {
     error: {
       slots: {
         facts: details,
-        context: banner("Couldn't reach the queue. Review this ticket before trying again."),
+        context: banner("Couldn't confirm arrival. Look up this ticket before trying again."),
       },
-      next: "check_in",
+      next: "check_in_status",
     },
     refusal: {
       slots: { facts: details, context: { ...note(closed), ...banner(closed) } },
