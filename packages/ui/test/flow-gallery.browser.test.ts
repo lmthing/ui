@@ -494,6 +494,69 @@ test("recovers the same report after one failed send", async () => {
   await at("reported");
 });
 
+test("shares an edited recap after retry and lets the reader reopen it without acknowledging", async () => {
+  await open("send_update");
+  await page.getByLabel("Sample path").selectOption("retry_send");
+  await act("Continue");
+  const draft = phone().getByRole("textbox", { name: "Walker note (optional)" });
+  await draft.fill("Clover drank at the park.");
+  await act("Review update");
+  await at("review");
+  await back().press("Enter");
+  await at("draft");
+  expect(await draft.inputValue()).toBe("Clover drank at the park.");
+  await expect.poll(() => page.locator(":focus").getAttribute("data-testid")).toBe("draft/actions/root");
+  expect(await page.getByRole("button", { name: "Switch to reader sample" }).count()).toBe(0);
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+  await act("Review update");
+  await phone().getByText("Clover drank at the park.", { exact: true }).waitFor();
+  await act("Share with Jules");
+  await at("state_error");
+  await phone().getByText("Clover drank at the park.", { exact: true }).waitFor();
+  expect(await page.getByRole("button", { name: "Switch to reader sample" }).count()).toBe(0);
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+  await act("Review draft");
+  await at("review");
+  await act("Share with Jules");
+  await at("shared");
+  await phone().getByText("W-204", { exact: true }).waitFor();
+  await phone().getByText("Available to Jules", { exact: true }).waitFor();
+  expect(await phone().getByText("Received", { exact: true }).count()).toBe(0);
+  expect(await back().count()).toBe(0);
+  await act("Switch to reader sample");
+  await page.getByLabel("Collection layout").selectOption({ label: "Card" });
+  await act("Midday walk recap");
+  await at("read");
+  await phone().getByText("W-204", { exact: true }).waitFor();
+  await phone().getByText("Clover drank at the park.", { exact: true }).waitFor();
+  expect(await phone().getByRole("button").count()).toBe(1);
+  await back().press("Enter");
+  await at("inbox");
+  expect(await page.getByLabel("Collection layout").inputValue()).toBe("1");
+  await act("Midday walk recap");
+  await at("read");
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+});
+
+test("the digest does not share until completion and needs no send button", async () => {
+  await open("send_update");
+  await page.getByLabel("Sample path").selectOption("completion_digest");
+  await act("Continue");
+  await at("digest_wait");
+  await phone().getByText("Clover · Midday walk · 1 Dec · 12:30", { exact: true }).waitFor();
+  await phone()
+    .getByText(/Jules opted in.*only eligible entries/)
+    .waitFor();
+  expect(await page.getByRole("button", { name: "Switch to reader sample" }).count()).toBe(0);
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+  await act("Record completion");
+  await at("shared");
+  await act("Switch to reader sample");
+  await act("Midday walk recap");
+  await at("read");
+  await phone().getByText("One walk completed, with a water break afterward.", { exact: true }).waitFor();
+});
+
 test("logs a new occurrence and finds the same entry in both history layouts", async () => {
   await open("log_entry");
   expect(await phone().getByText("Watered", { exact: true }).count()).toBe(1);

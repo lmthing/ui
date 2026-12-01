@@ -6,6 +6,7 @@ import { logEntry } from "./log_entry";
 import { recurringReminders } from "./recurring_reminders";
 import { reportIssue } from "./report_issue";
 import { requestApprove } from "./request_approve";
+import { sendUpdate } from "./send_update";
 
 export {
   flowBlueprintRegistryOf,
@@ -28,7 +29,8 @@ export type FlowBlueprintId =
   | (typeof recurringReminders)["id"]
   | (typeof borrowReturn)["id"]
   | (typeof logEntry)["id"]
-  | (typeof checkInQueue)["id"];
+  | (typeof checkInQueue)["id"]
+  | (typeof sendUpdate)["id"];
 export type BuiltInFlowBlueprints = readonly FlowBlueprint<FlowBlueprintId>[];
 export const builtInFlowBlueprints: BuiltInFlowBlueprints = [
   requestApprove,
@@ -38,4 +40,5 @@ export const builtInFlowBlueprints: BuiltInFlowBlueprints = [
   borrowReturn,
   logEntry,
   checkInQueue,
+  sendUpdate,
 ];

@@ -22,6 +22,7 @@ it("exports the matching preset ids, explicit state screens and researched booki
     "borrow_return",
     "log_entry",
     "check_in_queue",
+    "send_update",
   ]);
   for (const flow of flowBlueprints.list) {
     expect(Object.keys(flow.states)).toEqual(flowStates);
@@ -55,6 +56,20 @@ it("separates queue admission, calling and completion, with two optional behavio
   expect(flow.options.defer_turn?.steps).toEqual(["waiting_with_defer", "defer_turn", "deferred"]);
   expect(flow.states.refusal.slots.context?.map(({ component }) => component)).toEqual(["Note", "Banner"]);
   expect(flow.states.refusal.copy.primaryAction).toBeUndefined();
+});
+
+it("keeps update publication and reading separate from a decision or acknowledgment", () => {
+  const flow: FlowBlueprint = flowBlueprints.get("send_update")!;
+  expect(flow.roles).toEqual(["sender", "reader"]);
+  expect(flow.steps.review?.role).toBe("sender");
+  expect(flow.steps.shared?.slots.highlight?.map(({ component }) => component)).toEqual(["Success"]);
+  expect(flow.steps.shared?.motion).toBeUndefined();
+  expect(flow.steps.inbox?.slots.collection?.map(({ component }) => component)).toEqual(["List", "Card"]);
+  expect(flow.steps.read?.role).toBe("reader");
+  expect(flow.steps.read?.slots.actions).toBeUndefined();
+  expect(flow.steps.access_closed?.slots.facts).toBeUndefined();
+  expect(flow.states.waiting).not.toHaveProperty("motion");
+  expect(flow.options.completion_digest?.steps).toEqual(["digest_wait"]);
 });
 
 it("keeps physical custody and condition review distinct from reservation and drop-off", () => {
