@@ -40,7 +40,8 @@ it("keeps update publication and reading separate from a decision or acknowledgm
   const flow: FlowBlueprint = flowBlueprints.get("send_update")!;
   expect(flow.roles).toEqual(["sender", "reader"]);
   expect(flow.steps.review?.role).toBe("sender");
-  expect(flow.steps.shared?.motion).toBe("record_arrive");
+  expect(flow.steps.shared?.slots.highlight?.map(({ component }) => component)).toEqual(["Success"]);
+  expect(flow.steps.shared?.motion).toBeUndefined();
   expect(flow.steps.inbox?.slots.collection?.map(({ component }) => component)).toEqual(["List", "Card"]);
   expect(flow.steps.read?.role).toBe("reader");
   expect(flow.steps.read?.slots.actions).toBeUndefined();

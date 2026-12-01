@@ -1,4 +1,5 @@
-import { banner, facts, field, fillCopy, note, receipt, result, type FlowFixture } from "./frames";
+import { flowBlueprints } from "@lmthing/ui/catalog";
+import { banner, facts, field, fillCopy, note, type FlowFixture } from "./frames";
 
 const data = {
   activity: "Midday walk",
@@ -7,20 +8,20 @@ const data = {
   reader: "Jules",
   reference: "W-204",
   update_title: "Midday walk recap",
-  digest_label: "The daily recap",
   draft: "Clover drank water after the walk.",
 };
 const time = "1 Dec · 12:30";
+const activityCaption = `${data.subject} · ${data.activity} · ${time}`;
 const duration = "30 min";
 const activity = facts([
   ["Dog", data.subject],
   ["Walker", data.sender],
-  ["Shared with", data.reader],
+  ["Recipient", data.reader],
   ["Started", time],
   ["Duration", duration],
 ]);
 const review = facts([
-  ["Shared with", data.reader],
+  ["Recipient", data.reader],
   ["Started", time],
   ["Duration", duration],
   ["Reference", data.reference],
@@ -31,14 +32,21 @@ const detail = facts([
   ["Duration", duration],
   ["Reference", data.reference],
 ]);
-const waiting = note(
-  fillCopy("{digest_label} will share when {activity} ends, if there is activity to include.", data),
-);
+const waiting = note(fillCopy(flowBlueprints.get("send_update")!.states.waiting.copy.waiting, data));
+const waitingFrame = { caption: activityCaption, slots: { summary: waiting } };
 const shared = {
   settled: true,
   slots: {
-    highlight: result("Available to Jules", "Jules can find this recap in Clover’s updates.", "mail"),
-    facts: receipt(data.update_title, data.reference, data.sender, data.reader, "received"),
+    highlight: {
+      Success: {
+        title: `Available to ${data.reader}`,
+        sub: `It’s in ${data.subject}’s updates.`,
+        icon: "mail",
+        outcome: "done",
+        subject: data.update_title,
+        receipt: data.reference,
+      },
+    },
   },
 };
 
@@ -83,7 +91,7 @@ export const sendUpdate = {
         slots: { summary: note(draft || "No walker note added."), facts: review },
         next: "shared",
       },
-      digest_wait: { slots: { summary: waiting }, next: "shared" },
+      digest_wait: { ...waitingFrame, next: "shared" },
       shared: { ...shared, handoff: "inbox" },
       inbox: {
         slots: {
@@ -111,7 +119,7 @@ export const sendUpdate = {
   },
   states: ({ draft = data.draft }) => ({
     empty: {},
-    waiting: { slots: { summary: waiting } },
+    waiting: waitingFrame,
     error: {
       slots: {
         facts: facts([

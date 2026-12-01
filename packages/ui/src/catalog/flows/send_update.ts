@@ -2,7 +2,7 @@ import { prompt } from "../../entry/flow-send_update.generated";
 import type { FlowBlueprint } from "./blueprint";
 import { flowDesignGuidance, screenParts } from "./screens";
 
-const { alt, step, screen, facts, handoff, field, error, refusal, success } = screenParts("rover");
+const { alt, step, screen, facts, field, error, refusal } = screenParts("rover");
 const sender = step("sender");
 const reader = step("reader");
 const inbox = [
@@ -29,14 +29,23 @@ const recap = alt(
   "rover",
   "jobber",
 );
-const waiting = "{digest_label} will share when {activity} ends, if there is activity to include.";
+const waiting = "{reader} opted in. The recap shares only eligible entries when this activity ends.";
 const digestContext = alt(
   "Note",
   "Name the real completion trigger and say what must be present for the opted-in digest to send.",
   { tone: ["neutral"], media: ["none"] },
   "brightwheel",
 );
-const shared = success("Update shared");
+// Publication is not recipient acknowledgement, so neither this screen nor the reader plays record_arrive.
+const shared = screen("success", "Update shared", {
+  highlight: alt(
+    "Success",
+    "Name who can find the recap and show its subject and reference after publication, not a read receipt.",
+    { detail: ["full"] },
+    "rover",
+    "hig",
+  ),
+});
 
 export const sendUpdate = {
   ...prompt,
@@ -75,7 +84,15 @@ export const sendUpdate = {
   },
   steps: {
     activity: sender("detail", "{activity}", { facts }, "Continue"),
-    draft: sender("form", "Write an update", { summary: recap, collection: field }, "Review update"),
+    draft: sender(
+      "form",
+      "Write an update",
+      {
+        summary: alt("Note", "Name the audience before the sender edits a note.", { media: ["none"] }),
+        collection: field,
+      },
+      "Review update",
+    ),
     review: sender("detail", "Review update", { summary: recap, facts }, "Share with {reader}"),
     digest_wait: sender(
       "detail",
