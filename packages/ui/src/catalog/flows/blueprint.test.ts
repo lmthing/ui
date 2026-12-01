@@ -16,6 +16,7 @@ it("exports the matching preset ids, explicit state screens and researched booki
     "request_approve",
     "book_slot",
     "report_issue",
+    "recurring_reminders",
     "send_update",
   ]);
   for (const flow of flowBlueprints.list) {
