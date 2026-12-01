@@ -6,11 +6,13 @@ Job: Take a first-time visitor from initial arrival through account creation (or
 
 | App | Platform | Source URL | What we looked at |
 | --- | --- | --- | --- |
-| Duolingo | iOS, Android, Web | https://goodux.appcues.com/blog/duolingo-user-onboarding | Value-first deferred account creation, language picker with learner counts, motivation and daily-goal commitment steps, beginner vs. placement-test fork, and post-lesson signup prompt to save progress. |
-| Notion | iOS, Android, Desktop, Web | https://useronboarding.academy/onboarding-teardowns/notion | Passwordless email verification code (OTP) and Google/Apple SSO, profile and use-case personalization (personal, school, team), optional teammate invites, and pre-populated starter templates with a getting-started checklist. |
-| Linear | Desktop, Web | https://linear.app/docs/workspaces and https://useronboarding.academy/onboarding-teardowns/linear | Passwordless email code / Google / SAML SSO entry, workspace name with auto-generated URL slug and data-region choice, theme preference (Light/Dark/System), skippable integrations and team invite step, and starter issues as an interactive checklist. |
-| Headspace | iOS, Android, Web | https://goodux.appcues.com/blog/headspaces-mindful-onboarding-sequence | Calm value-proposition entry, experience-level and goal self-selection, routine-anchored reminder setup ("after morning coffee" / "before bed") before OS notification permission, and immediate short first session. |
-| Spotify | iOS, Android, Desktop, Web | https://sameup.co/en/blog/ui-ux/spotifys-onboarding-the-anatomy-of-delivering-value-on | Low-friction social/email/phone signup and visual grid artist-picking step (minimum selections required) that seeds the first home feed immediately. |
+| Duolingo | iOS, Android, Web | https://goodux.appcues.com/blog/duolingo-user-onboarding and https://apps.apple.com/app/duolingo-language-lessons/id570060128 | Value-first deferred account creation, language picker with learner counts, motivation and daily-goal commitment steps, beginner vs. placement-test fork, and post-lesson signup prompt to save progress. |
+| Notion | iOS, Android, Desktop, Web | https://useronboarding.academy/onboarding-teardowns/notion and https://apps.apple.com/app/notion-notes-tasks-ai/id1232780281 | Passwordless email verification code (OTP) and Google/Apple SSO, profile and use-case personalization (personal, school, team), optional teammate invites, and pre-populated starter templates with a getting-started checklist. |
+| Linear | Desktop, Web, iOS | https://linear.app/docs/workspaces , https://useronboarding.academy/onboarding-teardowns/linear , and https://apps.apple.com/app/linear-mobile/id1636719542 | Passwordless email code / Google / SAML SSO entry, workspace name with auto-generated URL slug and data-region choice, theme preference (Light/Dark/System), skippable integrations and team invite step, and starter issues as an interactive checklist. |
+| Headspace | iOS, Android, Web | https://goodux.appcues.com/blog/headspaces-mindful-onboarding-sequence and https://apps.apple.com/app/headspace-mindful-meditation/id493145008 | Calm value-proposition entry, experience-level and goal self-selection, routine-anchored reminder setup ("after morning coffee" / "before bed") before OS notification permission, and immediate short first session. |
+| Spotify | iOS, Android, Desktop, Web | https://sameup.co/en/blog/ui-ux/spotifys-onboarding-the-anatomy-of-delivering-value-on and https://apps.apple.com/app/spotify-music-and-podcasts/id324684580 | Low-friction social/email/phone signup and visual grid artist-picking step (minimum selections required) that seeds the first home feed immediately. |
+| Mobbin & Refero (Onboarding & Sign-Up patterns) | iOS, Android, Web | https://mobbin.com , https://mobbin.com/blog , and https://refero.design | Cross-app onboarding benchmarks (1,460+ analyzed flows on Mobbin Blog), progressive profiling before paywalls, contextual permission priming, and single-digit OTP screens with inbox deep-links. |
+| 60fps.design & Godly (Onboarding motion) | iOS, Web | https://60fps.design and https://godly.website | Real-product onboarding transitions: split-screen SaaS hero layouts, progressive-disclosure illustration morphs, organic filling progress bars, and milestone celebration micro-interactions. |
 
 ## Common flow
 
@@ -72,10 +74,10 @@ Job: Take a first-time visitor from initial arrival through account creation (or
 
 ### Step 1: Welcome & entry
 - `highlight`
-  - `Hero` (`emphasis: hero`, `media: cover`, `aspect: wide`) — warm brand illustration or value-proposition headline (Headspace, Duolingo, Spotify).
+  - `Hero` (`emphasis: hero`, `media: cover`, `aspect: wide`) — warm brand illustration or value-proposition headline; on desktop SaaS (Godly, Refero), often arranged as a split-screen pairing a dynamic brand visual with a clean minimal form column (Headspace, Duolingo, Spotify).
   - `Card` (`emphasis: normal`, `lead: avatar`, `detail: full`) — workspace invite preview for Invited Teammates showing org name, inviter, and role (Notion, Linear).
 - `actions`
-  - `SignInOptions` (`emphasis: normal`, `labels: all`) — Apple, Google, Email, Phone provider buttons with "or" divider (Notion, Linear, Spotify).
+  - `SignInOptions` (`emphasis: normal`, `labels: all`) — Apple, Google, Email, Phone provider buttons with "or" divider prioritized above manual email entry to cut signup friction (Notion, Linear, Spotify, Mobbin).
   - `Button` (`emphasis: hero`) — single "Get started" CTA for value-first deferred signup, paired with a quiet secondary "I already have an account" button (Duolingo, Headspace).
 
 ### Step 2: Authenticate & verify
@@ -127,10 +129,11 @@ Job: Take a first-time visitor from initial arrival through account creation (or
 
 ## Motion
 
-- **Step progression**: Progress bar smoothly advances between short onboarding questions (`ring_fill` fits circular readiness/goal progress; `none` for horizontal step-bar fill and cross-fade between questions).
-- **Verification & setup completion**: Code accepted or workspace provisioned (`check_burst` fits the verified/ready confirmation).
+- **Step progression & progressive disclosure**: Progress bar expands organically across short onboarding questions while illustrations or typography morph smoothly between feature highlights, making multi-step sequences feel shorter (`ring_fill` fits circular readiness/goal progress; `none` for horizontal step-bar fill and cross-fade/morph transitions observed on 60fps.design and Godly).
+- **Interactive walkthrough & choice feedback**: Tapping a goal card or artist tile gives crisp selection feedback (scale/check pop) before enabling the primary CTA, and gesture-driven previews let users try a core mechanic before committing (`none`).
+- **Verification & setup completion**: Submit button smoothly morphs into a loading spinner during code verification or workspace provisioning, then resolves into a checkmark completion burst (`check_burst` fits the verified/ready milestone confirmation observed on 60fps.design).
 - **First-lesson / habit commitment**: Completing the first deferred-signup mini-lesson and starting a Day 1 streak (`streak_flame` fits Duolingo-style streak ignition; `count_up` fits XP or personalized-feed match counts).
-- **Refusal / invalid code**: Brief inline error state on the code or slug field without jarring motion (`none`).
+- **Refusal / invalid code**: Brief inline error state (or subtle horizontal shake on code slots) without jarring full-screen motion (`none`).
 
 ## Copy patterns
 

@@ -10,6 +10,11 @@ Job: Define a repeating cadence for a task, event, or routine, act on each gener
 | Google Calendar | Web, iOS, Android | https://support.google.com/calendar/answer/37115 | Custom recurrence dialog (interval, weekday pills, end-never / on-date / after-N-occurrences), series split prompt ("This event" / "This and following events" / "All events"). |
 | Todoist | Web, iOS, Android | https://todoist.com/help/articles/introduction-to-recurring-due-dates-YUYVJJAV | Natural-language recurring parsing with inline token highlighting, fixed calendar (`every`) vs. after-completion (`every!`) anchors, postpone/reschedule vs. "Complete forever". |
 | Apple Health (Medications) | iOS, watchOS | https://support.apple.com/en-us/105064 | Cyclical and fixed-time daily/weekly schedules, explicit Taken vs. Skipped logging (from notification or log screen), 30-minute follow-up reminders, adherence history log. |
+| Todoist (App Store) | iOS | https://apps.apple.com/us/app/todoist-to-do-list-calendar/id572688855 | Shipped mobile recurring task capture, natural-language date token highlighting, and upcoming schedule list. |
+| Structured (App Store) | iOS | https://apps.apple.com/us/app/structured-daily-planner-todo/id1499198946 | Visual 24-hour vertical day timeline with repeating task cards, recurrence indicators, and bottom-sheet exception menus. |
+| Apple Reminders & Google Calendar (App Store) | iOS | https://apps.apple.com/us/app/reminders/id1108187841 / https://apps.apple.com/us/app/google-calendar-getting-things-done/id909319292 | Shipped iOS scheduled smart list, custom repeat builders, and series-split scope sheets. |
+| Refero (Calendar & Date Pickers) | Web / iOS | https://refero.design/ | Real-world calendar, date/time picker, and recurring rule popover layouts from Amie, Structured, and Calendly. |
+| Mobbin & 60fps.design | iOS / Web | https://mobbin.com/apps / https://60fps.design | Mobile recurring task flows (Todoist, Structured) and high-framerate calendar/task completion micro-interactions. |
 
 ## Common flow
 
@@ -95,7 +100,7 @@ Job: Define a repeating cadence for a task, event, or routine, act on each gener
 - **collection**
   - `Checklist` (`group: dates`, `lead: check`, `trail: badge`, `detail: full`) — tappable check-off rows with recurrence icon/label and time; use for task-oriented repeating lists (Apple Reminders, Todoist).
   - `List` (`group: dates`, `lead: icon`, `trail: chevron`, `detail: full`) — rows opening an occurrence detail screen (where Taken / Skipped / Reschedule live); use when each occurrence has multiple possible outcomes (Apple Health Medications, Google Calendar agenda).
-  - `Timeline` (`group: none`, `detail: full`, `lead: icon`, `trail: badge`) — vertical time-ordered slots across a day; use for multi-dose daily schedules or time-blocked calendars (Google Calendar, Apple Health Medications).
+  - `Timeline` (`group: none`, `detail: full`, `lead: icon`, `trail: badge`) — vertical 24-hour scrollable day track with repeating task cards and distinct recurrence badges; use for daily routine planners, multi-dose schedules, and time-blocked calendars (Structured, Google Calendar, Apple Health Medications, Refero).
 - **actions**
   - `Button` (`emphasis: hero`, `lead: icon`) — primary "New recurring schedule" trigger; use on mobile and web list views (Apple Reminders, Todoist, Google Calendar).
   - `FilterBar` (`arrange: strip`, `overflow: peek`) — quick filters by category, status (Overdue / Upcoming / Paused), or anchor type; use when managing dozens of active series (Todoist).
@@ -105,8 +110,8 @@ Job: Define a repeating cadence for a task, event, or routine, act on each gener
 - **header**
   - `Header` (`detail: brief`, `trail: none`) — Cancel / Title / Save modal bar; use across all four apps.
 - **facts**
-  - `Field` (`detail: full`, `lead: icon`) — title, start date/time, or natural-language input with parsed cadence hint; use for quick capture and basic metadata (Todoist, Apple Reminders).
-  - `Choice` (`arrange: rows`, `trail: check`, `detail: brief`) — preset cadence list (Does not repeat, Daily, Weekdays, Weekly, Monthly, Custom) and anchor selector (Fixed calendar vs. After completion); use as the fast path before opening custom options (Apple Reminders, Google Calendar).
+  - `Field` (`detail: full`, `lead: icon`) — title, start date/time, or natural-language input with inline parsed cadence token highlighting; use for quick capture and basic metadata (Todoist, Apple Reminders).
+  - `Choice` (`arrange: rows`, `trail: check`, `detail: brief`) — preset cadence list (Does not repeat, Daily, Weekdays, Weekly, Monthly, Custom) and anchor selector (Fixed calendar vs. After completion); use as the fast path before progressively disclosing custom controls in a popover or bottom `Sheet` (`detail: full`) so frequency and end-date options stay out of the way until needed (Apple Reminders, Google Calendar, Amie, Structured on Refero).
   - `MISSING:RecurrenceRule` — structured custom recurrence builder combining interval counter, frequency unit (day/week/month/year), multi-select weekday/monthday chips, anchor mode (`fixed | after_completion`), end condition (`never | on_date | after_count`), and a live plain-language preview of the next occurrences. Bindable data contract: `{ freq: 'daily'|'weekly'|'monthly'|'yearly', interval: number, byWeekday?: number[], byMonthDay?: number, anchor: 'fixed'|'after_completion', ends: { type: 'never'|'until'|'count', until?: string, count?: number } }`. Appears in Apple Reminders, Google Calendar, and Apple Health Medications; cannot be expressed cleanly as a single bindable control with existing primitives (`Choice` + `Chips` + `Counter` lack coupled validation and live preview).
 - **context**
   - `Note` (`tone: neutral`, `detail: brief`) — plain-language preview of the next 2–3 generated dates (e.g., "Next: Tue May 12, Thu May 14"); use to prevent off-by-one or timezone surprises (Google Calendar, Todoist).
@@ -132,7 +137,8 @@ Job: Define a repeating cadence for a task, event, or routine, act on each gener
 
 ## Motion
 
-- **Confirm (completing or logging an occurrence):** Apps give an immediate tactile check/fill on the completed row, pause briefly so the user registers the action, then smoothly roll the row out or advance its due-date badge to the next cycle while surfacing a non-blocking Undo bar. Existing signature: `check_burst` (for the check-off confirmation) and `streak_flame` (when logging extends an adherence streak).
+- **Confirm (completing or logging an occurrence — 60fps.design, Todoist, Structured):** Apps give an immediate tactile check/fill on the completed row, pause briefly so the user registers the action, then smoothly roll the row out or morph the card into its next scheduled cycle while surfacing a non-blocking Undo bar. Toggling repeat on a task card animates a crisp recurrence badge morph in place. Existing signature: `check_burst` (for the check-off confirmation) and `streak_flame` (when logging extends an adherence streak).
+- **Rule disclosure & scope selection (60fps.design, Amie, Structured):** Expanding custom recurrence controls or prompting "This occurrence only" vs. "All future occurrences" uses spring-physics popovers or bottom-sheet slide-ups with orchestrated layout transitions as tasks morph into scheduled calendar blocks.
 - **Hand-off (advancing to the next calendar day or opening a date's occurrences):** Switching dates on the calendar strip or expanding a day's agenda glides horizontally or unfolds the day's rows so spatial continuity is preserved. Existing signature: `calendar_sweep` (switching calendar periods/dates) and `day_unfold` (expanding a selected day's scheduled occurrences).
 - **Refusal (invalid rule or read-only shared series):** Disabled Save button with an inline error message and subtle focus shift to the invalid field; no dramatic shake needed. Existing signature: `none`.
 

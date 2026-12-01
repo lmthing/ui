@@ -10,6 +10,11 @@ Job: Let a subscriber inspect their current plan, switch tiers, billing interval
 | Stripe Customer Billing Portal | Web | https://stripe.com/docs/billing/subscriptions/customer-portal | Self-serve plan switch, quantity/seat update, upcoming-invoice proration preview (`create_prorations` vs. `always_invoice`), scheduled end-of-period downgrades, cancellation reason & retention offers |
 | Spotify Account Plan Management | Web / Mobile Web | https://www.spotify.com/account | Manage your plan -> Change plan flow across Individual, Duo, Family, and Student; immediate upgrade vs. next-billing-date downgrade; member selection on plan-size reduction; partner-billed lockout |
 | Notion Workspace Billing | Web / Desktop | https://www.notion.com/help | Settings -> Billing -> Change plan, monthly/yearly interval switching, per-seat mid-cycle proration vs. open-seat retention on member removal, workspace limit impact warnings |
+| Spotify (App Store) | iOS | https://apps.apple.com/us/app/spotify-music-and-podcasts/id324684580 | Shipped iOS consumer subscription context and account/plan surfaces alongside cross-platform web billing boundaries |
+| Notion (App Store) | iOS | https://apps.apple.com/us/app/notion-notes-tasks-ai/id1232780281 | Shipped iOS workspace navigation and minimalist settings hierarchy framing workspace plan and seat-limit upgrades |
+| Refero (Cancel Subscription & Pricing) | Web / iOS | https://refero.design?pageType=Cancel+Subscription | Curated real-product cancellation and plan-comparison flows (including Canva, HBO Max, ElevenLabs, Jasper AI) illustrating reason surveys, retention offers, and end-of-cycle effective dates |
+| Mobbin (Apps & Flows) | iOS / Web | https://mobbin.com/browse/apps | Cataloged subscription, paywall, and account billing flows for Spotify, Notion, and consumer SaaS apps (`https://mobbin.com/explore/flows`) |
+| 60fps.design, Layers & Godly | iOS / Web | https://60fps.design | Motion references for elastic monthly/yearly billing switches, dynamic savings-pill scale transitions (`https://layers.to`), and Notion/Stripe restrained layout reflows (`https://godly.website`) |
 
 ## Common flow
 
@@ -103,11 +108,11 @@ Job: Let a subscriber inspect their current plan, switch tiers, billing interval
 - `header`
   - `Header` (`emphasis: normal`, `detail: brief`) — picker title and back navigation; all 4 apps.
 - `context`
-  - `Segmented` (`emphasis: normal`, `labels: all`) — Monthly vs. Yearly billing interval toggle; Notion, Stripe.
-  - `Banner` (`emphasis: quiet`, `tone: good`, `detail: brief`) — annual savings callout paired with the interval toggle; Notion, Stripe.
+  - `Segmented` (`emphasis: normal`, `labels: all`) — Monthly vs. Yearly billing interval toggle; Layers and Refero pricing flows consistently place this directly above the tier cards so price deltas update in place; Notion, Stripe, Refero.
+  - `Banner` (`emphasis: quiet`, `tone: good`, `detail: brief`) — annual savings callout (e.g., "Save 20%") paired inline with the interval toggle; Notion, Stripe, Layers.
 - `collection`
-  - `MISSING:PlanComparison` — structured multi-tier comparison (tier cards or feature matrix bound to `plans[]`, `currentPlanId`, `interval`, `features[]`, and `onSelect`); fits when tiers differ across multiple features and billing intervals; Notion, Spotify, Stripe Portal, Apple iCloud+.
-  - `Choice` (`arrange: rows`, `detail: full`, `trail: value`, `mark: highlight`) — compact single-dimension tier list (e.g., 50 GB / 200 GB / 2 TB); Apple iCloud+, mobile Stripe Portal.
+  - `MISSING:PlanComparison` — structured multi-tier comparison (tier cards or feature matrix bound to `plans[]`, `currentPlanId`, `interval`, `features[]`, and `onSelect`); fits when tiers differ across multiple features and billing intervals; Notion, Spotify, Stripe Portal, Apple iCloud+, Refero.
+  - `Choice` (`arrange: rows`, `detail: full`, `trail: value`, `mark: highlight`) — compact single-dimension tier list (e.g., 50 GB / 200 GB / 2 TB); Apple iCloud+, mobile Stripe Portal, Mobbin.
 - `facts`
   - `Counter` (`emphasis: normal`, `figures: exact`, `labels: key`) — seat/license quantity stepper when plans are seat-priced; Notion, Stripe Portal.
 - `actions`
@@ -160,9 +165,9 @@ Job: Let a subscriber inspect their current plan, switch tiers, billing interval
 
 ## Motion
 
-- **Hand-off (interval toggle & proration recalculation)**: Good apps smoothly update price figures when switching Monthly/Yearly or changing seats without jarring layout jumps. Existing signature: `count_up` for live price/proration figure updates; `none` for instant interval tab switching.
-- **Confirm (plan switch / schedule committed)**: Apps transition to a crisp confirmation checkmark or receipt card once the payment or schedule write succeeds. Existing signature: `check_burst` on confirmation; `record_arrive` when the updated billing receipt settles into place.
-- **Refusal (blocked downgrade, partner-billed lock, or declined card)**: Apps surface an immediate inline warning banner or shake/highlight the invalid payment row without navigating away. Existing signature: `none` (keep refusal calm, static, and readable).
+- **Hand-off (interval toggle & proration recalculation)**: Good apps smoothly update price figures when switching Monthly/Yearly or changing seats without jarring layout jumps. On 60fps.design and Layers, billing-interval toggles use elastic thumb travel with subtle track color cross-dissolve and a crisp scale-in on the "Save %" badge, while Notion/Stripe patterns featured on Godly rely on gentle opacity fades and fluid layout reflows as prorated totals recalculate. Existing signature: `count_up` for live price/proration figure updates; `none` for instant interval tab switching.
+- **Confirm (plan switch / schedule committed)**: Apps transition to a crisp stroke-drawn confirmation checkmark with slight scale overshoot (60fps.design success patterns) or slide the updated receipt card into place once the payment or schedule write succeeds. Existing signature: `check_burst` on confirmation; `record_arrive` when the updated billing receipt settles into place.
+- **Refusal (blocked downgrade, partner-billed lock, or declined card)**: Apps surface an immediate inline warning banner or a brief, restrained horizontal shake on the invalid payment row (60fps.design payment-sheet failure pattern) without navigating away. Existing signature: `none` (keep refusal calm, static, and readable).
 
 ## Copy patterns
 

@@ -10,6 +10,11 @@ Job: Let a customer initiate a return, exchange, or reservation cancellation, ch
 | Target Online Returns & Drive Up | iOS / Android / Web | https://help.target.com | Purchase History -> Start a Return, In-Store barcode vs. Drive Up return vs. free prepaid mail-in label, Drive Up "Start trip" -> "I'm here" parking spot check-in, automatic original-payment or eGiftCard refund |
 | Loop Returns (Shopify) | Web / Shopify POS | https://www.loopreturns.com | Self-serve Shopify return portal, variant/advanced exchanges, Instant Exchange with 7-day card authorization hold (`EXC-` replacement order), in-store drop-off QR code scanned by associate in Shopify POS |
 | Airbnb Cancellation & Refund | iOS / Android / Web | https://www.airbnb.com/help | Trips -> Cancel reservation, 24-hour grace period & policy tiers (Flexible/Moderate/Firm/Strict), itemized refund breakdown (nightly rate, cleaning fee, service fee, taxes, non-refundable coupons), host payout & calendar unblock |
+| Amazon Shopping (App Store) | iOS | https://apps.apple.com/app/amazon-shopping/id297606951 | Shipped iOS order tracking progress screens, barcode/visual lookup tools, and order-history entry points into self-serve returns |
+| Target (App Store) | iOS | https://apps.apple.com/app/target-shop-style-save/id297430070 | Shipped iOS digital wallet/barcode scanning surfaces, store locator context, and order/Drive Up handoff UI |
+| Airbnb (App Store) | iOS | https://apps.apple.com/app/airbnb/id401626265 | Shipped iOS trip detail cards, booking calendar states, and guest-host messaging threads anchoring cancellation and refund transparency |
+| Refero & Mobbin | Web / iOS | https://refero.design?pageType=Checkout | Curated e-commerce order summary and cancellation patterns on Refero alongside Mobbin mobile flows (`https://mobbin.com/browse/apps`) for Amazon, Target, and Airbnb order/trip management |
+| 60fps.design & Layers | iOS / Web | https://60fps.design | Motion references for spring-loaded bottom sheets, FLIP height morphing when toggling refund/drop-off options, stroke-drawn confirmation checkmarks, and refund progress timeline cards (`https://layers.to`) |
 
 ## Common flow
 
@@ -152,7 +157,7 @@ Job: Let a customer initiate a return, exchange, or reservation cancellation, ch
   - `PassCard` (`emphasis: hero`, `detail: full`) — scannable QR code or barcode pass with RMA number and drop-off deadline; Amazon, Target, Loop Returns.
   - `HandoffReceipt` (`detail: full`, `figures: exact`) — refund confirmation receipt when no physical drop-off is needed (e.g., Airbnb cancellation or keep-item refund); Airbnb, Amazon.
 - `collection`
-  - `OrderStatus` (`detail: full`, `tone: neutral`) — step-by-step return and refund milestone tracker; Amazon, Target, Loop Returns.
+  - `OrderStatus` (`detail: full`, `tone: neutral`) — step-by-step return and refund milestone tracker; Layers refund-progress cards and Amazon Shopping tracking screens pair explicit state pills (`Processing`, `Funds Returned`, `Action Required`) with expected settlement dates; Amazon, Target, Loop Returns, Layers.
   - `Steps` (`arrange: rows`, `detail: full`, `lead: number`) — packing/drop-off instructions or Drive Up check-in steps ("On the way" -> "I'm here"); Target, Amazon.
 - `actions`
   - `Actions` (`arrange: rows`, `emphasis: normal`) — **Save QR code**, **Print label**, or **Start Drive Up trip**; Amazon, Target, Loop Returns.
@@ -168,8 +173,8 @@ Job: Let a customer initiate a return, exchange, or reservation cancellation, ch
 
 ## Motion
 
-- **Hand-off (QR pass generation & Drive Up arrival)**: Smoothly reveals the scannable return pass once confirmed, or transitions from "On the way" to "I'm here" during curbside check-in. Existing signature: `record_arrive` when the pass/receipt card settles in; `none` for static QR readability.
-- **Confirm (return submitted / refund issued)**: Crisp completion feedback when the RMA is created or the refund posts. Existing signature: `check_burst` on confirmation; `count_up` if animating the live refund total as items are toggled.
+- **Hand-off (QR pass generation & Drive Up arrival)**: Smoothly reveals the scannable return pass once confirmed, or transitions from "On the way" to "I'm here" during curbside check-in. When switching between drop-off options or opening a pass sheet (60fps.design sheet/FLIP layout patterns), containers morph height smoothly on a tight spring while keeping the QR pass itself completely static once settled for reliable counter scanning. Existing signature: `record_arrive` when the pass/receipt card settles in; `none` for static QR readability.
+- **Confirm (return submitted / refund issued)**: Crisp completion feedback when the RMA is created or the refund posts — stroke-drawn checkmark with subtle scale overshoot (60fps.design confirmation patterns) paired with clear milestone progression in the refund status card (Layers refund-status patterns). Existing signature: `check_burst` on confirmation; `count_up` if animating the live refund total as items are toggled.
 - **Refusal (expired window, final sale, or `$0` refund)**: Static warning callout without playful motion so the user reads the exact policy reason clearly. Existing signature: `none`.
 
 ## Copy patterns

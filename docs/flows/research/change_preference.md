@@ -7,9 +7,11 @@ Job: Let a user locate, inspect, and modify an app or account setting (toggle, c
 | App | Platform | Source URL | What we looked at |
 |---|---|---|---|
 | Apple iOS Settings | iOS | https://support.apple.com | Notification settings hierarchy (Lock Screen display style, Scheduled Summary, per-app Allow Notifications toggle, Alerts/Sounds/Badges drill-downs) and HIG Settings principles (`developer.apple.com/design/human-interface-guidelines/designing-for-ios`) |
-| Slack | Web, Desktop, iOS, Android | https://slack.com/help | Preferences -> Notifications (trigger level radio choice, desktop/mobile banner toggles, thread replies, keyword list, Do Not Disturb schedule, per-channel exceptions) |
-| Notion | Web, Desktop, iOS, Android | https://www.notion.com/help | Settings modal with categorized sidebar (Notifications, Appearance: Light/Dark/System, Language & time with RTL mirroring, plus page-level notification overrides) |
-| Spotify | iOS, Android, Desktop | https://support.spotify.com | Settings and privacy -> Media Quality (independent Wi-Fi, cellular, and download quality choices), Data-saving & offline toggles, and Autoplay toggle |
+| Slack | Web, Desktop, iOS, Android | https://slack.com/help and https://apps.apple.com/app/slack/id618783545 | Preferences -> Notifications (trigger level radio choice, desktop/mobile banner toggles, thread replies, keyword list, Do Not Disturb schedule, per-channel exceptions) |
+| Notion | Web, Desktop, iOS, Android | https://www.notion.com/help and https://apps.apple.com/app/notion-notes-tasks-ai/id1232780281 | Settings modal with categorized sidebar (Notifications, Appearance: Light/Dark/System, Language & time with RTL mirroring, plus page-level notification overrides) |
+| Spotify | iOS, Android, Desktop | https://support.spotify.com and https://apps.apple.com/app/spotify-music-and-podcasts/id324684580 | Settings and privacy -> Media Quality (independent Wi-Fi, cellular, and download quality choices), Data-saving & offline toggles, and Autoplay toggle |
+| Refero & Mobbin (Settings & Preferences patterns) | iOS, Android, Web | https://refero.design and https://mobbin.com | Cross-app settings hierarchies: grouped toggle lists, dark-mode/appearance pickers, segmented preference rows, and desktop two-pane settings modals across iOS and web products |
+| 60fps.design & Godly (Settings & toggle motion) | iOS, Web | https://60fps.design and https://godly.website | Real-product preference micro-interactions: spring-physics toggle switches with thumb stretch and color interpolation, gliding segmented-control pills, smooth accordion reveals, and backdrop-blur settings modals |
 
 ## Common flow
 
@@ -86,9 +88,9 @@ Job: Let a user locate, inspect, and modify an app or account setting (toggle, c
 - `header`
   - `Header` (`emphasis=normal`, `detail=brief`) — category title with back navigation (mobile) or close control (modal); all 4 apps.
 - `collection`
-  - `List` (`arrange=rows`, `group=sections`, `trail=toggle`, `detail=full|brief`) — boolean preference rows with inline switches and quiet helper subtitles; Apple iOS, Slack, Notion, Spotify.
+  - `List` (`arrange=rows`, `group=sections`, `trail=toggle`, `detail=full|brief`) — boolean preference rows with inline switches and quiet helper subtitles; grouped inset cards separate unrelated settings cleanly on both mobile and web (Apple iOS, Slack, Notion, Spotify, Refero).
   - `Choice` (`arrange=rows`, `trail=check`, `detail=full`) — mutually exclusive radio options with explanatory subtitles (e.g. Spotify Audio Quality tiers, Slack notification trigger levels); Spotify, Slack.
-  - `Segmented` (`emphasis=normal`, `labels=all`) — 2–3 compact mutually exclusive visual/mode options (e.g. Light / Dark / System; Count / Stack / List); Apple iOS, Notion.
+  - `Segmented` (`emphasis=normal`, `labels=all`) — 2–3 compact mutually exclusive visual/mode options (e.g. Light / Dark / System; Count / Stack / List) with a sliding active pill; Apple iOS, Notion, Refero.
   - `List` (`arrange=rows`, `group=sections`, `trail=value`, `detail=brief`) — rows showing current selection that open a picker or sub-screen (e.g. Language, Wi-Fi quality, Scheduled Summary); Apple iOS, Notion, Spotify.
   - `Scale` (`emphasis=normal`, `labels=key`, `figures=exact`) — stepped or continuous range preferences (e.g. crossfade duration, text size); Spotify, Apple iOS.
 - `facts`
@@ -115,8 +117,8 @@ Job: Let a user locate, inspect, and modify an app or account setting (toggle, c
 
 ## Motion
 
-- **Hand-off** (category list -> detail screen, or master toggle revealing dependent rows): Standard horizontal push/pop on mobile drill-downs; smooth height reveal when a master toggle expands dependent controls so the layout shift feels anchored. *Catalog signature:* `day_unfold` (optional when expanding a collapsed group of dependent preference rows); otherwise `none`.
-- **Confirm** (toggle flipped, option selected, theme changed): Crisp spring transition on the switch thumb or immediate live preview (e.g. Notion Light/Dark switch) with no heavy celebration modal. *Catalog signature:* `none` (or `check_burst` only if an explicit Save/Apply step completes a multi-field batch).
+- **Hand-off** (category list -> detail screen, settings modal, or master toggle revealing dependent rows): Standard horizontal push/pop on mobile drill-downs; desktop settings modals scale up smoothly with a subtle backdrop blur; master toggles expand dependent preference rows via an eased accordion height reveal so the layout shift feels anchored (observed on 60fps.design). *Catalog signature:* `day_unfold` (optional when expanding a collapsed group of dependent preference rows); otherwise `none`.
+- **Confirm** (toggle flipped, option selected, theme changed): Tactile spring-physics switch thumb (with subtle stretch and smooth track color interpolation, or icon morph like sun-to-moon for dark mode), gliding active pill on segmented controls, and immediate live preview (e.g. Notion Light/Dark switch) with no heavy celebration modal (observed on 60fps.design and Godly). *Catalog signature:* `none` (or `check_burst` only if an explicit Save/Apply step completes a multi-field batch).
 - **Refusal** (failed sync rollback or restricted option): Toggle smoothly snaps back to its prior confirmed position paired with a brief error banner; disabled options stay inert. *Catalog signature:* `none`.
 
 ## Copy patterns

@@ -10,6 +10,10 @@ Job: Coordinate live last-mile fulfillment across dispatcher, driver/courier, an
 | Spoke Dispatch & Spoke Route Planner (formerly Circuit) | Web (Dispatch), iOS/Android (Driver), Web (Recipient) | https://spoke.com/dispatch | Multi-stop route optimization, per-stop POD configuration, 3-stage recipient notifications (route started, stop is next, delivered/failed), failed-stop reason logging and next-day rollover. |
 | FedEx Delivery Manager | Web, iOS, Android | https://www.fedex.com/en-us/delivery-manager.html | Delivery-day live map tracking within a 4-hour window, Picture Proof of Delivery (PPOD), in-advance electronic signature release (with restrictions for direct/adult signatures), redirect to retail hold locations. |
 | DoorDash Dasher | iOS, Android | https://help.doordash.com/dashers/s/ | Drop-off verification branches ("Leave at door" mandatory photo vs. "Hand it to me" 4-digit PIN entry), "Cannot Collect PIN" escalation flow with customer contact and backup photo. |
+| Onfleet Driver & Spoke Route Planner (App Store) | iOS | https://apps.apple.com/us/app/onfleet-driver/id888636737 / https://apps.apple.com/us/app/circuit-route-planner/id1527473715 | Shipped driver route maps, ordered stop cards, barcode/photo/signature POD capture, and offline delivery logging. |
+| FedEx Mobile & DoorDash Dasher (App Store) | iOS | https://apps.apple.com/us/app/fedex-mobile/id433364969 / https://apps.apple.com/us/app/doordash-dasher/id1162446736 | Shipped recipient tracking maps, Picture Proof of Delivery receipts, and courier drop-off verification screens. |
+| Shop (App Store) | iOS | https://apps.apple.com/us/app/shop-track-pay-discover/id1223471316 | Unified consumer live package map, milestone stepper, and delivered receipt cards across carriers. |
+| Mobbin, Refero & 60fps.design | iOS / Web | https://mobbin.com/apps / https://refero.design/ / https://60fps.design | Real-world live tracking map sheets, order-status timelines, POD photo galleries, and geolocation/route-draw micro-interactions. |
 
 ## Common flow
 
@@ -130,7 +134,7 @@ Job: Coordinate live last-mile fulfillment across dispatcher, driver/courier, an
   - `KeyValue` (`arrange: rows`, `detail: full`, `labels: key`) — parcel IDs, package count, delivery type (Leave at door / Hand to recipient / Adult signature), and special instructions (FedEx, Onfleet, DoorDash Dasher).
 - **collection**
   - `Checklist` (`lead: check`, `trail: badge`, `detail: full`) — required POD gates (Barcode scanned, Photo captured, Signature or PIN verified) showing which gates remain before completion unlocks (Onfleet, Spoke Dispatch).
-  - `Camera` (`aspect: wide`, `detail: full`) — capture geotagged drop-off photo, barcode scan, or ID scan (Onfleet, Spoke Dispatch, DoorDash Dasher).
+  - `Camera` (`aspect: wide`, `detail: full`) paired with inline `Photo` (`aspect: wide`, `detail: brief`) — capture geotagged drop-off photo, barcode scan, or ID scan with an immediate thumbnail preview so drivers can verify clarity before submitting (Onfleet, Spoke Dispatch, DoorDash Dasher).
   - `Signature` (`paperwork` pack; `detail: full`) — interactive finger/stylus signature capture pad with dated stamp and local copy for required recipient sign-off (Onfleet, Spoke Dispatch, FedEx Delivery Manager).
   - `Field` (`detail: full`, `lead: icon`) — 4-digit recipient hand-off PIN input or driver drop-off note (DoorDash Dasher, Onfleet).
 - **actions**
@@ -139,9 +143,9 @@ Job: Coordinate live last-mile fulfillment across dispatcher, driver/courier, an
 ### Screen 4: Live delivery & POD receipt screen (Recipient)
 
 - **header**
-  - `Header` (`detail: full`, `trail: badge`) — carrier/merchant name, tracking reference, and live status pill (FedEx Delivery Manager, Onfleet, Spoke).
+  - `Header` (`detail: full`, `trail: badge`) — carrier/merchant name, tracking reference, and live status pill (FedEx Delivery Manager, Onfleet, Spoke, Shop).
 - **highlight**
-  - `DeliveryTracker` (`emphasis: hero`, `detail: full`, `media: avatar`) — live courier and destination on a map with dynamic ETA, current step, and masked courier contact; use while out for delivery (FedEx Delivery Manager, Onfleet, Spoke).
+  - `DeliveryTracker` (`emphasis: hero`, `detail: full`, `media: avatar`) — live courier and destination on a map with dynamic ETA, current step, and masked courier contact, commonly layered beneath a draggable status `Sheet` (`detail: full`, `overflow: peek`) so recipients can inspect milestones and courier details without losing map context (FedEx Delivery Manager, Onfleet, Spoke, Shop, DoorDash on Mobbin).
   - `Steps` (`arrange: strip`, `detail: brief`, `trail: check`) — milestone progress bar (Dispatched -> Out for delivery -> Next stop -> Delivered); use before live map unlocks (Spoke, FedEx).
   - `HandoffReceipt` (`detail: full`) — delivered hand-off confirmation showing reference, courier/carrier, timestamp, and drop-off outcome; use once completed (Onfleet, FedEx Delivery Manager).
 - **facts**
@@ -152,8 +156,8 @@ Job: Coordinate live last-mile fulfillment across dispatcher, driver/courier, an
 
 ## Motion
 
-- **Hand-off (dispatching route to driver, advancing to next stop, or recipient tracking link updating):** Drawing the route path between stops on the map communicates stop sequence; when a dispatcher sends a route or a driver completes a stop and hands off the POD receipt to the recipient, the new record settles into place. Existing signatures: `route_draw` (drawing the multi-stop path on route load/re-optimization) and `record_arrive` (new dispatched stop landing in driver queue or POD receipt arriving on recipient/dispatcher views).
-- **Confirm (completing a stop / verifying PIN or photo):** Crisp check confirmation when all POD gates pass, followed by automatic advance to the next stop. Existing signature: `check_burst`.
+- **Hand-off (dispatching route to driver, advancing to next stop, or recipient tracking link updating — 60fps.design, Mobbin):** A subtle pulsing geolocation beacon on the active courier pin paired with progressive vector path drawing communicates live travel progress and stop sequence; when a dispatcher sends a route or a driver completes a stop and hands off the POD receipt to the recipient, the status card expands smoothly to drop in the Proof of Delivery thumbnail. Existing signatures: `route_draw` (drawing the multi-stop path on route load/re-optimization) and `record_arrive` (new dispatched stop landing in driver queue or POD receipt/photo arriving on recipient/dispatcher views).
+- **Confirm (completing a stop / verifying PIN or photo — 60fps.design):** Crisp shutter-to-thumbnail drop-in when capturing a drop-off photo and a morphing checkmark confirmation when transitioning from "In Transit" to "Delivered" once all POD gates pass, followed by automatic advance to the next stop. Existing signature: `check_burst`.
 - **Refusal (incomplete POD gate, wrong barcode, or disallowed pre-sign):** Locked primary button with inline highlight on the missing POD gate or clear error banner on barcode/PIN mismatch. Existing signature: `none`.
 
 ## Copy patterns

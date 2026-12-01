@@ -6,10 +6,12 @@ Job: Exchange asynchronous or real-time messages between two or more people or b
 
 | App | Platform | Source URL | What we looked at |
 | --- | --- | --- | --- |
-| WhatsApp | iOS, Android, Web | https://faq.whatsapp.com/iphone/security-and-privacy/how-to-check-read-receipts?locale=ml_IN&lang=pl and https://faq.whatsapp.com/424198503229937/?locale=tl_PH&cms_platform=web | 1:1 and group thread layout, delivery/read check marks (pending clock, sent, delivered, read, voice-played), quoted inline replies, and single-per-user emoji reactions. |
-| Slack | iOS, Android, Desktop, Web | https://slack.com/help/articles/115000769927-Use-threads-to-organize-discussions | Channel and DM inbox with unread/mention badges, side-panel threaded replies ("Also send to channel" option), multi-emoji reactions, rich composer, and jump-to-unread navigation. |
-| Intercom | iOS, Android, Web | https://www.intercom.com/help/en/articles/732436-share-your-expected-response-time and https://www.intercom.com/help/en/articles/9634546-ask-customers-for-a-conversation-rating | Embedded customer messenger, dynamic expected reply time and queue position indicators, open/snoozed/closed conversation lifecycle, auto-reopen on customer reply, and post-close CSAT rating handoff. |
-| Airbnb Messaging | iOS, Android, Web | https://www.airbnb.com/help/article/2898 | Guest-host conversation thread tied to a reservation context card, host quick-reply templates with booking placeholders, AI-suggested replies, and automatic cross-language message translation. |
+| WhatsApp | iOS, Android, Web | https://faq.whatsapp.com/iphone/security-and-privacy/how-to-check-read-receipts?locale=ml_IN&lang=pl , https://faq.whatsapp.com/424198503229937/?locale=tl_PH&cms_platform=web , and https://apps.apple.com/app/whatsapp-messenger/id310633997 | 1:1 and group thread layout, delivery/read check marks (pending clock, sent, delivered, read, voice-played), quoted inline replies, single-per-user emoji reactions, and native iOS bubble/toolbar chrome. |
+| Slack | iOS, Android, Desktop, Web | https://slack.com/help/articles/115000769927-Use-threads-to-organize-discussions and https://apps.apple.com/app/slack/id618783545 | Channel and DM inbox with unread/mention badges, side-panel threaded replies ("Also send to channel" option), multi-emoji reactions, rich composer, and jump-to-unread navigation. |
+| Intercom | iOS, Android, Web | https://www.intercom.com/help/en/articles/732436-share-your-expected-response-time , https://www.intercom.com/help/en/articles/9634546-ask-customers-for-a-conversation-rating , and https://apps.apple.com/us/app/intercom-conversations/id1124903310 | Embedded customer messenger, dynamic expected reply time and queue position indicators, open/snoozed/closed conversation lifecycle, mobile agent triage inbox, auto-reopen on customer reply, and post-close CSAT rating handoff. |
+| Airbnb Messaging | iOS, Android, Web | https://www.airbnb.com/help/article/2898 and https://apps.apple.com/app/airbnb/id401626263 | Guest-host conversation thread tied to a reservation context card, host quick-reply templates with booking placeholders, AI-suggested replies, and automatic cross-language message translation. |
+| Refero & Mobbin (Chat & Messages patterns) | iOS, Web | https://refero.design and https://mobbin.com | Cross-app comparison of mobile bubble streams vs. desktop sidebar-plus-drawer thread layouts, sticky attachment toolbars, and empty-inbox states across WhatsApp, Slack, Intercom, and conversational assistants. |
+| 60fps.design & Godly (Messaging motion) | iOS, Web | https://60fps.design and https://godly.website | Real-product motion patterns for bubble scale-in arrival, staggered typing-indicator dots, swipe-to-reply spring resistance, and expandable thread slide-over drawers. |
 
 ## Common flow
 
@@ -98,16 +100,17 @@ Job: Exchange asynchronous or real-time messages between two or more people or b
   - `Chips` (`arrange: strip`, `overflow: peek`, `emphasis: quiet`) — quick-reply suggestion chips for simple guest/customer responses (Intercom, Airbnb).
   - `Scale` (`emphasis: normal`, `labels: all`) — inline CSAT rating prompt sent after conversation closure (Intercom).
 - `actions`
-  - `Composer` (`emphasis: normal`, `detail: full`, `labels: none`) — multi-line reply bar with disabled send when empty (all).
-  - `Sheet` (`emphasis: normal`, `detail: brief`) — attachment picker, message action menu (Reply, React, Copy, Forward, Mark unread), or quick-reply manager (WhatsApp, Slack, Airbnb).
+  - `Composer` (`emphasis: normal`, `detail: full`, `labels: none`) — multi-line reply bar with disabled send when empty and inline attachment/voice triggers; stays pinned above the keyboard on mobile or anchored to the bottom of a side drawer on desktop (all, Refero Chat & Messages).
+  - `Sheet` (`emphasis: normal`, `detail: brief`) — attachment picker, message action menu (Reply, React, Copy, Forward, Mark unread), or quick-reply manager; desktop web apps often pair this with an expandable side-panel thread drawer rather than a full-screen push (WhatsApp, Slack, Airbnb, Refero).
   - `requests:RequestResolution` (`emphasis: quiet`, `tone: good`) — responder close/snooze/resolve controls (Intercom).
 
 ## Motion
 
-- **New message arrival**: Incoming or newly sent bubble enters smoothly at the bottom of the stream (`record_arrive` fits a new message landing in the thread).
-- **Quick-reply / reaction confirm**: Submitting a CSAT rating or closing a resolved conversation (`check_burst` fits the resolved/rated confirmation; `none` for lightweight emoji reaction toggles).
-- **Unread jump & swipe-to-reply**: Dragging a bubble horizontally to quote-reply (WhatsApp) or opening the thread detail sheet (`card_swipe` is for deck swiping, so `none` — use standard spring gesture and sheet transition).
-- **Refusal / failed send**: Inline error tint and retry control without disruptive animation (`none`).
+- **New message arrival**: Incoming or newly sent bubble scales up smoothly from the bottom edge as the conversation list reorders seamlessly to make room (`record_arrive` fits a new message landing in the thread; observed on 60fps.design and Godly chat patterns).
+- **Presence & typing feedback**: Live counterpart activity uses staggered bouncing or pulsing dots inside a compact bubble placeholder to reduce perceived latency while waiting (`none` — subtle ambient loop, not a data-viz signature).
+- **Quick-reply / reaction confirm**: Submitting a CSAT rating or closing a resolved conversation uses a brief checkmark completion burst (`check_burst` fits the resolved/rated confirmation; lightweight emoji reaction toggles use a quick pop/scale micro-interaction with `none`).
+- **Unread jump, swipe-to-reply & thread drawers**: Dragging a bubble horizontally to quote-reply (WhatsApp) uses tactile spring resistance that snaps back on release, while opening a sub-thread or attachment sheet slides over with a subtle backdrop blur and spring curve (`card_swipe` is for deck swiping, so `none`).
+- **Refusal / failed send**: Inline error tint and retry control appear in place without disruptive animation (`none`).
 
 ## Copy patterns
 

@@ -10,6 +10,10 @@ Job: Collect structured feedback and ratings after a completed stay, ride, purch
 | Uber | iOS, Android | https://www.uber.com/gr/en/drive/basics/how-ratings-work/ | Post-ride two-way anonymous 1–5 star rating, conditional branching (compliment badges on 5 stars vs. issue checklist on 1–4 stars), optional tipping, and rolling 500-trip average with out-of-control rating protection. |
 | Google Maps | iOS, Android, Web | https://support.google.com/maps/answer/6230175?hl=en&co=GENIE.Platform%3DDesktop | Public place rating and review composer, optional photo/video attachment, structured attribute prompts (atmosphere, accessibility, payment), edit/delete management, and policy moderation. |
 | Amazon | iOS, Android, Web | https://www.aboutamazon.com/news/retail/amazon-customer-reviews-star-ratings | Order-linked product review flow, overall star score plus feature-level ratings, headline and written body, photo/video upload, 24–48h moderation queue, and community guidelines. |
+| Airbnb & Uber (App Store) | iOS | https://apps.apple.com/us/app/airbnb/id401626263 / https://apps.apple.com/us/app/uber/id368677368 | Shipped post-stay multi-step rating wizards and post-trip bottom-sheet rating, compliment/issue tags, and tip prompts. |
+| Google Maps & Amazon Shopping (App Store) | iOS | https://apps.apple.com/us/app/google-maps/id585027354 / https://apps.apple.com/us/app/amazon-shopping/id297606951 | Shipped single-sheet place/product rating composers, photo attachments, and structured attribute prompts. |
+| Refero & Mobbin | iOS / Web | https://refero.design/ / https://mobbin.com/apps | Real-world Reviews & Rating patterns and step-by-step Airbnb/Uber post-completion flows. |
+| 60fps.design & Layers | iOS / Web | https://60fps.design / https://layers.to | Star-selection spring-physics fills, conditional tag slide-ups, and post-submit modal dismissal animations. |
 
 ## Common flow
 
@@ -79,7 +83,7 @@ Job: Collect structured feedback and ratings after a completed stay, ride, purch
   - `Card` (`emphasis: normal`, `media: thumb`, `detail: brief`, `lead: thumb`) — compact recap of the stay, product, or place being reviewed (Airbnb, Amazon, Google Maps).
   - `Profile` (`emphasis: normal`, `media: thumb`, `detail: brief`, `lead: avatar`) — driver/host identity recap for person-centric ratings (Uber, Airbnb).
 - `highlight`
-  - `Scale` (`emphasis: hero`, `labels: all`, `tone: neutral`) — prominent 1–5 star selector to start the rating immediately (Uber, Google Maps, Amazon, Airbnb).
+  - `Scale` (`emphasis: hero`, `labels: all`, `tone: neutral`) — prominent 1–5 star selector to start the rating immediately, often presented inside an easily dismissible bottom `Sheet` (`detail: full`) overlaying the home/map view right after service completion (Uber, Google Maps, Amazon, Airbnb on Mobbin & Refero).
 - `context`
   - `Banner` (`emphasis: quiet`, `tone: warn`, `detail: brief`) — deadline warning when the review window is closing (Airbnb 14-day limit).
   - `Timer` (`emphasis: quiet`, `figures: short`, `tone: neutral`) — countdown to review window expiry (`style: until`) (Airbnb).
@@ -130,8 +134,8 @@ Job: Collect structured feedback and ratings after a completed stay, ride, purch
 
 ## Motion
 
-- **Star tap & conditional reveal**: Tapping a star fills up to that star with crisp spring scale feedback and smoothly reveals the conditional compliment/issue chip set (`none` — standard micro-interaction; no dedicated signature needed).
-- **Submit confirmation**: Completing a review or posting a reply triggers a crisp checkmark confirmation (`check_burst` fits the submit confirmation moment).
+- **Star tap & conditional reveal (60fps.design, Layers, Airbnb, Uber)**: Tapping or scrubbing across the 1–5 star scale fills stars sequentially with spring-physics scale/pop and smooth color transition; selecting 5 stars smoothly slides up/fades in positive compliment chips and optional tip presets, whereas 1–3 stars swaps in targeted diagnostic issue tags without jarring layout jumps (`none` — standard micro-interaction; no dedicated signature needed).
+- **Submit confirmation & dismissal (60fps.design, Uber)**: Completing a review or posting a reply triggers a crisp checkmark confirmation (`check_burst` fits the submit confirmation moment), followed by a smooth slide-down or fade-out sheet dismissal returning cleanly to the underlying home or map screen.
 - **Aggregate score / contribution points update**: When a new rating updates a Local Guide point total or rolling score summary (`count_up` fits numeric totals; `bars_grow` fits rating-distribution histogram entrance).
 - **Double-blind hand-off**: Sealing a review until the counterpart submits (`record_arrive` fits the handoff receipt entering the sealed state; `none` for refusal/error shakes).
 - **Refusal / validation error**: Inline focus move and gentle highlight on the missing required star rating or rejected photo (`none`).

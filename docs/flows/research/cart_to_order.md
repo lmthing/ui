@@ -10,6 +10,12 @@ Job: Let a buyer review and adjust cart items, configure fulfillment, delivery i
 | DoorDash | iOS / Android / Web | https://help.doordash.com/consumers | Cart review with item modifiers, checkout delivery details (Leave at door / Hand it to me + gate/buzzer instructions), promo/gift card entry, distance-based tip selector, Place Order |
 | Amazon Cart & Checkout | iOS / Android / Web | https://www.amazon.com/gp/help/customer/display.html | Cart with quantity steppers and "Save for later" / "Move to cart", free-shipping progress, checkout summary with Change address, Change payment, delivery speed selection, and Place your order |
 | Shopify One-Page Checkout & Shop Pay | Web / Mobile | https://shopify.dev/docs/apps/build/checkout | Single-page checkout consolidating contact, delivery, shipping method, discount code, and payment; top-of-page Shop Pay express wallet bypass; dynamic shipping discounts; Thank You / Order Status handoff |
+| Instacart (App Store) | iOS | https://apps.apple.com/us/app/instacart-groceries-food/id699648158 | Shipped mobile grocery cart, item replacement controls, and same-day delivery/pickup checkout screens |
+| DoorDash (App Store) | iOS | https://apps.apple.com/us/app/doordash-food-grocery-more/id719972451 | Shipped address-first mobile cart, modifier review, drop-off selector, and on-demand checkout flow |
+| Shop (App Store) | iOS | https://apps.apple.com/us/app/shop-track-pay-discover/id1223471316 | Consolidated multi-merchant cart, Shop Pay express checkout, and post-purchase order tracking handoff |
+| Refero (Checkout & Carts) | Web / iOS | https://refero.design/ | Real-world checkout & cart/bag screen layouts (2-column desktop sticky summary, stripped checkout header, promo & payment sections) |
+| Mobbin (Apps Library) | iOS / Android / Web | https://mobbin.com/apps | Multi-screen mobile checkout sequences for DoorDash and Shop from cart review through payment confirmation |
+| 60fps.design & Godly | iOS / Web | https://60fps.design / https://godly.website | Production e-commerce micro-interactions: slide-over cart drawers with backdrop blur, odometer price tickers, and CTA-to-checkmark morphs |
 
 ## Common flow
 
@@ -90,16 +96,18 @@ Job: Let a buyer review and adjust cart items, configure fulfillment, delivery i
 - `summary`
   - `CartBar` (`emphasis: hero`, `figures: exact`) — sticky bottom subtotal + checkout CTA bar on mobile; DoorDash, Instacart.
   - `OrderSummary` (`detail: brief`, `figures: exact`) — right-rail or bottom subtotal card on desktop/web; Amazon, Shopify.
+  - `Sheet` (`detail: full`, `overflow: peek`) — contextual slide-over or bottom-sheet cart drawer with backdrop blur keeping storefront context visible while adjusting items and viewing the free-shipping bar; Shopify D2C storefronts (Refero, Godly), Shop app.
 - `actions`
   - `Actions` (`arrange: strip`, `emphasis: hero`) — **Proceed to checkout**; all 4 apps.
 
 ### Step 2: Checkout screen
 - `header`
-  - `Header` (`emphasis: normal`, `detail: brief`) — "Checkout" with secure/back affordance; all 4 apps.
+  - `Header` (`emphasis: normal`, `detail: brief`) — distraction-free "Checkout" bar stripping global navigation chrome to curb drop-off, with back/secure affordance; all 4 apps, Shopify (Refero).
 - `highlight`
-  - `Actions` (`arrange: strip`, `emphasis: hero`, `lead: icon`) — top-of-page Express Checkout wallet buttons (Shop Pay, Apple Pay, Google Pay); Shopify, DoorDash.
+  - `Actions` (`arrange: strip`, `emphasis: hero`, `lead: icon`) — top-of-page Express Checkout wallet buttons (Shop Pay, Apple Pay, Google Pay); Shopify, DoorDash, Shop.
 - `context`
   - `Segmented` (`emphasis: normal`, `labels: all`) — Delivery vs. Pickup mode switch; DoorDash, Instacart, Shopify.
+  - `Address` (`detail: brief`, `trail: chevron`) — address-first location pin block anchored at the top of on-demand delivery checkouts because fulfillment radius determines availability; DoorDash (Mobbin, App Store).
 - `facts`
   - `Card` (`emphasis: normal`, `lead: icon`, `detail: brief`, `trail: chevron`) — selected delivery address and saved payment method summary rows with tap-to-change; Amazon, DoorDash, Instacart.
   - `Choice` (`arrange: rows`, `detail: full`, `trail: value`, `mark: highlight`) — delivery speed or scheduled time-window picker (Priority, Standard, 1-hour slot) and drop-off preference ("Leave at door" / "Hand it to me"); Instacart, DoorDash, Amazon, Shopify.
@@ -129,9 +137,10 @@ Job: Let a buyer review and adjust cart items, configure fulfillment, delivery i
 
 ## Motion
 
-- **Hand-off (cart -> checkout & live total updates)**: Smooth sheet or page transition from cart into checkout, with totals updating cleanly as shipping, promo, or tip changes. Existing signature: `count_up` when the order total or free-shipping progress updates; `none` for standard step navigation.
-- **Confirm (order placed)**: Decisive confirmation burst when payment succeeds and the order ID is created, followed by the order status card settling into view. Existing signature: `check_burst` on order placement; `record_arrive` for the receipt/order-status card appearing.
-- **Refusal (out-of-stock, promo invalid, or payment declined)**: Immediate scroll-to-section and inline error highlight without clearing valid fields. Existing signature: `none`.
+- **Cart drawer & line-item adjustments (60fps.design, Godly, Layers)**: Slide-over cart sheets enter with spring physics and a subtle backdrop blur, staggering line items cleanly; removing an item uses a smooth slide-and-collapse transition so remaining rows glide up without jumping. Adding or incrementing quantities bounces the cart badge subtly and rolls numeric subtotals/totals odometer-style as free-shipping progress bars fill dynamically. Existing signature: `count_up` when the order total or free-shipping progress updates; `none` for standard step navigation.
+- **Hand-off (cart -> checkout & section disclosure)**: Smooth sheet, shared-element thumbnail glide, or page transition from cart into checkout, with fluid height-expand animations when toggling promo-code inputs, shipping methods, or mobile summary accordions. Existing signature: `none` for standard navigation.
+- **Confirm (order placed — 60fps.design, Layers)**: The primary **Pay now** / **Place order** button morphs in place into a loading spinner (preventing double-submits) and resolves into an expanding checkmark confirmation burst when payment succeeds, followed by the order status or receipt card settling into view. Existing signature: `check_burst` on order placement; `record_arrive` for the receipt/order-status card appearing.
+- **Refusal (out-of-stock, promo invalid, or payment declined)**: Immediate scroll-to-section and inline error highlight (with subtle icon morphing from warning to valid check once corrected) without clearing valid fields. Existing signature: `none`.
 
 ## Copy patterns
 

@@ -6,10 +6,12 @@ Job: Update a user's public or workspace identity details (avatar, display name,
 
 | App | Platform | Source URL | What we looked at |
 |---|---|---|---|
-| Slack | Web, Desktop, iOS, Android | https://slack.com/help | Desktop profile panel -> "Edit profile" modal vs. mobile View Profile -> Edit Profile, display/full name, title, photo, and admin-locked fields |
-| LinkedIn | Web, iOS, Android | https://www.linkedin.com | Sectioned profile editing ("Edit intro" modal for name/headline, separate photo editor, separate "About" summary editor) with explicit per-section Save |
-| Instagram | iOS, Android, Web | https://help.instagram.com | Unified "Edit profile" form (photo, name, username, bio, links), 14-day name-change rate limit, unique handle validation, and Done/Submit save |
-| Apple Contacts (My Card) | iOS | https://support.apple.com | "My Card" Edit mode, avatar and Contact Poster customization, and "Name & Photo Sharing" audience control (Contacts Only vs. Always Ask) |
+| Slack | Web, Desktop, iOS, Android | https://slack.com/help and https://apps.apple.com/app/slack/id618783545 | Desktop profile panel -> "Edit profile" modal vs. mobile View Profile -> Edit Profile, display/full name, title, photo, and admin-locked fields |
+| LinkedIn | Web, iOS, Android | https://www.linkedin.com and https://apps.apple.com/app/linkedin-network-job-finder/id288429040 | Sectioned profile editing ("Edit intro" modal for name/headline, separate photo editor, separate "About" summary editor) with explicit per-section Save |
+| Instagram | iOS, Android, Web | https://help.instagram.com and https://apps.apple.com/app/instagram/id389801252 | Unified "Edit profile" form (photo, name, username, bio, links), 14-day name-change rate limit, unique handle validation, and Done/Submit save |
+| Apple Contacts (My Card) | iOS | https://support.apple.com and https://apps.apple.com/us/app/contacts/id1069512615 | "My Card" Edit mode, avatar and Contact Poster customization, NameDrop card sharing, and "Name & Photo Sharing" audience control (Contacts Only vs. Always Ask) |
+| Refero & Mobbin (Profile & Account patterns) | iOS, Android, Web | https://refero.design and https://mobbin.com | Cross-app profile view and identity-editing patterns: collapsible identity headers, avatar-first edit modals, grouped field lists, and mobile action sheets for photo management |
+| 60fps.design & Godly (Profile motion) | iOS, Web | https://60fps.design and https://godly.website | Real-product profile micro-interactions: scroll-linked collapsible headers, shared-element avatar expansion into photo preview, backdrop-blur bottom sheets, and submit-button spinner-to-checkmark morphs |
 
 ## Common flow
 
@@ -82,9 +84,9 @@ Job: Update a user's public or workspace identity details (avatar, display name,
 
 ### Step 1: View own profile
 - `header`
-  - `Header` (`emphasis=normal`, `detail=brief`, `trail=chevron|none`) — screen title or username with settings/menu action; Instagram, Slack, LinkedIn.
+  - `Header` (`emphasis=normal`, `detail=brief`, `trail=chevron|none`) — screen title or username with settings/menu action; on mobile profile screens (Mobbin, Godly), the top identity bar often collapses smoothly into a compact sticky header as the user scrolls past the hero avatar; Instagram, Slack, LinkedIn.
 - `summary`
-  - `Profile` (`emphasis=hero`, `media=thumb|cover`, `detail=full`) — avatar, display name, handle/headline, and bio/status; Slack, Instagram, LinkedIn, Apple Contacts.
+  - `Profile` (`emphasis=hero`, `media=thumb|cover`, `detail=full`) — avatar (often with an interactive ring or subtle edit badge on hover/tap), display name, handle/headline, and bio/status; Slack, Instagram, LinkedIn, Apple Contacts, Refero.
 - `facts`
   - `Stats` (`arrange=strip`, `figures=short`, `emphasis=quiet`) — social counts (followers, connections) above the edit button; Instagram, LinkedIn.
   - `KeyValue` (`detail=full`, `labels=key`, `group=sections`) — contact details (email, phone, timezone, local time); Slack, Apple Contacts.
@@ -123,8 +125,9 @@ Job: Update a user's public or workspace identity details (avatar, display name,
 
 ## Motion
 
-- **Hand-off** (profile view -> edit form, or edit form -> photo picker): Vertical modal/sheet rise on mobile (or centered fade-scale on desktop) so the user perceives editing as a focused overlay over their live profile. *Catalog signature:* `none` (standard modal/sheet transition).
-- **Confirm** (Save tapped and accepted): Brief button checkmark confirmation before dismissing back to the updated profile view. *Catalog signature:* `check_burst`.
+- **Profile scroll & avatar focus**: Collapsible profile headers shrink smoothly on scroll to keep the Edit action reachable, and tapping the avatar uses a shared-element expansion into the circular/poster photo preview so spatial context is preserved (observed on 60fps.design and Godly). *Catalog signature:* `none`.
+- **Hand-off** (profile view -> edit form, or edit form -> photo picker): Vertical modal/sheet rise with spring easing and subtle backdrop blur on mobile (or centered fade-scale over a dimmed backdrop on desktop) so editing reads as a focused overlay over the live profile. *Catalog signature:* `none` (standard modal/sheet transition).
+- **Confirm** (Save tapped and accepted): Save button smoothly morphs into a compact loading indicator while persisting and finishes with a brief checkmark confirmation before dismissing back to the updated profile view (observed on 60fps.design). *Catalog signature:* `check_burst`.
 - **Refusal** (username taken, cooldown active, upload failed): Field border highlight + inline error slide-in; locked fields remain inert with muted styling rather than pretending to be editable. *Catalog signature:* `none`.
 
 ## Copy patterns

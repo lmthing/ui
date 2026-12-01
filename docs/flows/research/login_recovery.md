@@ -8,8 +8,10 @@ Job: Authenticate a returning user or verify identity through fallback factors t
 |---|---|---|---|
 | Google Account | Web, iOS, Android | https://support.google.com/accounts/troubleshooter/2402620 | Account recovery steps (`accounts.google.com/signin/recovery`), trusted-device heuristics, backup verification codes, and "Try another way" fallback chain |
 | Apple Account | Web, iOS, macOS | https://iforgot.apple.com | Password reset and multi-day Account Recovery flow, trusted device/phone verification, recovery wait-time status check, and passkey sign-in (`support.apple.com`) |
-| GitHub | Web, iOS, Android | https://github.com/login | Password + 2FA challenge, "More options" switcher (passkey, hardware key, GitHub Mobile, 2FA recovery codes), and hard lockout / email-unlink refusal policy (`docs.github.com`) |
-| Slack | Web, Desktop, iOS, Android | https://slack.com/signin | Password-free email confirmation code sign-in, password reset via confirmation code, and workspace-admin escalation when email access is lost (`slack.com/help`) |
+| GitHub | Web, iOS, Android | https://github.com/login and https://apps.apple.com/app/id1477376905 | Password + 2FA challenge, "More options" switcher (passkey, hardware key, GitHub Mobile approval, 2FA recovery codes), and hard lockout / email-unlink refusal policy (`docs.github.com`) |
+| Slack | Web, Desktop, iOS, Android | https://slack.com/signin and https://apps.apple.com/app/slack/id618783545 | Password-free email confirmation code sign-in, password reset via confirmation code, and workspace-admin escalation when email access is lost (`slack.com/help`) |
+| Refero & Mobbin (Login & Auth patterns) | iOS, Android, Web | https://refero.design and https://mobbin.com | Cross-app authentication flows: minimal modal vs. split-screen login layouts, one-tap SSO stacks (Google, Apple, Passkey), single-digit OTP boxes with resend countdowns, and "Check your inbox" deep-link screens |
+| 60fps.design & Godly (Auth motion) | iOS, Web | https://60fps.design and https://godly.website | Real-product auth micro-interactions: floating-label focus glide, password visibility eye morph, password-to-biometric handoff, button-to-spinner-to-checkmark morph, and horizontal error shake |
 
 ## Common flow
 
@@ -93,7 +95,7 @@ Job: Authenticate a returning user or verify identity through fallback factors t
   - `Field` (`emphasis=normal`, `labels=all`, `detail=full`) — single identifier input (email/phone/username) in identifier-first flows; Google, Apple, Slack.
   - `Card` (`emphasis=normal`, `detail=full`) containing paired `Field` rows — combined username + password form; GitHub.
 - `related`
-  - `SignInOptions` (`arrange=rows`, `lead=icon`, `emphasis=quiet`) — federated SSO, Google, Apple, or passkey buttons below a divider; Slack, GitHub, Apple.
+  - `SignInOptions` (`arrange=rows`, `lead=icon`, `emphasis=quiet`) — federated SSO, Google, Apple, or passkey buttons below a divider; modern SaaS web layouts (Refero, Godly) often pair this clean single-column auth stack inside a centered card or split-screen layout to minimize cognitive friction; Slack, GitHub, Apple.
 - `actions`
   - `Actions` (`arrange=rows`, `emphasis=normal`) — primary "Continue" `Button` + quiet "Can't sign in?" / "Forgot password?" link; Google, Apple, GitHub, Slack.
 - `context`
@@ -154,8 +156,9 @@ Job: Authenticate a returning user or verify identity through fallback factors t
 
 ## Motion
 
-- **Hand-off** (identifier -> challenge -> reset -> app): Fast horizontal slide or crisp cross-fade between steps so the user feels forward momentum without losing their place. *Catalog signature:* `none` (standard route transition; no data-viz signature applies).
-- **Confirm** (code verified / passkey approved / password saved): Brief checkmark completion burst before auto-advancing or showing the confirmation screen. *Catalog signature:* `check_burst` (on verification/reset confirmation); `timer_spin` (optional on resend cooldown or delayed-recovery status indicator).
+- **Input focus & field feedback**: Floating field labels glide upward smoothly on focus, and password-visibility toggles morph the eye icon cleanly on tap so state changes feel responsive without abrupt jumps (observed on 60fps.design). *Catalog signature:* `none`.
+- **Hand-off** (identifier -> challenge -> reset -> app): Fast horizontal slide or crisp cross-fade between steps (or smooth password-to-biometric prompt morph for passkeys/Face ID on mobile) so the user feels forward momentum without losing their place. *Catalog signature:* `none` (standard route transition; no data-viz signature applies).
+- **Confirm** (code verified / passkey approved / password saved): Primary submit button smoothly morphs into a circular loading spinner during credential validation, then draws a brief checkmark completion burst before auto-advancing or showing the confirmation screen (observed on 60fps.design and Godly). *Catalog signature:* `check_burst` (on verification/reset confirmation); `timer_spin` (optional on resend cooldown or delayed-recovery status indicator).
 - **Refusal** (wrong password, invalid OTP, lockout): Quick horizontal shake on the offending field or code slots paired with an immediate inline error message and haptic feedback on mobile. *Catalog signature:* `none` (micro-interaction shake is outside the 11 named signatures).
 
 ## Copy patterns
