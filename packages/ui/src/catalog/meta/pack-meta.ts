@@ -26,7 +26,12 @@ export type ArchetypeMeta = {
   job: string;
   layouts: Record<
     string,
-    { recipe: readonly Slot[]; defaults: readonly Component[]; writeHints?: readonly string[] }
+    {
+      recipe: readonly Slot[];
+      defaults: readonly Component[];
+      writeHints?: readonly string[];
+      deriveDataViews?: true;
+    }
   >;
   defaultLayout: string;
 };

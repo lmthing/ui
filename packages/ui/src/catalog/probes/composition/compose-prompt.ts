@@ -1,7 +1,12 @@
+import { z } from "zod";
 import type { CastLike } from "../../types";
 import { defaultLines, type CoreArchetypeMeta } from "../../archetypes";
 import { buildEntry, composeFlow, variantVocabulary, writerVariants } from "../../prompt";
+import type { JsonSchema } from "../../format";
+import { withoutViewBindings } from "../../lines";
 import type { Definition } from "..";
+import { schemaSignature } from "../signature";
+import { hasDerivedView, withoutBindingFields } from "./compose-format";
 
 const omitGuidance =
   "Return compact JSON. When a layout says to omit a field the schema requires, write null for it instead.";
@@ -13,7 +18,9 @@ export function composeRequest(
   defs: Record<string, Definition>,
   brief?: string,
 ) {
-  const slots = meta.layouts[layout]!.slots;
+  const recipe = meta.layouts[layout]!;
+  const slots = recipe.slots;
+  const derived = hasDerivedView(recipe, defs);
   const names = [...new Set(slots.flatMap((slot) => [...slot.allow]))];
   const offersVariants = names.some((name) => defs[name]?.meta.variants || defs[name]?.meta.items?.variants);
   const inheritsToggle =
@@ -45,11 +52,28 @@ export function composeRequest(
             "Never infer an axis from the data alone. Variant limits: one hero emphasis and one cover collection per screen.",
         ]
       : []),
-    ...(meta.layouts[layout]!.writeHints ?? []).map((hint) => `Layout rule: ${hint}`),
+    ...(recipe.writeHints ?? []).map((hint) => `Layout rule: ${hint}`),
     `Real app content: ${JSON.stringify(cast)}`,
   ];
-  const listing = names.map((name) => `${buildEntry(defs[name]!)}\nweight: ${defs[name]!.meta.weight}`);
+  const listing = names.map((name) => {
+    const def = defs[name]!;
+    const key = derived ? def.meta.dataView : undefined;
+    const entry = key
+      ? `${name}: ${def.meta.purpose}\nprops: ${schemaSignature(
+          withoutBindingFields(
+            z.toJSONSchema(def.props, { io: "input", unrepresentable: "any" }) as JsonSchema,
+            key,
+          ),
+        )}`
+      : buildEntry(def);
+    return `${entry}\nweight: ${def.meta.weight}`;
+  });
   const { tier: _tier, ...example } = defaultLines(meta, layout, cast, defs);
+  if (derived)
+    example.components = example.components.map((entry) => {
+      const key = defs[entry.c]?.meta.dataView;
+      return key ? withoutViewBindings(entry, key) : entry;
+    });
   const after = [
     `A valid default for this layout: ${JSON.stringify(example)}`,
     ...(offersVariants ? [writerVariants] : []),

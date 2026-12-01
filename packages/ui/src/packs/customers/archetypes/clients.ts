@@ -24,6 +24,7 @@ export const clients = {
       ],
     },
     queue: {
+      deriveDataViews: true,
       recipe: [
         { allow: ["Segmented"], required: true },
         { allow: ["FollowUpQueue"], required: true },

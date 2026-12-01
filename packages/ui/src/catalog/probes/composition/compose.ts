@@ -4,7 +4,8 @@ import { checkScreen, type PackScreenContext } from "../../rules";
 import { readScreen, type ScreenLike } from "../../agent";
 import { migrateScreen } from "../../migrations";
 import type { ProbeCall, Definition, ReplayProbe } from "..";
-import { composeFormat, compositionInput } from "./compose-format";
+import { bindDataViews } from "../../lines";
+import { composeFormat, compositionInput, hasDerivedView } from "./compose-format";
 import { composeRequest } from "./compose-prompt";
 export type ComposeResult = {
   archetype: string;
@@ -101,6 +102,7 @@ export function scoreComposition(
   decoded = migrateScreen(compositionInput(decoded, defs), { variantOnly: true });
   const chrome = decoded.components.find(({ c }) => defs[c]?.meta.codeOwned);
   if (chrome) return { issues: [`${chrome.c} is code-owned, not writable`] };
+  if (hasDerivedView(meta.layouts[layout]!, defs)) decoded = bindDataViews(decoded, defs);
   const issues = checkScreen(decoded, defs, options).map((issue) => `${issue.code}: ${issue.message}`);
   issues.push(...packPropIssues(decoded, meta.defaults[layout]!, defs));
   let available = [...decoded.components];
