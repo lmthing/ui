@@ -16,14 +16,18 @@ it("exports the matching preset ids, explicit state screens and researched booki
     "request_approve",
     "book_slot",
     "report_issue",
+    "recurring_reminders",
     "borrow_return",
   ]);
   for (const flow of flowBlueprints.list) {
     expect(Object.keys(flow.states)).toEqual(flowStates);
-    const apps = Object.values(flow.references)
-      .map(({ app }) => app)
-      .filter((app) => !["Material 3", "Apple HIG"].includes(app));
-    expect(new Set(apps).size).toBeGreaterThanOrEqual(3);
+    expect(
+      new Set(
+        Object.values(flow.references)
+          .map(({ app }) => app)
+          .filter((app) => !["Material 3", "Apple HIG"].includes(app)),
+      ).size,
+    ).toBeGreaterThanOrEqual(3);
   }
   expect(collection(copy()).map(({ component }) => component)).toEqual(["Chips", "Calendar", "List"]);
   const approval: FlowBlueprint = flowBlueprints.get("request_approve")!;
