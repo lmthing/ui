@@ -74229,5 +74229,866 @@
       "{\n  \"id\": \"recipes_browse\",\n  \"title\": \"My Recipe Box\",\n  \"components\": [\n    {\n      \"id\": \"search_recipes\",\n      \"c\": \"Search\",\n      \"hint\": \"Search recipes by name\"\n    },\n    {\n      \"id\": \"category_chips\",\n      \"c\": \"Chips\",\n      \"lead\": \"none\",\n      \"style\": \"filter\",\n      \"filter\": {\n        \"list\": \"recipe_list\",\n        \"field\": \"category\"\n      },\n      \"items\": [\n        {\n          \"label\": \"All\",\n          \"on\": true,\n          \"icon\": null,\n          \"view\": {\n            \"panel\": null,\n            \"match\": null,\n            \"empty\": \"No recipes in this category yet.\"\n          }\n        },\n        {\n          \"label\": \"Breakfast\",\n          \"on\": false,\n          \"icon\": null,\n          \"view\": {\n            \"panel\": null,\n            \"match\": \"Breakfast\",\n            \"empty\": \"No breakfast recipes in your box.\"\n          }\n        },\n        {\n          \"label\": \"Lunch\",\n          \"on\": false,\n          \"icon\": null,\n          \"view\": {\n            \"panel\": null,\n            \"match\": \"Lunch\",\n            \"empty\": \"No lunch recipes yet.\"\n          }\n        },\n        {\n          \"label\": \"Dinner\",\n          \"on\": false,\n          \"icon\": null,\n          \"view\": {\n            \"panel\": null,\n            \"match\": \"Dinner\",\n            \"empty\": \"No dinner recipes in your box.\"\n          }\n        },\n        {\n          \"label\": \"Dessert\",\n          \"on\": false,\n          \"icon\": null,\n          \"view\": {\n            \"panel\": null,\n            \"match\": \"Dessert\",\n            \"empty\": \"No dessert recipes yet.\"\n          }\n        }\n      ]\n    },\n    {\n      \"id\": \"recipe_list\",\n      \"c\": \"List\",\n      \"detail\": \"full\",\n      \"aspect\": \"wide\",\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": null,\n      \"trail\": \"chevron\",\n      \"style\": \"cards\",\n      \"rows\": [\n        {\n          \"title\": \"Spaghetti Carbonara\",\n          \"meta\": \"Dinner · Quick\",\n          \"fact\": \"Italian classic\",\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": \"chevron\",\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": null,\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": \"Dinner\",\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Chicken Caesar Salad\",\n          \"meta\": \"Lunch · Low carb\",\n          \"fact\": \"Fresh greens\",\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": \"chevron\",\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": null,\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": \"Lunch\",\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Avocado Toast\",\n          \"meta\": \"Breakfast · 5 min\",\n          \"fact\": \"Healthy start\",\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": \"chevron\",\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": null,\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": \"Breakfast\",\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Chocolate Lava Cake\",\n          \"meta\": \"Dessert · Indulgent\",\n          \"fact\": \"Warm center\",\n          \"icon\": null,\n          \"photo\": null,\n          \"trail\": \"chevron\",\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": null,\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": \"Dessert\",\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    }\n  ]\n}",
       "{\n  \"id\": \"recipes_browse\",\n  \"title\": null,\n  \"components\": [\n    {\n      \"id\": \"search_recipes\",\n      \"c\": \"Search\",\n      \"hint\": \"Search recipes\"\n    },\n    {\n      \"id\": \"category_chips\",\n      \"c\": \"Chips\",\n      \"lead\": \"none\",\n      \"style\": \"filter\",\n      \"filter\": {\n        \"list\": \"recipe_list\",\n        \"field\": \"category\"\n      },\n      \"items\": [\n        {\n          \"label\": \"All\",\n          \"on\": true,\n          \"icon\": null,\n          \"view\": {\n            \"panel\": null,\n            \"match\": null,\n            \"empty\": \"No recipes in this category yet.\"\n          }\n        },\n        {\n          \"label\": \"Breakfast\",\n          \"on\": false,\n          \"icon\": null,\n          \"view\": {\n            \"panel\": null,\n            \"match\": \"Breakfast\",\n            \"empty\": \"No breakfast recipes yet.\"\n          }\n        },\n        {\n          \"label\": \"Lunch\",\n          \"on\": false,\n          \"icon\": null,\n          \"view\": {\n            \"panel\": null,\n            \"match\": \"Lunch\",\n            \"empty\": \"No lunch recipes yet.\"\n          }\n        },\n        {\n          \"label\": \"Dinner\",\n          \"on\": false,\n          \"icon\": null,\n          \"view\": {\n            \"panel\": null,\n            \"match\": \"Dinner\",\n            \"empty\": \"No dinner recipes yet.\"\n          }\n        },\n        {\n          \"label\": \"Dessert\",\n          \"on\": false,\n          \"icon\": null,\n          \"view\": {\n            \"panel\": null,\n            \"match\": \"Dessert\",\n            \"empty\": \"No dessert recipes yet.\"\n          }\n        }\n      ]\n    },\n    {\n      \"id\": \"recipe_list\",\n      \"c\": \"List\",\n      \"detail\": null,\n      \"aspect\": null,\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": null,\n      \"trail\": null,\n      \"style\": \"cards\",\n      \"rows\": [\n        {\n          \"title\": \"Classic Pancakes\",\n          \"meta\": null,\n          \"fact\": null,\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": null,\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": null,\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": \"Breakfast\",\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Caesar Salad\",\n          \"meta\": null,\n          \"fact\": null,\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": null,\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": null,\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": \"Lunch\",\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Spaghetti Bolognese\",\n          \"meta\": null,\n          \"fact\": null,\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": null,\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": null,\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": \"Dinner\",\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Chocolate Cake\",\n          \"meta\": null,\n          \"fact\": null,\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": null,\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": null,\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": \"Dessert\",\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    }\n  ]\n}"
     ]
+  },
+  "compose%2Frecipes%2Fbrowse%2F/cd694af76408d9ae/e0f8cefd1a16cf4d": {
+    "prompt": "Write one complete phone screen as JSON: {id,title?,components:[{id,c,...props}]}. Use unique snake_case ids for components; never put ids on array items. Use only listed props. Use null for absent optional fields, never write empty strings.\n\nLayout: recipes/browse. Job: My recipe box.\n\nRecipe slots: [{\"id\":\"slot_0\",\"allow\":[\"Search\"],\"min\":1,\"max\":1},{\"id\":\"slot_1\",\"allow\":[\"Chips\"],\"min\":1,\"max\":1},{\"id\":\"slot_2\",\"allow\":[\"List\"],\"min\":1,\"max\":1,\"variant\":\"cards\"}]. Match every required slot in order. Variants such as shelf, reply, month or mood are the component's style; Field/Camera variants are kind. prices means every Choice option has a price value; toggle means every List row has trail: toggle.\n\nScreen rules: two to nine content components outside overlays, total weight at most twelve, at most two weight-three components. One primary Button at most. Hero first in the body; a SectionTitle needs following content. Repeated types cannot be adjacent except Card and Field. Reply Composer is last after Bubbles. The host draws the screen title, navigation and toolbar. Write only content components. Do not invent color, size or layout props.\n\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\n\nAn explicit layout rule can request an axis. Catalog examples show JSON shape, not requested styling. Never infer an axis from the data alone. Variant limits: one hero emphasis and one cover collection per screen.\n\nLayout rule: List uses style \"cards\", one card per recipe. Leave lead, row mark, body and me null. Photos are optional catalog references such as \"lib:food\".\n\nLayout rule: Only write row categories if the brief supplies them. Use the exact category names as chip labels; to include an \"All\" chip, use choose style.\n\nReal app content: {\"things\":[],\"items\":[]}\n\nSearch: Find one thing among many by typing words from its name.\nprops: { hint: text≤40 }\nexample: {\"c\":\"Search\",\"hint\":\"Search plants\"}\nweight: 1\n\nChips: Narrow a list by toggling visible labels, or pick one value from a few choices.\nprops: { lead?: icon|none=\"icon\", style?: filter|choose=\"filter\", items: [2..6 { label: text≤16, on?: boolean=false, icon?: dot|leaf|drop|dog|cat|calendar|calendar_days|clock|check|chevron_right|plus|minus|close|search|settings|bell|bell_off|heart|star|bookmark|share|send|message|mail|phone|camera|image|video|mic|music|play|pause|square|undo|timer|alarm_clock|sun|moon|cloud|cloud_rain|thermometer|wind|flame|zap|battery|wifi|pin|map|navigation|compass|home|building|store|shopping_cart|shopping_bag|tag|gift|credit_card|wallet|banknote|piggy_bank|receipt|trending_up|trending_down|bar_chart|pie_chart|activity|target|trophy|medal|award|flag|user|users|user_plus|baby|smile|dumbbell|bike|footprints|heart_pulse|pill|stethoscope|apple|coffee|utensils|wine|pizza|carrot|sprout|flower|tree|mountain|waves|car|bus|plane|train|briefcase|graduation_cap|book_open|book|pencil|file_text|clipboard|clipboard_list|checklist|lock|unlock|key|shield|eye|link|paperclip|download|upload|trash|edit|filter|sliders|info|alert|help|sparkles|lightbulb|palette|scissors|wrench|hammer|package|truck|recycle|globe|languages|gamepad|ticket|paw|shirt|bed|bath|sofa|lamp|chevron_left|arrow_left|more|external_link|quote|circle_check }] }\nweight: 1\n\nList: Several things of the same kind, each one tappable.\nprops: { detail?: full|brief=\"full\", aspect?: wide|square|tall=\"wide\", arrange?: rows|grid=\"rows\", group?: none|sections=\"none\", overflow?: all|peek=\"all\", lead?: icon|none|thumb|number=\"icon\", trail?: chevron|none|value|badge|toggle|check=\"chevron\", style?: cards|shelf|expand, rows: [1..6 { title: text≤28, meta?: text≤36, fact?: text≤36, icon?: dot|leaf|drop|dog|cat|calendar|calendar_days|clock|check|chevron_right|plus|minus|close|search|settings|bell|bell_off|heart|star|bookmark|share|send|message|mail|phone|camera|image|video|mic|music|play|pause|square|undo|timer|alarm_clock|sun|moon|cloud|cloud_rain|thermometer|wind|flame|zap|battery|wifi|pin|map|navigation|compass|home|building|store|shopping_cart|shopping_bag|tag|gift|credit_card|wallet|banknote|piggy_bank|receipt|trending_up|trending_down|bar_chart|pie_chart|activity|target|trophy|medal|award|flag|user|users|user_plus|baby|smile|dumbbell|bike|footprints|heart_pulse|pill|stethoscope|apple|coffee|utensils|wine|pizza|carrot|sprout|flower|tree|mountain|waves|car|bus|plane|train|briefcase|graduation_cap|book_open|book|pencil|file_text|clipboard|clipboard_list|checklist|lock|unlock|key|shield|eye|link|paperclip|download|upload|trash|edit|filter|sliders|info|alert|help|sparkles|lightbulb|palette|scissors|wrench|hammer|package|truck|recycle|globe|languages|gamepad|ticket|paw|shirt|bed|bath|sofa|lamp|chevron_left|arrow_left|more|external_link|quote|circle_check, photo?: photo lib:<tag>|local:<n>, trail?: chevron|none|value|badge|toggle|check, tone?: neutral|good|warn|bad=\"neutral\", mark?: none|highlight|muted|new=\"none\", value?: text≤10, goto?: id snake_case, body?: text≤200, me?: boolean, section?: text≤24, category?: text≤24, progress?: num 0..1, badge?: text≤24, unread?: boolean, pinned?: boolean }] }\nRule: Use null for all unrequested List and row axes. Data such as status, urgency or recency does not request a mark or tone. If asked to highlight, use mark \"highlight\" on at most one in three rows (none in a one- or two-row list).\nRule: Use style \"expand\" with a body on every FAQ row. The water icon is \"drop\".\nRule: Put a row's image reference in photo. Use the supplied reference or a matching library image (\"lib:<tag>\"); use \"local:<n>\" only when that reference was supplied. If no matching image is available, leave photo null so there is no photo slot. Do not invent a local reference or substitute a placeholder image.\nRule: Rankings use style null (never expand), lead \"number\", trail \"value\", and each score in value. Only the person’s row gets me.\nRule: For grouped headings use group \"sections\" and a section label on every row; keep rows in section order.\nRule: For a two-row preview with See all, set overflow to \"peek\" and output every row in order, including hidden ones. Keep style and every other axis null unless separately requested.\nRule: Names only is a row-content request: write title and leave all other row fields null. Keep detail null; \"brief\" hides existing metadata and is only for an explicit request to hide it.\nRule: For a photo shelf or sideways rail of covers, set \"style\":\"shelf\" and put each available cover in its row's photo. Shelf already chooses the layout and displays the covers. Leave \"arrange\":null, \"lead\":null and \"overflow\":null, even for two covers. If tall or portrait covers are requested, set \"aspect\":\"tall\"; the crop changes aspect, not arrange. Progress is a fraction (0 to 1).\nRule: Set \"arrange\":\"grid\" only when the request asks for ordinary rows or quick cards in multiple columns, not for a photo shelf. Leave \"arrange\":null for ordinary vertical rows; null already means rows, so do not write \"arrange\":\"rows\". For a grid alone, leave \"style\":null and \"overflow\":null. Only set unread or pinned on rows explicitly described that way.\nRule: For ordinary record rows, use meta for the first distinguishing fact and fact for a second known fact, if useful. Put a short status or deadline in badge, not in the title or trail; for example meta \"Living room\", badge \"Due today\". Use a relevant icon or a known photo reference, never invent a personal photo. Set goto only for a real row destination; only linked rows draw a chevron.\nexample: {\"c\":\"List\",\"trail\":null,\"rows\":[{\"title\":\"Fern\",\"meta\":\"Bathroom · water today\",\"icon\":\"leaf\",\"goto\":\"fern\"},{\"title\":\"Monstera\",\"meta\":\"Living room · in two days\",\"icon\":\"leaf\",\"trail\":null,\"goto\":\"monstera\"},{\"title\":\"Basil\",\"meta\":\"Kitchen · freshly watered\",\"icon\":\"drop\",\"trail\":null,\"goto\":\"basil\"}]}\nweight: 2\n\nA valid default for this layout: {\"id\":\"recipes_browse\",\"components\":[{\"id\":\"s1\",\"c\":\"Search\",\"hint\":\"Search\"},{\"id\":\"c1\",\"c\":\"Chips\",\"style\":\"filter\",\"items\":[{\"label\":\"Item one\",\"on\":true},{\"label\":\"Item two\",\"on\":false}]},{\"id\":\"l1\",\"c\":\"List\",\"rows\":[{\"title\":\"Item one\"},{\"title\":\"Item two\"},{\"title\":\"Item three\"}],\"style\":\"cards\"}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\n\nUse the supplied facts, not content from examples. Do not invent dates, status, measurements, or zero values for missing data. Keep all components focused on the screen's job; give the main action a clear label and avoid duplicate or unrelated actions. If a list explains a chart, show the corresponding details in chart order. For a grouped or filtered list, make instructions and action destinations clear enough to follow without guessing. Reply with JSON only.",
+    "format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "writer_screen",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "Search",
+                        "enum": [
+                          "Search"
+                        ]
+                      },
+                      "hint": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "hint"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "Chips",
+                        "enum": [
+                          "Chips"
+                        ]
+                      },
+                      "lead": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "icon",
+                              "none"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "style": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "filter",
+                              "choose"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "items": {
+                        "minItems": 2,
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 16
+                            },
+                            "on": {
+                              "anyOf": [
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "icon": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "dot",
+                                    "leaf",
+                                    "drop",
+                                    "dog",
+                                    "cat",
+                                    "calendar",
+                                    "calendar_days",
+                                    "clock",
+                                    "check",
+                                    "chevron_right",
+                                    "plus",
+                                    "minus",
+                                    "close",
+                                    "search",
+                                    "settings",
+                                    "bell",
+                                    "bell_off",
+                                    "heart",
+                                    "star",
+                                    "bookmark",
+                                    "share",
+                                    "send",
+                                    "message",
+                                    "mail",
+                                    "phone",
+                                    "camera",
+                                    "image",
+                                    "video",
+                                    "mic",
+                                    "music",
+                                    "play",
+                                    "pause",
+                                    "square",
+                                    "undo",
+                                    "timer",
+                                    "alarm_clock",
+                                    "sun",
+                                    "moon",
+                                    "cloud",
+                                    "cloud_rain",
+                                    "thermometer",
+                                    "wind",
+                                    "flame",
+                                    "zap",
+                                    "battery",
+                                    "wifi",
+                                    "pin",
+                                    "map",
+                                    "navigation",
+                                    "compass",
+                                    "home",
+                                    "building",
+                                    "store",
+                                    "shopping_cart",
+                                    "shopping_bag",
+                                    "tag",
+                                    "gift",
+                                    "credit_card",
+                                    "wallet",
+                                    "banknote",
+                                    "piggy_bank",
+                                    "receipt",
+                                    "trending_up",
+                                    "trending_down",
+                                    "bar_chart",
+                                    "pie_chart",
+                                    "activity",
+                                    "target",
+                                    "trophy",
+                                    "medal",
+                                    "award",
+                                    "flag",
+                                    "user",
+                                    "users",
+                                    "user_plus",
+                                    "baby",
+                                    "smile",
+                                    "dumbbell",
+                                    "bike",
+                                    "footprints",
+                                    "heart_pulse",
+                                    "pill",
+                                    "stethoscope",
+                                    "apple",
+                                    "coffee",
+                                    "utensils",
+                                    "wine",
+                                    "pizza",
+                                    "carrot",
+                                    "sprout",
+                                    "flower",
+                                    "tree",
+                                    "mountain",
+                                    "waves",
+                                    "car",
+                                    "bus",
+                                    "plane",
+                                    "train",
+                                    "briefcase",
+                                    "graduation_cap",
+                                    "book_open",
+                                    "book",
+                                    "pencil",
+                                    "file_text",
+                                    "clipboard",
+                                    "clipboard_list",
+                                    "checklist",
+                                    "lock",
+                                    "unlock",
+                                    "key",
+                                    "shield",
+                                    "eye",
+                                    "link",
+                                    "paperclip",
+                                    "download",
+                                    "upload",
+                                    "trash",
+                                    "edit",
+                                    "filter",
+                                    "sliders",
+                                    "info",
+                                    "alert",
+                                    "help",
+                                    "sparkles",
+                                    "lightbulb",
+                                    "palette",
+                                    "scissors",
+                                    "wrench",
+                                    "hammer",
+                                    "package",
+                                    "truck",
+                                    "recycle",
+                                    "globe",
+                                    "languages",
+                                    "gamepad",
+                                    "ticket",
+                                    "paw",
+                                    "shirt",
+                                    "bed",
+                                    "bath",
+                                    "sofa",
+                                    "lamp",
+                                    "chevron_left",
+                                    "arrow_left",
+                                    "more",
+                                    "external_link",
+                                    "quote",
+                                    "circle_check"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "on",
+                            "icon"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "lead",
+                      "style",
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "List",
+                        "enum": [
+                          "List"
+                        ]
+                      },
+                      "detail": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "full",
+                              "brief"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "aspect": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "wide",
+                              "square",
+                              "tall"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "arrange": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "rows",
+                              "grid"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "group": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "none",
+                              "sections"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "overflow": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "all",
+                              "peek"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "lead": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "icon",
+                              "none",
+                              "thumb",
+                              "number"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "trail": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "chevron",
+                              "none",
+                              "value",
+                              "badge",
+                              "toggle",
+                              "check"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "style": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "cards",
+                              "shelf",
+                              "expand"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "rows": {
+                        "minItems": 1,
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 28
+                            },
+                            "meta": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 36
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "fact": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 36
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "icon": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "dot",
+                                    "leaf",
+                                    "drop",
+                                    "dog",
+                                    "cat",
+                                    "calendar",
+                                    "calendar_days",
+                                    "clock",
+                                    "check",
+                                    "chevron_right",
+                                    "plus",
+                                    "minus",
+                                    "close",
+                                    "search",
+                                    "settings",
+                                    "bell",
+                                    "bell_off",
+                                    "heart",
+                                    "star",
+                                    "bookmark",
+                                    "share",
+                                    "send",
+                                    "message",
+                                    "mail",
+                                    "phone",
+                                    "camera",
+                                    "image",
+                                    "video",
+                                    "mic",
+                                    "music",
+                                    "play",
+                                    "pause",
+                                    "square",
+                                    "undo",
+                                    "timer",
+                                    "alarm_clock",
+                                    "sun",
+                                    "moon",
+                                    "cloud",
+                                    "cloud_rain",
+                                    "thermometer",
+                                    "wind",
+                                    "flame",
+                                    "zap",
+                                    "battery",
+                                    "wifi",
+                                    "pin",
+                                    "map",
+                                    "navigation",
+                                    "compass",
+                                    "home",
+                                    "building",
+                                    "store",
+                                    "shopping_cart",
+                                    "shopping_bag",
+                                    "tag",
+                                    "gift",
+                                    "credit_card",
+                                    "wallet",
+                                    "banknote",
+                                    "piggy_bank",
+                                    "receipt",
+                                    "trending_up",
+                                    "trending_down",
+                                    "bar_chart",
+                                    "pie_chart",
+                                    "activity",
+                                    "target",
+                                    "trophy",
+                                    "medal",
+                                    "award",
+                                    "flag",
+                                    "user",
+                                    "users",
+                                    "user_plus",
+                                    "baby",
+                                    "smile",
+                                    "dumbbell",
+                                    "bike",
+                                    "footprints",
+                                    "heart_pulse",
+                                    "pill",
+                                    "stethoscope",
+                                    "apple",
+                                    "coffee",
+                                    "utensils",
+                                    "wine",
+                                    "pizza",
+                                    "carrot",
+                                    "sprout",
+                                    "flower",
+                                    "tree",
+                                    "mountain",
+                                    "waves",
+                                    "car",
+                                    "bus",
+                                    "plane",
+                                    "train",
+                                    "briefcase",
+                                    "graduation_cap",
+                                    "book_open",
+                                    "book",
+                                    "pencil",
+                                    "file_text",
+                                    "clipboard",
+                                    "clipboard_list",
+                                    "checklist",
+                                    "lock",
+                                    "unlock",
+                                    "key",
+                                    "shield",
+                                    "eye",
+                                    "link",
+                                    "paperclip",
+                                    "download",
+                                    "upload",
+                                    "trash",
+                                    "edit",
+                                    "filter",
+                                    "sliders",
+                                    "info",
+                                    "alert",
+                                    "help",
+                                    "sparkles",
+                                    "lightbulb",
+                                    "palette",
+                                    "scissors",
+                                    "wrench",
+                                    "hammer",
+                                    "package",
+                                    "truck",
+                                    "recycle",
+                                    "globe",
+                                    "languages",
+                                    "gamepad",
+                                    "ticket",
+                                    "paw",
+                                    "shirt",
+                                    "bed",
+                                    "bath",
+                                    "sofa",
+                                    "lamp",
+                                    "chevron_left",
+                                    "arrow_left",
+                                    "more",
+                                    "external_link",
+                                    "quote",
+                                    "circle_check"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "photo": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^(lib:[a-z][a-z0-9_]*|local:[1-9][0-9]*)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "trail": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "chevron",
+                                    "none",
+                                    "value",
+                                    "badge",
+                                    "toggle",
+                                    "check"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "tone": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "neutral",
+                                    "good",
+                                    "warn",
+                                    "bad"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "mark": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "highlight",
+                                    "muted",
+                                    "new"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 10
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "goto": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]*$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "body": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "me": {
+                              "anyOf": [
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "section": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 24
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "category": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 24
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "progress": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "badge": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 24
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "unread": {
+                              "anyOf": [
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "pinned": {
+                              "anyOf": [
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "meta",
+                            "fact",
+                            "icon",
+                            "photo",
+                            "trail",
+                            "tone",
+                            "mark",
+                            "value",
+                            "goto",
+                            "body",
+                            "me",
+                            "section",
+                            "category",
+                            "progress",
+                            "badge",
+                            "unread",
+                            "pinned"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "detail",
+                      "aspect",
+                      "arrange",
+                      "group",
+                      "overflow",
+                      "lead",
+                      "trail",
+                      "style",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "components"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply": "{\n  \"id\": \"recipes_browse\",\n  \"title\": \"My Recipe Box\",\n  \"components\": [\n    {\n      \"id\": \"search_recipes\",\n      \"c\": \"Search\",\n      \"hint\": \"Search recipes\"\n    },\n    {\n      \"id\": \"category_filter\",\n      \"c\": \"Chips\",\n      \"lead\": \"icon\",\n      \"style\": \"filter\",\n      \"items\": [\n        {\"label\": \"All\", \"on\": true, \"icon\": \"check\"},\n        {\"label\": \"Breakfast\", \"on\": false, \"icon\": \"coffee\"},\n        {\"label\": \"Lunch\", \"on\": false, \"icon\": \"utensils\"},\n        {\"label\": \"Dinner\", \"on\": false, \"icon\": \"pizza\"},\n        {\"label\": \"Dessert\", \"on\": false, \"icon\": \"apple\"}\n      ]\n    },\n    {\n      \"id\": \"recipe_list\",\n      \"c\": \"List\",\n      \"detail\": null,\n      \"aspect\": \"wide\",\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": null,\n      \"trail\": \"chevron\",\n      \"style\": \"cards\",\n      \"rows\": [\n        {\n          \"title\": \"Spaghetti Carbonara\",\n          \"meta\": \"Classic Italian pasta\",\n          \"fact\": null,\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": null,\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"spaghetti_carbonara\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Chicken Tikka Masala\",\n          \"meta\": \"Creamy tomato curry\",\n          \"fact\": null,\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": null,\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"chicken_tikka_masala\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Avocado Toast\",\n          \"meta\": \"Simple and healthy\",\n          \"fact\": null,\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": null,\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"avocado_toast\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    }\n  ]\n}",
+    "replies": [
+      "{\n  \"id\": \"recipes_browse\",\n  \"title\": \"My Recipe Box\",\n  \"components\": [\n    {\n      \"id\": \"search_recipes\",\n      \"c\": \"Search\",\n      \"hint\": \"Search recipes\"\n    },\n    {\n      \"id\": \"category_filter\",\n      \"c\": \"Chips\",\n      \"lead\": \"icon\",\n      \"style\": \"filter\",\n      \"items\": [\n        {\"label\": \"All\", \"on\": true, \"icon\": \"check\"},\n        {\"label\": \"Breakfast\", \"on\": false, \"icon\": \"coffee\"},\n        {\"label\": \"Lunch\", \"on\": false, \"icon\": \"utensils\"},\n        {\"label\": \"Dinner\", \"on\": false, \"icon\": \"pizza\"},\n        {\"label\": \"Dessert\", \"on\": false, \"icon\": \"apple\"}\n      ]\n    },\n    {\n      \"id\": \"recipe_list\",\n      \"c\": \"List\",\n      \"detail\": null,\n      \"aspect\": \"wide\",\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": null,\n      \"trail\": \"chevron\",\n      \"style\": \"cards\",\n      \"rows\": [\n        {\n          \"title\": \"Spaghetti Carbonara\",\n          \"meta\": \"Classic Italian pasta\",\n          \"fact\": null,\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": null,\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"spaghetti_carbonara\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Chicken Tikka Masala\",\n          \"meta\": \"Creamy tomato curry\",\n          \"fact\": null,\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": null,\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"chicken_tikka_masala\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Avocado Toast\",\n          \"meta\": \"Simple and healthy\",\n          \"fact\": null,\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": null,\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"avocado_toast\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    }\n  ]\n}",
+      "{\n  \"id\": \"recipes_browse\",\n  \"title\": null,\n  \"components\": [\n    {\n      \"id\": \"search_recipes\",\n      \"c\": \"Search\",\n      \"hint\": \"Search recipes\"\n    },\n    {\n      \"id\": \"category_chips\",\n      \"c\": \"Chips\",\n      \"lead\": \"icon\",\n      \"style\": \"filter\",\n      \"items\": [\n        {\n          \"label\": \"All\",\n          \"on\": true,\n          \"icon\": \"dot\"\n        },\n        {\n          \"label\": \"Breakfast\",\n          \"on\": false,\n          \"icon\": \"coffee\"\n        },\n        {\n          \"label\": \"Lunch\",\n          \"on\": false,\n          \"icon\": \"utensils\"\n        },\n        {\n          \"label\": \"Dinner\",\n          \"on\": false,\n          \"icon\": \"pizza\"\n        },\n        {\n          \"label\": \"Dessert\",\n          \"on\": false,\n          \"icon\": \"apple\"\n        }\n      ]\n    },\n    {\n      \"id\": \"recipe_cards\",\n      \"c\": \"List\",\n      \"detail\": \"full\",\n      \"aspect\": \"wide\",\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": null,\n      \"trail\": \"chevron\",\n      \"style\": \"cards\",\n      \"rows\": [\n        {\n          \"title\": \"Spaghetti Carbonara\",\n          \"meta\": \"Pasta · 30 min\",\n          \"fact\": \"Creamy, smoky\",\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": \"chevron\",\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"spaghetti_carbonara\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Chicken Tikka Masala\",\n          \"meta\": \"Chicken · 45 min\",\n          \"fact\": \"Rich, spicy\",\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": \"chevron\",\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"chicken_tikka_masala\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Greek Salad\",\n          \"meta\": \"Salad · 15 min\",\n          \"fact\": \"Fresh, tangy\",\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": \"chevron\",\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"greek_salad\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Beef Stroganoff\",\n          \"meta\": \"Beef · 50 min\",\n          \"fact\": \"Creamy, hearty\",\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": \"chevron\",\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"beef_stroganoff\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Vegetable Stir Fry\",\n          \"meta\": \"Veggie · 20 min\",\n          \"fact\": \"Crisp, colorful\",\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": \"chevron\",\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"vegetable_stir_fry\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Banana Bread\",\n          \"meta\": \"Baking · 60 min\",\n          \"fact\": \"Moist, sweet\",\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": \"chevron\",\n          \"tone\": \"neutral\",\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": \"banana_bread\",\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    }\n  ]\n}",
+      "{\n  \"id\": \"recipes_browse\",\n  \"title\": \"My recipe box\",\n  \"components\": [\n    {\n      \"id\": \"search_recipes\",\n      \"c\": \"Search\",\n      \"hint\": \"Search recipes\"\n    },\n    {\n      \"id\": \"recipe_categories\",\n      \"c\": \"Chips\",\n      \"lead\": \"icon\",\n      \"style\": \"choose\",\n      \"items\": [\n        { \"label\": \"All\", \"on\": true, \"icon\": null },\n        { \"label\": \"Breakfast\", \"on\": false, \"icon\": null },\n        { \"label\": \"Lunch\", \"on\": false, \"icon\": null },\n        { \"label\": \"Dinner\", \"on\": false, \"icon\": null },\n        { \"label\": \"Dessert\", \"on\": false, \"icon\": null }\n      ]\n    },\n    {\n      \"id\": \"recipe_list\",\n      \"c\": \"List\",\n      \"detail\": null,\n      \"aspect\": null,\n      \"arrange\": null,\n      \"group\": null,\n      \"overflow\": null,\n      \"lead\": null,\n      \"trail\": null,\n      \"style\": \"cards\",\n      \"rows\": [\n        {\n          \"title\": \"Spaghetti Carbonara\",\n          \"meta\": null,\n          \"fact\": null,\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": null,\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Chicken Stir Fry\",\n          \"meta\": null,\n          \"fact\": null,\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": null,\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Pancakes\",\n          \"meta\": null,\n          \"fact\": null,\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": null,\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        },\n        {\n          \"title\": \"Caesar Salad\",\n          \"meta\": null,\n          \"fact\": null,\n          \"icon\": null,\n          \"photo\": \"lib:food\",\n          \"trail\": null,\n          \"tone\": null,\n          \"mark\": null,\n          \"value\": null,\n          \"goto\": null,\n          \"body\": null,\n          \"me\": null,\n          \"section\": null,\n          \"category\": null,\n          \"progress\": null,\n          \"badge\": null,\n          \"unread\": null,\n          \"pinned\": null\n        }\n      ]\n    }\n  ]\n}"
+    ]
   }
 }
