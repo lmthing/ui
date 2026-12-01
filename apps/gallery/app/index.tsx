@@ -10,6 +10,7 @@ import { ThemeReference } from "./ThemeReference";
 import { ArtStyles } from "./ArtStyles";
 import { NavigationShell } from "./NavigationShell";
 import { ScreenShellGallery } from "./ScreenShellGallery";
+import { SignatureHomes } from "./SignatureHomes";
 import { ComponentTitle, Overview, SharedVariants, VariantGrid } from "./overview";
 import { FlowGallery, FlowLook } from "./flows";
 import { NotificationGallery, SurfaceGallery } from "./surfaces";
@@ -25,6 +26,7 @@ export function Gallery() {
   if (query.has("surfaces")) return <SurfaceGallery reduced={query.get("surfaces") === "reduced"} />;
   if (only === "Notifications") return <NotificationGallery width={width || component.Gallery.flowWidth} />;
   if (query.has("flows")) return <FlowGallery id={query.get("flows")!} />;
+  if (only === "SignatureHomes") return <SignatureHomes />;
   if (only === "FlowTemplates" && width) return <FlowLook width={width} />;
   if (only === "ScreenShell")
     return (

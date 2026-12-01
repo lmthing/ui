@@ -1,5 +1,16 @@
 import { createMeta, composeProbes } from "../recipe";
-import type { ArchetypeMeta } from "../recipe";
+import type { ArchetypeMeta, HomeSlots } from "../recipe";
+
+/** Timeline hours binds actual start/end intervals and links; List keeps additional required row facts. */
+export const signature = {
+  collection: [
+    { c: "Timeline", style: "hours", source: "same_day_intervals" },
+    { c: "List", source: "sectioned_records", variants: { group: "sections", overflow: "all" } },
+    { c: "List", variants: { overflow: "all" } },
+    { c: "Calendar", style: "week", variants: { emphasis: "quiet" } },
+  ],
+  summary: [{ c: "Stats", variants: { arrange: "grid" } }],
+} as const satisfies HomeSlots;
 const timelineHint = [
   "Use only the supplied dated events and calendar month/start/days/selected values. Mark their event dates. Timeline uses day style with supplied times and titles, and the date and detail in meta. On EVERY Timeline item end, tone and goto must be literal null, even when time and title have values; do not replace those nulls with end times, status tones or links. This is not hours style.",
 ];

@@ -1,6 +1,19 @@
 import { createMeta, composeProbes } from "../recipe";
-import type { ArchetypeMeta } from "../recipe";
+import type { ArchetypeMeta, HomeSlots } from "../recipe";
 import type { ScreenLike } from "../../agent";
+
+/** Lead with real metrics. Charts are alternatives, not required panels. */
+export const signature = {
+  summary: [
+    { c: "Stats", variants: { arrange: "grid" } },
+    { c: "Progress", style: "ring" },
+    { c: "Streak", variants: { detail: "full" } },
+    { c: "Sparkline", variants: { detail: "full" } },
+    { c: "Bars" },
+  ],
+  highlight: [{ c: "Banner", source: "current_exception", variants: { tone: "neutral" } }],
+  collection: [{ c: "List", variants: { lead: "none", trail: "chevron", overflow: "all" } }],
+} as const satisfies HomeSlots;
 export const meta = createMeta(
   "dashboard",
   "How things are going",

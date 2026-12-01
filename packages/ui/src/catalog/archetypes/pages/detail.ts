@@ -1,5 +1,21 @@
 import { createMeta, composeProbes } from "../recipe";
-import type { ArchetypeMeta } from "../recipe";
+import type { ArchetypeMeta, DetailSlots } from "../recipe";
+
+/** Shared record-detail preferences, independent of the role's home priority. */
+export const signature = {
+  header: [
+    { c: "Card", source: "record_with_photo", variants: { media: "cover", detail: "full" } },
+    { c: "Profile" },
+    { c: "Photo", variants: { detail: "full" } },
+    { c: "Card", variants: { media: "none", detail: "full" } },
+  ],
+  facts: [{ c: "KeyValue", variants: { lead: "none" } }, { c: "Stats" }],
+  related: [
+    { c: "Timeline", style: "record", source: "record_history" },
+    { c: "List", variants: { overflow: "all" } },
+  ],
+  actions: [{ c: "Button", source: "required_action" }],
+} as const satisfies DetailSlots;
 const action =
   "Use a primary Button only for a specific requested task on this record. A read-only detail needs no Button. Never use the Button to go back.";
 export const meta = createMeta(
