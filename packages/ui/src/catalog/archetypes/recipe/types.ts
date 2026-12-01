@@ -19,7 +19,15 @@ export type ArchetypeMeta = {
   purpose: string;
   tier?: Tier;
   layouts: Readonly<
-    Record<string, { slots: readonly Slot[]; writeHints?: readonly string[]; packOverride?: true }>
+    Record<
+      string,
+      {
+        slots: readonly Slot[];
+        writeHints?: readonly string[];
+        packOverride?: true;
+        deriveDataViews?: true;
+      }
+    >
   >;
   defaults: Readonly<Record<string, readonly DefaultLine[]>>;
 };

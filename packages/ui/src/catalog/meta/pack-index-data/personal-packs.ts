@@ -39,7 +39,7 @@ export const personalPacks = [
     name: "Events",
     purpose:
       "Running one event from the organiser's side and the guest's: who is invited and coming, what they will eat, where they sit, who supplies what and what it costs, tickets and the door on the day, the gift list, and finding a date that suits everyone. Weddings, parties, reunions, fundraisers, small conferences.",
-    pick: "Organising one gathering: guests, RSVPs, seating, tickets, suppliers, gifts. Not travel (trips)",
+    pick: "Use events alone to run your own gathering, including issuing tickets, scanning them at the door and checking guests in by name. Ticketing is for an independent marketplace for other organisers' events, not admission to your own event. Not travel (trips).",
   },
   {
     id: "inventory",

@@ -1,4 +1,5 @@
 export { assembleScreen, type AssembleContext, type AssembledScreen } from "./assemble-screen";
+export { bindDataViews, isDerivedViewTarget, withoutViewBindings } from "./bind-data-views";
 export { lineCodes, type LineCode } from "./codes";
 export { parseLine } from "./parse-line";
 export {

@@ -6,9 +6,10 @@ export const recipes = {
   defaultLayout: "browse",
   layouts: {
     browse: {
+      deriveDataViews: true,
       writeHints: [
         'List uses style "cards", one card per recipe. Leave lead, row mark, body and me null. Photos are optional catalog references such as "lib:food".',
-        'Bind named categories only if the brief supplies them. Use Chips.filter pointing to the List id, field:"category", and the exact category as view.match. In choose style an All chip has view.match:null; use view.panel:null and a nonempty view.empty on every chip. With no supplied categories leave both filter and every view null.',
+        'Only write row categories if the brief supplies them. Use the exact category names as chip labels; to include an "All" chip, use choose style.',
       ],
       recipe: [
         { allow: ["Search"], required: true },
