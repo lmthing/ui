@@ -18,6 +18,7 @@ it("exports the matching preset ids, explicit state screens and researched booki
     "report_issue",
     "recurring_reminders",
     "borrow_return",
+    "log_entry",
     "check_in_queue",
   ]);
   for (const flow of flowBlueprints.list) {

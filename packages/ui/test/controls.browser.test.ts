@@ -35,26 +35,44 @@ async function open(kind: string) {
   await page.waitForFunction(() => Boolean(window.__lmthingUI));
 }
 
-it("keeps a wrapping record title, both facts, and the deadline visible at phone width", async () => {
+it("gives the record title room above the deadline and still wraps it at larger type", async () => {
   await page.goto(`${server.resolvedUrls!.local[0]}?c=List&w=390&preset=calm&mode=light`);
   const frame = page.locator("[data-look-frame]").filter({ hasText: "WHEN WE BUILD WITH HARD WOOD" });
   const title = frame.getByText("WHEN WE BUILD WITH HARD WOOD", { exact: true });
   await title.waitFor();
   await page.evaluate(() => document.fonts.ready);
-  const lines = await title.evaluate((node) => {
-    const range = document.createRange();
-    range.selectNodeContents(node);
-    return Array.from(range.getClientRects(), ({ right, top }) => ({ right, top }));
+  const deadline = frame.getByText("Available after Thursday", { exact: true });
+  const titleLayout = () =>
+    title.evaluate((node) => {
+      const row = node.closest("[data-kit-row]")!.getBoundingClientRect();
+      const frame = node.closest("[data-look-frame]")!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const lines = Array.from(range.getClientRects());
+      return {
+        count: new Set(lines.map(({ top }) => top)).size,
+        fits: lines.every(
+          ({ left, right, top, bottom }) =>
+            left >= Math.max(row.left, frame.left) &&
+            right < Math.min(row.right, frame.right) &&
+            top >= row.top &&
+            bottom <= row.bottom,
+        ),
+        bottom: Math.max(...lines.map(({ bottom }) => bottom)),
+      };
+    });
+  await expect.poll(async () => (await titleLayout()).count).toBe(1);
+  await title.evaluate((node) => {
+    node.style.setProperty("font-size", "36px", "important");
+    node.style.setProperty("line-height", "44px", "important");
   });
-  expect(new Set(lines.map(({ top }) => top)).size).toBeGreaterThan(1);
-  const bounds = (await frame.boundingBox())!;
-  expect(Math.max(...lines.map(({ right }) => right))).toBeLessThan(bounds.x + bounds.width);
-  for (const fact of [
-    "Second edition, reference copy",
-    "West reading room · upper shelf",
-    "Available after Thursday",
-  ])
+  const enlarged = await titleLayout();
+  expect(enlarged.count).toBeGreaterThan(1);
+  expect(enlarged.fits).toBe(true);
+  expect((await deadline.boundingBox())!.y).toBeGreaterThanOrEqual(enlarged.bottom);
+  for (const fact of ["Second edition, reference copy", "West reading room · upper shelf"])
     expect(await frame.getByText(fact, { exact: true }).isVisible()).toBe(true);
+  expect(await deadline.isVisible()).toBe(true);
   expect(await frame.getByRole("link").count()).toBe(1);
 });
 

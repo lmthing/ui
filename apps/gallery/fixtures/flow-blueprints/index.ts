@@ -2,6 +2,7 @@ import type { FlowBlueprintId } from "@lmthing/ui/catalog";
 import { bookSlot } from "./book-slot";
 import { borrowReturn } from "./borrow-return";
 import { checkInQueue } from "./check-in-queue";
+import { logEntry } from "./log-entry";
 import { recurringReminders } from "./recurring-reminders";
 import { reportIssue } from "./report-issue";
 import { requestApprove } from "./request-approve";
@@ -12,6 +13,7 @@ export const flowFixtures: Record<FlowBlueprintId, FlowFixture> = {
   book_slot: bookSlot,
   borrow_return: borrowReturn,
   check_in_queue: checkInQueue,
+  log_entry: logEntry,
   recurring_reminders: recurringReminders,
   report_issue: reportIssue,
   request_approve: requestApprove,
