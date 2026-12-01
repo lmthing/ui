@@ -78,7 +78,7 @@ const draft = (id: "draft" | "correct_entry", sample: PreviewData, invalid: bool
 const waiting = (sample: PreviewData, corrected = false) => ({
   slots: {
     summary: note(
-      fillCopy(corrected ? steps.saving_correction.copy.waiting : states.waiting.copy.waiting, sample),
+      fillCopy(corrected ? steps.saving_correction!.copy.waiting! : states.waiting.copy.waiting, sample),
     ),
     facts: entryDetails(corrected ? { ...sample, operation: "correct_entry" } : sample, true).facts,
   },

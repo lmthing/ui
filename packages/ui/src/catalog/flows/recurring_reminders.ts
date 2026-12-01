@@ -50,9 +50,9 @@ const due = {
   facts,
 };
 
-export const recurringReminders = {
+export const recurringReminders: FlowBlueprint<"recurring_reminders"> = {
   ...prompt,
-  id: "recurring_reminders" as const,
+  id: "recurring_reminders",
   title: "Recurring reminders",
   roles: ["schedule_owner"],
   references: {
@@ -301,4 +301,4 @@ export const recurringReminders = {
       steps: ["due_with_controls", "snoozed", "skipped"],
     },
   },
-} satisfies FlowBlueprint;
+};

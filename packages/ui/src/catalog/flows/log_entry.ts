@@ -89,9 +89,9 @@ const saved = screen(
   "count_up",
 );
 
-export const logEntry = {
+export const logEntry: FlowBlueprint<"log_entry"> = {
   ...prompt,
-  id: "log_entry" as const,
+  id: "log_entry",
   title: "Log an entry",
   roles: ["recorder"],
   references: {
@@ -186,4 +186,4 @@ export const logEntry = {
       steps: ["correct_entry", "saving_correction", "corrected"],
     },
   },
-} satisfies FlowBlueprint;
+};
