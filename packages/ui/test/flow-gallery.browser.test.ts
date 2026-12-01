@@ -309,12 +309,16 @@ test.each(["no-preference", "reduce"] as const)(
     expect(await date.inputValue()).toBe("2026-12-0");
     await date.fill("2026-12-10");
     await act("Continue");
-    await phone().getByTestId("alert_time/collection/field").fill("10:30");
+    const time = phone().getByTestId("alert_time/collection/field");
+    await time.fill("10:30");
     await act("Review schedule");
     await phone().getByText("Every 5 days from the first due date").waitFor();
     await phone().getByText("Thu, 10 Dec at 10:30 GMT").waitFor();
     await back().click();
-    expect(await phone().getByTestId("alert_time/collection/field").inputValue()).toBe("10:30");
+    expect(await time.inputValue()).toBe("10:30 AM");
+    // The review accepts only a canonical time. Re-submit without editing the localized display.
+    await act("Review schedule");
+    await phone().getByText("Thu, 10 Dec at 10:30 GMT").waitFor();
   },
 );
 
