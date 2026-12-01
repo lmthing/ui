@@ -48,7 +48,8 @@ test("opens the blueprint menu from the default gallery", async () => {
   await page.goto(base());
   await page.getByRole("link", { name: "Flow blueprints", exact: true }).click({ timeout: 40_000 });
   await page.getByRole("heading", { name: "Flow blueprints" }).waitFor();
-  expect(await page.locator('a[href^="?flows="]').count()).toBe(3);
+  expect(await page.locator('a[href^="?flows="]').count()).toBe(flowBlueprints.list.length);
+  await page.getByRole("link", { name: /Log an entry/ }).waitFor();
   await page.getByRole("link", { name: /Request and approve/ }).click();
   await at("draft");
 }, 60_000);
@@ -152,6 +153,91 @@ test("recovers the same report after one failed send", async () => {
   await expect.poll(() => page.locator(":focus").getAttribute("data-testid")).toBe("submit/actions/root");
   await act("Send report");
   await at("reported");
+});
+
+test("logs a new occurrence and finds the same entry in both history layouts", async () => {
+  await open("log_entry");
+  expect(await phone().getByText("Watered", { exact: true }).count()).toBe(1);
+  await act("Log an entry");
+  await phone().getByRole("textbox", { name: "Note (optional)" }).fill("Soil had dried evenly");
+  await act("Save entry");
+  await at("saving");
+  await phone().getByText("Saving watering for Kitchen fern. It isn't in history yet.").waitFor();
+  await back().press("Enter");
+  await at("draft");
+  expect(await phone().getByRole("textbox", { name: "Note (optional)" }).inputValue()).toBe(
+    "Soil had dried evenly",
+  );
+  await expect.poll(() => page.locator(":focus").getAttribute("data-testid")).toBe("draft/actions/root");
+  await act("Save entry");
+  await act("Check save");
+  await at("saved");
+  await phone().getByText("Watering logged", { exact: true }).waitFor();
+  await act("View history");
+  await at("updated_history");
+  await phone().getByText("Soil had dried evenly", { exact: true }).waitFor();
+  expect(await phone().getByText("Watered", { exact: true }).count()).toBe(2);
+  await phone().getByText("30 Nov · 09:20", { exact: true }).waitFor();
+  await page.getByLabel("Related layout").selectOption({ label: "Timeline" });
+  await phone().getByText("30 Nov", { exact: true }).waitFor();
+  await phone().getByText("09:20", { exact: true }).waitFor();
+  expect(await phone().getByText("Watered", { exact: true }).count()).toBe(2);
+});
+
+test("can quick-log a known occurrence or correct a settled entry without adding another", async () => {
+  await open("log_entry");
+  const path = page.getByLabel("Sample path");
+  await path.selectOption("quick_entry");
+  await act("Log an entry");
+  await at("quick_log");
+  expect(await phone().getByRole("textbox").count()).toBe(0);
+  for (const action of ["Log now", "Check save", "View history"]) await act(action);
+  await at("updated_history");
+  expect(await phone().getByText("Watered", { exact: true }).count()).toBe(2);
+  await path.selectOption("correction");
+  await act("Edit last entry");
+  await at("correct_entry");
+  const note = phone().getByRole("textbox", { name: "Note (optional)" });
+  expect(await note.inputValue()).toBe("Soil dry at the surface");
+  await note.fill("Dry below the surface");
+  await act("Save correction");
+  await act("Check save");
+  await at("corrected");
+  await phone().getByText("Watering corrected", { exact: true }).waitFor();
+  await act("View history");
+  await at("updated_history");
+  await phone().getByText("Dry below the surface", { exact: true }).waitFor();
+  await phone().getByText("26 Nov · 08:40", { exact: true }).waitFor();
+  expect(await phone().getByText("Watered", { exact: true }).count()).toBe(1);
+});
+
+test("retains a failed draft for retry and does not add a refused entry", async () => {
+  await open("log_entry");
+  const path = page.getByLabel("Sample path");
+  await path.selectOption("retry_save");
+  await act("Log an entry");
+  await phone().getByRole("textbox", { name: "Note (optional)" }).fill("Watered after repotting");
+  await act("Save entry");
+  await at("state_error");
+  await phone().getByText("Watered after repotting", { exact: true }).waitFor();
+  await act("Return to draft");
+  await at("draft");
+  await expect.poll(() => page.locator(":focus").getAttribute("data-testid")).toBe("draft/actions/root");
+  expect(await phone().getByRole("textbox", { name: "Note (optional)" }).inputValue()).toBe(
+    "Watered after repotting",
+  );
+  for (const action of ["Save entry", "Check save", "View history"]) await act(action);
+  await at("updated_history");
+  expect(await phone().getByText("Watered", { exact: true }).count()).toBe(2);
+  await path.selectOption("write_refused");
+  for (const action of ["Log an entry", "Save entry", "Check save"]) await act(action);
+  await at("state_refusal");
+  await phone().getByText("This plant is now read-only. Nothing was added to its history.").waitFor();
+  await act("View unchanged history");
+  await at("read_only_history");
+  expect(await phone().getByText("30 Nov · 09:20", { exact: true }).count()).toBe(0);
+  expect(await phone().getByText("Watered", { exact: true }).count()).toBe(1);
+  expect(await phone().getByText("Log an entry", { exact: true }).count()).toBe(0);
 });
 
 test("a taken time stays unbooked and unavailable on retry", async () => {
