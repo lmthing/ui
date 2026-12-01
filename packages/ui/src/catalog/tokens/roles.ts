@@ -1,6 +1,7 @@
 export const roles = [
   "bg",
   "surface",
+  "group",
   "raised",
   "line",
   "text",

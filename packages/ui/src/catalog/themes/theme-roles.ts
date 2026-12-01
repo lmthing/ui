@@ -1,6 +1,8 @@
 import type { AccentMeta, PresetMeta } from "../meta";
 
 const toneShare = { light: 0.12, dark: 0.4 } as const;
+const groupShare = { light: 0.075, dark: 0.1 } as const;
+const lineShare = 0.14;
 const channel = (hex: string, at: number) => parseInt(hex.slice(at, at + 2), 16);
 
 const minimumTextContrast = 4.5;
@@ -45,6 +47,8 @@ export function themeRoles(preset: PresetMeta, accent: AccentMeta, mode: "light"
   return {
     ...base,
     ...colors,
+    group: mix(base.text, mode === "light" ? base.bg : base.surface, groupShare[mode]),
+    line: mix(base.text, base.line, lineShare),
     accentSoft: base.accentSoft ?? colors.accentSoft,
     onAccent: onAccentOf(colors.accent, colors.onAccent, base.text),
     goodSoft: mix(tones.good, base.surface, share),

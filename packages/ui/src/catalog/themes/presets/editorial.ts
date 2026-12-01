@@ -11,7 +11,7 @@ export const editorial = {
   surface: "editorial",
   roles: {
     light: {
-      bg: "#fbf7ef",
+      bg: "#f4efe4",
       surface: "#fffdf8",
       raised: "#f2ece1",
       line: "#d0c6b6",
@@ -22,7 +22,7 @@ export const editorial = {
       bad: "#a52f24",
     },
     dark: {
-      bg: "#181512",
+      bg: "#161310",
       surface: "#221e19",
       raised: "#2c261f",
       line: "#5c5042",

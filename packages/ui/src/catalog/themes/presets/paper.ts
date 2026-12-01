@@ -12,7 +12,7 @@ export const paper = {
   surface: "ruled",
   roles: {
     light: {
-      bg: "#f7f5e6",
+      bg: "#f3f0de",
       surface: "#fffdf2",
       raised: "#eeead7",
       line: "#aaa592",

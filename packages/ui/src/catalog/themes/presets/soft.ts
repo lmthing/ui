@@ -11,7 +11,7 @@ export const soft = {
   surface: "pastel",
   roles: {
     light: {
-      bg: "#f4eef9",
+      bg: "#eee5f6",
       surface: "#fdf9ff",
       raised: "#f0e8f6",
       line: "#d9c9e5",

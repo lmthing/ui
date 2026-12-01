@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accents } from "./accents";
+import { accents, identityTints } from "./accents";
 import { minimal, mono, presets } from "./index";
 import { themeRoles } from "./theme-roles";
 
@@ -17,6 +17,22 @@ function contrast(first: string, second: string) {
 }
 
 describe("themeRoles semantic surfaces", () => {
+  it.each(presets)("separates the canvas, cards and inset groups in $id", (preset) => {
+    for (const mode of ["light", "dark"] as const) {
+      const roles = themeRoles(preset, accents[0], mode);
+      expect(contrast(roles.bg, roles.surface)).toBeGreaterThanOrEqual(1.09);
+      expect(contrast(roles.bg, roles.group)).toBeGreaterThanOrEqual(1.14);
+      expect(contrast(roles.surface, roles.group)).toBeGreaterThanOrEqual(1.26);
+      expect(contrast(roles.text, roles.group)).toBeGreaterThanOrEqual(7);
+      expect(contrast(roles.muted, roles.group)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(roles.line, roles.group)).toBeGreaterThanOrEqual(1.25);
+      for (const accent of accents)
+        expect(contrast(accent[mode].accent, roles.group)).toBeGreaterThanOrEqual(4.5);
+      for (const tint of identityTints)
+        expect(contrast(roles.text, tint[mode].accentSoft)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it.each(presets)("keeps all semantic text readable in $id and both modes", (preset) => {
     for (const accent of accents) {
       for (const mode of ["light", "dark"] as const) {

@@ -11,7 +11,7 @@ export const calm = {
   surface: "flat",
   roles: {
     light: {
-      bg: "#f4f5f1",
+      bg: "#eeefe9",
       surface: "#fafbf7",
       raised: "#eef1ea",
       line: "#d2d9cc",
