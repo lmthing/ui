@@ -114,6 +114,19 @@ test.each([
     "returned",
     "LN-284",
   ],
+  [
+    "order_track",
+    [
+      "Harbor Roasters",
+      "Switch to fulfillment sample",
+      "OR-518 · Maya Lin",
+      "Mark dispatched",
+      "Switch to fulfillment sample",
+      "Confirm delivery",
+    ],
+    "delivered",
+    "OR-518",
+  ],
 ] as const)("plays %s through kit controls (%j) to %s", async (id, actions, end, proof) => {
   await open(id);
   for (const action of actions) await act(action);
@@ -971,4 +984,88 @@ test("links an existing source once and leaves its source details unchanged", as
   await at("pick_existing");
   await back().press("Enter");
   await phone().getByText("All rooms · 4 plants", { exact: true }).waitFor();
+});
+
+test("supports courier contact, stale feed recovery, and cancellation reason in order_track", async () => {
+  await open("order_track");
+  await page.getByLabel("Sample path").selectOption("courier_contact");
+  for (const label of [
+    "Harbor Roasters",
+    "Switch to fulfillment sample",
+    "OR-518 · Maya Lin",
+    "Mark dispatched",
+  ])
+    await act(label);
+  await at("live_tracking_contact");
+  await act("Message courier");
+  await at("contact_courier");
+  const noteInput = phone().getByRole("textbox", { name: "Note for courier" });
+  await noteInput.fill("");
+  await act("Send message");
+  await at("state_error");
+  await phone().getByText("Enter a message for your courier.").waitFor();
+  await act("Edit message");
+  await at("contact_courier");
+  await noteInput.fill("Leave by side gate");
+  await act("Send message");
+  await at("live_tracking_contact");
+  await phone().getByText("Sent to Nadia Patel: Leave by side gate").waitFor();
+
+  await page.getByLabel("Sample path").selectOption("stale_feed");
+  for (const label of [
+    "Harbor Roasters",
+    "Switch to fulfillment sample",
+    "OR-518 · Maya Lin",
+    "Mark dispatched",
+  ])
+    await act(label);
+  await at("state_error");
+  await phone().getByText("Out for delivery", { exact: true }).waitFor();
+  await act("Refresh status");
+  await at("live_tracking");
+  await phone().getByText("Nadia Patel · On the way", { exact: true }).waitFor();
+
+  await page.getByLabel("Sample path").selectOption("merchant_cancel");
+  for (const label of [
+    "Harbor Roasters",
+    "Switch to fulfillment sample",
+    "OR-518 · Maya Lin",
+    "Cannot fulfill",
+    "Cancel order",
+  ])
+    await act(label);
+  await at("state_refusal");
+  await phone()
+    .getByText(/Order cancelled: Sourdough loaf sold out/)
+    .waitFor();
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+});
+
+test("imports tracking numbers and saves post-delivery tip selection in order_track", async () => {
+  await open("order_track");
+  await page.getByLabel("Sample path").selectOption("multi_order_hub");
+  await act("Add tracking number");
+  await at("add_tracking");
+  await phone().getByRole("textbox", { name: "Tracking number" }).fill("ZX901234");
+  await act("Track parcel");
+  await at("live_tracking");
+  await phone().getByText("ZX901234 · Blue e-bike", { exact: true }).waitFor();
+
+  await page.getByLabel("Sample path").selectOption("post_delivery_tip");
+  for (const label of [
+    "Harbor Roasters",
+    "Switch to fulfillment sample",
+    "OR-518 · Maya Lin",
+    "Mark dispatched",
+    "Switch to fulfillment sample",
+    "Confirm delivery",
+  ])
+    await act(label);
+  await at("delivered_tip");
+  await act("Rate and tip");
+  await at("rate_and_tip");
+  await phone().getByRole("radio", { name: "25% ($6.00)", exact: true }).click();
+  await act("Submit rating");
+  await at("rating_saved");
+  await phone().getByText("Tip saved: 25% ($6.00) for Nadia Patel.", { exact: true }).waitFor();
 });

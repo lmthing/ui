@@ -5,6 +5,7 @@ import { checkInQueue } from "./check-in-queue";
 import { manageCollection } from "./manage-collection";
 import { logEntry } from "./log-entry";
 import { recurringReminders } from "./recurring-reminders";
+import { orderTrack } from "./order-track";
 import { reportIssue } from "./report-issue";
 import { requestApprove } from "./request-approve";
 import { sendUpdate } from "./send-update";
@@ -18,6 +19,7 @@ export const flowFixtures: Record<FlowBlueprintId, FlowFixture> = {
   manage_collection: manageCollection,
   log_entry: logEntry,
   recurring_reminders: recurringReminders,
+  order_track: orderTrack,
   report_issue: reportIssue,
   request_approve: requestApprove,
   send_update: sendUpdate,

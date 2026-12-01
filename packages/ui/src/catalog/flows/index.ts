@@ -5,6 +5,7 @@ import { checkInQueue } from "./check_in_queue";
 import { manageCollection } from "./manage_collection";
 import { logEntry } from "./log_entry";
 import { recurringReminders } from "./recurring_reminders";
+import { orderTrack } from "./order_track";
 import { reportIssue } from "./report_issue";
 import { requestApprove } from "./request_approve";
 import { sendUpdate } from "./send_update";
@@ -30,6 +31,7 @@ export type FlowBlueprintId =
   | (typeof manageCollection)["id"]
   | (typeof recurringReminders)["id"]
   | (typeof borrowReturn)["id"]
+  | (typeof orderTrack)["id"]
   | (typeof logEntry)["id"]
   | (typeof checkInQueue)["id"]
   | (typeof sendUpdate)["id"];
@@ -41,6 +43,7 @@ export const builtInFlowBlueprints: BuiltInFlowBlueprints = [
   manageCollection,
   recurringReminders,
   borrowReturn,
+  orderTrack,
   logEntry,
   checkInQueue,
   sendUpdate,
