@@ -19,15 +19,16 @@ const queue = (status: string, goto: string) => ({
   List: { rows: [{ title: reference, meta: `${service} · ${status}`, goto }] },
   Card: { title: reference, meta: service, body: `Check-in point: ${place}`, badge: status, goto },
 });
-const waiting = (minutes: string, from: string, summary?: string) => ({
+const waiting = (minutes: string, from: string) => ({
   settled: true,
   handoff: "service_queue",
+  caption: waitHere,
   slots: {
     summary: {
       ...note(`About ${minutes} min until your turn.`),
       Stats: { tiles: [{ label: "Estimated wait", value: minutes, unit: "min" }] },
     },
-    facts: receipt(service, reference, from, "Attendant", "received", summary),
+    facts: receipt(service, reference, from, "Attendant", "received"),
   },
 });
 const complete = {
@@ -52,7 +53,7 @@ export const checkInQueue = {
   },
   steps: (_data, option) => {
     const admittedBy = option === "self_check_in" ? "Visitor" : "Reception";
-    const admitted = waiting("12", admittedBy, waitHere);
+    const admitted = waiting("12", admittedBy);
     return {
       check_in: {
         slots: { facts: details },
@@ -119,7 +120,7 @@ export const checkInQueue = {
           actions: actions(["Keep my place", "check", "back"], ["Move back", "clock", "deferred"]),
         },
       },
-      deferred: waiting("18", admittedBy, waitHere),
+      deferred: waiting("18", admittedBy),
     };
   },
   states: () => ({

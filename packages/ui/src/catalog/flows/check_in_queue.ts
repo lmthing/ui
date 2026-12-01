@@ -41,13 +41,17 @@ const wait = [
     "hig",
   ),
 ];
-const waiting = screen(
-  "detail",
-  "Waiting for your turn",
-  { summary: wait, facts: handoff },
-  undefined,
-  "record_arrive",
-);
+const waitingSlots = {
+  header: alt(
+    "Header",
+    "Name the waiting state and put the immediate instruction for where to wait above the estimate and receipt.",
+    { detail: ["full"] },
+    "solv",
+  ),
+  summary: wait,
+  facts: handoff,
+};
+const waiting = screen("detail", "Waiting for your turn", waitingSlots, undefined, "record_arrive");
 const called = alt(
   "Banner",
   "Announce a settled call with the actual destination and what to do now; don't rely on a notification or color alone.",
@@ -188,7 +192,7 @@ export const checkInQueue = {
     waiting_with_defer: visitor(
       "detail",
       waiting.copy.title,
-      { summary: wait, facts: handoff },
+      waitingSlots,
       "Need more time",
       "record_arrive",
     ),
@@ -207,7 +211,7 @@ export const checkInQueue = {
       },
       "Keep my place",
     ),
-    deferred: visitor("detail", "Moved back in line", { summary: wait, facts: handoff }),
+    deferred: visitor("detail", "Moved back in line", waitingSlots),
   },
   states: {
     empty: {
@@ -216,7 +220,7 @@ export const checkInQueue = {
     },
     waiting: {
       ...waiting,
-      copy: { ...waiting.copy, waiting: "Wait in {location}. We'll show where to go when it's your turn." },
+      copy: { ...waiting.copy, waiting: "We'll show where to go when it's your turn." },
     },
     error: error("Check-in not confirmed", "Review check-in"),
     refusal: screen("detail", "Check-in not accepted", {
