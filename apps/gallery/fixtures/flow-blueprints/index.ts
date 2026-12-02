@@ -8,6 +8,7 @@ import { recurringReminders } from "./recurring-reminders";
 import { orderTrack } from "./order-track";
 import { payReceipt } from "./pay-receipt";
 import { inviteAccept } from "./invite-accept";
+import { findAndFilter } from "./find-and-filter";
 import { reportIssue } from "./report-issue";
 import { requestApprove } from "./request-approve";
 import { sendUpdate } from "./send-update";
@@ -20,6 +21,7 @@ export const flowFixtures: Record<FlowBlueprintId, FlowFixture> = {
   check_in_queue: checkInQueue,
   manage_collection: manageCollection,
   pay_receipt: payReceipt,
+  find_and_filter: findAndFilter,
   log_entry: logEntry,
   recurring_reminders: recurringReminders,
   order_track: orderTrack,

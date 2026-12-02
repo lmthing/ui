@@ -1320,3 +1320,106 @@ test("revoking a pending invite ends in refusal without access", async () => {
   expect(await back().count()).toBe(0);
   expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
 });
+
+test("switches result layouts and preserves query context on Back in find_and_filter", async () => {
+  await open("find_and_filter");
+  await at("discover");
+  await act("Search & filter");
+  await at("refine");
+  await act("Show 4 results");
+  await at("results");
+  const layout = page.getByLabel("Collection layout");
+  await layout.selectOption({ label: "WorkQueueRow" });
+  await phone().getByText("EQ-209", { exact: true }).waitFor();
+  await layout.selectOption({ label: "MapList" });
+  await phone().getByText("North bay · Available", { exact: true }).waitFor();
+  await layout.selectOption({ label: "ProductGrid" });
+  await phone().getByText("Bench planer", { exact: true }).waitFor();
+  await layout.selectOption({ label: "List" });
+  await act("Orbital sander");
+  await at("item_detail");
+  await back().click();
+  await at("results");
+  await phone().getByText("4 matching tools", { exact: true }).waitFor();
+  await phone().getByText("North bay", { exact: true }).waitFor();
+});
+
+test("plays find_and_filter options and validates saved view names", async () => {
+  await open("find_and_filter");
+  const path = page.getByLabel("Sample path");
+  await path.selectOption("filter_sheet");
+  await act("Search & filter");
+  await at("filter_sheet");
+  await act("Show 4 results");
+  await at("results");
+
+  await path.selectOption("structured_filters");
+  await act("Search & filter");
+  await at("rule_builder");
+  await act("Apply filters");
+  await at("results");
+
+  await path.selectOption("saved_views");
+  await act("Search & filter");
+  await act("Show 4 results");
+  await at("results");
+  await act("Switch to curator sample");
+  await at("save_view");
+  const viewName = phone().getByRole("textbox", { name: "View name" });
+  await viewName.fill("");
+  await act("Save view");
+  await at("state_error");
+  await phone().getByText("Enter a view name before saving.").waitFor();
+  await act("Retry");
+  await at("save_view");
+  const tooLong = "A".repeat(41);
+  await viewName.fill(tooLong);
+  await act("Save view");
+  await at("state_error");
+  await phone().getByText("Use 40 characters or fewer.").waitFor();
+  await act("Retry");
+  await at("save_view");
+  expect(await viewName.inputValue()).toBe(tooLong);
+  await viewName.fill("North bay drills");
+  await act("Save view");
+  await at("view_saved");
+  await phone().getByText("VW-118", { exact: true }).waitFor();
+  await phone().getByText("North bay drills · Shared with team", { exact: true }).waitFor();
+  expect(await phone().locator("[data-record-arrival]").count()).toBeGreaterThan(0);
+  expect(await back().count()).toBe(0);
+});
+
+test("recovers cleanly from empty results, query errors, and scope refusals in find_and_filter", async () => {
+  await open("find_and_filter");
+  const path = page.getByLabel("Sample path");
+  await path.selectOption("empty_results");
+  await act("Search & filter");
+  await act("Show 4 results");
+  await at("state_empty");
+  await phone().getByText("No matches for drill · North bay.").waitFor();
+  await act("Clear all filters");
+  await at("discover");
+
+  await path.selectOption("query_error");
+  await act("Search & filter");
+  await act("Show 4 results");
+  await at("state_error");
+  await phone().getByText("drill · North bay", { exact: true }).waitFor();
+  await act("Retry");
+  await at("refine");
+  await act("Show 4 results");
+  await at("results");
+
+  await path.selectOption("scope_refused");
+  await act("Search & filter");
+  await act("Show 4 results");
+  await act("Switch to curator sample");
+  await at("save_view");
+  await act("Save view");
+  await at("state_refusal");
+  await phone()
+    .getByText("Only workspace admins can pin team-wide views. Switch scope to save a personal view.")
+    .waitFor();
+  await act("Switch scope");
+  await at("save_view");
+});

@@ -8,6 +8,7 @@ import { recurringReminders } from "./recurring_reminders";
 import { orderTrack } from "./order_track";
 import { payReceipt } from "./pay_receipt";
 import { inviteAccept } from "./invite_accept";
+import { findAndFilter } from "./find_and_filter";
 import { reportIssue } from "./report_issue";
 import { requestApprove } from "./request_approve";
 import { sendUpdate } from "./send_update";
@@ -38,7 +39,8 @@ export type FlowBlueprintId =
   | (typeof logEntry)["id"]
   | (typeof checkInQueue)["id"]
   | (typeof sendUpdate)["id"]
-  | (typeof payReceipt)["id"];
+  | (typeof payReceipt)["id"]
+  | (typeof findAndFilter)["id"];
 export type BuiltInFlowBlueprints = readonly FlowBlueprint<FlowBlueprintId>[];
 export const builtInFlowBlueprints: BuiltInFlowBlueprints = [
   requestApprove,
@@ -53,4 +55,5 @@ export const builtInFlowBlueprints: BuiltInFlowBlueprints = [
   checkInQueue,
   sendUpdate,
   payReceipt,
+  findAndFilter,
 ];
