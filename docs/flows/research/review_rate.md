@@ -149,6 +149,22 @@ Job: Collect structured feedback and ratings after a completed stay, ride, purch
 - **Waiting lines**: "Your review is sealed. It will be published once your host submits theirs, or when the 14-day window ends.", "Submitting your review—most reviews appear within 48 hours."
 - **Refusal lines**: "The 14-day review window for this stay has closed.", "Please remove personal details from photos before posting."
 
+## Catalog synthesis (U26)
+
+The research observations above remain the input. The executable blueprint in `packages/ui/src/catalog/flows/review_rate.ts` keeps `flowSlotFamilies` strictly aligned with each slot's structural job:
+
+- **Kept `flowSlotFamilies` additions and record evidence**:
+  - `summary`: added `Review` (aggregate average score, total count, and 5-bar rating histogram via `style: "summary"`, alongside `Stats`) — evidenced by [Amazon](https://www.aboutamazon.com/news/retail/amazon-customer-reviews-star-ratings), [Google Maps](https://support.google.com/maps/answer/6230175?hl=en&co=GENIE.Platform%3DDesktop), and [Airbnb](https://www.airbnb.com/help/article/13).
+  - `collection`: added `Scale` (five-level star rating input for overall and subcategory star ratings alongside `Field`) — evidenced by [Uber](https://www.uber.com/gr/en/drive/basics/how-ratings-work/), [Google Maps](https://support.google.com/maps/answer/6230175?hl=en&co=GENIE.Platform%3DDesktop), [Amazon](https://www.aboutamazon.com/news/retail/amazon-customer-reviews-star-ratings), and [Airbnb](https://www.airbnb.com/help/article/13); and added `Review` (list of received public reviews and replies via `style: "list"`, alongside `List`) — evidenced by [Airbnb](https://www.airbnb.com/help/article/13), [Google Maps](https://support.google.com/maps/answer/6230175?hl=en&co=GENIE.Platform%3DDesktop), and [Amazon](https://www.aboutamazon.com/news/retail/amazon-customer-reviews-star-ratings).
+  - `related`: added `Gallery` (strip/grid preview of attached review photos alongside `FileList`) — evidenced by [Google Maps](https://support.google.com/maps/answer/6230175?hl=en&co=GENIE.Platform%3DDesktop) and [Amazon](https://www.aboutamazon.com/news/retail/amazon-customer-reviews-star-ratings).
+- **Existing slot families used instead of widening**: Written review text, private notes, and public replies use `Field` in `collection` rather than adding `Composer` to `collection`; item/counterpart/review recaps use `Card` in `highlight` (showing reference and counterpart once without repeating them in `KeyValue`) rather than adding `Card`/`Profile`/`Steps` to `summary`; deadline countdowns use `Timer` in `facts` rather than adding `Timer` to `context`.
+- **Roles & policy boundary**: `roles` are `["reviewer", "subject"]`. Policy and moderation enforcement from the third role in the overview is modeled by `moderation_hold`, `blind_hold`, `states.waiting`, and `states.refusal` rather than a screenless system role.
+- **Proposed component reuse**: Post-service tipping reuses [TipSelector](../components/TipSelector.md); until it is built in `commerce`, `add_tip` uses `Chips` or `Choice` presets alongside `custom_tip` (`Field`).
+- **Motion**: Settled confirmation and sealed blind-hold receipts (`published`, `blind_hold`, `reply_posted`, `states.success`) carry `record_arrive` on `HandoffReceipt`; `inbox` carries `count_up` on `Stats`. Pending moderation (`moderation_hold`), `states.waiting`, `states.error`, and `states.refusal` carry no motion signature (`check_burst` belongs to `Checklist` and is not used here).
+- **Gallery scope**: Gallery fixtures exercise synthetic stay/ride/order records with conditional low- vs. high-rating tags, draft retention on upload error, expired-window refusal, double-blind sealing, moderation hold, private notes, custom tipping, and host replies; they do not run a live moderation service, media uploader, or payment processor.
+
+[Played gallery flow at 390 px](../evidence/review_rate-390.png) (calm light, simulated records).
+
 ## Edge cases
 
 - **Mid-form abandonment & draft recovery**: Users often start a detailed stay/product review and switch apps to fetch photos; drafts should persist locally so stars and text aren't lost.
