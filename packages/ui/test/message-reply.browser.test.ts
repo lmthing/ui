@@ -47,8 +47,22 @@ async function open(option = "") {
   if (option) await page.getByLabel("Sample path").selectOption(option);
 }
 
+async function settleAnimations() {
+  await page.waitForFunction(
+    () =>
+      !document.querySelector("[data-flow-phone] [data-record-arrival]") &&
+      !document.querySelector("[data-flow-phone] path[stroke-dashoffset]"),
+  );
+  await page.evaluate(async () => {
+    await Promise.all(document.getAnimations().map((animation) => animation.finished));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+}
+
 async function shot(name: string) {
-  if (evidence) await phone().screenshot({ path: `${directory}${name}.png` });
+  if (!evidence) return;
+  await settleAnimations();
+  await phone().screenshot({ path: `${directory}${name}.png` });
 }
 
 test("plays inbox, reply composer validation, responder handoff, and resolution", async () => {
@@ -203,6 +217,23 @@ test("renders every step, state, and layout alternative at calm light 390", asyn
     await at(id);
     expect(await phone().evaluate((node) => node.getBoundingClientRect().width)).toBe(390);
     await shot(id);
+    if (evidence) {
+      const scrolled = await phone().evaluate((root) => {
+        const nodes = Array.from(root.querySelectorAll<HTMLElement>("*")).filter(
+          (node) =>
+            /auto|scroll/.test(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight,
+        );
+        for (const node of nodes) node.scrollTop = node.scrollHeight;
+        return nodes.length > 0;
+      });
+      if (scrolled) {
+        await shot(`${id}-bottom`);
+        await phone().evaluate((root) => {
+          for (const node of Array.from(root.querySelectorAll<HTMLElement>("*")))
+            if (/auto|scroll/.test(getComputedStyle(node).overflowY)) node.scrollTop = 0;
+        });
+      }
+    }
     for (const slot of flowSlots) {
       const alternatives = screen.slots[slot] ?? [];
       if (alternatives.length < 2) continue;
