@@ -31,3 +31,18 @@ it.each(flowBlueprints.list)(
     }
   },
 );
+
+it.each(["assign", "reassign"])("changing %s layout does not dispatch or transfer", (id) => {
+  const fixture = flowFixtures.assign_work_order;
+  const screen = previewScreen(
+    id,
+    flowBlueprints.get("assign_work_order")!.steps[id]!,
+    fixture.steps(fixture.data, "")[id]!,
+    fixture.data,
+    {},
+    true,
+  );
+  expect(
+    fixture.resolveLink?.({ screen, data: fixture.data, address: "", option: "", get: () => 1 }),
+  ).toBeUndefined();
+});
