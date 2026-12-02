@@ -11,7 +11,7 @@ it("preserves other casts and gives each history layout matching dated content",
     expect(compositionHistoryCast(id!, layout!)).toEqual(compositionScaleCast(id!, layout!));
   for (const [id, layout, count, content] of [
     ["calendar", "week", 2, ["Calendar", "Timeline"]],
-    ["calendar", "month", 3, ["Calendar", "Note", "Timeline"]],
+    ["calendar", "month", 3, ["Calendar", "Note", "List"]],
     ["journal", "entries", 2, ["Card", "Button"]],
   ] as const) {
     const cast = compositionHistoryCast(id, layout);
