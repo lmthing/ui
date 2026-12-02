@@ -149,6 +149,18 @@ Job: Collect structured feedback and ratings after a completed stay, ride, purch
 - **Waiting lines**: "Your review is sealed. It will be published once your host submits theirs, or when the 14-day window ends.", "Submitting your review—most reviews appear within 48 hours."
 - **Refusal lines**: "The 14-day review window for this stay has closed.", "Please remove personal details from photos before posting."
 
+## Catalog synthesis (U26)
+
+The research observations above remain the input. The executable blueprint in `packages/ui/src/catalog/flows/review_rate.ts` maps them onto existing core catalog components and declared shared variant axes:
+
+- **Slot & variant mapping**: `Scale` (`highlight`, `collection`, axes `emphasis`/`detail`) handles overall 1–5 star entry and stacked subcategory ratings. `Card`, `Profile`, `Steps`, and `Review` (`summary`) cover entry context, wizard progress, and aggregate rating headers; `Chips` and `Choice` carry conditional compliment vs. issue tags; `Composer` (`attach: true`) and `Field` cover written commentary, headlines, private notes, and public replies; `FileList` and `Gallery` (`related`) show attached photos; `Timer` (`context`, `facts`) displays 14-day blind-window countdowns.
+- **Roles & policy boundary**: `roles` are `["reviewer", "subject"]`. Policy and moderation enforcement from the third role in the overview is modeled by `moderation_hold`, `blind_hold`, `states.waiting`, and `states.refusal` rather than a screenless system role.
+- **Proposed component reuse**: Post-service tipping reuses [TipSelector](../components/TipSelector.md); until it is built in `commerce`, `add_tip` uses `Chips` or `Choice` presets alongside `custom_tip` (`Field`).
+- **Motion**: Settled confirmation and sealed blind-hold receipts (`published`, `blind_hold`, `reply_posted`, `states.success`) carry `record_arrive` on `HandoffReceipt`; `inbox` carries `count_up` on `Stats`. Pending moderation (`moderation_hold`), `states.waiting`, `states.error`, and `states.refusal` carry no motion signature (`check_burst` belongs to `Checklist` and is not used here).
+- **Gallery scope**: Gallery fixtures exercise synthetic stay/ride/order records with conditional low- vs. high-rating tags, draft retention on upload error, expired-window refusal, double-blind sealing, moderation hold, private notes, custom tipping, and host replies; they do not run a live moderation service, media uploader, or payment processor.
+
+[Played gallery flow at 390 px](../evidence/review_rate-390.png) (calm light, simulated records).
+
 ## Edge cases
 
 - **Mid-form abandonment & draft recovery**: Users often start a detailed stay/product review and switch apps to fetch photos; drafts should persist locally so stars and text aren't lost.

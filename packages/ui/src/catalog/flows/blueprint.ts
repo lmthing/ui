@@ -8,8 +8,21 @@ import type { Definition } from "../probes";
 /** Components are grouped by the job they can do in a screen, not by their kit category. */
 export const flowSlotFamilies = {
   header: ["Header", "Hero", "SectionTitle"],
-  summary: ["Note", "Banner", "HandoffReceipt", "Stats", "Search", "FilterBar", "Chips", "Segmented"],
-  highlight: ["Card", "Empty", "Success", "HandoffReceipt"],
+  summary: [
+    "Note",
+    "Banner",
+    "HandoffReceipt",
+    "Stats",
+    "Search",
+    "FilterBar",
+    "Chips",
+    "Segmented",
+    "Card",
+    "Profile",
+    "Review",
+    "Steps",
+  ],
+  highlight: ["Card", "Empty", "Success", "HandoffReceipt", "Scale"],
   collection: [
     "List",
     "Card",
@@ -22,11 +35,14 @@ export const flowSlotFamilies = {
     "MapList",
     "ProductGrid",
     "Checklist",
+    "Scale",
+    "Composer",
+    "Review",
   ],
   facts: ["KeyValue", "HandoffReceipt", "Timer"],
-  related: ["List", "Timeline", "FileList"],
+  related: ["List", "Timeline", "FileList", "Gallery"],
   actions: ["Button", "Actions"],
-  context: ["Note", "Banner", "Search", "Segmented", "Chips"],
+  context: ["Note", "Banner", "Search", "Segmented", "Chips", "Timer"],
 } as const;
 
 export type FlowSlot = keyof typeof flowSlotFamilies;
