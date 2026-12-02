@@ -14,6 +14,7 @@ import { requestApprove } from "./request-approve";
 import { sendUpdate } from "./send-update";
 import { assignWorkOrder } from "./assign-work-order";
 import { messageReply } from "./message-reply";
+import { reviewRate } from "./review-rate";
 import type { FlowFixture } from "./frames";
 
 export { fillCopy, framesFor, previewScreen, stateKey, type Alternatives, type PreviewData } from "./frames";
@@ -33,4 +34,5 @@ export const flowFixtures: Record<FlowBlueprintId, FlowFixture> = {
   report_issue: reportIssue,
   request_approve: requestApprove,
   send_update: sendUpdate,
+  review_rate: reviewRate,
 };
