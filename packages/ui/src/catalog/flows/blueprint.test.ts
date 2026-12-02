@@ -28,6 +28,7 @@ it("exports the matching preset ids, explicit state screens and researched booki
     "send_update",
     "pay_receipt",
     "find_and_filter",
+    "assign_work_order",
   ]);
   for (const flow of flowBlueprints.list) {
     expect(Object.keys(flow.states)).toEqual(flowStates);

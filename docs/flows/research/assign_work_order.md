@@ -162,6 +162,16 @@ Job: Triage an incoming maintenance, repair, or service request into a scoped wo
 - **Empty lines:** "All caught up — no unassigned work requests." / "No work orders assigned to you yet. Stay checked in to receive dispatches."
 - **Waiting / blocked lines:** "Dispatched to Alex M. — waiting for acknowledgement." / "Waiting on parts: 2-inch check valve (ETA Thu)." / "Saved offline — time and photos will sync when back online."
 
+## Catalog synthesis (U24)
+
+The source observations above remain the research input. The executable blueprint uses the current catalog contract rather than treating illustrative variant names as supported API:
+
+- `WorkQueueRow` supports `detail: full/brief`, not grouping or trail axes. `List` with `group: sections`, `arrange: rows`, and time-labelled metadata is the mobile fallback for the [ServiceTitan dispatch board](https://www.servicetitan.com/features/dispatch-software). It does not simulate resource lanes, drag scheduling, GPS or conflict checking. `DispatchTimeline` remains the proposal.
+- `Choice` with full detail supplies the single-owner picker observed in [MaintainX](https://www.getmaintainx.com/features/work-order-software/) and [UpKeep](https://www.upkeep.com/product/work-order-management); eligibility and workload are row facts. Core `KeyValue`, `Field` and `Checklist` compose the worksheet while pack-only `WorkOrder`, `RequestTriage`, `RequestQueue` and `Signature` are outside the bounded core flow registry.
+- `Checklist` (`collection`, `detail: full`) and `Timer` (`facts`, `figures: exact`, stopwatch props) carry `check_burst` and `timer_spin`. `HandoffReceipt` uses `summary` or `facts`, never `context`. Only a settled acknowledgement/receipt carries `record_arrive`; merely sending dispatch or awaiting triage does not.
+- Direct creation plus lightweight status changes is the baseline. Intake triage, structured execution, parts hold, cycle rollover and shift check-in are explicit optional step sets. Parts holds and cycle rollover are alternatives, not interchangeable labels.
+- Gallery forms demonstrate synthetic records, not a production procedure engine, inventory deduction, offline sync, signature capture or push service. Sign-off entry references existing evidence; it must not be presented as a captured signature. All five required state screens retain the same reference.
+
 ## Edge cases
 
 - **Reassignment mid-execution:** If a technician is pulled onto an emergency job after already logging 25 minutes and 1 part on `#WO-412`, reassigning must preserve the first technician's partial labor/parts entries and checklist progress for the incoming technician rather than resetting the worksheet.

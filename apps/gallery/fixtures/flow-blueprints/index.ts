@@ -12,10 +12,12 @@ import { findAndFilter } from "./find-and-filter";
 import { reportIssue } from "./report-issue";
 import { requestApprove } from "./request-approve";
 import { sendUpdate } from "./send-update";
+import { assignWorkOrder } from "./assign-work-order";
 import type { FlowFixture } from "./frames";
 
 export { fillCopy, framesFor, previewScreen, stateKey, type Alternatives, type PreviewData } from "./frames";
 export const flowFixtures: Record<FlowBlueprintId, FlowFixture> = {
+  assign_work_order: assignWorkOrder,
   book_slot: bookSlot,
   borrow_return: borrowReturn,
   check_in_queue: checkInQueue,
