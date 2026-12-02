@@ -9,12 +9,13 @@ const data = {
   scope: "Pump P-12 · North plant · High priority",
   blocker: "Replacement valve due Thursday",
   labor: "25 minutes · 1 valve",
+  priority: "High",
 };
-const record = (owner = data.technician) =>
+const record = (owner = data.technician, priority = data.priority) =>
   facts([
     ["Reference", data.reference],
     ["Asset", "Pump P-12 · North plant"],
-    ["Priority", "High"],
+    ["Priority", priority],
     ["Window", "Today · 10:00–11:30"],
     ["Owner", owner],
   ]);
@@ -44,7 +45,15 @@ const workQueue = (goto: string, status: string, owner: string) => ({
     ],
   },
   List: {
-    rows: [{ title: data.subject, meta: `${data.reference} · 10:00–11:30`, section: owner, goto }],
+    rows: [
+      {
+        title: data.subject,
+        meta: `${data.reference} · 10:00–11:30`,
+        body: `${status} · High priority`,
+        section: owner,
+        goto,
+      },
+    ],
   },
 });
 const dispatchReceipt = (owner: string, phase: "waiting" | "received") =>
@@ -59,7 +68,14 @@ const dispatchReceipt = (owner: string, phase: "waiting" | "received") =>
 const closed = {
   settled: true,
   slots: {
-    highlight: result("Work order closed", "Execution record saved.", "check"),
+    highlight: {
+      Success: {
+        ...result("Work order closed", "Execution record saved.", "check").Success,
+        outcome: "done",
+        subject: data.subject,
+        receipt: data.reference,
+      },
+    },
     facts: receipt(
       data.subject,
       data.reference,
@@ -69,7 +85,7 @@ const closed = {
       "Completed work received.",
     ),
   },
-  handoff: "status",
+  next: "status",
 };
 
 export const assignWorkOrder = {
@@ -88,6 +104,17 @@ export const assignWorkOrder = {
     const edited = typeof value === "string" ? value.trim() : undefined;
     if (screen.id === "create" || screen.id === "intake")
       return { data: { ...data, scope: edited ?? data.scope! } };
+    if (screen.id === "triage")
+      return { data: { ...data, priority: get("triage/collection/$at") === 1 ? "Emergency" : "High" } };
+    if (screen.id === "check_in" && get("check_in/collection/$at") === 1)
+      return {
+        inspect: "refusal",
+        copy: {
+          ...data,
+          problem: "Checked out. Check in before dispatch can assign this shift.",
+          recovery: "check_in",
+        },
+      };
     if (screen.id === "assign" || screen.id === "reassign") {
       const selected = get(`${screen.id}/collection/$at`);
       const technician = selected === 1 ? "Sam Rivera" : "Alex Morgan";
@@ -111,7 +138,7 @@ export const assignWorkOrder = {
             recovery: screen.id,
           },
         };
-      return { data: { ...data, technician } };
+      return { data: { ...data, technician, previous_owner: data.technician! } };
     }
     if (screen.id === "procedure" && goto === "log_work") {
       const done = [1, 2].every((row) => get(`procedure/collection/r${row}/check`) === true);
@@ -140,13 +167,13 @@ export const assignWorkOrder = {
   steps: (current, option) => {
     const owner = current.technician!;
     const context = note("Keep this reference with the asset and execution record.");
-    const details = record(owner);
+    const details = record(owner, current.priority);
     const pending = { slots: { summary: dispatchReceipt(owner, "waiting") }, handoff: "assigned" };
     return {
       queue: {
         slots: {
           collection: workQueue(
-            option === "intake_triage" ? "intake" : "assign",
+            option === "intake_triage" ? "intake" : option === "shift_check_in" ? "check_in" : "assign",
             "Unassigned",
             "Dispatch desk",
           ),
@@ -154,7 +181,10 @@ export const assignWorkOrder = {
         next: "create",
       },
       create: { slots: { collection: field("Scope and priority", current.scope!) }, next: "assign" },
-      assign: { slots: { facts: details, collection: candidates }, next: "dispatched" },
+      assign: {
+        slots: { facts: record("Unassigned", current.priority), collection: candidates },
+        next: "dispatched",
+      },
       dispatched: pending,
       oversight: {
         slots: {
@@ -172,14 +202,13 @@ export const assignWorkOrder = {
         next: "transferred",
       },
       transferred: {
-        settled: true,
         slots: {
           summary: receipt(
             data.subject,
             data.reference,
-            "Dispatch desk",
-            owner,
-            "received",
+            current.previous_owner ?? data.technician,
+            current.previous_owner ? owner : "Sam Rivera",
+            "waiting",
             `Ownership saved; ${current.labor} retained. Acknowledgement still due.`,
           ),
         },
@@ -187,11 +216,7 @@ export const assignWorkOrder = {
       },
       assigned: {
         slots: {
-          collection: workQueue(
-            option === "shift_check_in" ? "check_in" : "acknowledge",
-            "Dispatched",
-            owner,
-          ),
+          collection: workQueue("acknowledge", "Dispatched", owner),
         },
       },
       acknowledge: { slots: { facts: details }, next: "accepted" },
@@ -207,9 +232,13 @@ export const assignWorkOrder = {
               option === "structured_execution" ? "procedure" : "completed",
             ],
             [
-              option === "cycle_rollover" ? "Next cycle" : "Put on hold",
+              option === "cycle_rollover"
+                ? "Next cycle"
+                : option === "parts_hold"
+                  ? "Put on hold"
+                  : "Back to queue",
               "clock",
-              option === "cycle_rollover" ? "rollover" : "hold",
+              option === "cycle_rollover" ? "rollover" : option === "parts_hold" ? "hold" : "assigned",
             ],
           ),
         },
@@ -247,7 +276,7 @@ export const assignWorkOrder = {
       },
       triage: {
         slots: {
-          facts: details,
+          facts: record("Unassigned", current.priority),
           collection: {
             Choice: {
               question: "Effective priority",
@@ -323,7 +352,7 @@ export const assignWorkOrder = {
             },
           },
         },
-        next: "acknowledge",
+        next: "assign",
       },
     };
   },

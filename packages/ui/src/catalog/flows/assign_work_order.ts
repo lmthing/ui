@@ -57,7 +57,13 @@ const context = alt(
   "upkeep",
   "linear",
 );
-const completed = success("Work order completed");
+const completed = screen(
+  "success",
+  "Work order completed",
+  success("Work order completed").slots,
+  "View status",
+  "record_arrive",
+);
 
 export const assignWorkOrder: FlowBlueprint<"assign_work_order"> = {
   ...prompt,
@@ -103,13 +109,7 @@ export const assignWorkOrder: FlowBlueprint<"assign_work_order"> = {
       { facts, collection: candidates, context },
       "Transfer work",
     ),
-    transferred: dispatcher(
-      "detail",
-      "Ownership transferred",
-      { summary: handoff },
-      undefined,
-      "record_arrive",
-    ),
+    transferred: dispatcher("detail", "Ownership transferred", { summary: handoff }),
     assigned: technician("list", "Assigned work", { collection: queue }),
     acknowledge: technician("detail", "Work order {reference}", { facts }, "Accept dispatch"),
     accepted: technician(
@@ -132,7 +132,17 @@ export const assignWorkOrder: FlowBlueprint<"assign_work_order"> = {
     triage: dispatcher(
       "form",
       "Triage request",
-      { facts, collection: candidates, actions: decision },
+      {
+        facts,
+        collection: alt(
+          "Choice",
+          "Set the effective priority before accepting, linking a duplicate or declining incoming work.",
+          { detail: ["full"] },
+          "linear",
+          "upkeep",
+        ),
+        actions: decision,
+      },
       "Triage & assign",
     ),
     declined: { role: "requester", ...refusal("Request not dispatched") },
@@ -172,7 +182,19 @@ export const assignWorkOrder: FlowBlueprint<"assign_work_order"> = {
       { facts, collection: field, context },
       "Save next cycle",
     ),
-    check_in: technician("form", "Shift availability", { collection: candidates }, "Confirm availability"),
+    check_in: technician(
+      "form",
+      "Shift availability",
+      {
+        collection: alt(
+          "Choice",
+          "Declare checked-in or checked-out availability before assignment for this shift.",
+          { detail: ["full"] },
+          "servicetitan",
+        ),
+      },
+      "Confirm availability",
+    ),
   },
   states: {
     empty: {
