@@ -129,3 +129,14 @@ Job: Exchange asynchronous or real-time messages between two or more people or b
 - **Reopening closed support threads**: A customer replying to a closed thread should either automatically reopen it and cancel any pending CSAT survey (Intercom 10-second grace window) or clearly explain that a new thread is required.
 - **Thread broadcast vs. quiet reply**: In team chat, replying inside a sub-thread should stay out of the main channel unless the sender explicitly opts into "Also send to channel" (Slack).
 - **Duplicate taps & empty sends**: The send control stays disabled when the composer contains only whitespace, and rapid taps must be deduplicated against a client message ID.
+
+## Catalog synthesis (U25)
+
+The source observations above remain the research input. The executable blueprint uses the current catalog contract rather than treating illustrative variant names as supported API:
+
+- `Bubbles` (`collection`) and `Composer` (`actions`) support `detail: full | brief`; `Composer` (`style: "reply"`) disables sending when empty or whitespace-only.
+- `List` uses `lead: thumb | icon | none`, `trail: badge | chevron`, `group: none | sections`, and `arrange: rows` for inbox lists; `WorkQueueRow` supports `detail: full | brief` for responder triage queues.
+- `Profile` (`header`, `detail: full | brief`, `media: thumb | none`), `Search`, `Segmented`, `FilterBar` (`detail: full | brief`), `Chips` (`lead: none | icon`), `Card`, `Banner`, `Note`, `FileList`, `Stats`, `Scale` (`emphasis: normal | hero`, `detail: full | brief`), `KeyValue`, `HandoffReceipt`, `Success`, `Empty`, `Actions`, and `Button` compose the bounded core blueprint.
+- Pack-only components (`requests:RequestQueue`, `requests:RequestThread`, `requests:CannedReplies`, `requests:SlaPolicy`, `requests:RequestResolution`) stay outside the bounded core flow registry.
+- `record_arrive` applies only to settled `HandoffReceipt` outcomes (`resolved`, `rating_saved`, `states.success`), never to plain message bubbles, queue waits, snoozed holds, offline queues, errors, or refusals.
+- [Played gallery flow at 390 px](../evidence/message_reply-390.png) (calm light, simulated records).

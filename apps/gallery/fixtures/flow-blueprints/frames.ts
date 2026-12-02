@@ -11,6 +11,7 @@ import {
 
 export type PreviewData = Readonly<Record<string, string>>;
 export type PreviewFrame = {
+  copy?: Partial<FlowScreenBlueprint["copy"]>;
   slots?: Partial<Record<FlowSlot, Record<string, Record<string, unknown>>>>;
   hideActions?: boolean;
   next?: string;
@@ -21,8 +22,9 @@ export type PreviewFrame = {
 };
 export type FlowFixture = {
   data: PreviewData;
+  start?: (option: string) => string;
   steps: (data: PreviewData, option: string, live?: unknown) => Record<string, PreviewFrame>;
-  states: (data: PreviewData) => Record<FlowState, PreviewFrame>;
+  states: (data: PreviewData, option?: string) => Record<FlowState, PreviewFrame>;
   options?: Record<string, string>;
   liveKey?: (id: string) => string;
   resolveLink?: (input: {
@@ -41,6 +43,24 @@ export type FlowFixture = {
         returnFocus?: string;
         returnTo?: string;
         fieldError?: { address: string; message: string };
+      }
+    | undefined;
+  resolveSend?: (input: {
+    screen: ScreenLike;
+    data: PreviewData;
+    text: string;
+    address: string;
+    option: string;
+    get: (address: string) => unknown;
+  }) =>
+    | {
+        data?: PreviewData;
+        goto?: string;
+        inspect?: FlowState;
+        copy?: PreviewData;
+        clear?: string;
+        set?: Record<string, unknown>;
+        returnFocus?: string;
       }
     | undefined;
 };
@@ -80,6 +100,7 @@ export function previewScreen(
   choices: Alternatives,
   back: boolean,
 ): ScreenLike {
+  screen = { ...screen, copy: { ...screen.copy, ...fixture.copy } };
   const title = fillCopy(screen.copy.title, data);
   const caption =
     fixture.captions?.[screen.slots.collection?.[choices.collection ?? 0]?.component ?? ""] ??

@@ -12,7 +12,7 @@ it.each(flowBlueprints.list)(
       const steps = fixture.steps(fixture.data, option);
       expect(Object.keys(steps).sort()).toEqual(Object.keys(blueprint.steps).sort());
       for (const { id, state, screen } of frames) {
-        const sample = state ? fixture.states(fixture.data)[state] : steps[id]!;
+        const sample = state ? fixture.states(fixture.data, option)[state] : steps[id]!;
         if (sample.handoff) expect(ids).toContain(sample.handoff);
         const selection = flowSlots.flatMap((slot) =>
           (screen.slots[slot] ?? []).slice(1).map((_, i) => ({ [slot]: i + 1 })),

@@ -13,6 +13,8 @@ import { reportIssue } from "./report-issue";
 import { requestApprove } from "./request-approve";
 import { sendUpdate } from "./send-update";
 import { assignWorkOrder } from "./assign-work-order";
+import { messageReply } from "./message-reply";
+import { reviewRate } from "./review-rate";
 import type { FlowFixture } from "./frames";
 
 export { fillCopy, framesFor, previewScreen, stateKey, type Alternatives, type PreviewData } from "./frames";
@@ -22,6 +24,7 @@ export const flowFixtures: Record<FlowBlueprintId, FlowFixture> = {
   borrow_return: borrowReturn,
   check_in_queue: checkInQueue,
   manage_collection: manageCollection,
+  message_reply: messageReply,
   pay_receipt: payReceipt,
   find_and_filter: findAndFilter,
   log_entry: logEntry,
@@ -31,4 +34,5 @@ export const flowFixtures: Record<FlowBlueprintId, FlowFixture> = {
   report_issue: reportIssue,
   request_approve: requestApprove,
   send_update: sendUpdate,
+  review_rate: reviewRate,
 };

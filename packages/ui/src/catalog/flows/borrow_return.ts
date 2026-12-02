@@ -188,6 +188,23 @@ export const borrowReturn: FlowBlueprint<"borrow_return"> = {
     "Browse items",
   ),
   options: {
+    custody_only: {
+      when: "Reserve, prepare, hand out and verify check-in without fee or damage review. Keep the return receipt and damage hand-off; omit review_damage and damage_reviewed so a free job decides fees.",
+      steps: [
+        "browse",
+        "reserve",
+        "reserved",
+        "prepare",
+        "ready",
+        "hand_out",
+        "on_loan",
+        "check_in",
+        "condition",
+        "flag_damage",
+        "damage_held",
+        "returned",
+      ],
+    },
     direct_handoff: {
       when: "Skip preparation and the ready notice when the exact item can be verified at an attended pickup.",
       steps: ["hand_out"],

@@ -112,7 +112,7 @@ test("dispatches the pressed technician row and opens a history record", async (
     await page.goto(server.resolvedUrls!.local[0]! + "?flows=log_entry");
     await phone.getByText("Watered details", { exact: true }).click();
     await page.locator('[data-flow-phone="last_entry"]').waitFor();
-    await phone.getByText("26 Nov 2026 · 08:40", { exact: true }).waitFor();
+    await phone.getByText("26 Nov 2026 · 08:40 GMT", { exact: true }).waitFor();
   } finally {
     await page.close();
   }
@@ -130,7 +130,7 @@ test("history drilldowns never expose refused or pending edits", async () => {
     await phone().getByRole("textbox", { name: "Note (optional)" }).fill("Unaccepted note");
     for (const label of ["Save entry", "Check save", "View unchanged history", "Watered details"])
       await act(label);
-    await phone().getByText("26 Nov 2026 · 08:40", { exact: true }).waitFor();
+    await phone().getByText("26 Nov 2026 · 08:40 GMT", { exact: true }).waitFor();
     expect(await phone().getByText("Unaccepted note").count()).toBe(0);
     await page.getByLabel("Sample path").selectOption("correction");
     await act("Edit last entry");
