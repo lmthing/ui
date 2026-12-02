@@ -189,7 +189,7 @@ function itemTrail({ row, style, trail, density, tone, pending }: AccessoryProps
       density={density}
       inline={end && kind === "badge" ? "end" : undefined}
       tone={kind === "badge" && tone !== "neutral" ? tone : undefined}
-      compactChevron={end && !!row.badge}
+      compactChevron={end}
     />
   );
 }
@@ -232,7 +232,7 @@ export function KitListItem(props: ItemProps) {
   const centerRail = record && lead !== "number";
   const recordLead = recordRail && (row.photo || !row.icon);
   const photoLead = row.photo && (lead === undefined || lead === "thumb" || lead === "avatar");
-  const separateChevron = record && !!row.badge && kind === "chevron" && !!row.goto && !expand;
+  const separateChevron = record && kind === "chevron" && !!row.goto && !expand;
   const trailing = separateChevron
     ? itemBadge(props, true)
     : record

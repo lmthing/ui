@@ -23,7 +23,7 @@ const fixture = `
       photo: { kind: "plant", subject: "potted bird’s nest fern" } },
     { title: "Spotted aloe", photo: "lib:aloe" },
   ] }] };
-  const library = "/art-styles/natural_photo-aloe.jpg";
+  let library = "/art-styles/natural_photo-aloe.jpg";
   let source;
   const render = () => root.render(h(TamaguiProvider, { config, defaultTheme: "kit_calm_light_moss" },
     h(PhoneScreen, { screen, theme, defs: components, renderers, interactive: true,
@@ -36,6 +36,7 @@ const fixture = `
       onLink: destination => { document.body.dataset.destination = destination; },
     })));
   window.addEventListener("image-source", event => { source = event.detail; render(); });
+  window.addEventListener("library-source", event => { library = event.detail; render(); });
   render();
 `;
 let server: ViteDevServer;
@@ -91,7 +92,9 @@ test.each(["no-preference", "reduce"] as const)(
       const row = page.getByTestId("home/plants/r1/root");
       await page.getByRole("img", { name: "potted bird’s nest fern", exact: true }).waitFor();
       const rectangle = await row.boundingBox();
+      const tint = await lead.evaluate((node) => getComputedStyle(node).backgroundColor);
       expect(await lead.locator("img").count()).toBe(0);
+      expect(await lead.locator("svg").count()).toBe(0);
       await page.waitForFunction(() => {
         const image = document.querySelector('[data-testid="home/plants/r2/icon"] img') as HTMLImageElement;
         return image?.complete && image.naturalWidth > 0;
@@ -181,7 +184,34 @@ test.each(["no-preference", "reduce"] as const)(
       await failed;
       await lead.locator("[data-kit-photo-layer]").waitFor({ state: "detached" });
       expect(await row.boundingBox()).toEqual(rectangle);
+      expect(await lead.locator("svg").count()).toBe(1);
+      expect(await lead.evaluate((node) => getComputedStyle(node).backgroundColor)).toBe(tint);
       await capture(page, "failed-" + reducedMotion);
+      await source(page, null);
+      await lead.locator("svg").waitFor({ state: "detached" });
+      await source(page, "/art-styles/natural_photo-fern.jpg?recovered");
+      await expect
+        .poll(() =>
+          lead
+            .locator("img")
+            .evaluateAll((nodes) =>
+              nodes.some(
+                (node) => (node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth > 0,
+              ),
+            ),
+        )
+        .toBe(true);
+      expect(await lead.locator("svg").count()).toBe(0);
+      const libraryFailed = page.waitForEvent("requestfailed", (request) =>
+        request.url().endsWith("/failed-image.jpg"),
+      );
+      await page.evaluate(() =>
+        window.dispatchEvent(new CustomEvent("library-source", { detail: "/failed-image.jpg" })),
+      );
+      await libraryFailed;
+      const libraryLead = page.getByTestId("home/plants/r2/icon");
+      await libraryLead.locator('[data-kit-photo-initial="SA"]').waitFor();
+      expect(await libraryLead.locator("svg").count()).toBe(0);
       expect(errors).toEqual([]);
     } finally {
       await page.close();
@@ -192,6 +222,7 @@ test.each(["no-preference", "reduce"] as const)(
 
 test("gallery resolves the generated-photo List using existing generated assets", async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  let release = () => {};
   try {
     await page.addInitScript("globalThis.__name = (fn) => fn");
     await page.goto(server.resolvedUrls!.local[0] + "?c=List&w=390&preset=calm&mode=light");
@@ -206,9 +237,37 @@ test("gallery resolves the generated-photo List using existing generated assets"
     });
     expect(await cell.locator("[data-kit-photo-layer]").count()).toBe(3);
     expect((await cell.boundingBox())!.width).toBe(390);
+    const chevrons = await cell.locator('[data-testid$="/trail"]').evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const { x, width } = node.getBoundingClientRect();
+        return { x, width };
+      }),
+    );
+    expect(chevrons).toHaveLength(3);
+    expect(chevrons[0]).toEqual(chevrons[1]);
+    expect(chevrons[1]).toEqual(chevrons[2]);
     if (process.env.LIST_IMAGE_EVIDENCE === "1")
       await cell.screenshot({ path: directory + "gallery-generated.png" });
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/natural_photo-fern.jpg", async (request) => {
+      await gate;
+      await request.abort();
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    const fern = cell.getByRole("img", { name: "potted bird’s nest fern", exact: true });
+    await fern.waitFor();
+    await cell.scrollIntoViewIfNeeded();
+    expect(await fern.locator("svg").count()).toBe(0);
+    if (process.env.LIST_IMAGE_EVIDENCE === "1")
+      await cell.screenshot({ path: directory + "gallery-pending.png" });
+    release();
+    await fern.locator("svg").waitFor();
+    if (process.env.LIST_IMAGE_EVIDENCE === "1")
+      await cell.screenshot({ path: directory + "gallery-failed.png" });
   } finally {
+    release();
     await page.close();
   }
 }, 60_000);

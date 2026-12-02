@@ -1,4 +1,5 @@
 import { useContext, type ReactNode } from "react";
+import { ImageOff } from "@tamagui/lucide-icons";
 import { YStack, isWeb, styled, useThemeName } from "tamagui";
 import {
   component,
@@ -120,8 +121,10 @@ export function KitPhoto(props: PhotoProps) {
   const inheritedBleed = useContext(EdgeMediaContext);
   const edge = props.bleed === undefined ? inheritedBleed : props.bleed === "edge";
   const { layer, failed } = useAddressedPhotoLayer(loading ? undefined : photo, part);
+  const generated = typeof photo === "object";
   const mode = useThemeName().includes("_dark_") ? "dark" : "light";
-  const fallback = !layer && !loading && props.monogram ? monogramOf(props.monogram) : undefined;
+  const fallback =
+    !generated && !layer && !loading && props.monogram ? monogramOf(props.monogram) : undefined;
   const initials = fallback?.initials ?? props.initials;
   const ks = useKitStyle();
   const address = usePart(part ?? undefined, part !== null);
@@ -136,13 +139,13 @@ export function KitPhoto(props: PhotoProps) {
     edge && shape !== "thumb"
       ? component.base.none
       : shifted(shape === "thumb" ? "sm" : "lg", ks.radiusShift);
-  if (failed && props.error !== undefined) return props.error;
+  if (!generated && failed && props.error !== undefined) return props.error;
   const frame = (
     <Frame
       {...(part !== null ? address : {})}
       data-kit-photo={isWeb && layer ? "" : undefined}
       shape={shape}
-      {...photoBackground(loading, typeof photo === "object", Boolean(layer), shape === "panorama")}
+      {...photoBackground(loading, generated, Boolean(layer), shape === "panorama")}
       {...(fallback && { backgroundColor: fallback.tint[mode].accentSoft })}
       {...(circle ? {} : { borderRadius: corners })}
       aria-hidden={loading || decorative || undefined}
@@ -154,7 +157,12 @@ export function KitPhoto(props: PhotoProps) {
       alignItems="center"
       justifyContent="center"
     >
-      {!loading && !layer && initials && (!photo || circle || decorative) && (
+      {generated && failed && (
+        <YStack aria-hidden accessibilityElementsHidden>
+          <ImageOff size={size.icon.md} color="$muted" />
+        </YStack>
+      )}
+      {!loading && !layer && !(generated && failed) && initials && (!photo || circle || decorative) && (
         <PhotoInitials
           value={initials}
           avatar={shape === "avatar"}
