@@ -53,6 +53,26 @@ These are required UI treatments, including cases the public app sources do not 
 
 Starting a timer or GPS recording, attaching media, calculating reminders from a log, and publishing to a feed are adjacent app features, not required behavior of this retrospective preset. [Huckleberry][huckleberry], [Strava][strava-record], [Planta journal][planta], [Planta quick care][planta-quick].
 
+### Explicit subject-update variant
+
+`update_subject` collects a person-supplied instant and updates that named field on the entry's same
+subject. This is a generic explicit fact, not inferred care timing or recurrence. The UI pattern combines
+labelled retrospective capture ([Strava][strava], [Huckleberry][huckleberry]) with separate accepted
+results ([Strava save/sync][strava-record], [HIG][hig]); it does not claim these apps share this operation.
+
+| Screen | Researched slots and copy | Next |
+| --- | --- | --- |
+| `subject_fact` | Header “Set {subject_field}”; Field `detail:full` for the explicit timestamp with label and zone; KeyValue `arrange:rows` for the subject and occurrence. One alternative per slot. | “Save entry and time”; even quick entry must collect this value. |
+| `subject_updated` | Header “Entry and time saved”; neutral Note confirming only the accepted writes; KeyValue `arrange:rows` showing both occurrence and readable accepted subject timestamp with its offset. One alternative per slot. | “View history”, preserving both accepted facts. |
+
+Reuse draft/quick-log, saving, saved, history and correction screens. Entry acceptance is not combined
+success: reuse saving for the subject write with stage-specific copy and retained inputs. On subject
+failure or refusal, keep the saved entry and unchanged accepted subject value; retry only the unfinished
+write. Correcting an older entry does not rewrite the subject's timestamp or reschedule anything.
+
+Played evidence (390 px, calm light, simulated records): [timestamp input](../evidence/log_entry-subject_fact-390.png)
+and [subject update confirmation](../evidence/log_entry-subject_updated-390.png).
+
 ## Slot alternatives and shared axes
 
 Only the applicable values from the catalog's 13 shared axes are listed. With no stated values, use the component default. `Field` kind and Timeline history styling are existing component data selections, not new axes.

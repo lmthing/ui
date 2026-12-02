@@ -1,4 +1,4 @@
-import { flowBlueprints, isoDateTime } from "@lmthing/ui/catalog";
+import { fieldTimeLine, flowBlueprints, isoDateTime } from "@lmthing/ui/catalog";
 import { actions, banner, facts, fillCopy, note, type FlowFixture, type PreviewData } from "./frames";
 
 const { steps, states } = flowBlueprints.list.find((flow) => flow.id === "log_entry")!;
@@ -14,8 +14,11 @@ const subjectFacts = (sample: PreviewData, accepted = false) =>
   facts([
     ["Plant", sample.subject!],
     ["Occurred", "30 Nov 2026 · 09:20 GMT"],
-    [sample.subject_field!, accepted ? sample.subject_time! : sample.accepted_time!],
-    ...(!accepted ? [["Requested time", sample.subject_time!] as const] : []),
+    [
+      sample.subject_field!,
+      fieldTimeLine(accepted ? sample.subject_time! : sample.accepted_time!, "text", "en-GB"),
+    ],
+    ...(!accepted ? [["Requested time", fieldTimeLine(sample.subject_time!, "text", "en-GB")] as const] : []),
     ...(sample.draft_note ? [["Note", sample.draft_note] as const] : []),
   ]);
 const newEntry = { title: "Watered", date: "30 Nov", time: "09:20", note: "", icon: "drop" };
@@ -32,7 +35,7 @@ function entryDetails(sample: PreviewData, includeNote = false) {
     entry: { ...base, note: savedNote },
     facts: facts([
       ["Plant", sample.subject!],
-      ["Occurred", `${base.date} 2026 · ${base.time}`],
+      ["Occurred", `${base.date} 2026 · ${base.time} GMT`],
       ...(includeNote && savedNote ? ([["Note", savedNote]] as const) : []),
     ]),
   };
@@ -90,15 +93,31 @@ const draft = (id: "draft" | "correct_entry", sample: PreviewData, invalid: bool
   };
 };
 
-const waiting = (sample: PreviewData, corrected = false) => ({
-  slots: {
-    summary: note(
-      fillCopy(corrected ? steps.saving_correction!.copy.waiting! : states.waiting.copy.waiting, sample),
-    ),
-    facts: entryDetails(corrected ? { ...sample, operation: "correct_entry" } : sample, true).facts,
-  },
-  next: corrected ? "corrected" : "saved",
-});
+const waiting = (sample: PreviewData, corrected = false) =>
+  sample.subject_pending && !corrected
+    ? {
+        copy: { title: "Updating {subject_field}", primaryAction: "Check update" },
+        slots: {
+          facts: subjectFacts(sample),
+          summary: note("The entry is saved. The plant's last-watered time has not been updated yet."),
+        },
+        next: "subject_updated",
+      }
+    : {
+        slots: {
+          summary: note(
+            fillCopy(
+              corrected ? steps.saving_correction!.copy.waiting! : states.waiting.copy.waiting,
+              sample,
+            ),
+          ),
+          facts:
+            sample.subject_requested && !corrected
+              ? subjectFacts(sample)
+              : entryDetails(corrected ? { ...sample, operation: "correct_entry" } : sample, true).facts,
+        },
+        next: corrected ? "corrected" : "saved",
+      };
 
 export const logEntry = {
   data,
@@ -135,7 +154,11 @@ export const logEntry = {
         const field = fieldKey("subject_fact");
         const value = String(get(field + "/$draft") ?? get(field) ?? data.subject_time);
         const sample = { ...data, subject_time: value };
-        if (!isoDateTime.safeParse(value).success || !/(Z|[+-]\d{2}:\d{2})$/.test(value)) {
+        if (
+          get(field + "/$error") ||
+          !isoDateTime.safeParse(value).success ||
+          !/(Z|[+-]\d{2}:\d{2})$/.test(value)
+        ) {
           const issue = "Enter a real date and time with Z or a UTC offset.";
           return {
             inspect: "error",
@@ -143,7 +166,7 @@ export const logEntry = {
             fieldError: { address: field, message: issue },
           };
         }
-        return { data: sample };
+        return { data: { ...sample, subject_requested: "yes" } };
       }
       case "saved":
         if (updatesSubject(option)) return { data: { ...data, subject_pending: "yes" } };
@@ -167,7 +190,7 @@ export const logEntry = {
     const logTarget = option === "quick_entry" || option === "update_subject_quick" ? "quick_log" : "draft";
     return {
       subject_fact: {
-        caption: sample.subject,
+        caption: sample.subject!,
         slots: {
           collection: {
             Field: {
@@ -213,16 +236,7 @@ export const logEntry = {
         next: update ? "subject_fact" : "saving",
       },
       correct_entry: draft("correct_entry", sample, Boolean(invalid)),
-      saving: sample.subject_pending
-        ? {
-            copy: { title: "Updating {subject_field}", primaryAction: "Check update" },
-            slots: {
-              facts: subjectFacts(sample),
-              summary: note("The entry is saved. The plant's last-watered time has not been updated yet."),
-            },
-            next: "subject_updated",
-          }
-        : waiting(sample),
+      saving: waiting(sample),
       saving_correction: waiting(sample, true),
       saved: {
         ...confirmation(sample),
@@ -257,16 +271,7 @@ export const logEntry = {
   },
   states: (sample) => ({
     empty: { next: "draft" },
-    waiting: sample.subject_pending
-      ? {
-          copy: { title: "Updating {subject_field}", primaryAction: "Check update" },
-          slots: {
-            facts: subjectFacts(sample),
-            summary: note("The entry is saved. The subject update is still pending."),
-          },
-          next: "subject_updated",
-        }
-      : waiting(sample),
+    waiting: waiting(sample),
     error: {
       ...(sample.subject_pending || sample.retry_step
         ? {
@@ -277,7 +282,10 @@ export const logEntry = {
           }
         : {}),
       slots: {
-        facts: sample.subject_pending ? subjectFacts(sample) : entryDetails(sample, true).facts,
+        facts:
+          sample.subject_requested || sample.subject_pending
+            ? subjectFacts(sample)
+            : entryDetails(sample, true).facts,
         context: banner(
           sample.issue ??
             (sample.subject_pending
@@ -294,7 +302,10 @@ export const logEntry = {
           }
         : {}),
       slots: {
-        facts: sample.subject_pending ? subjectFacts(sample) : entryDetails(sample).facts,
+        facts:
+          sample.subject_requested || sample.subject_pending
+            ? subjectFacts(sample)
+            : entryDetails(sample).facts,
         context: note(
           sample.subject_pending
             ? "The entry is saved, but this plant is now read-only. Its accepted time is unchanged."

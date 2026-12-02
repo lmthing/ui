@@ -240,7 +240,16 @@ export const recurringReminders: FlowBlueprint<"recurring_reminders"> = {
     reminder_received: owner(
       "detail",
       "Reminder received",
-      { ...due, context: timing },
+      {
+        ...due,
+        context: alt(
+          "Note",
+          "Identify the received alert without claiming completion, dismissal or a changed due time.",
+          { tone: ["neutral"] },
+          "google_alert",
+          "feedback",
+        ),
+      },
       undefined,
       "record_arrive",
     ),
