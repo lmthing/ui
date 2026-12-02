@@ -6,53 +6,23 @@ const { alt, screen, step, facts, field, handoff, error } = screenParts("airbnb"
 const reviewer = step("reviewer");
 const subject = step("subject");
 
-const itemContext = [
-  ...alt(
-    "Card",
-    "Show a compact summary of the completed stay, order, or place before rating.",
-    { emphasis: ["normal", "quiet"], media: ["thumb", "none"], detail: ["brief", "full"] },
-    "airbnb",
-    "amazon",
-    "google_maps",
-  ),
-  ...alt(
-    "Profile",
-    "Show the driver, host, or provider avatar and name when rating a person-led service.",
-    { media: ["thumb", "none"], detail: ["brief", "full"] },
-    "uber",
-    "airbnb",
-  ),
-  ...alt(
-    "Steps",
-    "Indicate progress when the review spans multiple guided steps.",
-    { detail: ["brief", "full"] },
-    "airbnb",
-  ),
-];
-const overallScale = alt(
-  "Scale",
-  "Lead with an immediate 1-5 star rating so tapping a score starts the review.",
-  { emphasis: ["hero", "normal"], detail: ["brief", "full"] },
-  "uber",
-  "google_maps",
-  "amazon",
+const itemHighlight = alt(
+  "Card",
+  "Recap the completed stay, order, place, or counterpart being rated.",
+  { emphasis: ["normal", "quiet"], media: ["thumb", "none"], detail: ["full", "brief"] },
   "airbnb",
+  "amazon",
+  "google_maps",
+  "uber",
 );
-const stepProgress = [
-  ...alt(
-    "Steps",
-    "Show current step position in a multi-screen guided review.",
-    { detail: ["full", "brief"] },
-    "airbnb",
-  ),
-  ...alt(
-    "Note",
-    "Recap the selected item and score when the review flows in a single sequence.",
-    { tone: ["neutral"], media: ["none"] },
-    "uber",
-    "google_maps",
-  ),
-];
+const reviewField = alt(
+  "Field",
+  "Use a persistent labelled form field for rating scores, review text, private notes, or replies.",
+  { detail: ["full", "brief"] },
+  "airbnb",
+  "amazon",
+  "google_maps",
+);
 const tagChoice = [
   ...alt(
     "Chips",
@@ -67,22 +37,6 @@ const tagChoice = [
     { detail: ["brief", "full"] },
     "google_maps",
     "uber",
-  ),
-];
-const textEntry = [
-  ...alt(
-    "Composer",
-    "Provide a multi-line review or reply box with character guidance and optional photo attachment.",
-    { detail: ["full", "brief"] },
-    "airbnb",
-    "google_maps",
-    "amazon",
-  ),
-  ...alt(
-    "Field",
-    "Use a concise single-line input for a review headline or short focused comment.",
-    { detail: ["full", "brief"] },
-    "amazon",
   ),
 ];
 const mediaRelated = [
@@ -187,15 +141,9 @@ export const reviewRate: FlowBlueprint<"review_rate"> = {
       "form",
       "Rate {subject}",
       {
-        summary: itemContext,
-        highlight: overallScale,
-        context: [
-          ...alt(
-            "Banner",
-            "Show deadline or eligibility guidance when the review window is time-bounded.",
-            { tone: ["warn", "neutral"], media: ["icon", "none"] },
-            "airbnb",
-          ),
+        highlight: itemHighlight,
+        facts: [
+          ...facts,
           ...alt(
             "Timer",
             "Count down remaining time before a blind review window closes.",
@@ -203,35 +151,44 @@ export const reviewRate: FlowBlueprint<"review_rate"> = {
             "airbnb",
           ),
         ],
+        context: alt(
+          "Banner",
+          "Show deadline or eligibility guidance when the review window is time-bounded.",
+          { tone: ["warn", "neutral"], media: ["icon", "none"] },
+          "airbnb",
+        ),
+        collection: reviewField,
       },
       "Continue",
     ),
     tags: reviewer(
       "form",
       "{tag_prompt}",
-      { summary: stepProgress, highlight: overallScale, collection: tagChoice, actions: submitActions },
+      {
+        summary: alt(
+          "Note",
+          "Recap the selected item and score above conditional compliment or issue tags.",
+          { tone: ["neutral"], media: ["none"] },
+          "uber",
+          "google_maps",
+        ),
+        collection: tagChoice,
+        actions: submitActions,
+      },
       "Continue",
     ),
     sub_ratings: reviewer(
       "form",
       "Rate {subcategory}",
       {
-        summary: stepProgress,
-        collection: [
-          ...alt(
-            "Scale",
-            "Stack subcategory star ratings such as cleanliness, communication, or value.",
-            { emphasis: ["normal", "quiet"], detail: ["brief", "full"] },
-            "airbnb",
-            "amazon",
-          ),
-          ...alt(
-            "Choice",
-            "Use structured rating choices when attributes map to fixed qualitative levels.",
-            { detail: ["brief", "full"] },
-            "google_maps",
-          ),
-        ],
+        summary: alt(
+          "Note",
+          "Keep the overall score visible while collecting subcategory ratings.",
+          { tone: ["neutral"], media: ["none"] },
+          "airbnb",
+          "amazon",
+        ),
+        collection: reviewField,
       },
       "Next",
     ),
@@ -239,18 +196,15 @@ export const reviewRate: FlowBlueprint<"review_rate"> = {
       "form",
       "Write a review",
       {
-        summary: [
-          ...alt(
-            "Card",
-            "Recap the item, selected score, and tags above the review box.",
-            { emphasis: ["normal", "quiet"], media: ["none", "thumb"], detail: ["full", "brief"] },
-            "airbnb",
-            "amazon",
-            "google_maps",
-          ),
-          itemContext[2]!,
-        ],
-        collection: textEntry,
+        highlight: alt(
+          "Card",
+          "Recap the item, selected score, and tags above the review input.",
+          { emphasis: ["normal", "quiet"], media: ["none", "thumb"], detail: ["full", "brief"] },
+          "airbnb",
+          "amazon",
+          "google_maps",
+        ),
+        collection: reviewField,
         related: mediaRelated,
         context: [
           ...alt(
@@ -262,7 +216,7 @@ export const reviewRate: FlowBlueprint<"review_rate"> = {
           ),
           ...alt(
             "Note",
-            "Give brief writing prompts or character guidance beside the review box.",
+            "Give brief writing prompts or character guidance beside the review input.",
             { tone: ["neutral"], media: ["none"] },
             "airbnb",
           ),
@@ -281,7 +235,7 @@ export const reviewRate: FlowBlueprint<"review_rate"> = {
           { tone: ["neutral"], media: ["icon", "none"] },
           "airbnb",
         ),
-        collection: textEntry,
+        collection: reviewField,
         actions: submitActions,
       },
       "Submit review",
@@ -290,7 +244,7 @@ export const reviewRate: FlowBlueprint<"review_rate"> = {
       "form",
       "Add a tip",
       {
-        summary: [itemContext[1]!, itemContext[0]!],
+        highlight: itemHighlight,
         // TipSelector (docs/flows/components/TipSelector.md) is proposed for subtotal-calculated tip presets, inline custom entry, and No tip. Until then use Chips or Choice for presets and Field for a custom tip.
         collection: [
           ...alt("Chips", "Offer preset gratuity amounts with a No tip option.", { lead: ["none"] }, "uber"),
@@ -415,22 +369,14 @@ export const reviewRate: FlowBlueprint<"review_rate"> = {
       "form",
       "Reply to {reviewer}",
       {
+        highlight: alt(
+          "Card",
+          "Recap the customer review headline, score, and date above the reply field.",
+          { emphasis: ["normal"], media: ["none", "thumb"], detail: ["full"] },
+          "airbnb",
+          "google_maps",
+        ),
         summary: [
-          ...alt(
-            "Review",
-            "Keep the original public review visible above the reply composer.",
-            { detail: ["full", "brief"] },
-            "airbnb",
-            "google_maps",
-          ),
-          ...alt(
-            "Card",
-            "Recap the review headline, score, and date when replying from a compact inbox row.",
-            { emphasis: ["normal"], media: ["none", "thumb"], detail: ["full"] },
-            "google_maps",
-          ),
-        ],
-        context: [
           ...alt(
             "Note",
             "Show any confidential private note clearly marked as host-only alongside policy guidance.",
@@ -445,7 +391,7 @@ export const reviewRate: FlowBlueprint<"review_rate"> = {
             "google_maps",
           ),
         ],
-        collection: textEntry,
+        collection: reviewField,
       },
       "Post reply",
     ),

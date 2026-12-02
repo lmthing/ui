@@ -58,7 +58,8 @@ test("plays reviewer rating, conditional tags, published receipt, and subject re
   await phone().getByText("Select a 1 to 5 star rating before continuing.").waitFor();
   await act("Back to review");
   await at("prompt");
-  await phone().getByTestId("prompt/highlight/l5").click();
+  await phone().getByTestId("prompt/collection/field").fill("5");
+  await phone().getByTestId("prompt/collection/field").blur();
   await shot("played-prompt");
   await act("Continue");
   await at("tags");
@@ -67,9 +68,7 @@ test("plays reviewer rating, conditional tags, published receipt, and subject re
   await act("Great host");
   await act("Continue");
   await at("write");
-  await phone()
-    .getByRole("textbox", { name: "Share what helped or stood out..." })
-    .fill("Warm welcome and spotless loft.");
+  await phone().getByTestId("write/collection/field").fill("Warm welcome and spotless loft.");
   await act("Submit review");
   await at("published");
   await phone()
@@ -82,9 +81,7 @@ test("plays reviewer rating, conditional tags, published receipt, and subject re
   await phone().getByText("Warm welcome and spotless loft.", { exact: true }).waitFor();
   await act("Reply to review");
   await at("reply");
-  await phone()
-    .getByRole("textbox", { name: "Thank your guest or address feedback..." })
-    .fill("Thank you for staying with us, Maya.");
+  await phone().getByTestId("reply/collection/field").fill("Thank you for staying, Maya.");
   await act("Post reply");
   await at("reply_posted");
   await phone()
@@ -93,12 +90,12 @@ test("plays reviewer rating, conditional tags, published receipt, and subject re
     .waitFor();
   await act("Back to reviews");
   await at("inbox");
-  await phone().getByText("Thank you for staying with us, Maya.", { exact: true }).waitFor();
+  await phone().getByText("Thank you for staying, Maya.", { exact: true }).waitFor();
 });
 
 test("branches to issue tags on low rating and supports double-blind, moderation, sub-ratings, and private note", async () => {
   await open("double_blind");
-  await phone().getByTestId("prompt/highlight/l2").click();
+  await phone().getByTestId("prompt/collection/field").fill("2");
   await act("Continue");
   await at("tags");
   await phone().getByText("What could be better?", { exact: true }).waitFor();
@@ -111,7 +108,7 @@ test("branches to issue tags on low rating and supports double-blind, moderation
   expect(await phone().locator("[data-record-arrival]").count()).toBeGreaterThan(0);
 
   await open("moderation_queue");
-  await phone().getByTestId("prompt/highlight/l4").click();
+  await phone().getByTestId("prompt/collection/field").fill("4");
   await act("Continue");
   await act("Continue");
   await act("Submit review");
@@ -119,22 +116,20 @@ test("branches to issue tags on low rating and supports double-blind, moderation
   expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
 
   await open("subcategory_ratings");
-  await phone().getByTestId("prompt/highlight/l5").click();
+  await phone().getByTestId("prompt/collection/field").fill("5");
   await act("Continue");
   await at("sub_ratings");
-  await phone().getByText("Cleanliness", { exact: true }).waitFor();
+  await phone().getByText("Cleanliness (1-5)", { exact: true }).waitFor();
   await act("Next");
   await at("tags");
 
   await open("private_note");
-  await phone().getByTestId("prompt/highlight/l5").click();
+  await phone().getByTestId("prompt/collection/field").fill("5");
   await act("Continue");
   await act("Continue");
   await act("Submit review");
   await at("private_note");
-  await phone()
-    .getByRole("textbox", { name: "Constructive feedback for your host..." })
-    .fill("Reading lamp bulb flickers.");
+  await phone().getByTestId("private_note/collection/field").fill("Reading lamp bulb flickers.");
   await act("Submit review");
   await at("published");
   await act("Switch to subject sample");
@@ -145,11 +140,11 @@ test("branches to issue tags on low rating and supports double-blind, moderation
 
 test("retains drafted text across upload error, respects window-closed refusal, and validates custom tip", async () => {
   await open("upload_error");
-  await phone().getByTestId("prompt/highlight/l5").click();
+  await phone().getByTestId("prompt/collection/field").fill("5");
   await act("Continue");
   await act("Continue");
   await at("write");
-  const box = phone().getByRole("textbox", { name: "Share what helped or stood out..." });
+  const box = phone().getByTestId("write/collection/field");
   await box.fill("Draft kept after upload issue.");
   await act("Submit review");
   await at("state_error");
@@ -163,7 +158,7 @@ test("retains drafted text across upload error, respects window-closed refusal, 
   await at("published");
 
   await open("window_expired");
-  await phone().getByTestId("prompt/highlight/l5").click();
+  await phone().getByTestId("prompt/collection/field").fill("5");
   await act("Continue");
   await act("Continue");
   await act("Submit review");
@@ -173,7 +168,7 @@ test("retains drafted text across upload error, respects window-closed refusal, 
     .waitFor();
 
   await open("post_service_tip");
-  await phone().getByTestId("prompt/highlight/l5").click();
+  await phone().getByTestId("prompt/collection/field").fill("5");
   await act("Continue");
   await act("Continue");
   await at("add_tip");
@@ -194,7 +189,7 @@ test("retains drafted text across upload error, respects window-closed refusal, 
 
 test("Back restores focus without submitting early and renders every step, state, and alternative at 390px", async () => {
   await open();
-  await phone().getByTestId("prompt/highlight/l5").click();
+  await phone().getByTestId("prompt/collection/field").fill("5");
   const next = phone().getByRole("button", { name: "Continue", exact: true });
   await next.focus();
   await page.keyboard.press("Enter");

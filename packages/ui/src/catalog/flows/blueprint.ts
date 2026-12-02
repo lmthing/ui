@@ -17,12 +17,9 @@ export const flowSlotFamilies = {
     "FilterBar",
     "Chips",
     "Segmented",
-    "Card",
-    "Profile",
     "Review",
-    "Steps",
   ],
-  highlight: ["Card", "Empty", "Success", "HandoffReceipt", "Scale"],
+  highlight: ["Card", "Empty", "Success", "HandoffReceipt"],
   collection: [
     "List",
     "Card",
@@ -35,14 +32,12 @@ export const flowSlotFamilies = {
     "MapList",
     "ProductGrid",
     "Checklist",
-    "Scale",
-    "Composer",
     "Review",
   ],
   facts: ["KeyValue", "HandoffReceipt", "Timer"],
   related: ["List", "Timeline", "FileList", "Gallery"],
   actions: ["Button", "Actions"],
-  context: ["Note", "Banner", "Search", "Segmented", "Chips", "Timer"],
+  context: ["Note", "Banner", "Search", "Segmented", "Chips"],
 } as const;
 
 export type FlowSlot = keyof typeof flowSlotFamilies;

@@ -130,8 +130,11 @@ export const reviewRate = {
   },
   resolveLink: ({ screen, data, address, goto, option, get }) => {
     if (screen.id === "prompt") {
-      const picked = Number(get("prompt/highlight/$value") ?? data.rating ?? 0);
-      if (picked < 1) {
+      const raw = String(
+        get("prompt/collection/field") ?? (Number(data.rating || "0") > 0 ? data.rating : ""),
+      ).trim();
+      const picked = Number(raw);
+      if (!raw || !Number.isInteger(picked) || picked < 1 || picked > 5) {
         return {
           inspect: "refusal",
           copy: {
@@ -145,8 +148,7 @@ export const reviewRate = {
       return { data: { ...data, rating: String(picked), tag_prompt: tagPrompt } };
     }
     if (screen.id === "tags") {
-      const updated = get("tags/highlight/$value");
-      const rating = Number(updated ?? data.rating ?? "5");
+      const rating = Number(data.rating || "5");
       const chipLabels = rating <= 3 ? issueChips : positiveChips;
       const choiceList = rating <= 3 ? issueChoices : positiveChoices;
       const collection = screen.components.find(({ id }) => id === "collection");
@@ -278,39 +280,36 @@ export const reviewRate = {
     return {
       prompt: {
         slots: {
-          summary: {
+          highlight: {
             Card: {
               title: sample.subject,
               body: `${sample.stay_dates} · Hosted by ${sample.host}`,
               meta: sample.reference,
               photo: "lib:fern_shelf",
             },
-            Profile: {
-              name: sample.host,
-              meta: `Host · ${sample.subject} · ${sample.stay_dates}`,
-              photo: "lib:avatar_host",
-            },
-            Steps: { style: "numbered", count: 3, at: 1, label: "Rate your stay" },
           },
-          highlight: {
-            Scale: { style: "stars", label: "Overall rating", value: ratingNum },
-          },
-          context: {
-            ...banner("14 days left to leave your review"),
+          facts: {
+            ...facts([
+              ["Reference", sample.reference],
+              ["Host", sample.host],
+            ]),
             Timer: { style: "until", label: "Review window ends", until: "2026-12-16", at: "14:00" },
+          },
+          context: banner("14 days left to leave your review"),
+          collection: {
+            Field: {
+              kind: "number",
+              label: "Overall rating (1-5)",
+              hint: "Enter 1 to 5 stars",
+              ...(ratingNum > 0 ? { value: String(ratingNum) } : {}),
+            },
           },
         },
         next: afterPrompt,
       },
       tags: {
         slots: {
-          summary: {
-            Steps: { style: "numbered", count: 3, at: 2, label: "Choose highlights" },
-            ...note(`${shownRating} of 5 stars for ${sample.subject}`),
-          },
-          highlight: {
-            Scale: { style: "stars", label: "Overall rating", value: shownRating },
-          },
+          summary: note(`${shownRating} of 5 stars for ${sample.subject}`),
           collection: {
             Chips: {
               style: "filter",
@@ -332,20 +331,13 @@ export const reviewRate = {
       },
       sub_ratings: {
         slots: {
-          summary: {
-            Steps: { style: "numbered", count: 4, at: 2, label: "Rate categories" },
-            ...note(`Overall score: ${shownRating} of 5 stars`),
-          },
+          summary: note(`Overall score: ${shownRating} of 5 stars`),
           collection: {
-            Scale: { style: "stars", label: "Cleanliness", value: 5 },
-            Choice: {
-              question: "Cleanliness & comfort",
-              options: [
-                { title: "Spotless", sub: "Freshly prepared for arrival" },
-                { title: "Good", sub: "Minor items only" },
-                { title: "Needs care", sub: "Cleaning missed before arrival" },
-              ],
-              at: 0,
+            Field: {
+              kind: "number",
+              label: "Cleanliness (1-5)",
+              value: "5",
+              hint: "Enter 1 to 5 stars",
             },
           },
         },
@@ -353,26 +345,17 @@ export const reviewRate = {
       },
       write: {
         slots: {
-          summary: {
+          highlight: {
             Card: {
               title: sample.subject,
               body: `${shownRating} stars${current.tags ? ` · ${current.tags}` : ""}`,
               meta: sample.reference,
             },
-            Steps: { style: "numbered", count: 3, at: 3, label: "Write your review" },
           },
           collection: {
-            Composer: {
-              style: "entry",
+            Field: {
               label: "Public review",
               hint: "Share what helped or stood out...",
-              max: 600,
-              attach: true,
-              ...(current.draft ? { value: current.draft } : {}),
-            },
-            Field: {
-              label: "Review headline",
-              hint: "Summarize your stay",
               ...(draftHeadline ? { value: draftHeadline } : {}),
             },
           },
@@ -410,13 +393,6 @@ export const reviewRate = {
         slots: {
           summary: note(`Private note goes only to ${sample.host} and stays off the public listing.`),
           collection: {
-            Composer: {
-              style: "entry",
-              label: "Private note (optional)",
-              hint: "Constructive feedback for your host...",
-              max: 600,
-              ...(current.private_draft ? { value: current.private_draft } : {}),
-            },
             Field: {
               label: "Private note",
               hint: "Visible only to host",
@@ -429,16 +405,12 @@ export const reviewRate = {
       },
       add_tip: {
         slots: {
-          summary: {
-            Profile: {
-              name: sample.host,
-              meta: "Driver · 4.95 rating · $48.00 trip",
-              photo: "lib:avatar_host",
-            },
+          highlight: {
             Card: {
-              title: sample.subject,
+              title: sample.host,
               body: `Trip subtotal $48.00 · ${shownRating} stars`,
               meta: sample.reference,
+              photo: "lib:avatar_host",
             },
           },
           collection: {
@@ -590,26 +562,14 @@ export const reviewRate = {
       },
       reply: {
         slots: {
-          summary: {
-            Review: {
-              style: "list",
-              reviews: [
-                {
-                  stars: shownRating,
-                  name: sample.reviewer,
-                  date: "2026-12-02",
-                  text: reviewBody,
-                  verified: true,
-                },
-              ],
-            },
+          highlight: {
             Card: {
               title: `${sample.reviewer} · ${shownRating} stars`,
               body: reviewBody,
               meta: sample.reference,
             },
           },
-          context: {
+          summary: {
             ...note(
               current.private_draft
                 ? `Private note (host only): ${current.private_draft}`
@@ -618,16 +578,9 @@ export const reviewRate = {
             ...banner("Public replies appear immediately under the guest's review."),
           },
           collection: {
-            Composer: {
-              style: "entry",
+            Field: {
               label: "Public reply",
               hint: "Thank your guest or address feedback...",
-              max: 600,
-              ...(current.reply_draft ? { value: current.reply_draft } : {}),
-            },
-            Field: {
-              label: "Quick reply",
-              hint: "Write a short public response",
               ...(replyHeadline ? { value: replyHeadline } : {}),
             },
           },

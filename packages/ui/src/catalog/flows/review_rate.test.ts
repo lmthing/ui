@@ -1,18 +1,19 @@
 import { expect, it } from "vitest";
-import { components, flowBlueprints, flowBlueprintRegistryOf } from "@lmthing/ui/catalog";
+import { components, flowBlueprints, flowBlueprintRegistryOf, flowSlotFamilies } from "@lmthing/ui/catalog";
 
 it("registers review_rate roles, slot alternatives, and behavioral options", () => {
   const flow = flowBlueprints.get("review_rate")!;
   expect(flow.roles).toEqual(["reviewer", "subject"]);
-  expect(flow.steps.prompt!.slots.highlight?.map(({ component }) => component)).toEqual(["Scale"]);
+  expect(flow.steps.prompt!.slots.highlight?.map(({ component }) => component)).toEqual(["Card"]);
+  expect(flow.steps.prompt!.slots.facts?.map(({ component }) => component)).toEqual(["KeyValue", "Timer"]);
+  expect(flow.steps.prompt!.slots.collection?.map(({ component }) => component)).toEqual(["Field"]);
   expect(flow.steps.tags!.slots.collection?.map(({ component }) => component)).toEqual(["Chips", "Choice"]);
-  expect(flow.steps.write!.slots.collection?.map(({ component }) => component)).toEqual([
-    "Composer",
-    "Field",
-  ]);
+  expect(flow.steps.write!.slots.collection?.map(({ component }) => component)).toEqual(["Field"]);
   expect(flow.steps.write!.slots.related?.map(({ component }) => component)).toEqual(["FileList", "Gallery"]);
+  expect(flow.steps.private_note!.slots.collection?.map(({ component }) => component)).toEqual(["Field"]);
   expect(flow.steps.inbox!.slots.summary?.map(({ component }) => component)).toEqual(["Review", "Stats"]);
   expect(flow.steps.inbox!.slots.collection?.map(({ component }) => component)).toEqual(["Review", "List"]);
+  expect(flow.steps.reply!.slots.collection?.map(({ component }) => component)).toEqual(["Field"]);
   expect(Object.keys(flow.options)).toEqual([
     "double_blind",
     "moderation_queue",
@@ -28,6 +29,19 @@ it("registers review_rate roles, slot alternatives, and behavioral options", () 
   expect(flowBlueprintRegistryOf([flow], components).get(flow.id)).toBe(flow);
   expect(flow.pick).toContain("rates and writes feedback");
   expect(flow.avoid).toContain("report_issue");
+});
+
+it("keeps flowSlotFamilies restricted to record-evidenced slot additions", () => {
+  expect(flowSlotFamilies.summary).toContain("Review");
+  expect(flowSlotFamilies.summary).not.toContain("Card");
+  expect(flowSlotFamilies.summary).not.toContain("Profile");
+  expect(flowSlotFamilies.summary).not.toContain("Steps");
+  expect(flowSlotFamilies.highlight).not.toContain("Scale");
+  expect(flowSlotFamilies.collection).toContain("Review");
+  expect(flowSlotFamilies.collection).not.toContain("Composer");
+  expect(flowSlotFamilies.collection).not.toContain("Scale");
+  expect(flowSlotFamilies.related).toContain("Gallery");
+  expect(flowSlotFamilies.context).not.toContain("Timer");
 });
 
 it("applies record_arrive only to settled outcomes and keeps holds/errors quiet", () => {
