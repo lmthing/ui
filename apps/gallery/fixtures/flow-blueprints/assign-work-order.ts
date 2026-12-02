@@ -174,7 +174,7 @@ export const assignWorkOrder = {
           inspect: "error",
           copy: {
             ...data,
-            problem: "Shorten the cycle label to fit both work queues.",
+            problem: cycle ? "Shorten the cycle label to fit both work queues." : "Enter a cycle label.",
             recovery: "rollover",
           },
         };
@@ -281,9 +281,12 @@ export const assignWorkOrder = {
             owner,
             "received",
             current.held === "yes"
-              ? `Acknowledged. Still on hold: ${current.blocker}. ${current.labor} retained.`
+              ? `On hold: ${current.blocker}. ${current.labor}. Resume when parts arrive.`
               : undefined,
           ),
+          actions: {
+            Button: { label: current.held === "yes" ? "Resume work" : "Start work", goto: "execute" },
+          },
         },
         next: "execute",
       },

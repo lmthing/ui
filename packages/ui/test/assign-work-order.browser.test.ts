@@ -134,7 +134,7 @@ test("retains partial work and names both owners across a parts hold and reassig
   await shot("played-transfer-received");
   await act("Accept dispatch");
   await phone()
-    .getByText(/Acknowledged. Still on hold: Valve arrives Friday/)
+    .getByText(/On hold: Valve arrives Friday.*Resume when parts arrive/)
     .waitFor();
   expect(
     await phone()
@@ -142,7 +142,7 @@ test("retains partial work and names both owners across a parts hold and reassig
       .count(),
   ).toBe(0);
   await shot("played-transfer-acknowledged");
-  await act("Start work");
+  await act("Resume work");
   await at("execute");
 });
 
@@ -255,12 +255,17 @@ test("retains overlong cycle drafts and accepts the shared queue boundary", asyn
   await start("cycle_rollover");
   await act("Next cycle");
   const input = phone().getByRole("textbox", { name: "Next cycle" });
-  for (const invalid of ["Cycle 12 · Monday 16 September", "C".repeat(33)]) {
+  for (const invalid of ["", "Cycle 12 · Monday 16 September", "C".repeat(33)]) {
     await input.fill(invalid);
     await act("Save next cycle");
     await at("state_error");
     await phone().getByText("Today · 10:00–11:30", { exact: true }).waitFor();
-    await shot("played-cycle-length-error");
+    await phone()
+      .getByText(invalid ? "Shorten the cycle label to fit both work queues." : "Enter a cycle label.", {
+        exact: true,
+      })
+      .waitFor();
+    await shot(invalid ? "played-cycle-length-error" : "played-cycle-empty-error");
     await act("Review retained work");
     await at("rollover");
     expect(await input.inputValue()).toBe(invalid);
