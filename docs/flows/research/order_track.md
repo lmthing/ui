@@ -16,6 +16,7 @@ Job: Keep a buyer informed from order placement through live transit to verified
 | Amazon Shopping (App Store) | iOS | https://apps.apple.com/us/app/amazon-shopping/id297606951 | Shipped iOS package dispatch, transit milestones, and final-approach delivery verification screens. |
 | Route (App Store) | iOS | https://apps.apple.com/us/app/route-package-tracker/id1481227656 | Shipped iOS cross-retailer package tracker aggregating multi-carrier visual maps and unified delivery notifications. |
 | 60fps.design | iOS / Web | https://60fps.design | Real-world iOS delivery-map micro-interactions: coordinate-eased marker interpolation, directional bearing rotation, dynamic camera reframing, and spring-physics bottom sheets. |
+| Apple HIG | iOS / Web | https://developer.apple.com/design/human-interface-guidelines/feedback | Keep waiting, stale telemetry, verified handoff receipts, and cancellations verbally and visually distinct. |
 
 ## Common flow
 
@@ -175,3 +176,9 @@ Job: Keep a buyer informed from order placement through live transit to verified
 - **Pickup & locker handoffs**: In-store or curbside pickup replaces the map with a pickup code/QR, bay label, and an `I'm here` check-in button (`OrderStatus` pickup style) instead of courier telemetry.
 - **Missing or incorrect proof photo**: Delivered-status disputes need an immediate `Photo` expansion paired with a low-friction `Report an issue` path (`Missing item`, `Wrong address`, `Not delivered`).
 - **Stale / offline background state**: Mobile users check tracking intermittently and via lock-screen Live Activities; always display a `Last updated` timestamp when telemetry is >2 minutes old and refresh automatically on foreground resume.
+
+## Blueprint mapping
+
+- The synthesized blueprint in `packages/ui/src/catalog/flows/order_track.ts` uses the core `flowSlotFamilies` components and declared shared axes: `Card` / `HandoffReceipt` in `live_tracking.highlight` stand in for `DeliveryTracker` / `OrderStatus`, `Banner` / `Stats` cover `summary` ETA windows vs. stop counts, `Timeline` / `List` cover checkpoints and itemized receipts in `related`, and `Chips` / `Choice` cover post-delivery tipping until [TipSelector](../components/TipSelector.md) is implemented. [DispatchTimeline](../components/DispatchTimeline.md) is not used by `order_track`.
+
+[Played gallery flow at 390 px](../evidence/order_track-390.png) (calm light, simulated records).

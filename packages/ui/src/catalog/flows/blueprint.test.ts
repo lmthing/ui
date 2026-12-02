@@ -18,9 +18,15 @@ it("exports the matching preset ids, explicit state screens and researched booki
     "request_approve",
     "book_slot",
     "report_issue",
+    "manage_collection",
     "recurring_reminders",
     "borrow_return",
+    "order_track",
+    "invite_accept",
     "log_entry",
+    "check_in_queue",
+    "send_update",
+    "pay_receipt",
     "find_and_filter",
   ]);
   for (const flow of flowBlueprints.list) {
@@ -39,6 +45,45 @@ it("exports the matching preset ids, explicit state screens and researched booki
   expect(approval.steps.inbox?.slots.collection).toHaveLength(2);
   expect(report.steps.queue?.slots.collection).toHaveLength(2);
   expect(flowBlueprints.get("missing")).toBeUndefined();
+});
+
+it("separates queue admission, calling and completion, with two optional behavior changes", () => {
+  const flow = flowBlueprints.get("check_in_queue");
+  if (flow?.id !== "check_in_queue") throw new Error("Missing check_in_queue blueprint");
+  expect(flow.roles).toEqual(["visitor", "reception", "attendant"]);
+  expect(flow.steps.arrival_pending!.motion).toBeUndefined();
+  expect(flow.steps.confirm_arrival?.role).toBe("reception");
+  expect(flow.steps.call_turn?.role).toBe("attendant");
+  expect(flow.steps.complete_service?.role).toBe("attendant");
+  expect(flow.steps.completed?.kind).toBe("success");
+  expect(flow.states.waiting.slots.summary?.map(({ component }) => component)).toEqual(["Stats", "Note"]);
+  expect(flow.options.self_check_in?.steps).toEqual(["self_check_in"]);
+  expect(flow.options.defer_turn?.steps).toEqual(["waiting_with_defer", "defer_turn", "deferred"]);
+  expect(flow.states.refusal.slots.context?.map(({ component }) => component)).toEqual(["Note", "Banner"]);
+  expect(flow.states.refusal.copy.primaryAction).toBeUndefined();
+});
+
+it("keeps update publication and reading separate from a decision or acknowledgment", () => {
+  const flow: FlowBlueprint = flowBlueprints.get("send_update")!;
+  expect(flow.roles).toEqual(["sender", "reader"]);
+  expect(flow.steps.review?.role).toBe("sender");
+  expect(flow.steps.shared?.slots.highlight?.map(({ component }) => component)).toEqual(["Success"]);
+  expect(flow.steps.shared?.motion).toBeUndefined();
+  expect(flow.steps.inbox?.slots.collection?.map(({ component }) => component)).toEqual(["List", "Card"]);
+  expect(flow.steps.read?.role).toBe("reader");
+  expect(flow.steps.read?.slots.actions).toBeUndefined();
+  expect(flow.steps.access_closed?.slots.facts).toBeUndefined();
+  expect(flow.states.waiting).not.toHaveProperty("motion");
+  expect(flow.options.completion_digest?.steps).toEqual(["digest_wait"]);
+});
+
+it("separates collection membership from item creation and waiting from confirmation", () => {
+  const flow: FlowBlueprint = flowBlueprints.get("manage_collection")!;
+  expect(flow.roles).toEqual(["owner"]);
+  expect(flow.steps.filter?.slots.collection?.map(({ component }) => component)).toEqual(["Chips", "Choice"]);
+  expect(flow.options.link_existing?.steps).toEqual(["pick_existing", "link_existing"]);
+  expect(flow.steps.saving?.slots.highlight).toBeUndefined();
+  expect(flow.steps.saved?.slots.highlight?.[0]?.component).toBe("Success");
 });
 
 it("keeps physical custody and condition review distinct from reservation and drop-off", () => {
@@ -104,6 +149,88 @@ it("bounds registry types to the blueprint id union and FlowBlueprint values", (
   );
   expectTypeOf(inferred).toEqualTypeOf<FlowBlueprintRegistry<"gamma" | "delta">>();
   expectTypeOf(flowBlueprintRegistryOf([copy()], components)).toEqualTypeOf<FlowBlueprintRegistry>();
+});
+
+it("keeps live tracking, fulfillment control, and delivery proof distinct in order_track", () => {
+  const flow = flowBlueprints.get("order_track");
+  if (flow?.id !== "order_track") throw new Error("Missing order_track blueprint");
+  const { options, roles, steps, states } = flow;
+  expect(roles).toEqual(["customer", "fulfillment"]);
+  expect(options.courier_contact?.steps).toEqual(["live_tracking_contact", "contact_courier"]);
+  expect(options.post_delivery_tip?.steps).toEqual(["delivered_tip", "rate_and_tip", "rating_saved"]);
+  expect(options.multi_order_hub?.steps).toEqual(["add_tracking"]);
+  expect(steps.live_tracking?.slots.summary?.map(({ component }) => component)).toEqual(["Banner", "Stats"]);
+  expect(steps.live_tracking?.slots.highlight?.map(({ component }) => component)).toEqual([
+    "Card",
+    "HandoffReceipt",
+  ]);
+  expect(steps.live_tracking?.slots.related?.map(({ component }) => component)).toEqual(["Timeline", "List"]);
+  expect(steps.order_placed).toBeDefined();
+  expect(steps.order_placed?.motion).toBeUndefined();
+  expect(states.waiting.motion).toBeUndefined();
+  expect(steps.delivered?.motion).toBe("record_arrive");
+  expect(steps.delivered_tip?.motion).toBe("record_arrive");
+  expect(steps.rating_saved?.motion).toBe("record_arrive");
+  expect(states.success.motion).toBe("record_arrive");
+  expect(steps.fulfillment_detail?.role).toBe("fulfillment");
+  for (const other of flowBlueprints.list) {
+    if (other.id !== flow.id) expect(other.pick).not.toBe(flow.pick);
+  }
+});
+
+it("separates payment authorization, pending holds, confirmation, archival receipts and payee settlement", () => {
+  const flow = flowBlueprints.get("pay_receipt");
+  if (flow?.id !== "pay_receipt") throw new Error("Missing pay_receipt blueprint");
+  const { options, roles, steps, states } = flow;
+  expect(roles).toEqual(["payer", "payee"]);
+  expect(options.tipping!.steps).toEqual(["select_tip", "custom_tip"]);
+  expect(options.social_memo!.steps).toEqual(["add_memo"]);
+  expect(options.receipt_delivery!.steps).toEqual(["delivery_choice", "delivery_saved"]);
+  expect(steps.charge!.slots.collection!.map(({ component }) => component)).toEqual(["List", "Card"]);
+  expect(steps.select_tip!.slots.collection!.map(({ component }) => component)).toEqual(["Chips", "Choice"]);
+  expect(steps.confirmed!.slots.highlight!.map(({ component }) => component)).toEqual(["Success", "Card"]);
+  expect(steps.confirmed!.slots.facts!.map(({ component }) => component)).toEqual([
+    "HandoffReceipt",
+    "KeyValue",
+  ]);
+  expect(steps.receipt_detail!.slots.related!.map(({ component }) => component)).toEqual([
+    "List",
+    "FileList",
+    "Timeline",
+  ]);
+  expect(steps.ledger!.slots.collection!.map(({ component }) => component)).toEqual(["List", "Card"]);
+  expect(steps.pending).toBeDefined();
+  expect(steps.dispute_sent).toBeDefined();
+  expect(steps.pending!.motion).toBeUndefined();
+  expect(steps.dispute_sent!.motion).toBeUndefined();
+  expect(states.waiting.motion).toBeUndefined();
+  expect(states.error.motion).toBeUndefined();
+  expect(states.refusal.motion).toBeUndefined();
+  expect(steps.confirmed!.motion).toBe("record_arrive");
+  expect(steps.refunded!.motion).toBe("record_arrive");
+  expect(steps.ledger!.motion).toBe("count_up");
+});
+
+it("keeps invite composition, approval holds, verification, and refusal distinct", () => {
+  const flow = flowBlueprints.get("invite_accept");
+  if (flow?.id !== "invite_accept") throw new Error("Missing invite_accept blueprint");
+  const { options, roles, steps, states } = flow;
+  expect(roles).toEqual(["inviter", "invitee"]);
+  expect(options.resource_scoped_guest?.steps).toEqual(["choose_scope"]);
+  expect(options.explicit_accept_decline?.steps).toEqual(["preview_decision", "declined"]);
+  expect(options.admin_approval?.steps).toEqual(["awaiting_approval", "admin_review", "approval_denied"]);
+  expect(steps.invite_landing?.slots.header.map(({ component }) => component)).toEqual(["Header", "Hero"]);
+  expect(steps.compose?.slots.collection?.map(({ component }) => component)).toEqual(["Field", "Chips"]);
+  expect(steps.verify_identity?.slots.collection?.map(({ component }) => component)).toEqual([
+    "Field",
+    "Choice",
+  ]);
+  expect(steps.invite_sent?.motion).toBe("record_arrive");
+  expect(steps.awaiting_approval?.motion).toBe("record_arrive");
+  expect(steps.joined?.motion).toBe("record_arrive");
+  expect(steps.declined?.motion).toBeUndefined();
+  expect(steps.approval_denied?.motion).toBeUndefined();
+  expect(states.refusal.motion).toBeUndefined();
 });
 
 it.each([

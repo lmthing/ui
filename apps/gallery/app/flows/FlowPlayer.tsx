@@ -113,15 +113,20 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
   const receivingRole = sample.handoff && frames.find(({ id }) => id === sample.handoff)?.role;
   const showRoleSwitch = !inspection && Boolean(sample.handoff && receivingRole);
 
+  function clearControls(prefix: string) {
+    const keys = Object.keys(interaction.snapshot(prefix.split("/")[0]!)).filter((key) =>
+      key.startsWith(prefix),
+    );
+    if (keys.length) interaction.setMany(Object.fromEntries(keys.map((key) => [key, undefined])));
+  }
+
   function updateLayout(slot: FlowSlot, index: number) {
     const next = { ...choices, [slot]: index };
     if (inspection) setInspectChoices(next);
     else {
       const resolved = fixture.resolveLink?.({ screen, data, option, address: "", get: interaction.get });
       if (resolved?.data) setData(resolved.data);
-      const prefix = `${active.id}/${slot}/`;
-      const previous = Object.keys(interaction.snapshot(active.id)).filter((key) => key.startsWith(prefix));
-      if (previous.length) interaction.setMany(Object.fromEntries(previous.map((key) => [key, undefined])));
+      clearControls(`${active.id}/${slot}/`);
       setPath([...path.slice(0, -1), { ...visit, choices: next }]);
     }
   }
@@ -182,16 +187,21 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
     const target = frames.find(({ id }) => id === goto);
     if (!target) return;
     const resolved = !inspection
-      ? fixture.resolveLink?.({ screen, data, address, option, get: interaction.get })
+      ? fixture.resolveLink?.({ screen, data, address, goto, option, get: interaction.get })
       : undefined;
     if (resolved?.data) setData(resolved.data);
+    if (resolved?.clear) clearControls(resolved.clear);
     if (resolved?.inspect) {
       const field = resolved.fieldError;
       if (field) interaction.setMany({ [field.address + "/$error"]: field.message });
-      setPath([...path.slice(0, -1), remember(field?.address ?? address)]);
+      setPath([...path.slice(0, -1), remember(field?.address ?? resolved.returnFocus ?? address)]);
       openInspection(stateKey(resolved.inspect), resolved.copy ?? data);
       focusPhone();
       return;
+    }
+    if (resolved?.returnTo) {
+      const previous = path.map(({ id }) => id).lastIndexOf(resolved.returnTo);
+      if (previous !== -1) return returnTo(previous);
     }
     if (!inspection && goto === visit.id) return;
     setPath([...path.slice(0, -1), remember(address, sample.handoff === goto), { id: goto, choices: {} }]);

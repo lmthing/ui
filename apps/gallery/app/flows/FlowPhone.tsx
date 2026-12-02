@@ -38,10 +38,15 @@ export function FlowPhone({
     ({ c, emphasis }) => (c === "Button" && emphasis !== "quiet") || c === "Actions",
   );
   const context = screen.components.some(({ id }) => id === "context");
+  const actionsWithBody =
+    screen.components.some(({ id }) => id === "actions") &&
+    screen.components.some(({ id }) => id === "facts" || id === "related");
   const extra = compact
-    ? context
-      ? 4 * space.xl
-      : space.md
+    ? actionsWithBody
+      ? size.control.md * 4
+      : context
+        ? 4 * space.xl
+        : space.md
     : size.control.md * (tall ? (hasBottomAction ? 9 : 6) : 4);
   const height = component.Gallery.flowHeight + extra;
   return (

@@ -1,20 +1,32 @@
 import type { FlowBlueprintId } from "@lmthing/ui/catalog";
 import { bookSlot } from "./book-slot";
 import { borrowReturn } from "./borrow-return";
-import { findAndFilter } from "./find-and-filter";
+import { checkInQueue } from "./check-in-queue";
+import { manageCollection } from "./manage-collection";
 import { logEntry } from "./log-entry";
 import { recurringReminders } from "./recurring-reminders";
+import { orderTrack } from "./order-track";
+import { payReceipt } from "./pay-receipt";
+import { inviteAccept } from "./invite-accept";
+import { findAndFilter } from "./find-and-filter";
 import { reportIssue } from "./report-issue";
 import { requestApprove } from "./request-approve";
+import { sendUpdate } from "./send-update";
 import type { FlowFixture } from "./frames";
 
 export { fillCopy, framesFor, previewScreen, stateKey, type Alternatives, type PreviewData } from "./frames";
 export const flowFixtures: Record<FlowBlueprintId, FlowFixture> = {
   book_slot: bookSlot,
+  borrow_return: borrowReturn,
+  check_in_queue: checkInQueue,
+  manage_collection: manageCollection,
+  pay_receipt: payReceipt,
   find_and_filter: findAndFilter,
   log_entry: logEntry,
   recurring_reminders: recurringReminders,
-  borrow_return: borrowReturn,
+  order_track: orderTrack,
+  invite_accept: inviteAccept,
   report_issue: reportIssue,
   request_approve: requestApprove,
+  send_update: sendUpdate,
 };

@@ -1,11 +1,17 @@
 import type { FlowBlueprint } from "./blueprint";
 import { bookSlot } from "./book_slot";
 import { borrowReturn } from "./borrow_return";
-import { findAndFilter } from "./find_and_filter";
+import { checkInQueue } from "./check_in_queue";
+import { manageCollection } from "./manage_collection";
 import { logEntry } from "./log_entry";
 import { recurringReminders } from "./recurring_reminders";
+import { orderTrack } from "./order_track";
+import { payReceipt } from "./pay_receipt";
+import { inviteAccept } from "./invite_accept";
+import { findAndFilter } from "./find_and_filter";
 import { reportIssue } from "./report_issue";
 import { requestApprove } from "./request_approve";
+import { sendUpdate } from "./send_update";
 
 export {
   flowBlueprintRegistryOf,
@@ -25,17 +31,29 @@ export type FlowBlueprintId =
   | (typeof requestApprove)["id"]
   | (typeof bookSlot)["id"]
   | (typeof reportIssue)["id"]
+  | (typeof manageCollection)["id"]
   | (typeof recurringReminders)["id"]
   | (typeof borrowReturn)["id"]
+  | (typeof orderTrack)["id"]
+  | (typeof inviteAccept)["id"]
   | (typeof logEntry)["id"]
+  | (typeof checkInQueue)["id"]
+  | (typeof sendUpdate)["id"]
+  | (typeof payReceipt)["id"]
   | (typeof findAndFilter)["id"];
 export type BuiltInFlowBlueprints = readonly FlowBlueprint<FlowBlueprintId>[];
 export const builtInFlowBlueprints: BuiltInFlowBlueprints = [
   requestApprove,
   bookSlot,
   reportIssue,
+  manageCollection,
   recurringReminders,
   borrowReturn,
+  orderTrack,
+  inviteAccept,
   logEntry,
+  checkInQueue,
+  sendUpdate,
+  payReceipt,
   findAndFilter,
 ];

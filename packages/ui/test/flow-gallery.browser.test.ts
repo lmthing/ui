@@ -45,10 +45,13 @@ async function open(id: string) {
 }
 
 test("opens the blueprint menu from the default gallery", async () => {
-  await page.goto(base());
+  await page.goto(base(), { waitUntil: "commit" });
   await page.getByRole("link", { name: "Flow blueprints", exact: true }).click({ timeout: 40_000 });
   await page.getByRole("heading", { name: "Flow blueprints" }).waitFor();
   expect(await page.locator('a[href^="?flows="]').count()).toBe(flowBlueprints.list.length);
+  await page.getByRole("link", { name: /Check in and wait/ }).click();
+  await at("check_in");
+  await page.getByRole("link", { name: "All flow blueprints" }).click();
   await page.getByRole("link", { name: /Log an entry/ }).waitFor();
   await page.getByRole("link", { name: /Request and approve/ }).click();
   await at("draft");
@@ -110,6 +113,48 @@ test.each([
     ],
     "returned",
     "LN-284",
+  ],
+  [
+    "order_track",
+    [
+      "Harbor Roasters",
+      "Switch to fulfillment sample",
+      "OR-518 · Maya Lin",
+      "Mark dispatched",
+      "Switch to fulfillment sample",
+      "Confirm delivery",
+    ],
+    "delivered",
+    "OR-518",
+  ],
+  [
+    "pay_receipt",
+    [
+      "Continue",
+      "Pay $49.00",
+      "View receipt",
+      "Switch to payee sample",
+      "Maya Lin",
+      "Issue refund",
+      "Issue refund",
+    ],
+    "refunded",
+    "PAY-408",
+  ],
+  [
+    "invite_accept",
+    [
+      "Invite people",
+      "Continue",
+      "Review invite",
+      "Send invite",
+      "Switch to invitee sample",
+      "Continue to join",
+      "Verify code",
+      "Join workspace",
+    ],
+    "joined",
+    "IN-318",
   ],
 ] as const)("plays %s through kit controls (%j) to %s", async (id, actions, end, proof) => {
   await open(id);
@@ -491,6 +536,69 @@ test("recovers the same report after one failed send", async () => {
   await at("reported");
 });
 
+test("shares an edited recap after retry and lets the reader reopen it without acknowledging", async () => {
+  await open("send_update");
+  await page.getByLabel("Sample path").selectOption("retry_send");
+  await act("Continue");
+  const draft = phone().getByRole("textbox", { name: "Walker note (optional)" });
+  await draft.fill("Clover drank at the park.");
+  await act("Review update");
+  await at("review");
+  await back().press("Enter");
+  await at("draft");
+  expect(await draft.inputValue()).toBe("Clover drank at the park.");
+  await expect.poll(() => page.locator(":focus").getAttribute("data-testid")).toBe("draft/actions/root");
+  expect(await page.getByRole("button", { name: "Switch to reader sample" }).count()).toBe(0);
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+  await act("Review update");
+  await phone().getByText("Clover drank at the park.", { exact: true }).waitFor();
+  await act("Share with Jules");
+  await at("state_error");
+  await phone().getByText("Clover drank at the park.", { exact: true }).waitFor();
+  expect(await page.getByRole("button", { name: "Switch to reader sample" }).count()).toBe(0);
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+  await act("Review draft");
+  await at("review");
+  await act("Share with Jules");
+  await at("shared");
+  await phone().getByText("W-204", { exact: true }).waitFor();
+  await phone().getByText("Available to Jules", { exact: true }).waitFor();
+  expect(await phone().getByText("Received", { exact: true }).count()).toBe(0);
+  expect(await back().count()).toBe(0);
+  await act("Switch to reader sample");
+  await page.getByLabel("Collection layout").selectOption({ label: "Card" });
+  await act("Midday walk recap");
+  await at("read");
+  await phone().getByText("W-204", { exact: true }).waitFor();
+  await phone().getByText("Clover drank at the park.", { exact: true }).waitFor();
+  expect(await phone().getByRole("button").count()).toBe(1);
+  await back().press("Enter");
+  await at("inbox");
+  expect(await page.getByLabel("Collection layout").inputValue()).toBe("1");
+  await act("Midday walk recap");
+  await at("read");
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+});
+
+test("the digest does not share until completion and needs no send button", async () => {
+  await open("send_update");
+  await page.getByLabel("Sample path").selectOption("completion_digest");
+  await act("Continue");
+  await at("digest_wait");
+  await phone().getByText("Clover · Midday walk · 1 Dec · 12:30", { exact: true }).waitFor();
+  await phone()
+    .getByText(/Jules opted in.*only eligible entries/)
+    .waitFor();
+  expect(await page.getByRole("button", { name: "Switch to reader sample" }).count()).toBe(0);
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+  await act("Record completion");
+  await at("shared");
+  await act("Switch to reader sample");
+  await act("Midday walk recap");
+  await at("read");
+  await phone().getByText("One walk completed, with a water break afterward.", { exact: true }).waitFor();
+});
+
 test("logs a new occurrence and finds the same entry in both history layouts", async () => {
   await open("log_entry");
   expect(await phone().getByText("Watered", { exact: true }).count()).toBe(1);
@@ -723,6 +831,494 @@ test("Back restores the external role switch without reopening the submitted req
   await back().press("Enter");
   await at("pending");
   await expect.poll(() => roleSwitch.evaluate((node) => node === document.activeElement)).toBe(true);
+});
+
+async function admitVisitor() {
+  await act("Check in");
+  await at("arrival_pending");
+  await phone().getByText("You don't have a place in line yet.", { exact: true }).waitFor();
+  await act("Switch to reception sample");
+  await act("Q-024");
+  await act("Confirm arrival");
+}
+
+test("admits and calls one queue ticket, then settles only after service", async () => {
+  await open("check_in_queue");
+  await admitVisitor();
+  await at("waiting");
+  await phone().getByText("Estimated wait", { exact: true }).waitFor();
+  const directions = phone().getByText("Main lobby · We'll show where to go.", { exact: true });
+  await directions.waitFor();
+  await page.getByLabel("Summary layout").selectOption({ label: "Note" });
+  await phone().getByText("About 12 min until your turn.", { exact: true }).waitFor();
+  await directions.waitFor();
+  await act("Switch to attendant sample");
+  await page.getByLabel("Collection layout").selectOption({ label: "Card" });
+  await act("Q-024");
+  await act("Call visitor");
+  await at("called");
+  await phone().getByText("Go to Room 3.", { exact: true }).waitFor();
+  await phone().getByText("Q-024", { exact: true }).waitFor();
+  expect(await phone().getByText("No further action is needed.").count()).toBe(0);
+  await act("Switch to attendant sample");
+  await act("Mark complete");
+  await at("completed");
+  await phone().getByText("Walk-in visit · Q-024", { exact: true }).waitFor();
+  await phone().getByText("No further action is needed.", { exact: true }).waitFor();
+  expect(await back().count()).toBe(0);
+});
+
+test("joins directly without presenting a staff confirmation", async () => {
+  await open("check_in_queue");
+  await page.getByLabel("Sample path").selectOption("self_check_in");
+  await act("Check in");
+  await act("Join queue");
+  await at("waiting");
+  await phone().getByText("Q-024", { exact: true }).waitFor();
+  expect(await phone().getByTestId("waiting/facts/sender").textContent()).toBe("Visitor");
+  expect(await page.getByRole("button", { name: "Switch to reception sample" }).count()).toBe(0);
+});
+
+test("keeps a ticket if a move is cancelled and shows its new wait only after moving back", async () => {
+  await open("check_in_queue");
+  await page.getByLabel("Sample path").selectOption("defer_turn");
+  await admitVisitor();
+  await act("Need more time");
+  await act("Keep my place");
+  await at("waiting_with_defer");
+  await expect
+    .poll(() => page.locator(":focus").getAttribute("data-testid"))
+    .toBe("waiting_with_defer/actions/root");
+  await act("Need more time");
+  await act("Move back");
+  await at("deferred");
+  await page.getByLabel("Summary layout").selectOption({ label: "Note" });
+  await phone().getByText("About 18 min until your turn.", { exact: true }).waitFor();
+  await phone().getByText("Main lobby · We'll show where to go.", { exact: true }).waitFor();
+  await phone().getByText("Q-024", { exact: true }).waitFor();
+});
+
+test("recovers from an uncertain arrival without losing the queue reference", async () => {
+  await open("check_in_queue");
+  await page.getByLabel("Sample path").selectOption("retry_arrival");
+  await act("Check in");
+  await at("state_error");
+  await phone().getByText("Q-024", { exact: true }).waitFor();
+  expect(await phone().getByText("Check in again", { exact: true }).count()).toBe(0);
+  await act("Review check-in");
+  await at("check_in_status");
+  await phone().getByText("Not recorded", { exact: true }).waitFor();
+  await phone().getByText("Q-024", { exact: true }).waitFor();
+  await act("Check in again");
+  await at("arrival_pending");
+  await phone().getByText("Q-024", { exact: true }).waitFor();
+});
+
+test("filters and edits a plant without losing the prior scope or row focus", async () => {
+  await open("manage_collection");
+  await act("Filter");
+  await phone().getByRole("radio", { name: "Kitchen", exact: true }).click();
+  await page.getByLabel("Collection layout").selectOption({ label: "Choice" });
+  await phone()
+    .getByRole("radio", { name: /Kitchen/, checked: true })
+    .waitFor();
+  await act("Show results");
+  await at("browse");
+  await phone().getByText("Kitchen · 2 plants", { exact: true }).waitFor();
+  expect(await phone().getByText("String of hearts", { exact: true }).count()).toBe(0);
+  const row = phone().getByRole("link", { name: /Sweet basil/ });
+  await row.press("Enter");
+  await at("detail");
+  await back().press("Enter");
+  await expect.poll(() => row.evaluate((node) => node === document.activeElement)).toBe(true);
+  await act("Sweet basil");
+  await act("Edit plant");
+  const name = phone().getByRole("textbox", { name: "Plant name" });
+  await expect.poll(() => name.inputValue()).toBe("Sweet basil");
+  await name.fill("Lemon basil");
+  await act("Save changes");
+  await at("saving");
+  await phone()
+    .getByText(/Lemon basil hasn’t been saved yet/)
+    .waitFor();
+  await back().press("Enter");
+  await expect.poll(() => name.inputValue()).toBe("Lemon basil");
+  await back().press("Enter");
+  await at("detail");
+  await phone().getByText("Sweet basil", { exact: true }).waitFor();
+  await act("Edit plant");
+  await expect.poll(() => name.inputValue()).toBe("Sweet basil");
+  await name.fill("Lemon basil");
+  await act("Save changes");
+  await act("Check save");
+  await at("saved");
+  await phone().getByText("Lemon basil", { exact: true }).waitFor();
+  await act("Back to collection");
+  await phone().getByText("Kitchen · 2 plants", { exact: true }).waitFor();
+  await act("Lemon basil");
+  await phone().getByText("PL-2", { exact: true }).waitFor();
+});
+
+test("recovers from zero results and a rejected draft, then settles a new plant", async () => {
+  await open("manage_collection");
+  await act("Filter");
+  await act("Hallway");
+  await act("Show results");
+  await at("state_empty");
+  await phone().getByText("No plants in Hallway", { exact: true }).waitFor();
+  await act("Change filter");
+  await phone().getByRole("radio", { name: "Hallway", checked: true }).waitFor();
+  await act("All rooms");
+  await act("Show results");
+  await at("browse");
+  await act("Add plant");
+  await act("Save plant");
+  await at("state_error");
+  await phone().getByText("Enter a plant name before saving.", { exact: true }).waitFor();
+  await phone().getByRole("button", { name: "Return to draft", exact: true }).press("Enter");
+  await at("add");
+  const name = phone().getByRole("textbox", { name: "Plant name" });
+  await expect.poll(() => name.evaluate((node) => node === document.activeElement)).toBe(true);
+  await name.fill("Jade plant");
+  await act("Save plant");
+  await at("saving");
+  await act("Check save");
+  await at("saved");
+  await phone().getByText("Jade plant", { exact: true }).waitFor();
+  await act("Back to collection");
+  await phone().getByText("All rooms · 4 plants", { exact: true }).waitFor();
+  await act("Add plant");
+  await expect.poll(() => name.inputValue()).toBe("");
+});
+
+test("links an existing source once and leaves its source details unchanged", async () => {
+  await open("manage_collection");
+  await page.getByLabel("Sample path").selectOption("link_existing");
+  await act("Add plant");
+  await act("Moth orchid");
+  await at("link_existing");
+  await act("Add to my plants");
+  await act("Check save");
+  await at("saved");
+  await act("Back to collection");
+  await act("Add plant");
+  await act("Moth orchid");
+  await phone().getByText("Bright, filtered light", { exact: true }).waitFor();
+  await act("Add to my plants");
+  await at("state_refusal");
+  await phone()
+    .getByText("This plant is already in your collection. Nothing was added.", { exact: true })
+    .waitFor();
+  await act("Back to results");
+  await at("pick_existing");
+  await back().press("Enter");
+  await phone().getByText("All rooms · 4 plants", { exact: true }).waitFor();
+});
+
+test("supports courier contact, stale feed recovery, and cancellation reason in order_track", async () => {
+  await open("order_track");
+  await page.getByLabel("Sample path").selectOption("courier_contact");
+  for (const label of [
+    "Harbor Roasters",
+    "Switch to fulfillment sample",
+    "OR-518 · Maya Lin",
+    "Mark dispatched",
+  ])
+    await act(label);
+  await at("live_tracking_contact");
+  await act("Message courier");
+  await at("contact_courier");
+  const noteInput = phone().getByRole("textbox", { name: "Note for courier" });
+  await noteInput.fill("");
+  await act("Send message");
+  await at("state_error");
+  await phone().getByText("Enter a message for your courier.").waitFor();
+  await act("Edit message");
+  await at("contact_courier");
+  await noteInput.fill("Leave by side gate");
+  await act("Send message");
+  await at("live_tracking_contact");
+  await phone().getByText("Sent to Nadia Patel: Leave by side gate").waitFor();
+
+  await page.getByLabel("Sample path").selectOption("stale_feed");
+  for (const label of [
+    "Harbor Roasters",
+    "Switch to fulfillment sample",
+    "OR-518 · Maya Lin",
+    "Mark dispatched",
+  ])
+    await act(label);
+  await at("state_error");
+  await phone().getByText("Out for delivery", { exact: true }).waitFor();
+  await act("Refresh status");
+  await at("live_tracking");
+  await phone().getByText("Nadia Patel · On the way", { exact: true }).waitFor();
+
+  await page.getByLabel("Sample path").selectOption("merchant_cancel");
+  for (const label of [
+    "Harbor Roasters",
+    "Switch to fulfillment sample",
+    "OR-518 · Maya Lin",
+    "Cannot fulfill",
+    "Cancel order",
+  ])
+    await act(label);
+  await at("state_refusal");
+  await phone()
+    .getByText(/Order cancelled: Sourdough loaf sold out/)
+    .waitFor();
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+});
+
+test("imports tracking numbers and saves post-delivery tip selection in order_track", async () => {
+  await open("order_track");
+  await page.getByLabel("Sample path").selectOption("multi_order_hub");
+  await act("Add tracking number");
+  await at("add_tracking");
+  await phone().getByRole("textbox", { name: "Tracking number" }).fill("ZX901234");
+  await act("Track parcel");
+  await at("live_tracking");
+  await phone().getByText("ZX901234 · Blue e-bike", { exact: true }).waitFor();
+
+  await page.getByLabel("Sample path").selectOption("post_delivery_tip");
+  for (const label of [
+    "Harbor Roasters",
+    "Switch to fulfillment sample",
+    "OR-518 · Maya Lin",
+    "Mark dispatched",
+    "Switch to fulfillment sample",
+    "Confirm delivery",
+  ])
+    await act(label);
+  await at("delivered_tip");
+  await act("Rate and tip");
+  await at("rate_and_tip");
+  await phone().getByRole("radio", { name: "25% ($6.00)", exact: true }).click();
+  await act("Submit rating");
+  await at("rating_saved");
+  await phone().getByText("Tip saved: 25% ($6.00) for Nadia Patel.", { exact: true }).waitFor();
+});
+
+test("supports preset and custom tipping with validation recovery on pay_receipt", async () => {
+  await open("pay_receipt");
+  await page.getByLabel("Sample path").selectOption("tipping");
+  await act("Continue");
+  await at("select_tip");
+  await phone().getByRole("radio", { name: "15% ($6.75)", exact: true }).click();
+  await page.getByLabel("Collection layout").selectOption({ label: "Choice" });
+  await phone()
+    .getByRole("radio", { name: /15% \(\$6\.75\)/, checked: true })
+    .waitFor();
+  await act("Custom tip");
+  await at("custom_tip");
+  const tipField = phone().getByTestId("custom_tip/collection/field");
+  await tipField.fill("-5");
+  await act("Apply tip");
+  await at("state_error");
+  await phone().getByText("Enter a tip from $0.00 to $99.99.").waitFor();
+  await act("Check payment status");
+  await at("custom_tip");
+  expect(await tipField.inputValue()).toBe("-5");
+  await expect.poll(() => tipField.evaluate((el) => document.activeElement === el)).toBe(true);
+  await tipField.fill("10.00");
+  await act("Apply tip");
+  await at("review");
+  await phone().getByText("$59.00", { exact: true }).waitFor();
+  await act("Pay $59.00");
+  await at("confirmed");
+  await phone().getByText("$59.00 paid", { exact: true }).waitFor();
+});
+
+test("carries social memo, receipt delivery choice, and related views on pay_receipt", async () => {
+  await open("pay_receipt");
+  await page.getByLabel("Sample path").selectOption("social_memo");
+  await act("Continue");
+  await at("add_memo");
+  const noteField = phone().getByTestId("add_memo/collection/field");
+  await noteField.fill("Thanks for espresso!");
+  await act("Review payment");
+  await at("review");
+  await phone().getByText("Thanks for espresso!", { exact: true }).waitFor();
+  await act("Pay $49.00");
+  await at("confirmed");
+  await act("View receipt");
+  await at("receipt_detail");
+  await phone().getByText("Thanks for espresso!", { exact: true }).waitFor();
+
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByLabel("Sample path").selectOption("receipt_delivery");
+  await act("Continue");
+  await act("Pay $49.00");
+  await at("confirmed");
+  await act("View receipt");
+  await at("delivery_choice");
+  await phone().getByRole("radio", { name: /Text/ }).click();
+  await act("Save delivery choice");
+  await at("delivery_saved");
+  await phone()
+    .getByText(/Sent via text to/)
+    .waitFor();
+  await act("View receipt");
+  await at("receipt_detail");
+  const related = page.getByLabel("Related layout");
+  await related.selectOption({ label: "FileList" });
+  await phone().getByText("Receipt-PAY-408.pdf", { exact: true }).waitFor();
+  await related.selectOption({ label: "Timeline" });
+  await phone().getByText("Payment settled", { exact: true }).waitFor();
+});
+
+test("keeps pending settlement unsettled until payee marks paid, and separates timeout from refusal", async () => {
+  await open("pay_receipt");
+  await page.getByLabel("Sample path").selectOption("pending_settlement");
+  await act("Continue");
+  await act("Pay $49.00");
+  await at("pending");
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+  await act("Switch to payee sample");
+  await at("payee_detail");
+  await act("Mark paid");
+  await at("confirmed");
+  await phone().getByText("$49.00 paid", { exact: true }).waitFor();
+
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByLabel("Sample path").selectOption("gateway_timeout");
+  await act("Continue");
+  await act("Pay $49.00");
+  await at("state_error");
+  await phone().getByText("PAY-408", { exact: true }).waitFor();
+  await act("Check payment status");
+  await at("review");
+  await expect.poll(() => page.locator(":focus").getAttribute("data-testid")).toBe("review/actions/root");
+  await act("Pay $49.00");
+  await at("confirmed");
+
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByLabel("Sample path").selectOption("card_declined");
+  await act("Continue");
+  await act("Pay $49.00");
+  await at("state_refusal");
+  await phone()
+    .getByText(/Card declined — no charge was made/)
+    .waitFor();
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+});
+
+test("supports explicit accept or decline without granting access on decline", async () => {
+  await open("invite_accept");
+  await page.getByLabel("Sample path").selectOption("explicit_accept_decline");
+  for (const action of [
+    "Invite people",
+    "Continue",
+    "Review invite",
+    "Send invite",
+    "Switch to invitee sample",
+  ])
+    await act(action);
+  await at("preview_decision");
+  await act("Decline");
+  await at("declined");
+  await phone()
+    .getByText(/No workspace access was granted/)
+    .waitFor();
+  expect(await back().count()).toBe(0);
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
+});
+
+test("holds external invitees for admin approval before joining", async () => {
+  await open("invite_accept");
+  await page.getByLabel("Sample path").selectOption("admin_approval");
+  for (const action of [
+    "Invite people",
+    "Continue",
+    "Review invite",
+    "Send invite",
+    "Switch to invitee sample",
+    "Continue to join",
+    "Verify code",
+  ])
+    await act(action);
+  await at("awaiting_approval");
+  await act("Switch to inviter sample");
+  await at("admin_review");
+  await act("Approve access");
+  await at("joined");
+  await phone().getByText("IN-318", { exact: true }).waitFor();
+});
+
+test("carries guest scope choice and verified-domain warning to invitee landing", async () => {
+  await open("invite_accept");
+  await page.getByLabel("Sample path").selectOption("resource_scoped_guest");
+  for (const action of ["Invite people", "Continue", "Review invite"]) await act(action);
+  await at("choose_scope");
+  await phone()
+    .getByText(/Verified @northside\.org addresses upgrade from Guest to Member/)
+    .waitFor();
+  await phone().getByText("Design system project", { exact: true }).click();
+  await act("Review invite");
+  await at("review_invite");
+  await phone().getByText("Guest", { exact: true }).waitFor();
+  await phone().getByText("Design system project", { exact: true }).waitFor();
+  await act("Send invite");
+  await act("Switch to invitee sample");
+  await at("invite_landing");
+  await phone().getByText("Design system project", { exact: true }).waitFor();
+});
+
+test("recovers from wrong-account mismatch and invalid verification code", async () => {
+  await open("invite_accept");
+  await page.getByLabel("Sample path").selectOption("wrong_account");
+  for (const action of [
+    "Invite people",
+    "Continue",
+    "Review invite",
+    "Send invite",
+    "Switch to invitee sample",
+    "Continue to join",
+  ])
+    await act(action);
+  await at("state_error");
+  await phone().getByText("Wrong account", { exact: true }).waitFor();
+  await phone()
+    .getByText(/nadia\.personal@mail\.example/)
+    .waitFor();
+  await act("Switch account");
+  await at("invite_landing");
+  await act("Continue to join");
+  await at("verify_identity");
+
+  await page.getByLabel("Sample path").selectOption("invalid_code");
+  for (const action of [
+    "Invite people",
+    "Continue",
+    "Review invite",
+    "Send invite",
+    "Switch to invitee sample",
+    "Continue to join",
+    "Verify code",
+  ])
+    await act(action);
+  await at("state_error");
+  await phone().getByText("Code not verified", { exact: true }).waitFor();
+  await act("Re-enter code");
+  await at("verify_identity");
+  const codeField = phone().getByRole("textbox", { name: "Verification code" });
+  await expect.poll(() => codeField.evaluate((node) => node === document.activeElement)).toBe(true);
+  await codeField.fill("482913");
+  await act("Verify code");
+  await at("quick_setup");
+});
+
+test("revoking a pending invite ends in refusal without access", async () => {
+  await open("invite_accept");
+  await act("Alex Rivera");
+  await at("manage_pending");
+  await act("Revoke invite");
+  await at("state_refusal");
+  await phone()
+    .getByText(/Invitation revoked/)
+    .waitFor();
+  expect(await back().count()).toBe(0);
+  expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
 });
 
 test("switches result layouts and preserves query context on Back in find_and_filter", async () => {
