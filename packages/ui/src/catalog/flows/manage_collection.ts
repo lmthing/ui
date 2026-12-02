@@ -15,14 +15,21 @@ const items = alt(
 const filter = [
   ...alt(
     "Chips",
-    "Use a chip strip for a few short scopes, including a way to show all items.",
+    "Use single-choice chips for 2–7 short scopes within the component limit, including a way to show all items.",
     { lead: ["none"] },
     "letterboxd_views",
   ),
   ...alt(
     "Choice",
-    "Use labelled rows when scopes need explanatory text or a distinct all-items option.",
+    "Use single-choice options for 2–7 short scopes within the component limit when supporting text helps.",
     { detail: ["full"] },
+    "notion_views",
+  ),
+  ...alt(
+    "List",
+    "Use selectable rows for one to many items within the row limit, or long labels; a row press selects one scope before Show results, with only that row marked Selected.",
+    { arrange: ["rows"], detail: ["full"], lead: ["none"], trail: ["none"] },
+    "notion_select",
     "notion_views",
   ),
 ];
@@ -71,6 +78,12 @@ export const manageCollection: FlowBlueprint<"manage_collection"> = {
       url: "https://www.notion.com/help/views-filters-and-sorts",
       observation:
         "A view can present the same entries as rows or images and limit them by property criteria.",
+    },
+    notion_select: {
+      app: "Notion",
+      url: "https://www.notion.com/help/database-properties",
+      observation:
+        "Select chooses one value from a user-defined list of tags; property values also supply database filter criteria.",
     },
     planta: {
       app: "Planta",
