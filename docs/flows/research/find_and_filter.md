@@ -157,3 +157,5 @@ Job: Help a user locate specific items or explore a large collection by combinin
 - **Stale or privacy-sensitive recent searches**: Users need a one-tap way to remove individual recent search items or clear all history (Spotify, Apple HIG).
 - **Conflicting filters and view mutations**: In shared workspaces, editing filters on a team's saved view can accidentally overwrite it for everyone; apps distinguish temporary local filtering from explicitly saving changes for the whole team (Notion, Linear).
 - **Mobile horizontal chip overflow and accidental map gestures**: Long rows of filter chips can hide active filters off-screen (solution: float active chips to the leading edge and show an active count badge), and swiping a photo carousel inside a result card must not accidentally pan an underlying map or trigger back-swipe (Airbnb, Spotify).
+
+[Played gallery flow at 390 px](../evidence/find_and_filter-390.png) (calm light, simulated records).
