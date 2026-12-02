@@ -126,7 +126,7 @@ export const assignWorkOrder = {
       };
     if (screen.id === "assign" || screen.id === "reassign") {
       const selected = screen.components.some(({ c, id }) => id === "collection" && c === "List")
-        ? Number(address.match(/\/r(\d+)\//)?.[1] ?? 1) - 1
+        ? Number(address.match(/\/r(\d+)(?:\/|$)/)?.[1] ?? 1) - 1
         : get(`${screen.id}/collection/$at`);
       const technician = selected === 1 ? "Sam Rivera" : "Alex Morgan";
       if (option === "unavailable" && selected !== 1)
@@ -234,7 +234,7 @@ export const assignWorkOrder = {
         slots: {
           facts: facts([
             ["Reference", data.reference],
-            ["Window", current.cycle!],
+            ["Priority", current.priority!],
           ]),
           collection: {
             ...available,

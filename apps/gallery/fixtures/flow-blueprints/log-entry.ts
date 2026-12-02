@@ -118,6 +118,21 @@ export const logEntry = {
       }
       case "saving":
         if (option === "write_refused") return { inspect: "refusal", copy: data };
+        return {
+          data: {
+            ...data,
+            accepted_operation: data.operation!,
+            accepted_note: entryDetails(data, true).entry.note,
+          },
+        };
+      case "saving_correction":
+        return {
+          data: {
+            ...data,
+            accepted_operation: data.operation!,
+            accepted_note: entryDetails(data, true).entry.note,
+          },
+        };
     }
   },
   steps: (sample, option, invalid) => {
@@ -141,7 +156,13 @@ export const logEntry = {
       last_entry: {
         slots: {
           facts: entryDetails(
-            sample.operation ? sample : { subject: sample.subject!, operation: "correct_entry" },
+            sample.accepted_operation
+              ? {
+                  subject: sample.subject!,
+                  operation: sample.accepted_operation,
+                  [`${sample.accepted_operation}_note`]: sample.accepted_note!,
+                }
+              : { subject: sample.subject!, operation: "correct_entry" },
             true,
           ).facts,
         },
