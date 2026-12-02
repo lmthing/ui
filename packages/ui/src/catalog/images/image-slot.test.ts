@@ -69,7 +69,8 @@ it("gives Writers the same slot kinds and keeps existing photo readings", () => 
     "photo lib:<tag>|local:<n> or { kind: avatar|pet|plant, subject: text≤80 }",
   );
   const schema = writerFormatFor(component).json_schema.schema;
-  const options = schema.properties?.photo?.anyOf?.[0]?.anyOf;
+  const options = schema.properties?.photo?.anyOf;
+  expect(options?.map(({ type }) => type)).toEqual(["string", "object", "null"]);
   expect(options?.[1]).toMatchObject({
     type: "object",
     additionalProperties: false,
