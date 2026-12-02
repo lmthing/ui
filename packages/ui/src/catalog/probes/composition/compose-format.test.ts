@@ -9,6 +9,35 @@ it("forces recipe-scoped component ids and required instance ids", () => {
   expect(format.json_schema.schema.additionalProperties).toBe(false);
 });
 
+it.each([
+  ["profile", "me", "Profile", ["avatar", "pet", "plant"]],
+  ["plans", "plans", "Hero", ["hero", "cover", "onboarding"]],
+] as const)(
+  "emits typed photo union branches for %s/%s without widening the catalog",
+  (id, layout, c, kinds) => {
+    const format = composeFormat(archetypes[id].meta, layout, components);
+    const branches = format.json_schema.schema.properties?.components?.items?.anyOf!;
+    const photo = branches.find((branch) => branch.properties?.c?.const === c)?.properties?.photo;
+    expect(photo?.anyOf?.map((branch) => branch.type)).toEqual(["string", "object", "null"]);
+    expect(photo?.anyOf?.[0]).toEqual({
+      type: "string",
+      pattern: "^(lib:[a-z][a-z0-9_]*|local:[1-9][0-9]*)$",
+    });
+    expect(photo?.anyOf?.[1]).toEqual({
+      type: "object",
+      properties: {
+        kind: { type: "string", enum: kinds },
+        subject: { type: "string", minLength: 2, maxLength: 80 },
+      },
+      required: ["kind", "subject"],
+      additionalProperties: false,
+    });
+    expect(branches.map((branch) => branch.properties?.c?.const)).toEqual([
+      ...new Set(archetypes[id].meta.layouts[layout]!.slots.flatMap((slot) => slot.allow)),
+    ]);
+  },
+);
+
 it("keeps the bar label limit and legacy ring label capacity in generic progress slots", () => {
   const meta = {
     id: "goals",
