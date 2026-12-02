@@ -6,6 +6,7 @@ import {
   space,
   type AxisValue,
   type IconName,
+  type PhotoInput,
   type ThemeDensity,
   type SurfaceFinish,
 } from "../../../catalog";
@@ -23,7 +24,7 @@ export type ListItemRow = {
   fact?: string | undefined;
   badge?: string | undefined;
   icon?: IconName | undefined;
-  photo?: string | undefined;
+  photo?: PhotoInput | undefined;
   trail?: TrailKind | undefined;
   value?: string | undefined;
   goto?: string | undefined;

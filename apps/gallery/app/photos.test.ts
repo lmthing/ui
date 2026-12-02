@@ -1,6 +1,19 @@
 import { expect, it } from "vitest";
 import { accents, presets, themeRoles, type ThemeChoice } from "@lmthing/ui/catalog";
-import { resolvePhoto } from "./photos";
+import { resolveGalleryImage, resolvePhoto } from "./photos";
+
+it("resolves only matching generated gallery assets and leaves other slots pending", () => {
+  const theme = { preset: "calm", accent: "moss", mode: "light" } as const;
+  const slot = { kind: "plant", subject: "potted bird’s nest fern" } as const;
+  expect(resolveGalleryImage("home/list/r1/icon", slot, theme)).toBe("./art-styles/natural_photo-fern.jpg");
+  expect(resolveGalleryImage("home/list/r1/icon", slot, { ...theme, artStyle: "line_art" })).toBe(
+    "./art-styles/line_art-fern.jpg",
+  );
+  expect(resolveGalleryImage("home/list/r1/icon", { ...slot, kind: "item" }, theme)).toBeUndefined();
+  expect(
+    resolveGalleryImage("home/list/r1/icon", { ...slot, subject: "potted basil" }, theme),
+  ).toBeUndefined();
+});
 
 const decode = (theme?: ThemeChoice, ref = "lib:plants") => atob(resolvePhoto(ref, theme).split(",")[1]!);
 

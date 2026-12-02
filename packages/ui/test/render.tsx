@@ -9,6 +9,7 @@ import {
   type ComponentName,
   type Definition,
   type DeviceData,
+  type ImageResolver,
   type StateName,
   type ThemeChoice,
 } from "@lmthing/ui/catalog";
@@ -54,6 +55,7 @@ export type RenderOptions = {
   component?: string;
   disableRootThemeClass?: boolean;
   resolvePhoto?: (reference: string) => string | undefined;
+  resolveImage?: ImageResolver;
   deviceData?: DeviceData | undefined;
   previewSelection?: true;
 };
@@ -91,7 +93,14 @@ export function renderInstance(
   options: string | RenderOptions = {},
 ): string {
   const settings = typeof options === "string" ? { thing: options } : options;
-  const { thing, lang, component = "c1", disableRootThemeClass = false, resolvePhoto } = settings;
+  const {
+    thing,
+    lang,
+    component = "c1",
+    disableRootThemeClass = false,
+    resolvePhoto,
+    resolveImage,
+  } = settings;
   const def: Definition = components[id];
   const View = renderers[id as keyof typeof renderers] as (props: object) => React.ReactNode;
   const parsed = def.props.parse(input) as Record<string, unknown>;
@@ -112,7 +121,17 @@ export function renderInstance(
         ? createScreenController({ screen, defs, deviceData, lang, interactive: false })
         : undefined;
   const frame = { config, defaultTheme: themeName(theme), disableRootThemeClass };
-  const phone = { defs, renderers, screen, theme, lang, resolvePhoto, deviceData, interactive: false };
+  const phone = {
+    defs,
+    renderers,
+    screen,
+    theme,
+    lang,
+    resolvePhoto,
+    resolveImage,
+    deviceData,
+    interactive: false,
+  };
   const part = { screen: "home", component, rev: 1, state, ...(thing ? { thing } : {}) };
   try {
     return renderToStaticMarkup(
@@ -125,6 +144,7 @@ export function renderInstance(
             lang={lang}
             controller={controller}
             {...(resolvePhoto ? { resolvePhoto } : {})}
+            {...(resolveImage ? { resolveImage } : {})}
           >
             <PartScope {...part}>
               <View {...stampItemIds(def.meta, parsed)} />

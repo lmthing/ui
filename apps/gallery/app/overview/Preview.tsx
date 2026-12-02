@@ -2,7 +2,13 @@ import { Text, YStack } from "tamagui";
 import { accents, component, components, space, stampItemIds, type Definition } from "@lmthing/ui/catalog";
 import { KitProvider, PartScope, renderers } from "@lmthing/ui/kit";
 import { variantSheet } from "../../../../packages/ui/scripts/variants";
-import { drawPreviewEnvironment, galleryParts, previewComponent, resolvePhoto } from "../../index";
+import {
+  drawPreviewEnvironment,
+  galleryParts,
+  previewComponent,
+  resolveGalleryImage,
+  resolvePhoto,
+} from "../../index";
 import { createPreviewController, SignaturePreview } from "../draw";
 import { cellKey, cellLabel, type Cell, type modes } from "./gallery-data";
 import { DraftPreview } from "./DraftPreview";
@@ -56,6 +62,7 @@ export function Preview({ cell, preset, mode, responsive = false, label = true, 
         theme={theme}
         parts={galleryParts}
         resolvePhoto={(ref) => (variant?.sheet ? lookPhoto(ref, theme, cell.id) : resolvePhoto(ref, theme))}
+        resolveImage={(address, slot) => resolveGalleryImage(address, slot, theme)}
         interactive={Boolean(def.meta.actions?.reveal || controller?.scannerBrightnessAvailable())}
         {...(controller ? { controller, environment: drawPreviewEnvironment } : {})}
       >
