@@ -9,7 +9,7 @@ H20 round 2 supplied 64 gaps. This update covers 46 of them: 42 facts, one booki
 - Facts: KeyValue, arrange.rows, ordinary named text pairs. Research: request_approve (Jira submitted facts), book_slot (Cal.com held booking details), report_issue (MaintainX metadata), manage_collection (Notion properties), recurring_reminders (Todoist/Apple reminder facts), borrow_return (myTurn/Cheqroom loan records), order_track (DoorDash/Shop references), invite_accept (Notion permissions), check_in_queue (Solv ticket details), send_update (Rover/Jobber context), pay_receipt (Stripe/Cash App transaction facts), assign_work_order (MaintainX asset and owner facts). Each family record is in ../research/<id>.md.
 - Booking result: Success, detail.full, outcome title plus readable proof, based on Fresha and Cal.com confirmation receipts.
 - History collection: List, arrange.rows, lead.none, trail.chevron, detail.full. Huckleberry and Strava provide reopenable entry records. Dates and icons are optional, and singleton rows retain root presses. Existing related-history alternatives remain.
-- Technician choices: List with the same text-row axes. MaintainX, UpKeep and Linear have assignable team directories; this maps the researched People-style picker to the available core List without requiring avatars or workload metadata.
+- Technician choices: List, arrange.rows, lead.none, trail.none, detail.full; selected rows and the current owner are labelled before a separate commit. MaintainX, UpKeep and Linear have assignable team directories; this maps the researched People-style picker to the available core List without requiring avatars or workload metadata.
 
 ## Unsupported gaps retained
 

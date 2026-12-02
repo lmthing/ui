@@ -39,8 +39,8 @@ const candidates = [
   ),
   ...alt(
     "List",
-    "Open eligible technician records, even a single candidate, using text identity and row presses without requiring avatars or workload data.",
-    { arrange: ["rows"], lead: ["none"], trail: ["chevron"], detail: ["full"] },
+    "Choose eligible technician records, even a single candidate, using text identity and row presses before the separate dispatch action.",
+    { arrange: ["rows"], lead: ["none"], trail: ["none"], detail: ["full"] },
     "maintainx",
     "upkeep",
     "linear",

@@ -23,8 +23,10 @@ function entryDetails(sample: PreviewData, includeNote = false) {
   };
 }
 
-const latestEntry = () => ({
-  List: { rows: [{ title: "Entry details", goto: "last_entry" }] },
+const latestEntry = (entry: typeof newEntry) => ({
+  List: {
+    rows: [{ title: `${entry.title} details`, meta: `${entry.date} at ${entry.time}`, goto: "last_entry" }],
+  },
 });
 
 function history(entries: readonly (typeof newEntry)[]) {
@@ -138,12 +140,22 @@ export const logEntry = {
   steps: (sample, option, invalid) => {
     const corrected = sample.operation === "correct_entry";
     const latest = entryDetails(sample, true);
+    const accepted = entryDetails(
+      sample.accepted_operation
+        ? {
+            subject: sample.subject!,
+            operation: sample.accepted_operation,
+            [`${sample.accepted_operation}_note`]: sample.accepted_note!,
+          }
+        : { subject: sample.subject!, operation: "correct_entry" },
+      true,
+    );
     const logTarget = option === "quick_entry" ? "quick_log" : "draft";
     return {
       history: {
         caption: "Recent care · November 2026",
         slots: {
-          collection: latestEntry(),
+          collection: latestEntry(accepted.entry),
           related: history(earlier),
           actions: actions(
             ["Log an entry", "drop", logTarget],
@@ -155,16 +167,7 @@ export const logEntry = {
       },
       last_entry: {
         slots: {
-          facts: entryDetails(
-            sample.accepted_operation
-              ? {
-                  subject: sample.subject!,
-                  operation: sample.accepted_operation,
-                  [`${sample.accepted_operation}_note`]: sample.accepted_note!,
-                }
-              : { subject: sample.subject!, operation: "correct_entry" },
-            true,
-          ).facts,
+          facts: accepted.facts,
         },
       },
       draft: draft("draft", sample, Boolean(invalid)),
@@ -182,15 +185,18 @@ export const logEntry = {
         caption: "Recent care · November 2026",
         settled: true,
         slots: {
-          facts: latest.facts,
-          collection: latestEntry(),
+          facts: facts([
+            ["Status", "Saved"],
+            ...(latest.entry.note ? [["Note", latest.entry.note] as const] : []),
+          ]),
+          collection: latestEntry(latest.entry),
           related: history([latest.entry, ...(corrected ? earlier.slice(1) : earlier)]),
         },
       },
       read_only_history: {
         caption: "Recent care · Read-only",
         settled: true,
-        slots: { collection: latestEntry(), related: history(earlier) },
+        slots: { collection: latestEntry(accepted.entry), related: history(earlier) },
       },
     };
   },

@@ -180,7 +180,7 @@ export const borrowReturn: FlowBlueprint<"borrow_return"> = {
   states: states(
     "Loan items",
     "No items are available to borrow.",
-    "Awaiting pickup",
+    "Reserved, not ready",
     "{item} is reserved. {lender} will let you know when it is ready.",
     error("{error_title}", "Review details"),
     refusal("Item not handed out"),

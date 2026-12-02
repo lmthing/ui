@@ -108,6 +108,7 @@ export const assignWorkOrder = {
     assignment_error: "Assignment save fails once",
     unavailable: "Technician goes off duty",
   },
+  liveKey: (id) => `${id}/collection/$at`,
   resolveLink: ({ screen, data, option, get, goto, address }) => {
     const value = get(`${screen.id}/collection/field`);
     const edited = typeof value === "string" ? value.trim() : undefined;
@@ -126,10 +127,16 @@ export const assignWorkOrder = {
       };
     if (screen.id === "assign" || screen.id === "reassign") {
       if (!goto) return;
+      const row = address.match(/\/r(\d+)(?:\/|$)/)?.[1];
       const selected = screen.components.some(({ c, id }) => id === "collection" && c === "List")
-        ? Number(address.match(/\/r(\d+)(?:\/|$)/)?.[1] ?? 1) - 1
-        : get(`${screen.id}/collection/$at`);
+        ? row
+          ? Number(row) - 1
+          : data.candidate === "Sam Rivera"
+            ? 1
+            : 0
+        : (get(`${screen.id}/collection/$at`) ?? (data.candidate === "Sam Rivera" ? 1 : 0));
       const technician = selected === 1 ? "Sam Rivera" : "Alex Morgan";
+      if (goto === screen.id) return { data: { ...data, candidate: technician } };
       if (option === "unavailable" && selected !== 1)
         return {
           inspect: "refusal",
@@ -194,8 +201,12 @@ export const assignWorkOrder = {
         },
       };
   },
-  steps: (current, option) => {
+  steps: (current, option, live) => {
     const owner = current.technician!;
+    const candidate =
+      typeof live === "number"
+        ? candidates.Choice.options[live]!.title
+        : (current.candidate ?? data.technician);
     const context = note("Keep this reference with the asset and execution record.");
     const details = record(owner, current.priority, current.cycle);
     const report = note(current.scope!);
@@ -239,11 +250,14 @@ export const assignWorkOrder = {
           ]),
           collection: {
             ...available,
+            Choice: { ...available.Choice, at: candidate === "Sam Rivera" ? 1 : 0 },
             List: {
               rows: available.Choice.options.map(({ title, sub }) => ({
                 title,
                 meta: sub.split(" · ").slice(0, 2).join(" · "),
-                goto: "dispatched",
+                mark: title === candidate ? ("highlight" as const) : ("none" as const),
+                badge: title === candidate ? "Selected" : undefined,
+                goto: "assign",
               })),
             },
           },
@@ -260,18 +274,24 @@ export const assignWorkOrder = {
         next: "reassign",
       },
       reassign: {
+        hideActions: candidate === owner,
         slots: {
-          facts: facts([
-            ["Reference", data.reference],
-            ["Current owner", owner],
-          ]),
+          facts: facts([["Reference", data.reference]]),
           collection: {
             ...available,
+            Choice: { ...available.Choice, at: candidate === "Sam Rivera" ? 1 : 0 },
             List: {
               rows: available.Choice.options.map(({ title, sub }) => ({
                 title,
-                meta: sub.split(" · ").slice(0, 2).join(" · "),
-                goto: "transferred",
+                meta:
+                  title === owner
+                    ? "Pump certified · Current owner"
+                    : sub.includes("Off duty")
+                      ? "Pump certified · Off duty"
+                      : "Pump certified · Ready to transfer",
+                mark: title !== owner && title === candidate ? ("highlight" as const) : ("none" as const),
+                badge: title !== owner && title === candidate ? "Selected" : undefined,
+                goto: title === owner ? undefined : "reassign",
               })),
             },
           },
@@ -370,8 +390,8 @@ export const assignWorkOrder = {
             data.reference,
             "Requester",
             "Dispatch desk",
-            "waiting",
-            "Received; not yet assigned.",
+            "received",
+            "Awaiting triage; not yet assigned.",
           ),
         },
         handoff: "triage",

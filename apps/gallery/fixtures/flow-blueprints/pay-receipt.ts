@@ -350,10 +350,10 @@ export const payReceipt = {
         slots: {
           facts: facts([["Method", sample.card]]),
           summary: receipt(
-            `${total} to ${sample.payee}`,
+            `${total} receipt`,
             sample.reference,
-            sample.payer,
             sample.payee,
+            sample.payer,
             "received",
             `Delivery: ${delivery}`,
           ),

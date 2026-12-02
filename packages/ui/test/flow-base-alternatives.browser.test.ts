@@ -104,10 +104,13 @@ test("dispatches the pressed technician row and opens a history record", async (
     await phone.getByText("Choose technician", { exact: true }).click();
     await page.getByLabel("Collection layout").selectOption({ label: "List" });
     await phone.getByText("Sam Rivera", { exact: true }).click();
+    await page.locator('[data-flow-phone="assign"]').waitFor();
+    await phone.getByTestId("assign/collection/r2/badge").getByText("Selected", { exact: true }).waitFor();
+    await phone.getByText("Assign & dispatch", { exact: true }).click();
     await page.locator('[data-flow-phone="dispatched"]').waitFor();
     await phone.getByText("Sam Rivera", { exact: true }).waitFor();
     await page.goto(server.resolvedUrls!.local[0]! + "?flows=log_entry");
-    await phone.getByText("Entry details", { exact: true }).click();
+    await phone.getByText("Watered details", { exact: true }).click();
     await page.locator('[data-flow-phone="last_entry"]').waitFor();
     await phone.getByText("26 Nov 2026 · 08:40", { exact: true }).waitFor();
   } finally {
@@ -125,7 +128,7 @@ test("history drilldowns never expose refused or pending edits", async () => {
     await page.getByLabel("Sample path").selectOption("write_refused");
     await act("Log an entry");
     await phone().getByRole("textbox", { name: "Note (optional)" }).fill("Unaccepted note");
-    for (const label of ["Save entry", "Check save", "View unchanged history", "Entry details"])
+    for (const label of ["Save entry", "Check save", "View unchanged history", "Watered details"])
       await act(label);
     await phone().getByText("26 Nov 2026 · 08:40", { exact: true }).waitFor();
     expect(await phone().getByText("Unaccepted note").count()).toBe(0);
@@ -135,14 +138,63 @@ test("history drilldowns never expose refused or pending edits", async () => {
     await act("Save correction");
     await phone().getByRole("button", { name: "Back", exact: true }).click();
     await phone().getByRole("button", { name: "Back", exact: true }).click();
-    await act("Entry details");
+    await act("Watered details");
     await phone().getByText("Soil dry at the surface", { exact: true }).waitFor();
     expect(await phone().getByText("Pending correction").count()).toBe(0);
     await page.getByRole("button", { name: "Start over" }).click();
     await act("Edit last entry");
     await phone().getByRole("textbox", { name: "Note (optional)" }).fill("Accepted correction");
-    for (const label of ["Save correction", "Check save", "View history", "Entry details"]) await act(label);
+    for (const label of ["Save correction", "Check save", "View history", "Watered details"])
+      await act(label);
     await phone().getByText("Accepted correction", { exact: true }).waitFor();
+  } finally {
+    await page.close();
+  }
+});
+
+test("a transfer needs a different technician selected first", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(8_000);
+  const phone = () => page.locator("[data-flow-phone]");
+  const act = (label: string) =>
+    (label.startsWith("Switch to")
+      ? page.getByRole("button", { name: label, exact: true })
+      : phone().getByText(label, { exact: true })
+    ).click();
+  try {
+    await page.goto(server.resolvedUrls!.local[0]! + "?flows=assign_work_order");
+    await page.getByLabel("Sample path").selectOption("parts_hold");
+    for (const label of [
+      "Open work order",
+      "Assign & dispatch",
+      "Switch to technician sample",
+      "Open work order",
+      "Accept dispatch",
+      "Start work",
+      "Put on hold",
+      "Save blocker",
+      "Switch to dispatcher sample",
+      "Reassign",
+    ])
+      await act(label);
+    await page.getByLabel("Collection layout").selectOption({ label: "List" });
+    expect(await phone().getByText("Transfer work", { exact: true }).count()).toBe(0);
+    expect(await phone().getByTestId("reassign/collection/r1/root").getAttribute("role")).not.toBe("button");
+    await act("Sam Rivera");
+    await phone()
+      .getByTestId("reassign/collection/r2/badge")
+      .getByText("Selected", { exact: true })
+      .waitFor();
+    await phone().getByText("Transfer work", { exact: true }).waitFor();
+    if (process.env.FLOW_EVIDENCE === "1")
+      await phone().screenshot({
+        path: fileURLToPath(
+          new URL("../shots/FlowBaseAlternatives/reassign-after-selection.png", import.meta.url),
+        ),
+      });
+    await act("Transfer work");
+    await page.locator('[data-flow-phone="transferred"]').waitFor();
+    await phone().getByText("Sam Rivera", { exact: true }).waitFor();
   } finally {
     await page.close();
   }
