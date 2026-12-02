@@ -17,7 +17,15 @@ import { messageReply } from "./message-reply";
 import { reviewRate } from "./review-rate";
 import type { FlowFixture } from "./frames";
 
-export { fillCopy, framesFor, previewScreen, stateKey, type Alternatives, type PreviewData } from "./frames";
+export {
+  fillCopy,
+  framesFor,
+  previewScreen,
+  previewSlotProps,
+  stateKey,
+  type Alternatives,
+  type PreviewData,
+} from "./frames";
 export const flowFixtures: Record<FlowBlueprintId, FlowFixture> = {
   assign_work_order: assignWorkOrder,
   book_slot: bookSlot,

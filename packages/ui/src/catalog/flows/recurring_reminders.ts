@@ -123,15 +123,22 @@ export const recurringReminders: FlowBlueprint<"recurring_reminders"> = {
         collection: [
           ...alt(
             "Chips",
-            "Use single-choice chips for a few short intervals that need no explanation.",
+            "Use single-choice chips for 2–7 short intervals within the component limit that need no explanation.",
             { lead: ["none"] },
             "todoist",
             "apple",
           ),
           ...alt(
             "Choice",
-            "Use radio rows when a repeat option needs a second line to explain it.",
+            "Use single-choice radio rows for 2–7 short intervals within the component limit when supporting text helps.",
             { detail: ["full"] },
+            "todoist",
+            "apple",
+          ),
+          ...alt(
+            "List",
+            "Use selectable rows for one to many items within the row limit, or long labels; a row press selects one repeat before Use this repeat, with only that row marked Selected.",
+            { arrange: ["rows"], detail: ["full"], lead: ["none"], trail: ["none"] },
             "todoist",
             "apple",
           ),

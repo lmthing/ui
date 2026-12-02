@@ -41,6 +41,8 @@ const data = {
 const sampleCapacity = 6; // List's fixture page size.
 const fieldKey = (step: string) => `${step}/collection/field`;
 const filterPrefix = "filter/collection/";
+const roomsFor = (sample: PreviewData) =>
+  rooms.filter(([label]) => !sample.filter_only || label === sample.filter_only);
 const roomForAdd = (scope?: string) => (!scope || scope === data.scope ? data.room : scope);
 
 const entries = (sample: PreviewData, scope = data.scope) =>
@@ -71,12 +73,22 @@ const waiting = (name: string, playing = false): PreviewFrame => ({
 
 export const manageCollection = {
   data,
+  examples: {
+    one_item: {
+      label: "One matching room",
+      step: "filter",
+      from: "browse",
+      data: { ...data, filter_only: "Kitchen", filter_draft: "Kitchen" },
+      choices: { collection: 2 },
+    },
+  },
   options: { link_existing: "Add from a plant catalog" },
   steps: (sample, option) => {
     const { item = data.item, selected = data.selected, room = data.room, scope = data.scope } = sample;
     const visible = entries(sample, scope);
     const catalog = option === "link_existing";
     const addingTo = roomForAdd(scope);
+    const rooms = roomsFor(sample);
     const chosen = rooms.findIndex(([label]) => label === (sample.filter_draft ?? scope));
     const source = sources.find(({ id }) => id === sample.source) ?? sources[0];
     return {
@@ -103,8 +115,22 @@ export const manageCollection = {
         next: "browse",
         slots: {
           collection: {
-            Chips: { style: "choose", items: rooms.map(([label], at) => ({ label, on: at === chosen })) },
-            Choice: { at: chosen, options: rooms.map(([title, sub]) => ({ title, sub })) },
+            ...(rooms.length > 1
+              ? {
+                  Chips: {
+                    style: "choose",
+                    items: rooms.map(([label], at) => ({ label, on: at === chosen })),
+                  },
+                  Choice: { at: chosen, options: rooms.map(([title, sub]) => ({ title, sub })) },
+                }
+              : {}),
+            List: {
+              rows: rooms.map(([title], at) => ({
+                title,
+                goto: "filter",
+                ...(at === chosen ? { badge: "Selected" } : {}),
+              })),
+            },
           },
         },
       },
@@ -153,7 +179,12 @@ export const manageCollection = {
       if (row) return { data: { ...sample, item: row.name, selected: row.id, room: row.room } };
     }
     if (id === "filter") {
+      const rooms = roomsFor(sample);
       const collection = screen.components.find(({ id }) => id === "collection")!;
+      if (collection.c === "List" && goto === "filter") {
+        const scope = rooms[rowIndex()]?.[0];
+        return scope ? { data: { ...sample, filter_draft: scope } } : undefined;
+      }
       const choice =
         collection.c === "Choice"
           ? Number(get(`${filterPrefix}$at`) ?? collection.at)

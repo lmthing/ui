@@ -21,6 +21,7 @@ import {
   flowFixtures,
   framesFor,
   previewScreen,
+  previewSlotProps,
   stateKey,
   type Alternatives,
   type PreviewData,
@@ -101,7 +102,11 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
     ? fixture.states(copy, option)[active.state]
     : fixture.steps(data, option, live)[active.id]!;
   const readOnly = Boolean(inspection && !inspectCopy);
-  const choices = inspection ? inspectChoices : visit.choices;
+  const example = fixture.examples?.[option];
+  const choices = {
+    ...(active.id === example?.step ? example.choices : {}),
+    ...(inspection ? inspectChoices : visit.choices),
+  };
   const screen = previewScreen(
     active.id,
     active.screen,
@@ -141,8 +146,12 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
   function reset(nextOption = option) {
     openInspection("");
     setOption(nextOption);
-    setPath([{ id: fixture.start?.(nextOption) ?? first, choices: {} }]);
-    setData(fixture.data);
+    const example = fixture.examples?.[nextOption];
+    setPath([
+      ...(example?.from ? [{ id: example.from, choices: {} }] : []),
+      { id: example?.step ?? fixture.start?.(nextOption) ?? first, choices: example?.choices ?? {} },
+    ]);
+    setData(example?.data ?? fixture.data);
     setInteraction(createInteractionStore());
   }
 
@@ -293,10 +302,15 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
           </Button>
         </XStack>
         <XStack gap={space.sm} flexWrap="wrap">
-          {fixture.options && (
+          {(fixture.options || fixture.examples) && (
             <Select label={flowWords.option} value={option} choose={reset}>
               <option value="">{flowWords.defaultOption}</option>
               {Object.entries(fixture.options ?? {}).map(([id, label]) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+              {Object.entries(fixture.examples ?? {}).map(([id, { label }]) => (
                 <option key={id} value={id}>
                   {label}
                 </option>
@@ -338,7 +352,13 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
                 choose={(value) => updateLayout(slot, Number(value))}
               >
                 {alternatives.map(({ component }, index) => (
-                  <option key={index} value={index}>
+                  <option
+                    key={index}
+                    value={index}
+                    disabled={
+                      !previewSlotProps(slot, active.screen, sample, copy, { ...choices, [slot]: index })
+                    }
+                  >
                     {component}
                   </option>
                 ))}
