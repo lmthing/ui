@@ -53,13 +53,18 @@ async function shot(name: string) {
 
 test("plays reviewer rating, conditional tags, published receipt, and subject reply", async () => {
   await open();
+  expect(await phone().getByText("RV-308").count()).toBe(1);
+  expect(
+    await phone()
+      .getByText(/Sam Patel/)
+      .count(),
+  ).toBe(1);
   await act("Continue");
   await at("state_refusal");
   await phone().getByText("Select a 1 to 5 star rating before continuing.").waitFor();
   await act("Back to review");
   await at("prompt");
-  await phone().getByTestId("prompt/collection/field").fill("5");
-  await phone().getByTestId("prompt/collection/field").blur();
+  await phone().getByTestId("prompt/collection/l5").click();
   await shot("played-prompt");
   await act("Continue");
   await at("tags");
@@ -95,7 +100,7 @@ test("plays reviewer rating, conditional tags, published receipt, and subject re
 
 test("branches to issue tags on low rating and supports double-blind, moderation, sub-ratings, and private note", async () => {
   await open("double_blind");
-  await phone().getByTestId("prompt/collection/field").fill("2");
+  await phone().getByTestId("prompt/collection/l2").click();
   await act("Continue");
   await at("tags");
   await phone().getByText("What could be better?", { exact: true }).waitFor();
@@ -108,7 +113,7 @@ test("branches to issue tags on low rating and supports double-blind, moderation
   expect(await phone().locator("[data-record-arrival]").count()).toBeGreaterThan(0);
 
   await open("moderation_queue");
-  await phone().getByTestId("prompt/collection/field").fill("4");
+  await phone().getByTestId("prompt/collection/l4").click();
   await act("Continue");
   await act("Continue");
   await act("Submit review");
@@ -116,15 +121,15 @@ test("branches to issue tags on low rating and supports double-blind, moderation
   expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
 
   await open("subcategory_ratings");
-  await phone().getByTestId("prompt/collection/field").fill("5");
+  await phone().getByTestId("prompt/collection/l5").click();
   await act("Continue");
   await at("sub_ratings");
-  await phone().getByText("Cleanliness (1-5)", { exact: true }).waitFor();
+  await phone().getByText("Cleanliness", { exact: true }).waitFor();
   await act("Next");
   await at("tags");
 
   await open("private_note");
-  await phone().getByTestId("prompt/collection/field").fill("5");
+  await phone().getByTestId("prompt/collection/l5").click();
   await act("Continue");
   await act("Continue");
   await act("Submit review");
@@ -140,7 +145,7 @@ test("branches to issue tags on low rating and supports double-blind, moderation
 
 test("retains drafted text across upload error, respects window-closed refusal, and validates custom tip", async () => {
   await open("upload_error");
-  await phone().getByTestId("prompt/collection/field").fill("5");
+  await phone().getByTestId("prompt/collection/l5").click();
   await act("Continue");
   await act("Continue");
   await at("write");
@@ -158,7 +163,7 @@ test("retains drafted text across upload error, respects window-closed refusal, 
   await at("published");
 
   await open("window_expired");
-  await phone().getByTestId("prompt/collection/field").fill("5");
+  await phone().getByTestId("prompt/collection/l5").click();
   await act("Continue");
   await act("Continue");
   await act("Submit review");
@@ -168,7 +173,7 @@ test("retains drafted text across upload error, respects window-closed refusal, 
     .waitFor();
 
   await open("post_service_tip");
-  await phone().getByTestId("prompt/collection/field").fill("5");
+  await phone().getByTestId("prompt/collection/l5").click();
   await act("Continue");
   await act("Continue");
   await at("add_tip");
@@ -189,7 +194,7 @@ test("retains drafted text across upload error, respects window-closed refusal, 
 
 test("Back restores focus without submitting early and renders every step, state, and alternative at 390px", async () => {
   await open();
-  await phone().getByTestId("prompt/collection/field").fill("5");
+  await phone().getByTestId("prompt/collection/l5").click();
   const next = phone().getByRole("button", { name: "Continue", exact: true });
   await next.focus();
   await page.keyboard.press("Enter");

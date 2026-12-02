@@ -5,8 +5,9 @@ it("registers review_rate roles, slot alternatives, and behavioral options", () 
   const flow = flowBlueprints.get("review_rate")!;
   expect(flow.roles).toEqual(["reviewer", "subject"]);
   expect(flow.steps.prompt!.slots.highlight?.map(({ component }) => component)).toEqual(["Card"]);
-  expect(flow.steps.prompt!.slots.facts?.map(({ component }) => component)).toEqual(["KeyValue", "Timer"]);
-  expect(flow.steps.prompt!.slots.collection?.map(({ component }) => component)).toEqual(["Field"]);
+  expect(flow.steps.prompt!.slots.facts).toBeUndefined();
+  expect(flow.steps.prompt!.slots.collection?.map(({ component }) => component)).toEqual(["Scale"]);
+  expect(flow.steps.sub_ratings!.slots.collection?.map(({ component }) => component)).toEqual(["Scale"]);
   expect(flow.steps.tags!.slots.collection?.map(({ component }) => component)).toEqual(["Chips", "Choice"]);
   expect(flow.steps.write!.slots.collection?.map(({ component }) => component)).toEqual(["Field"]);
   expect(flow.steps.write!.slots.related?.map(({ component }) => component)).toEqual(["FileList", "Gallery"]);
@@ -37,9 +38,9 @@ it("keeps flowSlotFamilies restricted to record-evidenced slot additions", () =>
   expect(flowSlotFamilies.summary).not.toContain("Profile");
   expect(flowSlotFamilies.summary).not.toContain("Steps");
   expect(flowSlotFamilies.highlight).not.toContain("Scale");
+  expect(flowSlotFamilies.collection).toContain("Scale");
   expect(flowSlotFamilies.collection).toContain("Review");
   expect(flowSlotFamilies.collection).not.toContain("Composer");
-  expect(flowSlotFamilies.collection).not.toContain("Scale");
   expect(flowSlotFamilies.related).toContain("Gallery");
   expect(flowSlotFamilies.context).not.toContain("Timer");
 });

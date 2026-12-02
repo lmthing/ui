@@ -32,6 +32,7 @@ export const flowSlotFamilies = {
     "MapList",
     "ProductGrid",
     "Checklist",
+    "Scale",
     "Review",
   ],
   facts: ["KeyValue", "HandoffReceipt", "Timer"],

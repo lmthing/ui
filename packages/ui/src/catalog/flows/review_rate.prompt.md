@@ -13,7 +13,7 @@ Do not use for reporting a defect to be investigated and fixed (report_issue), s
 ## Writer
 
 - Keep one completed item reference, counterpart, and star rating consistent across entry, details, confirmation, and the subject inbox; never claim published before submission settles.
-- Highlight the reviewed stay, order, or counterpart in Card and capture the 1-5 star score, subcategory ratings, written review, private note, and public reply through form Field inputs, branching into compliment or issue Chips or Choice tags per option.
+- Highlight the reviewed stay, order, or counterpart in Card (showing reference and counterpart once) and capture 1-5 overall and subcategory star ratings with Scale in collection; capture written review, private note, and public reply through form Field inputs, branching into compliment or issue Chips or Choice tags per option.
 - Distinguish immediate public posting from a 24-48h moderation hold or 14-day double-blind lock; surface blind-window countdowns in Timer (facts) and use record_arrive only on settled publication, settled double-blind seal, or settled reply confirmation.
 - Use Review (or Stats/List) in the subject inbox to display aggregate rating histograms and published reviews; display attached review media with FileList or Gallery in related; when tipping is bundled, use Chips or Choice presets with a custom Field until TipSelector exists.
 - Preserve drafted rating and text on upload or submission errors without wiping form state; on expired-window or policy refusals, state the rule and route off-topic complaints to support instead of a blind retry.

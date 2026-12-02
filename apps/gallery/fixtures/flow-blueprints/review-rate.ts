@@ -130,11 +130,8 @@ export const reviewRate = {
   },
   resolveLink: ({ screen, data, address, goto, option, get }) => {
     if (screen.id === "prompt") {
-      const raw = String(
-        get("prompt/collection/field") ?? (Number(data.rating || "0") > 0 ? data.rating : ""),
-      ).trim();
-      const picked = Number(raw);
-      if (!raw || !Number.isInteger(picked) || picked < 1 || picked > 5) {
+      const picked = Number(get("prompt/collection/$value") ?? data.rating ?? 0);
+      if (!Number.isInteger(picked) || picked < 1 || picked > 5) {
         return {
           inspect: "refusal",
           copy: {
@@ -288,21 +285,9 @@ export const reviewRate = {
               photo: "lib:fern_shelf",
             },
           },
-          facts: {
-            ...facts([
-              ["Reference", sample.reference],
-              ["Host", sample.host],
-            ]),
-            Timer: { style: "until", label: "Review window ends", until: "2026-12-16", at: "14:00" },
-          },
           context: banner("14 days left to leave your review"),
           collection: {
-            Field: {
-              kind: "number",
-              label: "Overall rating (1-5)",
-              hint: "Enter 1 to 5 stars",
-              ...(ratingNum > 0 ? { value: String(ratingNum) } : {}),
-            },
+            Scale: { style: "stars", label: "Overall rating", value: ratingNum },
           },
         },
         next: afterPrompt,
@@ -333,12 +318,7 @@ export const reviewRate = {
         slots: {
           summary: note(`Overall score: ${shownRating} of 5 stars`),
           collection: {
-            Field: {
-              kind: "number",
-              label: "Cleanliness (1-5)",
-              value: "5",
-              hint: "Enter 1 to 5 stars",
-            },
+            Scale: { style: "stars", label: "Cleanliness", value: 5 },
           },
         },
         next: "tags",
