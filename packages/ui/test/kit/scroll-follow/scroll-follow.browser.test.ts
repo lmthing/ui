@@ -50,6 +50,18 @@ const offset = () => region().evaluate((node) => node.scrollTop);
 const edge = async (number: number, side: "top" | "bottom" | "right") =>
   (await row(number).evaluate((node, side) => node.getBoundingClientRect()[side], side)) -
   (await region().evaluate((node, side) => node.getBoundingClientRect()[side], side));
+const visibleRow = () =>
+  region().evaluate((node) => {
+    const viewport = node.getBoundingClientRect();
+    for (const item of Array.from(node.querySelectorAll<HTMLElement>('[data-testid^="home/c1/r"]'))) {
+      const box = item.getBoundingClientRect();
+      if (box.top >= viewport.top && box.bottom <= viewport.bottom) {
+        const match = item.dataset.testid?.match(/^home\/c1\/r(\d+)\/root$/);
+        if (match) return { number: Number(match[1]), top: box.top - viewport.top };
+      }
+    }
+    throw new Error("No fully visible row in scroll region");
+  });
 async function open(mode?: "horizontal" | "manual") {
   await page.goto(new URL(`${route}${mode ? `?${mode}` : ""}`, server.resolvedUrls!.local[0]).href);
   await row(1).waitFor();
@@ -96,7 +108,8 @@ it.each([false, true])(
       await expect.poll(offset).toBeGreaterThan(0);
       expect(await region().getAttribute("data-pan-claimed")).toBe("");
       await page.waitForTimeout(300);
-      const paused = await offset();
+      const anchor = await visibleRow();
+      expect(await edge(18, "bottom")).toBeGreaterThan(0);
       await update(18);
       if (lateOptIn) {
         await button("Start following").dispatchEvent("click");
@@ -105,7 +118,10 @@ it.each([false, true])(
           () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
         );
       }
-      expect(await offset()).toBe(paused);
+      // Deselecting Row 1 above the viewport shrinks it by KitStateMark's height, so browser
+      // scroll anchoring adjusts scrollTop while keeping the visible viewport stationary.
+      expect(await edge(anchor.number, "top")).toBeCloseTo(anchor.top, 0);
+      expect(await edge(18, "bottom")).toBeGreaterThan(0);
       await touch("touchEnd");
       await page.waitForTimeout(300);
       await update(19);
