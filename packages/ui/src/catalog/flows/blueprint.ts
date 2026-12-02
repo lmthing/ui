@@ -8,7 +8,17 @@ import type { Definition } from "../probes";
 /** Components are grouped by the job they can do in a screen, not by their kit category. */
 export const flowSlotFamilies = {
   header: ["Header", "Hero", "SectionTitle"],
-  summary: ["Note", "Banner", "HandoffReceipt", "Stats", "Search", "FilterBar", "Chips", "Segmented"],
+  summary: [
+    "Note",
+    "Banner",
+    "HandoffReceipt",
+    "Stats",
+    "Search",
+    "FilterBar",
+    "Chips",
+    "Segmented",
+    "Review",
+  ],
   highlight: ["Card", "Empty", "Success", "HandoffReceipt"],
   collection: [
     "List",
@@ -22,9 +32,11 @@ export const flowSlotFamilies = {
     "MapList",
     "ProductGrid",
     "Checklist",
+    "Scale",
+    "Review",
   ],
   facts: ["KeyValue", "HandoffReceipt", "Timer"],
-  related: ["List", "Timeline", "FileList"],
+  related: ["List", "Timeline", "FileList", "Gallery"],
   actions: ["Button", "Actions"],
   context: ["Note", "Banner", "Search", "Segmented", "Chips"],
 } as const;
