@@ -228,6 +228,59 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
     focusPhone();
   }
 
+  function handleSend(text: string, address: string) {
+    if (inspection || !fixture.resolveSend) return;
+    const resolved = fixture.resolveSend({
+      screen,
+      data,
+      text,
+      address,
+      option,
+      get: interaction.get,
+    });
+    if (!resolved) return;
+    const nextData = resolved.data ?? data;
+    if (resolved.data) setData(resolved.data);
+    if (resolved.clear) clearControls(resolved.clear);
+    if (resolved.set) interaction.setMany(resolved.set);
+    if (resolved.inspect) {
+      setPath([...path.slice(0, -1), remember(resolved.returnFocus ?? address)]);
+      openInspection(stateKey(resolved.inspect), resolved.copy ?? nextData);
+      focusPhone();
+      return;
+    }
+    if (resolved.goto) {
+      const target = frames.find(({ id }) => id === resolved.goto);
+      if (!target || resolved.goto === visit.id) return;
+      setPath([
+        ...path.slice(0, -1),
+        remember(address, sample.handoff === resolved.goto),
+        { id: resolved.goto, choices: {} },
+      ]);
+      openInspection("");
+      if (!target.state && target.screen.motion === "record_arrive") {
+        const nextFrame = fixture.steps(nextData, option)[resolved.goto]!;
+        const next = previewScreen(resolved.goto, target.screen, nextFrame, nextData, {}, true);
+        const receipt = next.components.find(
+          ({ c, phase }) => c === "HandoffReceipt" && phase === "received",
+        );
+        if (nextFrame.settled && receipt) {
+          const { id, reference, fromRole, toRole } = receipt;
+          if (typeof reference === "string" && typeof fromRole === "string" && typeof toRole === "string")
+            setTransition(
+              navigation.current?.prepare({
+                kind: "record",
+                to: resolved.goto,
+                address,
+                record: { component: id, reference, fromRole, toRole },
+              }),
+            );
+        }
+      }
+      focusPhone();
+    }
+  }
+
   return (
     <YStack gap={space.md} data-flow-player={blueprint.id}>
       <YStack paddingHorizontal={space.md} gap={space.sm}>
@@ -313,6 +366,7 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
             screen={readOnly ? readOnlyScreen(screen) : screen}
             interaction={readOnly ? undefined : interaction}
             onLink={readOnly ? undefined : follow}
+            onSend={readOnly ? undefined : handleSend}
             navigationRef={navigation}
             navigationTransition={transition}
           />

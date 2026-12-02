@@ -45,6 +45,24 @@ export type FlowFixture = {
         fieldError?: { address: string; message: string };
       }
     | undefined;
+  resolveSend?: (input: {
+    screen: ScreenLike;
+    data: PreviewData;
+    text: string;
+    address: string;
+    option: string;
+    get: (address: string) => unknown;
+  }) =>
+    | {
+        data?: PreviewData;
+        goto?: string;
+        inspect?: FlowState;
+        copy?: PreviewData;
+        clear?: string;
+        set?: Record<string, unknown>;
+        returnFocus?: string;
+      }
+    | undefined;
 };
 
 export const fillCopy = (pattern: string, data: PreviewData) =>

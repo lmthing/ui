@@ -13,6 +13,7 @@ import { reportIssue } from "./report_issue";
 import { requestApprove } from "./request_approve";
 import { sendUpdate } from "./send_update";
 import { assignWorkOrder } from "./assign_work_order";
+import { messageReply } from "./message_reply";
 
 export {
   flowBlueprintRegistryOf,
@@ -42,7 +43,8 @@ export type FlowBlueprintId =
   | (typeof sendUpdate)["id"]
   | (typeof payReceipt)["id"]
   | (typeof findAndFilter)["id"]
-  | (typeof assignWorkOrder)["id"];
+  | (typeof assignWorkOrder)["id"]
+  | (typeof messageReply)["id"];
 export type BuiltInFlowBlueprints = readonly FlowBlueprint<FlowBlueprintId>[];
 export const builtInFlowBlueprints: BuiltInFlowBlueprints = [
   requestApprove,
@@ -59,4 +61,5 @@ export const builtInFlowBlueprints: BuiltInFlowBlueprints = [
   payReceipt,
   findAndFilter,
   assignWorkOrder,
+  messageReply,
 ];

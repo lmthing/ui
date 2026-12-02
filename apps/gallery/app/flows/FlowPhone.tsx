@@ -17,10 +17,14 @@ export function FlowPhone({
   compact,
   screen,
   onLink,
+  onSend,
   interaction,
   navigationRef,
   navigationTransition,
-}: Pick<PhoneScreenProps, "screen" | "onLink" | "interaction" | "navigationRef" | "navigationTransition"> & {
+}: Pick<
+  PhoneScreenProps,
+  "screen" | "onLink" | "onSend" | "interaction" | "navigationRef" | "navigationTransition"
+> & {
   blueprint: FlowScreenBlueprint;
   compact?: boolean;
 }) {
@@ -52,7 +56,7 @@ export function FlowPhone({
   return (
     <YStack height={height} width="100%" backgroundColor="$bg" data-flow-phone={screen.id}>
       <PhoneScreen
-        {...{ screen, onLink, interaction, navigationRef, navigationTransition }}
+        {...{ screen, onLink, onSend, interaction, navigationRef, navigationTransition }}
         theme={flowTheme}
         resolvePhoto={(ref) => resolvePhoto(ref, flowTheme)}
         interactive={Boolean(onLink)}
