@@ -16,10 +16,12 @@ const choices = [
   { id: "14", label: "Every 14 days", sub: "Stays on the same weekday in alternate weeks." },
 ];
 const repeatLine = (days: string) => (days === "1" ? "Every day" : "Every " + days + " days");
-const choicesFor = ({ cadence, interval = sample.interval }: PreviewData) =>
-  cadence === "custom"
-    ? [...choices, { id: "custom", label: repeatLine(interval), sub: "Your custom interval." }]
-    : choices;
+const choicesFor = ({ cadence, interval = sample.interval, repeat_only }: PreviewData) =>
+  repeat_only
+    ? choices.filter(({ id }) => id === repeat_only)
+    : cadence === "custom"
+      ? [...choices, { id: "custom", label: repeatLine(interval), sub: "Your custom interval." }]
+      : choices;
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   weekday: "short",
   day: "numeric",
@@ -90,6 +92,14 @@ function scheduled(firstDue: string, subject: string) {
 
 export const recurringReminders = {
   data: sample,
+  examples: {
+    one_item: {
+      label: "One available repeat",
+      step: "repeat",
+      data: { ...sample, repeat_only: "14", cadence: "14", interval: "14" },
+      choices: { collection: 2 },
+    },
+  },
   start: (option) => (option === "view_only" ? "schedule" : "repeat"),
   options: {
     view_only: "View existing schedule and receive",
@@ -98,16 +108,20 @@ export const recurringReminders = {
     alert_only: "Only send alerts",
     alerts_off: "Device alerts not allowed",
   },
-  resolveLink: ({ screen, data, address, option, get }) => {
+  resolveLink: ({ screen, data, address, goto, option, get }) => {
     if (screen.id === "review" && option === "alerts_off") return { inspect: "refusal", copy: data };
     if (screen.id === "repeat") {
       const scope = "repeat/collection";
       const collection = screen.components.find(({ id }) => id === "collection")!;
       const choices = choicesFor(data);
       const index =
-        collection.c === "Chips"
-          ? choices.findIndex((_, index) => get(scope + "/r" + (index + 1)) === true)
-          : Number(get(scope + "/$at") ?? -1);
+        collection.c === "List"
+          ? goto === "repeat"
+            ? Number(address.match(/\/r(\d+)(?:\/|$)/)?.[1]) - 1
+            : -1
+          : collection.c === "Chips"
+            ? choices.findIndex((_, index) => get(scope + "/r" + (index + 1)) === true)
+            : Number(get(scope + "/$at") ?? -1);
       const id = choices[index]?.id ?? data.cadence!;
       return { data: { ...data, cadence: id, interval: id === "custom" ? data.interval! : id } };
     }
@@ -173,13 +187,24 @@ export const recurringReminders = {
         caption: subject,
         slots: {
           collection: {
-            Chips: {
-              style: "choose",
-              items: choices.map(({ id, label }) => ({ label, on: id === cadence })),
-            },
-            Choice: {
-              at: choices.findIndex(({ id }) => id === cadence),
-              options: choices.map(({ label, sub }) => ({ title: label, sub })),
+            ...(choices.length > 1
+              ? {
+                  Chips: {
+                    style: "choose",
+                    items: choices.map(({ id, label }) => ({ label, on: id === cadence })),
+                  },
+                  Choice: {
+                    at: choices.findIndex(({ id }) => id === cadence),
+                    options: choices.map(({ label, sub }) => ({ title: label, sub })),
+                  },
+                }
+              : {}),
+            List: {
+              rows: choices.map(({ id, label }) => ({
+                title: label,
+                goto: "repeat",
+                ...(id === cadence ? { badge: "Selected" } : {}),
+              })),
             },
           },
           related: links(["Custom interval", "custom_interval"]),

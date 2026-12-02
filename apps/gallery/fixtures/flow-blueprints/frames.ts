@@ -22,6 +22,10 @@ export type PreviewFrame = {
 };
 export type FlowFixture = {
   data: PreviewData;
+  examples?: Record<
+    string,
+    { label: string; step: string; from?: string; data: PreviewData; choices: Alternatives }
+  >;
   start?: (option: string) => string;
   steps: (data: PreviewData, option: string, live?: unknown) => Record<string, PreviewFrame>;
   states: (data: PreviewData, option?: string) => Record<FlowState, PreviewFrame>;

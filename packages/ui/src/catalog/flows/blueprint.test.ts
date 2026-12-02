@@ -83,7 +83,11 @@ it("keeps update publication and reading separate from a decision or acknowledgm
 it("separates collection membership from item creation and waiting from confirmation", () => {
   const flow: FlowBlueprint = flowBlueprints.get("manage_collection")!;
   expect(flow.roles).toEqual(["owner"]);
-  expect(flow.steps.filter?.slots.collection?.map(({ component }) => component)).toEqual(["Chips", "Choice"]);
+  expect(flow.steps.filter?.slots.collection?.map(({ component }) => component)).toEqual([
+    "Chips",
+    "Choice",
+    "List",
+  ]);
   expect(flow.options.link_existing?.steps).toEqual(["pick_existing", "link_existing"]);
   expect(flow.steps.saving?.slots.highlight).toBeUndefined();
   expect(flow.steps.saved?.slots.highlight?.[0]?.component).toBe("Success");
