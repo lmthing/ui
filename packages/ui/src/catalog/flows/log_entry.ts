@@ -20,6 +20,13 @@ const history = [
     "huckleberry",
   ),
 ];
+const entries = alt(
+  "List",
+  "Open queried history entries in text rows, including a single entry; retain each record press without requiring dates or icons.",
+  { arrange: ["rows"], lead: ["none"], trail: ["chevron"], detail: ["full"] },
+  "huckleberry",
+  "strava_record",
+);
 const capture = alt(
   "Field",
   "Ask for one missing occurrence time, measurement or optional note with a persistent label.",
@@ -132,7 +139,7 @@ export const logEntry: FlowBlueprint<"log_entry"> = {
     history: recorder(
       "list",
       "{subject} · history",
-      { related: history, actions: historyActions },
+      { collection: entries, related: history, actions: historyActions },
       "Log an entry",
     ),
     last_entry: recorder("detail", "Last {entry_kind}", { facts }),
@@ -161,8 +168,12 @@ export const logEntry: FlowBlueprint<"log_entry"> = {
       },
       "View history",
     ),
-    updated_history: recorder("list", "{subject} · history", { facts, related: history }),
-    read_only_history: recorder("list", "{subject} · history", { related: history }),
+    updated_history: recorder("list", "{subject} · history", {
+      collection: entries,
+      facts,
+      related: history,
+    }),
+    read_only_history: recorder("list", "{subject} · history", { collection: entries, related: history }),
   },
   states: {
     empty: { ...empty, copy: { ...empty.copy, empty: "No entries for {subject} yet." } },

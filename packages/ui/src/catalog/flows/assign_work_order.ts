@@ -28,14 +28,24 @@ const queue = [
     "maintainx",
   ),
 ];
-const candidates = alt(
-  "Choice",
-  "Choose one qualified owner using skill match, availability and open-work counts in labelled rows.",
-  { detail: ["full"] },
-  "maintainx",
-  "upkeep",
-  "servicetitan",
-);
+const candidates = [
+  ...alt(
+    "Choice",
+    "Choose one qualified owner using skill match, availability and open-work counts in labelled rows.",
+    { detail: ["full"] },
+    "maintainx",
+    "upkeep",
+    "servicetitan",
+  ),
+  ...alt(
+    "List",
+    "Open eligible technician records, even a single candidate, using text identity and row presses without requiring avatars or workload data.",
+    { arrange: ["rows"], lead: ["none"], trail: ["chevron"], detail: ["full"] },
+    "maintainx",
+    "upkeep",
+    "linear",
+  ),
+];
 const decision = alt(
   "Actions",
   "Separate the next work transition from the safe alternative; use explicit verb-led labels.",

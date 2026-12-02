@@ -28,14 +28,17 @@ const waiting = (minutes: string, from: string) => ({
       ...note(`About ${minutes} min until your turn.`),
       Stats: { tiles: [{ label: "Estimated wait", value: minutes, unit: "min" }] },
     },
-    facts: receipt(service, reference, from, "Attendant", "received"),
+    facts: { ...receipt(service, reference, from, "Attendant", "received"), ...details },
   },
 });
 const complete = {
   settled: true,
   slots: {
     highlight: result(`${service} · ${reference}`, "No further action is needed.", "check"),
-    facts: receipt(service, reference, "Attendant", "Visitor", "received"),
+    facts: {
+      ...receipt(service, reference, "Attendant", "Visitor", "received"),
+      ...facts([...ticketFacts, ["Go to", destination]]),
+    },
   },
 };
 
@@ -61,6 +64,7 @@ export const checkInQueue = {
       },
       arrival_pending: {
         slots: {
+          facts: facts([["Check-in point", location]]),
           summary: receipt(
             service,
             reference,
@@ -93,7 +97,10 @@ export const checkInQueue = {
         settled: true,
         slots: {
           summary: banner(`Go to ${destination}.`),
-          facts: receipt(service, reference, "Attendant", "Visitor", "received"),
+          facts: {
+            ...receipt(service, reference, "Attendant", "Visitor", "received"),
+            ...facts([...ticketFacts, ["Go to", destination]]),
+          },
         },
         handoff: "complete_service",
       },

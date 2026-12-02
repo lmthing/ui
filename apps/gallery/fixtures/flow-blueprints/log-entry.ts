@@ -23,6 +23,10 @@ function entryDetails(sample: PreviewData, includeNote = false) {
   };
 }
 
+const latestEntry = () => ({
+  List: { rows: [{ title: "Entry details", goto: "last_entry" }] },
+});
+
 function history(entries: readonly (typeof newEntry)[]) {
   return {
     List: {
@@ -124,6 +128,7 @@ export const logEntry = {
       history: {
         caption: "Recent care · November 2026",
         slots: {
+          collection: latestEntry(),
           related: history(earlier),
           actions: actions(
             ["Log an entry", "drop", logTarget],
@@ -134,7 +139,12 @@ export const logEntry = {
         },
       },
       last_entry: {
-        slots: { facts: entryDetails({ subject: sample.subject!, operation: "correct_entry" }, true).facts },
+        slots: {
+          facts: entryDetails(
+            sample.operation ? sample : { subject: sample.subject!, operation: "correct_entry" },
+            true,
+          ).facts,
+        },
       },
       draft: draft("draft", sample, Boolean(invalid)),
       quick_log: {
@@ -152,13 +162,14 @@ export const logEntry = {
         settled: true,
         slots: {
           facts: latest.facts,
+          collection: latestEntry(),
           related: history([latest.entry, ...(corrected ? earlier.slice(1) : earlier)]),
         },
       },
       read_only_history: {
         caption: "Recent care · Read-only",
         settled: true,
-        slots: { related: history(earlier) },
+        slots: { collection: latestEntry(), related: history(earlier) },
       },
     };
   },

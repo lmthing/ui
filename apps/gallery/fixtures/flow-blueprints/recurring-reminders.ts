@@ -187,7 +187,13 @@ export const recurringReminders = {
       },
       completion_rule: {
         caption: subject,
-        slots: { context: note(rhythm + " after you mark it done. Finishing late moves the next due date.") },
+        slots: {
+          facts: facts([
+            ["Activity", subject],
+            ["Repeat", rhythm],
+          ]),
+          context: note(rhythm + " after you mark it done. Finishing late moves the next due date."),
+        },
         next: "review",
       },
       review: { slots: { facts: scheduleFacts(data, firstDue, anchor, "Requested") }, next: "scheduled" },
@@ -218,6 +224,7 @@ export const recurringReminders = {
         caption: firstDue.replace(" at ", " ") + " · " + rhythm,
         slots: {
           summary: delivered(subject),
+          facts: facts([["Alerts", "On"]]),
           related: links(["Snooze 2 hours", "snoozed"], ["Skip this one", "skipped"]),
         },
         next: "completed",
@@ -257,7 +264,10 @@ export const recurringReminders = {
       },
       error: {
         caption: subject,
-        slots: { summary: banner(issue ?? "The schedule couldn't be saved. Your draft is still here.") },
+        slots: {
+          facts: facts([["Activity", subject]]),
+          summary: banner(issue ?? "The schedule couldn't be saved. Your draft is still here."),
+        },
         next: retry_step ?? "review",
       },
       refusal: {

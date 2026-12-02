@@ -64,6 +64,7 @@ const saved = (name: string, room: string): PreviewFrame => ({
 const waiting = (name: string, playing = false): PreviewFrame => ({
   next: "saved",
   slots: {
+    facts: facts([["Plant", name]]),
     summary: note(`${name} hasn’t been saved yet.${playing ? " Check the save, or go back to cancel." : ""}`),
   },
 });

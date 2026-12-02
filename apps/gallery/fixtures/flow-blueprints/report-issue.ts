@@ -44,7 +44,7 @@ export const reportIssue = {
     add_context: { slots: { collection: field("Location or evidence", evidence) }, next: "submit" },
     submit: { slots: { facts: details }, next: "reported" },
     reported: {
-      slots: { summary: waiting(`${evidence}. Waiting for Facilities to review.`) },
+      slots: { facts: details, summary: waiting(`${evidence}. Waiting for Facilities to review.`) },
       handoff: "queue",
     },
     queue: {
@@ -75,7 +75,7 @@ export const reportIssue = {
   }),
   states: () => ({
     empty: { next: "describe" },
-    waiting: { slots: { summary: waiting() } },
+    waiting: { slots: { facts: details, summary: waiting() } },
     error: {
       slots: { facts: details, context: banner("The connection dropped. Your draft is still here.") },
       next: "submit",

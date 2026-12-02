@@ -34,7 +34,10 @@ export const requestApprove = {
   steps: () => ({
     draft: { slots: { collection: field("Request", data.request) }, next: "pending" },
     pending: {
-      slots: { summary: waiting("Priya received the request. She's still deciding.") },
+      slots: {
+        facts: facts([["For", purpose]]),
+        summary: waiting("Priya received the request. She's still deciding."),
+      },
       handoff: "inbox",
     },
     inbox: {
@@ -79,7 +82,7 @@ export const requestApprove = {
   }),
   states: () => ({
     empty: { next: "draft" },
-    waiting: { slots: { summary: waiting() } },
+    waiting: { slots: { facts: facts([["For", purpose]]), summary: waiting() } },
     error: {
       slots: {
         facts: details,

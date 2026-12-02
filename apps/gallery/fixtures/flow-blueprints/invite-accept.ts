@@ -412,6 +412,7 @@ export const inviteAccept = {
       },
       invite_sent: {
         slots: {
+          facts: facts([["Scope", data.scope ?? sample.scope]]),
           summary: sentReceipt(data, `Expires in ${expiry}. Not yet accepted.`),
         },
         handoff: option === "explicit_accept_decline" ? "preview_decision" : "invite_landing",
@@ -543,6 +544,7 @@ export const inviteAccept = {
       },
       awaiting_approval: {
         slots: {
+          facts: facts([["Scope", data.scope ?? sample.scope]]),
           summary: receipt(
             `${workspace} · ${role}`,
             reference,
@@ -576,7 +578,12 @@ export const inviteAccept = {
   },
   states: (data) => ({
     empty: { next: "compose" },
-    waiting: { slots: { summary: sentReceipt(data, "Waiting for invitee response.") } },
+    waiting: {
+      slots: {
+        facts: facts([["Scope", data.scope ?? sample.scope]]),
+        summary: sentReceipt(data, "Waiting for invitee response."),
+      },
+    },
     error: {
       slots: {
         facts: inviteFacts(data, false),

@@ -108,7 +108,7 @@ export const assignWorkOrder = {
     assignment_error: "Assignment save fails once",
     unavailable: "Technician goes off duty",
   },
-  resolveLink: ({ screen, data, option, get, goto }) => {
+  resolveLink: ({ screen, data, option, get, goto, address }) => {
     const value = get(`${screen.id}/collection/field`);
     const edited = typeof value === "string" ? value.trim() : undefined;
     if (screen.id === "create" || screen.id === "intake")
@@ -125,7 +125,9 @@ export const assignWorkOrder = {
         },
       };
     if (screen.id === "assign" || screen.id === "reassign") {
-      const selected = get(`${screen.id}/collection/$at`);
+      const selected = screen.components.some(({ c, id }) => id === "collection" && c === "List")
+        ? Number(address.match(/\/r(\d+)\//)?.[1] ?? 1) - 1
+        : get(`${screen.id}/collection/$at`);
       const technician = selected === 1 ? "Sam Rivera" : "Alex Morgan";
       if (option === "unavailable" && selected !== 1)
         return {
@@ -212,7 +214,10 @@ export const assignWorkOrder = {
             },
           }
         : candidates;
-    const pending = { slots: { summary: dispatchReceipt(owner, "waiting") }, handoff: "assigned" };
+    const pending = {
+      slots: { facts: facts([["Priority", current.priority!]]), summary: dispatchReceipt(owner, "waiting") },
+      handoff: "assigned",
+    };
     return {
       queue: {
         slots: {
@@ -227,8 +232,20 @@ export const assignWorkOrder = {
       create: { slots: { collection: field("Scope and priority", current.scope!) }, next: "assign" },
       assign: {
         slots: {
-          facts: record("Unassigned", current.priority, current.cycle),
-          collection: available,
+          facts: facts([
+            ["Reference", data.reference],
+            ["Window", current.cycle!],
+          ]),
+          collection: {
+            ...available,
+            List: {
+              rows: available.Choice.options.map(({ title, sub }) => ({
+                title,
+                meta: sub.split(" · ").slice(0, 2).join(" · "),
+                goto: "dispatched",
+              })),
+            },
+          },
           summary: report,
         },
         next: "dispatched",
@@ -243,14 +260,27 @@ export const assignWorkOrder = {
       },
       reassign: {
         slots: {
-          facts: details,
-          collection: available,
+          facts: facts([
+            ["Reference", data.reference],
+            ["Current owner", owner],
+          ]),
+          collection: {
+            ...available,
+            List: {
+              rows: available.Choice.options.map(({ title, sub }) => ({
+                title,
+                meta: sub.split(" · ").slice(0, 2).join(" · "),
+                goto: "transferred",
+              })),
+            },
+          },
           context: note(`Retained: ${current.labor}. Procedure progress stays with ${data.reference}.`),
         },
         next: "transferred",
       },
       transferred: {
         slots: {
+          facts: facts([["Priority", current.priority!]]),
           summary: receipt(
             data.subject,
             data.reference,
@@ -277,6 +307,7 @@ export const assignWorkOrder = {
       accepted: {
         settled: true,
         slots: {
+          facts: facts([["Priority", current.priority!]]),
           summary: dispatchReceipt(
             owner,
             "received",
@@ -332,6 +363,7 @@ export const assignWorkOrder = {
       intake: { slots: { collection: field("Asset and issue", current.scope!) }, next: "received" },
       received: {
         slots: {
+          facts: facts([["Priority", current.priority!]]),
           summary: receipt(
             data.subject,
             data.reference,
@@ -431,7 +463,12 @@ export const assignWorkOrder = {
       slots: { context: note("No unassigned requests. Create work only when needed.") },
       next: "create",
     },
-    waiting: { slots: { summary: dispatchReceipt(current.technician!, "waiting") } },
+    waiting: {
+      slots: {
+        facts: facts([["Priority", current.priority!]]),
+        summary: dispatchReceipt(current.technician!, "waiting"),
+      },
+    },
     error: {
       slots: {
         facts: record(current.saved_owner, current.priority, current.cycle),

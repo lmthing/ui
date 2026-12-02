@@ -223,6 +223,7 @@ export const payReceipt = {
     return {
       charge: {
         slots: {
+          facts: facts([["Method", sample.card]]),
           collection: {
             List: { rows: items },
             Card: {
@@ -307,6 +308,7 @@ export const payReceipt = {
       },
       pending: {
         slots: {
+          facts: facts([["Method", sample.card]]),
           summary: receipt(
             `${total} to ${sample.payee}`,
             sample.reference,
@@ -346,6 +348,7 @@ export const payReceipt = {
       delivery_saved: {
         settled: true,
         slots: {
+          facts: facts([["Method", sample.card]]),
           summary: receipt(
             `${total} to ${sample.payee}`,
             sample.reference,
@@ -411,6 +414,7 @@ export const payReceipt = {
       receipt_shared: {
         settled: true,
         slots: {
+          facts: facts([["Method", sample.card]]),
           summary: receipt(
             `${total} to ${sample.payee}`,
             sample.reference,
@@ -446,6 +450,7 @@ export const payReceipt = {
       },
       dispute_sent: {
         slots: {
+          facts: facts([["Method", sample.card]]),
           summary: receipt(`${total} issue`, sample.reference, sample.payer, sample.payee, "waiting", issue),
           context: note(
             `Original charge ${sample.reference} stays recorded while ${sample.payee} reviews your issue.`,
@@ -517,6 +522,7 @@ export const payReceipt = {
       receipt_resent: {
         settled: true,
         slots: {
+          facts: facts([["Method", sample.card]]),
           summary: receipt(
             `${total} to ${sample.payee}`,
             sample.reference,
@@ -565,6 +571,7 @@ export const payReceipt = {
       empty: { next: "charge" },
       waiting: {
         slots: {
+          facts: facts([["Method", sample.card]]),
           summary: receipt(
             `${total} to ${sample.payee}`,
             sample.reference,
