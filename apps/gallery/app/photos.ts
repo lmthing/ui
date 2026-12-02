@@ -1,4 +1,25 @@
-import { accents, presets, themeRoles, type ComponentName, type ThemeChoice } from "@lmthing/ui/catalog";
+import {
+  accents,
+  defaultArtStyle,
+  presets,
+  themeRoles,
+  type ComponentName,
+  type ImageSlot,
+  type ThemeChoice,
+} from "@lmthing/ui/catalog";
+import { artStyleScreen } from "./art-style-fixture";
+
+/** Reuse matching generated demo assets; unmatched slots keep the kit's pending placeholder. */
+export function resolveGalleryImage(
+  _address: string,
+  slot: ImageSlot,
+  theme: ThemeChoice,
+): string | undefined {
+  const entry = artStyleScreen.components.find(
+    ({ photo }) => photo.kind === slot.kind && photo.subject === slot.subject,
+  );
+  return entry ? `./art-styles/${theme.artStyle ?? defaultArtStyle}-${entry.id}.jpg` : undefined;
+}
 
 // Offline image placeholders use the host theme's soft surfaces, leaving text readable.
 function hash(text: string): number {

@@ -39,7 +39,8 @@ export const meta = {
 // prettier-ignore
 const rowProps = z.strictObject({
   title: c.text(28), meta: c.text(36).optional(), fact: c.text(36).optional(),
-  icon: c.icon.optional(), photo: c.photo.optional(),
+  icon: c.icon.optional(),
+  photo: c.photoOrImage(["plant", "pet", "product", "dish", "item", "place", "avatar"]).optional(),
   ...c.itemVariantProps(meta.items.variants, { inheritTrail: true }),
   value: c.text(10).optional(), goto: c.screenId.optional(), body: c.text(200).optional(),
   me: z.boolean().optional(), section: c.text(24).optional(), category: c.text(24).meta({ read: false }).optional(),
@@ -265,12 +266,45 @@ export const examples = [
       { title: "Afternoon appointment", badge: "Awaiting arrival", tone: "warn", goto: "arrival" },
     ],
   },
+  {
+    rows: [
+      {
+        title: "Swiss cheese plant",
+        meta: "East window",
+        badge: "Water today",
+        photo: { kind: "plant", subject: "potted swiss cheese monstera" },
+        goto: "monstera",
+      },
+      {
+        title: "Bird’s nest fern",
+        meta: "Bathroom shelf",
+        photo: { kind: "plant", subject: "potted bird’s nest fern" },
+        goto: "fern",
+      },
+      {
+        title: "Spotted aloe",
+        meta: "South sill",
+        photo: { kind: "plant", subject: "potted spotted aloe vera" },
+        goto: "aloe",
+      },
+    ],
+  },
 ] satisfies z.input<typeof props>[];
 const { choose, write, read } = c.probesFor("List");
 export const probes = [
   choose("Show my plants and let me tap one"),
   choose("Show the room and water interval of one plant", "KeyValue"),
   write("Three plants with their rooms and water due today"),
+  {
+    ...write(
+      "Show two plant rows in this order: Fern with a generated image of a potted fern, then Basil using the supplied photo lib:basil. Keep the ordinary row layout.",
+    ),
+    fields: {
+      "rows.0.photo.kind": "plant",
+      "rows.0.photo.subject": "potted fern",
+      "rows.1.photo": "lib:basil",
+    },
+  },
   {
     ...write(
       "List this record: Fern. Use Bathroom as its first fact, Indirect light as its second fact, and Due today as its status badge.",

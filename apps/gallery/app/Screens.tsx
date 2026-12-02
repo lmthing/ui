@@ -20,7 +20,7 @@ import {
   useKitStyle,
 } from "@lmthing/ui/kit";
 import type { ReactNode } from "react";
-import { config, drawPreviewEnvironment, previewComponent } from "../index";
+import { config, drawPreviewEnvironment, previewComponent, resolveGalleryImage } from "../index";
 import { createPreviewController, SignaturePreview } from "./draw";
 import { galleryParts } from "./parts";
 import { choiceFitScreen } from "./choice-fit";
@@ -96,6 +96,9 @@ function Screen({
         theme={{ preset, mode, accent: accents[0]!.id } as never}
         parts={galleryParts}
         resolvePhoto={(ref) => lookPhoto(ref, { preset, mode, accent: accents[0]!.id } as never, id)}
+        resolveImage={(address, slot) =>
+          resolveGalleryImage(address, slot, { preset, mode, accent: accents[0]!.id } as never)
+        }
         interactive={Boolean(def.meta.actions?.reveal || controller?.scannerBrightnessAvailable())}
         {...(controller ? { controller, environment: drawPreviewEnvironment } : {})}
       >

@@ -6,6 +6,7 @@ import {
   space,
   type AxisValue,
   type IconName,
+  type PhotoInput,
   type ThemeDensity,
   type SurfaceFinish,
 } from "../../../catalog";
@@ -23,7 +24,7 @@ export type ListItemRow = {
   fact?: string | undefined;
   badge?: string | undefined;
   icon?: IconName | undefined;
-  photo?: string | undefined;
+  photo?: PhotoInput | undefined;
   trail?: TrailKind | undefined;
   value?: string | undefined;
   goto?: string | undefined;
@@ -168,7 +169,7 @@ function itemLead({ row, style, index, lead, density, record }: ItemProps) {
 
 /** A compact record thumbnail or an identity monogram when the host has no image. */
 export function KitRecordLead({ title, photo }: Pick<ListItemRow, "title" | "photo">) {
-  return <KitPhoto photo={photo} monogram={title} part="icon" decorative />;
+  return <KitPhoto photo={photo} monogram={title} part="icon" decorative={typeof photo !== "object"} />;
 }
 function itemTrail({ row, style, trail, density, tone, pending }: AccessoryProps, end = false) {
   if (trail === undefined && (style === "expand" || style === "shelf")) return null;
@@ -188,7 +189,7 @@ function itemTrail({ row, style, trail, density, tone, pending }: AccessoryProps
       density={density}
       inline={end && kind === "badge" ? "end" : undefined}
       tone={kind === "badge" && tone !== "neutral" ? tone : undefined}
-      compactChevron={end && !!row.badge}
+      compactChevron={end}
     />
   );
 }
@@ -231,7 +232,7 @@ export function KitListItem(props: ItemProps) {
   const centerRail = record && lead !== "number";
   const recordLead = recordRail && (row.photo || !row.icon);
   const photoLead = row.photo && (lead === undefined || lead === "thumb" || lead === "avatar");
-  const separateChevron = record && !!row.badge && kind === "chevron" && !!row.goto && !expand;
+  const separateChevron = record && kind === "chevron" && !!row.goto && !expand;
   const trailing = separateChevron
     ? itemBadge(props, true)
     : record

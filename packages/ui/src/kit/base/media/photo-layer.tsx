@@ -29,7 +29,7 @@ export function useAddressedPhotoLayer(photo: PhotoInput | undefined, part: stri
   const opacity = useChangeReveal(generated && ready ? source : undefined, false);
   return {
     layer: layer && { ...layer, ...(generated ? { opacity: ready ? opacity : 0 } : {}) },
-    failed: !generated && failed,
+    failed,
   };
 }
 
