@@ -3,7 +3,7 @@ import * as runtime from "react/jsx-dev-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TamaguiProvider } from "tamagui";
 import { describe, expect, it, vi } from "vitest";
-import { presets, size, themeName, type as typography } from "@lmthing/ui/catalog";
+import { accents, presets, size, themeName, themeRoles, type as typography } from "@lmthing/ui/catalog";
 import { KitCard, KitInput, KitProvider, PartScope, type ScreenController } from "@lmthing/ui/kit";
 import { config, elementAt, styleAt } from "../../../../test/render";
 
@@ -88,6 +88,31 @@ describe("KitInput compact and inactive options", () => {
       expect(attrs({ hint: "Value", value: "", projected: true })).toContain('value=""');
     } finally {
       snapshot.mockRestore();
+    }
+  });
+});
+
+describe("KitInput focus appearance", () => {
+  const luminance = (hex: string) =>
+    [0.2126, 0.7152, 0.0722].reduce((sum, weight, channel) => {
+      const value = Number.parseInt(hex.slice(1 + channel * 2, 3 + channel * 2), 16) / 255;
+      return sum + weight * (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    }, 0);
+
+  it.each(presets)("removes the inner outline and keeps focus contrast in $id", (preset) => {
+    for (const mode of ["light", "dark"] as const) {
+      expect(styleAt(render({ hint: "Name", value: "Fern" }, preset.id, mode), "home/c1/field")).toContain(
+        "outline-style:none",
+      );
+      for (const accent of accents) {
+        const roles = themeRoles(preset, accent, mode);
+        for (const background of [roles.bg, roles.surface, roles.raised, roles.group, roles.accentSoft]) {
+          const ring = luminance(roles.accent);
+          const adjacent = luminance(background);
+          const contrast = (Math.max(ring, adjacent) + 0.05) / (Math.min(ring, adjacent) + 0.05);
+          expect(contrast, `${preset.id}/${mode}/${accent.id} on ${background}`).toBeGreaterThanOrEqual(3);
+        }
+      }
     }
   });
 });

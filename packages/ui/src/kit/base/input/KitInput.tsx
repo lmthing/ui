@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useControlValue } from "../../interact";
-import { Input, XStack, YStack } from "tamagui";
+import { Input, XStack, YStack, isWeb } from "tamagui";
 import { component, size, space, type as typography, type KitStyle } from "../../../catalog";
 import { useKitStyle, useVariantDensity } from "../../provider";
 import { useComponentState, usePart } from "../../part";
@@ -53,6 +53,7 @@ function TextControl({
       {...((options.part !== null ? address : {}) as Record<string, unknown>)}
       flex={1}
       unstyled
+      {...(isWeb && { outlineStyle: "none" })}
       role={role as never}
       aria-label={label ?? hint}
       placeholder={hint}
@@ -74,7 +75,7 @@ function TextControl({
       {...(props as object)}
       onFocus={() => {
         props.onFocus();
-        onFocusChange(editable);
+        onFocusChange(true);
       }}
       onBlur={() => {
         if ("onBlur" in props) props.onBlur?.();
@@ -118,7 +119,17 @@ export function KitInput(props: InputProps) {
         borderRadius={ruled ? component.base.none : inputRadius(kind, ks.radiusShift, ks.frame.corner)}
         {...finish}
         {...(props.visibleBoundary && { borderColor: "$muted" })}
-        {...(focused && !loading && !inactive && !props.disabled && { borderColor: "$accent" })}
+        {...(focused &&
+          !loading &&
+          !props.disabled &&
+          (isWeb
+            ? {
+                outlineColor: "$accent",
+                outlineStyle: "solid",
+                outlineWidth: component.base.strongBorder,
+                outlineOffset: component.base.strongBorder,
+              }
+            : !inactive && { borderColor: "$accent" }))}
       >
         {lead && (
           <YStack
