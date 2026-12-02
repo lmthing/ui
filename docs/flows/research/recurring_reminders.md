@@ -60,6 +60,24 @@ Planta also documents app-specific predictions based on plant and location data 
 ([source][planta]). A system that calculates _whether or when_ to water from those inputs is not
 this explicit repeating rule. The preset does not invent a prediction or silently adjust a cadence.
 
+### View-only variant
+
+`view_only` replaces setup and occurrence actions with an externally supplied existing schedule and
+receive-only reminders. The protocol's group slot remains `setup`; the screen is not an editor.
+
+| Screen | Researched slots and copy | Next |
+| --- | --- | --- |
+| `schedule` | Header “Existing schedule”; KeyValue rows for subject, saved rule, current due time with zone, alert status and reference; neutral Note for the pending alert. Reuses waiting facts ([Apple Calendar][apple-calendar], [HIG][feedback]). | The host delivers the reminder. No save or setup action. |
+| `reminder_received` | Header “Reminder received”; full HandoffReceipt and KeyValue rows from the due-alert treatment, then neutral Note stating that receipt changes neither completion nor due time ([Google alerts][google-alert], [HIG][feedback]). | No completion, dismiss, snooze, skip or reschedule control. |
+
+Each slot has one existing researched alternative with its existing shared axes. Reuse state treatments
+with read-only copy: empty names a missing current schedule without setup; waiting retains saved facts;
+lookup/delivery error retains the record; refusal makes no device-delivery promise; success identifies
+the received alert only. These are host read/delivery states, not added recipe operations.
+
+Played evidence (390 px, calm light, simulated records): [existing schedule](../evidence/recurring_reminders-schedule-390.png)
+and [received reminder](../evidence/recurring_reminders-reminder_received-390.png).
+
 ## Catalog slot alternatives and axes
 
 Values below are subsets of the 13 [shared axes](../../implementation-plan.md#42a-shared-variant-axes).

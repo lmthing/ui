@@ -64,6 +64,16 @@ The sources document the antecedents in the links; state copy and recovery below
 
 Fees, renewals, insurance, approval as a separate job, and unsolicited notifications are not generalized by this preset.
 
+### Custody-only variant
+
+`custody_only` keeps reservation, preparation, hand-out, verified check-in and the damage hand-off,
+but omits `review_damage` and `damage_reviewed`. A free job may decide fees. Reuse the existing custody
+steps and all five state treatments; no new screen is needed. The received damage receipt closes custody,
+not the hold, repair or financial decision ([Cheqroom][cq-return], [Turo][turo-damage]).
+Direct handoff, documented drop-off and partial return keep their applicable steps.
+The [played custody-only receipt](../evidence/borrow_return-custody_only-390.png) shows the same loan
+reference and pending condition review without a review action (390 px, calm light, simulated records).
+
 ## Slot alternatives and shared axes
 
 The allowed sets below are per alternative, not a Cartesian menu. The 13 axes are `emphasis`, `aspect`, `detail`, `media`,

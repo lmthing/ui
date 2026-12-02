@@ -236,6 +236,23 @@ export const recurringReminders: FlowBlueprint<"recurring_reminders"> = {
     completed: owner("success", "Occurrence completed", completed, undefined, "record_arrive"),
     snoozed: owner("detail", "Reminder snoozed", { facts, context: timing }),
     skipped: owner("detail", "Occurrence skipped", { facts, context: timing }),
+    schedule: owner("detail", "Existing schedule", { facts, context: timing }),
+    reminder_received: owner(
+      "detail",
+      "Reminder received",
+      {
+        ...due,
+        context: alt(
+          "Note",
+          "Identify the received alert without claiming completion, dismissal or a changed due time.",
+          { tone: ["neutral"] },
+          "google_alert",
+          "feedback",
+        ),
+      },
+      undefined,
+      "record_arrive",
+    ),
   },
   states: {
     empty: {
@@ -288,6 +305,10 @@ export const recurringReminders: FlowBlueprint<"recurring_reminders"> = {
     success: screen("success", "Schedule saved", confirmed, "View schedule", "record_arrive"),
   },
   options: {
+    view_only: {
+      when: "Replace setup and occurrence actions with viewing an externally supplied schedule and receiving its reminder. Keep the current due facts unchanged; never create, complete, dismiss, snooze or reschedule.",
+      steps: ["schedule", "reminder_received"],
+    },
     alert_only: {
       when: "Use on a fixed cadence when the listener only needs a notification, not a completion or skip record.",
       steps: ["due_alert", "alert_dismissed"],
