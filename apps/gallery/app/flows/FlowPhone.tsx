@@ -31,7 +31,9 @@ export function FlowPhone({
   const tall =
     screen.components.some(({ c }) => c === "Calendar") ||
     (screen.components.some(({ c }) => c === "Success") &&
-      screen.components.some(({ c, summary }) => c === "HandoffReceipt" && Boolean(summary)));
+      screen.components.some(({ c, summary }) => c === "HandoffReceipt" && Boolean(summary))) ||
+    (screen.components.some(({ id }) => id === "highlight") &&
+      screen.components.some(({ id }) => id === "collection"));
   const hasBottomAction = screen.components.some(
     ({ c, emphasis }) => (c === "Button" && emphasis !== "quiet") || c === "Actions",
   );
@@ -40,7 +42,7 @@ export function FlowPhone({
     ? context
       ? 4 * space.xl
       : space.md
-    : size.control.md * (tall ? (hasBottomAction ? 8 : 6) : 4);
+    : size.control.md * (tall ? (hasBottomAction ? 9 : 6) : 4);
   const height = component.Gallery.flowHeight + extra;
   return (
     <YStack height={height} width="100%" backgroundColor="$bg" data-flow-phone={screen.id}>

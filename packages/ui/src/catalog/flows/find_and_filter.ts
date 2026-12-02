@@ -442,7 +442,7 @@ export const findAndFilter: FlowBlueprint<"find_and_filter"> = {
     empty: {
       ...screen(
         "list",
-        "{results_title}",
+        "{collection_title}",
         {
           summary: [
             ...alt(
@@ -471,13 +471,13 @@ export const findAndFilter: FlowBlueprint<"find_and_filter"> = {
         "Clear all filters",
       ),
       copy: {
-        title: "{results_title}",
+        title: "{collection_title}",
         primaryAction: "Clear all filters",
         empty: "No matches for {query_summary}.",
       },
     },
     waiting: {
-      ...screen("list", "{results_title}", {
+      ...screen("list", "{collection_title}", {
         context: alt(
           "Search",
           "Keep the search input responsive while updated results load so typing is never blocked.",
@@ -510,7 +510,7 @@ export const findAndFilter: FlowBlueprint<"find_and_filter"> = {
         ),
       }),
       copy: {
-        title: "{results_title}",
+        title: "{collection_title}",
         waiting: "Updating results for {query_summary}…",
       },
     },
