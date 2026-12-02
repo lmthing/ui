@@ -126,17 +126,49 @@ test("retains partial work and names both owners across a parts hold and reassig
   await phone().getByText("Sam Rivera", { exact: true }).waitFor();
   expect(await phone().locator("[data-record-arrival]").count()).toBe(0);
   await shot("played-transferred");
+  await act("Switch to technician sample");
+  await act("Open work order");
+  await phone()
+    .getByText(/Valve arrives Friday; retained 25 minutes · 1 valve/)
+    .waitFor();
+  await shot("played-transfer-received");
 });
 
 test("keeps assignment recoverable after a failed save and refuses off-duty dispatch", async () => {
   await open("assignment_error");
   await act("Open work order");
   await act("Sam Rivera");
+  const sourceScroll = await phone().evaluate((root) =>
+    Array.from(root.querySelectorAll<HTMLElement>("*"))
+      .filter((n) => /auto|scroll/.test(getComputedStyle(n).overflowY))
+      .map((n) => {
+        n.scrollTop = n.scrollHeight;
+        return n.scrollTop;
+      }),
+  );
+  expect(sourceScroll.some((value) => value > 0)).toBe(true);
   await act("Assign & dispatch");
   await at("state_error");
+  await phone().getByText("Unassigned", { exact: true }).waitFor();
+  expect(await phone().getByText("Sam Rivera", { exact: true }).count()).toBe(0);
   await shot("played-save-error");
   await act("Review retained work");
   await at("assign");
+  expect(
+    await page.evaluate(() => document.activeElement?.closest("[data-testid]")?.getAttribute("data-testid")),
+  ).toBe("assign/actions/root");
+  const returnedScroll = await phone().evaluate((root) =>
+    Array.from(root.querySelectorAll<HTMLElement>("*"))
+      .filter((n) => /auto|scroll/.test(getComputedStyle(n).overflowY))
+      .map((n) => n.scrollTop),
+  );
+  expect(returnedScroll).toEqual(sourceScroll);
+  if (evidence)
+    await writeFile(
+      `${directory}error-return.json`,
+      JSON.stringify({ focus: "assign/actions/root", sourceScroll, returnedScroll }, null, 2),
+    );
+  await shot("played-save-return");
   await act("Assign & dispatch");
   await at("dispatched");
   await phone().getByText("Sam Rivera", { exact: true }).waitFor();
@@ -146,6 +178,9 @@ test("keeps assignment recoverable after a failed save and refuses off-duty disp
   await act("Confirm availability");
   await at("state_refusal");
   await act("Review requirements");
+  expect(
+    await page.evaluate(() => document.activeElement?.closest("[data-testid]")?.getAttribute("data-testid")),
+  ).toBe("check_in/actions/root");
   await act("Checked in");
   await act("Confirm availability");
   await at("assign");
@@ -154,12 +189,80 @@ test("keeps assignment recoverable after a failed save and refuses off-duty disp
 test("plays intake triage and propagates effective priority", async () => {
   await open("intake_triage");
   await act("Open work order");
+  await phone().getByRole("textbox", { name: "Asset and issue" }).fill("Pump P-12 leaking into north aisle");
   await act("Submit request");
   await act("Switch to dispatcher sample");
+  await phone().getByText("Pump P-12 leaking into north aisle", { exact: true }).waitFor();
   await act("Emergency");
   await act("Triage & assign");
   await at("assign");
   await phone().getByText("Emergency", { exact: true }).waitFor();
+  for (const action of [
+    "Assign & dispatch",
+    "Switch to technician sample",
+    "Open work order",
+    "Accept dispatch",
+    "Start work",
+  ])
+    await act(action);
+  await phone().getByText("Emergency", { exact: true }).waitFor();
+  expect(
+    await phone()
+      .getByText(/High priority/)
+      .count(),
+  ).toBe(0);
+  await shot("played-emergency");
+});
+
+test("plays List alternatives, off-duty recovery and a saved cycle", async () => {
+  await open("unavailable");
+  await page.getByLabel("collection layout", { exact: false }).selectOption({ label: "List" });
+  await phone().getByText("Unassigned · High", { exact: true }).waitFor();
+  await act("Repair circulation pump");
+  await act("Assign & dispatch");
+  await at("state_refusal");
+  await act("Review requirements");
+  await act("Sam Rivera");
+  await act("Assign & dispatch");
+  await act("Switch to technician sample");
+  await page.getByLabel("collection layout", { exact: false }).selectOption({ label: "List" });
+  await act("Repair circulation pump");
+  await at("acknowledge");
+  await shot("played-list-recovery");
+  await start("cycle_rollover");
+  await act("Next cycle");
+  await phone().getByRole("textbox", { name: "Next cycle" }).fill("Cycle 12 · Next Monday");
+  await act("Save next cycle");
+  await at("assigned");
+  await phone().getByText("Cycle 12 · Next Monday", { exact: true }).waitFor();
+  await phone().getByText("Scheduled", { exact: true }).waitFor();
+  await shot("played-rollover");
+});
+
+test("Back restores keyboard focus and queue scroll without committing assignment", async () => {
+  await open();
+  const openWork = phone().getByTestId("queue/collection/r1/action");
+  await openWork.focus();
+  const before = await page.evaluate(() => ({
+    focus: document.activeElement?.closest("[data-testid]")?.getAttribute("data-testid"),
+    scroll: Array.from(document.querySelectorAll<HTMLElement>("[data-flow-phone] *"))
+      .filter((n) => /auto|scroll/.test(getComputedStyle(n).overflowY))
+      .map((n) => n.scrollTop),
+  }));
+  await page.keyboard.press("Enter");
+  await act("Sam Rivera");
+  await phone().getByRole("button", { name: "Back", exact: true }).click();
+  await at("queue");
+  await phone().getByText("Unassigned", { exact: true }).waitFor();
+  const after = await page.evaluate(() => ({
+    focus: document.activeElement?.closest("[data-testid]")?.getAttribute("data-testid"),
+    scroll: Array.from(document.querySelectorAll<HTMLElement>("[data-flow-phone] *"))
+      .filter((n) => /auto|scroll/.test(getComputedStyle(n).overflowY))
+      .map((n) => n.scrollTop),
+  }));
+  expect(after).toEqual(before);
+  if (evidence) await writeFile(`${directory}back-return.json`, JSON.stringify({ before, after }, null, 2));
+  await shot("played-back-unassigned");
 });
 
 test("renders every step, state and alternative at calm light 390", async () => {
@@ -201,19 +304,50 @@ test.each(["no-preference", "reduce"] as const)(
   async (reducedMotion) => {
     await page.emulateMedia({ reducedMotion });
     await open();
-    for (const action of [
-      "Open work order",
-      "Assign & dispatch",
-      "Switch to technician sample",
-      "Open work order",
-    ])
-      await act(action);
+    await act("Open work order");
+    await act("Assign & dispatch");
+    await shot(`${reducedMotion}-dispatch-waiting`);
+    await act("Switch to technician sample");
+    await act("Open work order");
     const marks: { transition: string; frame: string; elapsed: number }[] = [];
+    const firstFrames: unknown[] = [];
     async function transition(action: string, target: string) {
       await shot(`${reducedMotion}-${target}-before`);
+      await page.evaluate((target) => {
+        const state = window as unknown as { flowFirstFrame?: unknown };
+        state.flowFirstFrame = undefined;
+        document.addEventListener(
+          "click",
+          () => {
+            const started = performance.now();
+            const observer = new MutationObserver(() => {
+              const root = document.querySelector(`[data-flow-phone="${target}"]`);
+              if (!root) return;
+              observer.disconnect();
+              requestAnimationFrame(() => {
+                state.flowFirstFrame = {
+                  target,
+                  elapsed: performance.now() - started,
+                  text: root.textContent,
+                  width: root.getBoundingClientRect().width,
+                  opacity: getComputedStyle(root).opacity,
+                };
+              });
+            });
+            observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+          },
+          { once: true, capture: true },
+        );
+      }, target);
       const started = Date.now();
       await act(action);
       await at(target);
+      await page.waitForFunction(() =>
+        Boolean((window as unknown as { flowFirstFrame?: unknown }).flowFirstFrame),
+      );
+      firstFrames.push(
+        await page.evaluate(() => (window as unknown as { flowFirstFrame?: unknown }).flowFirstFrame),
+      );
       for (const frame of ["first", "middle", "settled"]) {
         await shot(`${reducedMotion}-${target}-${frame}`);
         marks.push({ transition: target, frame, elapsed: Date.now() - started });
@@ -242,6 +376,9 @@ test.each(["no-preference", "reduce"] as const)(
     await act("Log work");
     await local(() => act("Start"), "timer-start");
     await local(() => act("Stop"), "timer-stop");
-    if (evidence) await writeFile(`${directory}${reducedMotion}-marks.json`, JSON.stringify(marks, null, 2));
+    if (evidence) {
+      await writeFile(`${directory}${reducedMotion}-marks.json`, JSON.stringify(marks, null, 2));
+      await writeFile(`${directory}${reducedMotion}-first-render.json`, JSON.stringify(firstFrames, null, 2));
+    }
   },
 );

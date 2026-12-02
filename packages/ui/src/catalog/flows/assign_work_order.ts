@@ -99,7 +99,12 @@ export const assignWorkOrder: FlowBlueprint<"assign_work_order"> = {
   steps: {
     queue: dispatcher("list", "Work orders", { collection: queue }, "New work order"),
     create: dispatcher("form", "Scope work order", { collection: field }, "Choose technician"),
-    assign: dispatcher("form", "Assign technician", { facts, collection: candidates }, "Assign & dispatch"),
+    assign: dispatcher(
+      "form",
+      "Assign technician",
+      { facts, collection: candidates, summary: context },
+      "Assign & dispatch",
+    ),
     dispatched: dispatcher("detail", "Dispatch sent", { summary: handoff }),
     oversight: dispatcher("list", "Dispatch oversight", { collection: queue, context }, "Reassign"),
     // DispatchTimeline is proposed in docs/flows/components/DispatchTimeline.md; time-labelled List rows are the existing fallback, not a resource × hours board.
@@ -111,7 +116,7 @@ export const assignWorkOrder: FlowBlueprint<"assign_work_order"> = {
     ),
     transferred: dispatcher("detail", "Ownership transferred", { summary: handoff }),
     assigned: technician("list", "Assigned work", { collection: queue }),
-    acknowledge: technician("detail", "Work order {reference}", { facts }, "Accept dispatch"),
+    acknowledge: technician("detail", "Work order {reference}", { facts, context }, "Accept dispatch"),
     accepted: technician(
       "detail",
       "Dispatch acknowledged",
@@ -134,6 +139,7 @@ export const assignWorkOrder: FlowBlueprint<"assign_work_order"> = {
       "Triage request",
       {
         facts,
+        summary: context,
         collection: alt(
           "Choice",
           "Set the effective priority before accepting, linking a duplicate or declining incoming work.",

@@ -6,17 +6,19 @@ const data = {
   queue_title: "Work orders",
   empty_line: "No unassigned work requests.",
   subject: "Repair circulation pump",
-  scope: "Pump P-12 · North plant · High priority",
+  scope: "Pump P-12 · North plant · Leaking valve",
   blocker: "Replacement valve due Thursday",
   labor: "25 minutes · 1 valve",
   priority: "High",
+  saved_owner: "Unassigned",
+  cycle: "Today · 10:00–11:30",
 };
-const record = (owner = data.technician, priority = data.priority) =>
+const record = (owner = data.technician, priority = data.priority, cycle = data.cycle) =>
   facts([
     ["Reference", data.reference],
     ["Asset", "Pump P-12 · North plant"],
     ["Priority", priority],
-    ["Window", "Today · 10:00–11:30"],
+    ["Window", cycle],
     ["Owner", owner],
   ]);
 const candidates = {
@@ -29,7 +31,13 @@ const candidates = {
     at: 0,
   },
 };
-const workQueue = (goto: string, status: string, owner: string) => ({
+const workQueue = (
+  goto: string,
+  status: string,
+  owner: string,
+  priority = data.priority,
+  cycle = data.cycle,
+) => ({
   WorkQueueRow: {
     rows: [
       {
@@ -37,8 +45,8 @@ const workQueue = (goto: string, status: string, owner: string) => ({
         recordRef: data.reference,
         status,
         owner,
-        due: "Today · 10:00–11:30",
-        priority: "high",
+        due: cycle,
+        priority: priority === "Emergency" ? "urgent" : "high",
         action: "Open work order",
         goto,
       },
@@ -48,8 +56,8 @@ const workQueue = (goto: string, status: string, owner: string) => ({
     rows: [
       {
         title: data.subject,
-        meta: `${data.reference} · 10:00–11:30`,
-        body: `${status} · High priority`,
+        meta: `${data.reference} · ${cycle}`,
+        fact: `${status} · ${priority}`,
         section: owner,
         goto,
       },
@@ -118,7 +126,7 @@ export const assignWorkOrder = {
     if (screen.id === "assign" || screen.id === "reassign") {
       const selected = get(`${screen.id}/collection/$at`);
       const technician = selected === 1 ? "Sam Rivera" : "Alex Morgan";
-      if (option === "unavailable")
+      if (option === "unavailable" && selected !== 1)
         return {
           inspect: "refusal",
           copy: {
@@ -129,16 +137,15 @@ export const assignWorkOrder = {
         };
       if (option === "assignment_error" && !data.failed)
         return {
-          data: { ...data, failed: "yes", technician },
+          data: { ...data, failed: "yes" },
           inspect: "error",
           copy: {
             ...data,
-            technician,
             problem: "Assignment not saved. No technician notified.",
             recovery: screen.id,
           },
         };
-      return { data: { ...data, technician, previous_owner: data.technician! } };
+      return { data: { ...data, technician, saved_owner: technician, previous_owner: data.saved_owner! } };
     }
     if (screen.id === "procedure" && goto === "log_work") {
       const done = [1, 2].every((row) => get(`procedure/collection/r${row}/check`) === true);
@@ -152,7 +159,10 @@ export const assignWorkOrder = {
           },
         };
     }
-    if (screen.id === "hold") return { data: { ...data, blocker: edited || data.blocker! } };
+    if (screen.id === "hold") return { data: { ...data, blocker: edited || data.blocker!, held: "yes" } };
+    if ((screen.id === "accepted" || screen.id === "waiting_parts") && goto === "execute")
+      return { data: { ...data, held: "no" } };
+    if (screen.id === "rollover") return { data: { ...data, cycle: edited || "Next week", rolled: "yes" } };
     if (screen.id === "log_work") return { data: { ...data, labor: edited || data.labor! } };
     if (screen.id === "sign_off" && !edited)
       return {
@@ -167,7 +177,24 @@ export const assignWorkOrder = {
   steps: (current, option) => {
     const owner = current.technician!;
     const context = note("Keep this reference with the asset and execution record.");
-    const details = record(owner, current.priority);
+    const details = record(owner, current.priority, current.cycle);
+    const report = note(current.scope!);
+    const retained =
+      current.previous_owner && current.previous_owner !== "Unassigned"
+        ? note(`${current.scope}. Handoff: ${current.blocker}; retained ${current.labor}.`)
+        : report;
+    const available =
+      option === "unavailable"
+        ? {
+            Choice: {
+              ...candidates.Choice,
+              options: [
+                { title: "Alex Morgan", sub: "Pump certified · Off duty · 2 open jobs", badge: "Off duty" },
+                candidates.Choice.options[1]!,
+              ],
+            },
+          }
+        : candidates;
     const pending = { slots: { summary: dispatchReceipt(owner, "waiting") }, handoff: "assigned" };
     return {
       queue: {
@@ -182,13 +209,17 @@ export const assignWorkOrder = {
       },
       create: { slots: { collection: field("Scope and priority", current.scope!) }, next: "assign" },
       assign: {
-        slots: { facts: record("Unassigned", current.priority), collection: candidates },
+        slots: {
+          facts: record("Unassigned", current.priority, current.cycle),
+          collection: available,
+          summary: report,
+        },
         next: "dispatched",
       },
       dispatched: pending,
       oversight: {
         slots: {
-          collection: workQueue("reassign", "Waiting on parts", owner),
+          collection: workQueue("reassign", "Waiting on parts", owner, current.priority, current.cycle),
           context: note(current.blocker!),
         },
         next: "reassign",
@@ -196,7 +227,7 @@ export const assignWorkOrder = {
       reassign: {
         slots: {
           facts: details,
-          collection: candidates,
+          collection: available,
           context: note(`Retained: ${current.labor}. Procedure progress stays with ${data.reference}.`),
         },
         next: "transferred",
@@ -216,15 +247,21 @@ export const assignWorkOrder = {
       },
       assigned: {
         slots: {
-          collection: workQueue("acknowledge", "Dispatched", owner),
+          collection: workQueue(
+            "acknowledge",
+            current.held === "yes" ? "Waiting on parts" : current.rolled ? "Scheduled" : "Dispatched",
+            owner,
+            current.priority,
+            current.cycle,
+          ),
         },
       },
-      acknowledge: { slots: { facts: details }, next: "accepted" },
+      acknowledge: { slots: { facts: details, context: retained }, next: "accepted" },
       accepted: { settled: true, slots: { summary: dispatchReceipt(owner, "received") }, next: "execute" },
       execute: {
         slots: {
           facts: details,
-          context: note(current.scope!),
+          context: retained,
           actions: actions(
             [
               option === "structured_execution" ? "Required checks" : "Complete work",
@@ -276,7 +313,8 @@ export const assignWorkOrder = {
       },
       triage: {
         slots: {
-          facts: record("Unassigned", current.priority),
+          facts: record("Unassigned", current.priority, current.cycle),
+          summary: report,
           collection: {
             Choice: {
               question: "Effective priority",
@@ -364,14 +402,14 @@ export const assignWorkOrder = {
     waiting: { slots: { summary: dispatchReceipt(current.technician!, "waiting") } },
     error: {
       slots: {
-        facts: record(current.technician),
+        facts: record(current.saved_owner, current.priority, current.cycle),
         context: banner(current.problem ?? "Save failed. Retained work is not synced."),
       },
       next: current.recovery ?? "assign",
     },
     refusal: {
       slots: {
-        facts: record(current.technician),
+        facts: record(current.saved_owner, current.priority, current.cycle),
         context: note(current.problem ?? "Required skill, availability or closeout evidence is missing."),
       },
       next: current.recovery ?? "assign",
