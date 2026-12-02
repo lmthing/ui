@@ -1,3 +1,4 @@
+import { components } from "@lmthing/ui/catalog";
 import { actions, banner, facts, field, note, receipt, result, type FlowFixture } from "./frames";
 
 const data = {
@@ -64,14 +65,14 @@ const workQueue = (
     ],
   },
 });
-const dispatchReceipt = (owner: string, phase: "waiting" | "received") =>
+const dispatchReceipt = (owner: string, phase: "waiting" | "received", summary?: string) =>
   receipt(
     data.subject,
     data.reference,
     "Dispatch desk",
     owner,
     phase,
-    phase === "waiting" ? "Assigned; not yet acknowledged." : "Acknowledged. Ready to start.",
+    summary ?? (phase === "waiting" ? "Assigned; not yet acknowledged." : "Acknowledged. Ready to start."),
   );
 const closed = {
   settled: true,
@@ -162,7 +163,23 @@ export const assignWorkOrder = {
     if (screen.id === "hold") return { data: { ...data, blocker: edited || data.blocker!, held: "yes" } };
     if ((screen.id === "accepted" || screen.id === "waiting_parts") && goto === "execute")
       return { data: { ...data, held: "no" } };
-    if (screen.id === "rollover") return { data: { ...data, cycle: edited || "Next week", rolled: "yes" } };
+    if (screen.id === "rollover") {
+      const cycle = edited ?? "Next week";
+      const layouts = workQueue("acknowledge", "Scheduled", data.technician!, data.priority, cycle);
+      if (
+        !components.List.props.safeParse(layouts.List).success ||
+        !components.WorkQueueRow.props.safeParse(layouts.WorkQueueRow).success
+      )
+        return {
+          inspect: "error",
+          copy: {
+            ...data,
+            problem: "Shorten the cycle label to fit both work queues.",
+            recovery: "rollover",
+          },
+        };
+      return { data: { ...data, cycle, rolled: "yes" } };
+    }
     if (screen.id === "log_work") return { data: { ...data, labor: edited || data.labor! } };
     if (screen.id === "sign_off" && !edited)
       return {
@@ -257,7 +274,19 @@ export const assignWorkOrder = {
         },
       },
       acknowledge: { slots: { facts: details, context: retained }, next: "accepted" },
-      accepted: { settled: true, slots: { summary: dispatchReceipt(owner, "received") }, next: "execute" },
+      accepted: {
+        settled: true,
+        slots: {
+          summary: dispatchReceipt(
+            owner,
+            "received",
+            current.held === "yes"
+              ? `Acknowledged. Still on hold: ${current.blocker}. ${current.labor} retained.`
+              : undefined,
+          ),
+        },
+        next: "execute",
+      },
       execute: {
         slots: {
           facts: details,

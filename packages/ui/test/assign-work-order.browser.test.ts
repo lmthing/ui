@@ -132,6 +132,18 @@ test("retains partial work and names both owners across a parts hold and reassig
     .getByText(/Valve arrives Friday; retained 25 minutes · 1 valve/)
     .waitFor();
   await shot("played-transfer-received");
+  await act("Accept dispatch");
+  await phone()
+    .getByText(/Acknowledged. Still on hold: Valve arrives Friday/)
+    .waitFor();
+  expect(
+    await phone()
+      .getByText(/Ready to start/)
+      .count(),
+  ).toBe(0);
+  await shot("played-transfer-acknowledged");
+  await act("Start work");
+  await at("execute");
 });
 
 test("keeps assignment recoverable after a failed save and refuses off-duty dispatch", async () => {
@@ -237,6 +249,30 @@ test("plays List alternatives, off-duty recovery and a saved cycle", async () =>
   await phone().getByText("Cycle 12 · Next Monday", { exact: true }).waitFor();
   await phone().getByText("Scheduled", { exact: true }).waitFor();
   await shot("played-rollover");
+});
+
+test("retains overlong cycle drafts and accepts the shared queue boundary", async () => {
+  await start("cycle_rollover");
+  await act("Next cycle");
+  const input = phone().getByRole("textbox", { name: "Next cycle" });
+  for (const invalid of ["Cycle 12 · Monday 16 September", "C".repeat(33)]) {
+    await input.fill(invalid);
+    await act("Save next cycle");
+    await at("state_error");
+    await phone().getByText("Today · 10:00–11:30", { exact: true }).waitFor();
+    await shot("played-cycle-length-error");
+    await act("Review retained work");
+    await at("rollover");
+    expect(await input.inputValue()).toBe(invalid);
+  }
+  const valid = "C".repeat(27);
+  await input.fill(valid);
+  await act("Save next cycle");
+  await at("assigned");
+  await phone().getByText(valid, { exact: true }).waitFor();
+  await page.getByLabel("collection layout", { exact: false }).selectOption({ label: "List" });
+  await phone().getByText(`WO-412 · ${valid}`, { exact: true }).waitFor();
+  await shot("played-cycle-boundary");
 });
 
 test("Back restores keyboard focus and queue scroll without committing assignment", async () => {
