@@ -90,7 +90,9 @@ function scheduled(firstDue: string, subject: string) {
 
 export const recurringReminders = {
   data: sample,
+  start: (option) => (option === "view_only" ? "schedule" : "repeat"),
   options: {
+    view_only: "View existing schedule and receive",
     completion_based: "Repeat after completion",
     occurrence_controls: "Allow snooze and skip",
     alert_only: "Only send alerts",
@@ -153,6 +155,20 @@ export const recurringReminders = {
       slots: { summary: delivered(subject), facts: occurrenceFacts },
     };
     return {
+      schedule: {
+        slots: {
+          facts: scheduleFacts(data, firstDue, anchor, "On", "Current due"),
+          context: note("This saved schedule is read-only. The reminder has not arrived yet."),
+        },
+        handoff: "reminder_received",
+      },
+      reminder_received: {
+        ...due,
+        slots: {
+          ...due.slots,
+          context: note("This alert was received. Nothing was completed or rescheduled."),
+        },
+      },
       repeat: {
         caption: subject,
         slots: {
@@ -244,9 +260,43 @@ export const recurringReminders = {
       },
     };
   },
-  states: (data) => {
+  states: (data, option) => {
     const { subject = sample.subject, date = sample.date, time = sample.time, issue, retry_step } = data;
     const firstDue = dueAt(date, time);
+    if (option === "view_only")
+      return {
+        empty: {
+          hideActions: true,
+          copy: { title: "Existing schedule", empty: "No current schedule for {subject}." },
+        },
+        waiting: {
+          slots: {
+            facts: scheduleFacts(data, firstDue, "from the first due date", "On", "Current due"),
+            context: note("The saved schedule is unchanged. The reminder has not arrived yet."),
+          },
+        },
+        error: {
+          hideActions: true,
+          copy: { title: "Schedule unavailable" },
+          caption: subject,
+          slots: { summary: banner("Lookup failed. The existing schedule has not changed.") },
+        },
+        refusal: {
+          slots: {
+            facts: scheduleFacts(data, firstDue, "from the first due date", "Off", "Current due"),
+            context: note("Device alerts are unavailable. The existing schedule is unchanged."),
+          },
+        },
+        success: {
+          hideActions: true,
+          copy: { title: "Reminder received" },
+          settled: true,
+          slots: {
+            highlight: result("Alert received", firstDue, "bell"),
+            facts: delivered(subject),
+          },
+        },
+      };
     return {
       empty: { next: "repeat" },
       waiting: {

@@ -98,7 +98,7 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
   );
   const copy = inspectCopy ?? data;
   const sample = active.state
-    ? fixture.states(copy)[active.state]
+    ? fixture.states(copy, option)[active.state]
     : fixture.steps(data, option, live)[active.id]!;
   const readOnly = Boolean(inspection && !inspectCopy);
   const choices = inspection ? inspectChoices : visit.choices;
@@ -141,7 +141,7 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
   function reset(nextOption = option) {
     openInspection("");
     setOption(nextOption);
-    setPath([{ id: first, choices: {} }]);
+    setPath([{ id: fixture.start?.(nextOption) ?? first, choices: {} }]);
     setData(fixture.data);
     setInteraction(createInteractionStore());
   }
