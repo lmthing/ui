@@ -83,7 +83,8 @@ it("keeps the themed row identity while generation is pending or no resolver is 
   const pending = renderInstance("List", input, "filled", theme, { resolveImage: () => undefined });
   const content = (html: string) => html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, "");
   expect(content(pending)).toBe(content(missing));
-  expect(pending).toContain('data-kit-photo-initial="F"');
+  expect(addressedElements(pending).get("home/c1/r1/icon")?.attributes).toContain('aria-label="potted fern"');
+  expect(addressedElements(pending).get("home/c1/r1/icon")?.attributes).toContain('role="img"');
   expect(pending).not.toContain("<img");
   expect(addressedElements(pending).has("home/c1/r1/icon")).toBe(true);
   expect(addressedElements(pending).get("home/c1/r1/root")?.attributes).toContain('role="link"');

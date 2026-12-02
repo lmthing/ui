@@ -169,7 +169,7 @@ function itemLead({ row, style, index, lead, density, record }: ItemProps) {
 
 /** A compact record thumbnail or an identity monogram when the host has no image. */
 export function KitRecordLead({ title, photo }: Pick<ListItemRow, "title" | "photo">) {
-  return <KitPhoto photo={photo} monogram={title} part="icon" decorative />;
+  return <KitPhoto photo={photo} monogram={title} part="icon" decorative={typeof photo !== "object"} />;
 }
 function itemTrail({ row, style, trail, density, tone, pending }: AccessoryProps, end = false) {
   if (trail === undefined && (style === "expand" || style === "shelf")) return null;

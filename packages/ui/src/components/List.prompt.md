@@ -6,7 +6,7 @@ Several things of the same kind, each one tappable.
 
 ## Pick
 
-The person's collection in tappable rows, even if they will open only one of the records. Photos can support the rows. Not browsing the photos themselves (Gallery), a single already-chosen featured record (Card), details of one record (KeyValue), or jobs to tick off (Checklist).
+Browse the person's collection as named, tappable records, even if they will open only one. Supporting photos do not turn records into a photo gallery. Not browsing images themselves (Gallery), one already-chosen featured record (Card), named facts such as the room and water interval of one record (KeyValue), or jobs to tick off (Checklist).
 
 ## Writer
 
