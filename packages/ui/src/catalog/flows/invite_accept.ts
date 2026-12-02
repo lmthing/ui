@@ -2,7 +2,7 @@ import { prompt } from "../../entry/flow-invite_accept.generated";
 import type { FlowBlueprint } from "./blueprint";
 import { flowDesignGuidance, screenParts } from "./screens";
 
-const { alt, screen, step, facts, handoff } = screenParts("slack_invite");
+const { alt, screen, step, facts, handoff } = screenParts("slack_invite", "notion");
 const inviter = step("inviter");
 const invitee = step("invitee");
 
@@ -163,6 +163,7 @@ const joinedOutcome = {
 };
 
 const waitingReceipt = {
+  facts,
   summary: handoff,
 };
 
@@ -296,6 +297,7 @@ export const inviteAccept: FlowBlueprint<"invite_accept"> = {
       "Invitation sent",
       {
         summary: handoff,
+        facts,
       },
       undefined,
       "record_arrive",
@@ -387,6 +389,7 @@ export const inviteAccept: FlowBlueprint<"invite_accept"> = {
       "Awaiting admin approval",
       {
         summary: handoff,
+        facts,
         context: alt(
           "Note",
           "Explain that an admin must approve external guest access before the workspace opens.",

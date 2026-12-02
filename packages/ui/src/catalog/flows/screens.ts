@@ -5,7 +5,7 @@ const material = "https://m3.material.io/components/dialogs/guidelines";
 
 export const flowDesignGuidance = { hig, material } as const;
 
-export function screenParts(ref: string) {
+export function screenParts(ref: string, factsRef = ref) {
   const alt = (
     component: string,
     when: string,
@@ -44,6 +44,7 @@ export function screenParts(ref: string) {
     {
       arrange: ["rows"],
     },
+    factsRef,
   );
   const handoff = alt(
     "HandoffReceipt",
@@ -74,7 +75,13 @@ export function screenParts(ref: string) {
       },
       emptyAction,
     );
-    const waitingScreen = screen("detail", waitingTitle, { summary: handoff }, undefined, "record_arrive");
+    const waitingScreen = screen(
+      "detail",
+      waitingTitle,
+      { summary: handoff, facts },
+      undefined,
+      "record_arrive",
+    );
     return {
       empty: { ...emptyScreen, copy: { ...emptyScreen.copy, empty } },
       waiting: { ...waitingScreen, copy: { ...waitingScreen.copy, waiting } },

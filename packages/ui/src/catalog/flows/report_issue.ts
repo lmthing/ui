@@ -2,7 +2,10 @@ import { prompt } from "../../entry/flow-report_issue.generated";
 import type { FlowBlueprint } from "./blueprint";
 import { flowDesignGuidance, screenParts } from "./screens";
 
-const { alt, step, facts, handoff, field, states, error, refusal, success } = screenParts("github");
+const { alt, step, facts, handoff, field, states, error, refusal, success } = screenParts(
+  "github",
+  "maintainx",
+);
 const reporter = step("reporter");
 const resolver = step("resolver");
 const queue = [
@@ -27,6 +30,11 @@ export const reportIssue: FlowBlueprint<"report_issue"> = {
   title: "Report and resolve",
   roles: ["reporter", "resolver"],
   references: {
+    maintainx: {
+      app: "MaintainX",
+      url: "https://www.getmaintainx.com/",
+      observation: "Mobile work requests retain asset, reporter and issue metadata while awaiting triage.",
+    },
     github: {
       app: "GitHub Issues",
       url: "https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue",
@@ -59,7 +67,7 @@ export const reportIssue: FlowBlueprint<"report_issue"> = {
     describe: reporter("form", "Describe the issue", { collection: field }, "Continue"),
     add_context: reporter("form", "Add evidence", { collection: field }, "Review report"),
     submit: reporter("detail", "Review report", { facts }, "Send report"),
-    reported: reporter("detail", "Issue reported", { summary: handoff }, undefined, "record_arrive"),
+    reported: reporter("detail", "Issue reported", { summary: handoff, facts }, undefined, "record_arrive"),
     queue: resolver("list", "Reported issues", { collection: queue }),
     triage: resolver("detail", "Review issue", { facts }, "Start work"),
     finish: resolver("form", "Record the resolution", { collection: field, facts }, "Resolve and notify"),

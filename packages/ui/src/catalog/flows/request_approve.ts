@@ -61,7 +61,7 @@ export const requestApprove: FlowBlueprint<"request_approve"> = {
   },
   steps: {
     draft: requester("form", "New request", { collection: field }, "Send request"),
-    pending: requester("detail", "Awaiting approval", { summary: handoff }),
+    pending: requester("detail", "Awaiting approval", { summary: handoff, facts }),
     inbox: approver("list", "Approval inbox", { collection: queue }),
     review: approver("detail", "Review {request}", { facts, actions: decisions }, "Approve request"),
     approve: approver(

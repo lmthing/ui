@@ -30,6 +30,7 @@ const waiting = screen(
   "detail",
   "Saving {item_kind}",
   {
+    facts,
     summary: alt(
       "Note",
       "Keep the item's name visible and say what still has to settle; do not offer another save.",

@@ -193,6 +193,7 @@ export const recurringReminders: FlowBlueprint<"recurring_reminders"> = {
       "detail",
       "Repeat after completion",
       {
+        facts,
         context: alt(
           "Note",
           "Explain that a late completion moves the next due date; don't preview dates that depend on a future completion.",
@@ -222,6 +223,7 @@ export const recurringReminders: FlowBlueprint<"recurring_reminders"> = {
       "Reminder due",
       {
         summary: receipt,
+        facts,
         related: alt(
           "List",
           "Keep completion primary; show two short secondary choices below the receipt, with cadence visible beside the due time.",
@@ -267,6 +269,7 @@ export const recurringReminders: FlowBlueprint<"recurring_reminders"> = {
       "detail",
       "Schedule not saved",
       {
+        facts,
         summary: alt(
           "Banner",
           "Say what prevented saving and keep the owner's draft for correction or retry.",
