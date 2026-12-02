@@ -17,7 +17,7 @@ export const signature = {
 export const meta = createMeta(
   "dashboard",
   "How things are going",
-  { rings: "Segmented? Stats Progress:ring? Note List", charts: "Stats Bars List" },
+  { rings: "Segmented? Stats Progress:ring? Note List", charts: "Stats Bars Note List" },
   {
     rings: [
       'Include Progress only for a supplied completed amount and target for the same goal. Use style "ring", one bars item with label, value and of, and copy any supplied unit and deadline. The plant sample gives care intervals and locations, not logged work: omit Progress. A plant count may inform Stats, but is not progress.',
@@ -28,7 +28,7 @@ export const meta = createMeta(
     charts: [
       "Make the chart the focus. Compare a single supplied measure with a specific title and unit. Every column label must be at most four characters: for Basil, Fern and Monstera use Basi, Fern and Mons.",
       "Use Stats only for quantities supported by the cast, such as the count of records. A recurring interval does not say how many are due, overdue or complete. Do not assert those counts in Stats or the screen title without actual activity or due dates.",
-      "Give the overview one clear path from comparison to record: use a specific screen title. In the same order as the bars, show full names and a distinct supplied fact in the List rather than repeating each bar value. Use each supplied record destination or a record_<name> link for a named record; leave List detail and row mark null unless requested.",
+      "Use the Note between Bars and List to explain the next step: open a record below to review its details. Columns are a comparison, not links: every point's icon and goto are null. In chart order, show the full names and a distinct supplied fact in one List, with each supplied record destination or record_<name> link. This makes the abbreviated labels identifiable and the next action explicit. Leave List detail and row mark null unless requested.",
       'For the plant sample, use "Watering schedules" as the screen title and "Watering interval (days)" as the Bars title. Set Bars detail to brief: the intervals are not additive, so their sum would mislead. Use the supplied rooms in the List and link each row to its plant record.',
     ],
   },
