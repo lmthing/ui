@@ -52,6 +52,7 @@ const cleanReturn = {
 export const borrowReturn = {
   data: sample,
   options: {
+    custody_only: "Custody only · external fee review",
     direct_handoff: "Prepare at pickup",
     documented_drop_off: "Document a locker return",
     partial_return: "Return the charger first",
@@ -248,7 +249,7 @@ export const borrowReturn = {
         summary: confirmed("Check-in recorded. Condition review pending."),
         context: note("The loan is closed. The drill cannot be borrowed while it is under review."),
       },
-      handoff: "review_damage",
+      ...(option === "custody_only" ? {} : { handoff: "review_damage" }),
     },
     review_damage: {
       slots: {

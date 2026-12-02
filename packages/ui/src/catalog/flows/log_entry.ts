@@ -135,6 +135,36 @@ export const logEntry: FlowBlueprint<"log_entry"> = {
       { related: history, actions: historyActions },
       "Log an entry",
     ),
+    subject_fact: recorder(
+      "form",
+      "Set {subject_field}",
+      {
+        collection: alt(
+          "Field",
+          "Collect an explicit date and time with offset for the named subject field, even for quick logging; show its label and zone instead of inferring it from history.",
+          { detail: ["full"] },
+          "strava",
+          "huckleberry",
+        ),
+        facts,
+      },
+      "Save entry and time",
+    ),
+    subject_updated: recorder(
+      "detail",
+      "Entry and time saved",
+      {
+        facts,
+        summary: alt(
+          "Note",
+          "Confirm both the saved occurrence and the same subject's accepted timestamp only after both writes settle; do not predict a next occurrence.",
+          { tone: ["neutral"] },
+          "strava_record",
+          "hig",
+        ),
+      },
+      "View history",
+    ),
     last_entry: recorder("detail", "Last {entry_kind}", { facts }),
     draft: recorder("form", "Log {entry_kind}", { collection: capture, facts }, "Save entry"),
     quick_log: recorder("detail", "Log {entry_kind}", { facts }, "Log now"),
@@ -177,6 +207,10 @@ export const logEntry: FlowBlueprint<"log_entry"> = {
     success: saved,
   },
   options: {
+    update_subject: {
+      when: "Collect subject_fact before saving, reuse saving and saved for the entry acknowledgement, then saving for update_subject until the subject write settles. Show subject_updated and updated_history with both accepted facts. Correction changes only the existing entry.",
+      steps: ["subject_fact", "saving", "saved", "subject_updated", "updated_history"],
+    },
     quick_entry: {
       when: "Use instead of the form when subject, kind and occurrence are already known and nothing else is required.",
       steps: ["quick_log"],

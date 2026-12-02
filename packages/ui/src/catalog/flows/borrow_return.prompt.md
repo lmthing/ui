@@ -15,4 +15,4 @@ Not reserving time alone (book_slot), granting permission alone (request_approve
 - Keep the loan reference stable. Keep the requested item and exact issued copy distinct when the lender can substitute stock.
 - Say what is reserved, ready, out on loan, or physically received. A reservation, drop-off claim, or condition flag alone does not prove custody.
 - At pickup and return show the relevant place and deadline. At check-in identify the actual items received and leave missing items outstanding until separately received.
-- Separate return proof from condition and inventory disposition. Preserve the check-in and keep unsafe stock unavailable through review; do not imply a fee, finding of fault, repair, or restock.
+- Separate return proof from disposition. With custody_only, omit review_damage and damage_reviewed; preserve the verified return and damage hand-off for a free job. Never imply a fee, fault, repair or restock.
