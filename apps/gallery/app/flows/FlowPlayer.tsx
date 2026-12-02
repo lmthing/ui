@@ -21,6 +21,7 @@ import {
   flowFixtures,
   framesFor,
   previewScreen,
+  previewSlotProps,
   stateKey,
   type Alternatives,
   type PreviewData,
@@ -354,7 +355,9 @@ export function FlowPlayer({ blueprint }: { blueprint: Blueprint }) {
                   <option
                     key={index}
                     value={index}
-                    disabled={Boolean(sample.slots?.[slot] && !sample.slots[slot]![component])}
+                    disabled={
+                      !previewSlotProps(slot, active.screen, sample, copy, { ...choices, [slot]: index })
+                    }
                   >
                     {component}
                   </option>

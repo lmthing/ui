@@ -96,6 +96,35 @@ export function framesFor(blueprint: FlowBlueprint): {
 
 export type Alternatives = Partial<Record<FlowSlot, number>>;
 
+export function previewSlotProps(
+  slot: FlowSlot,
+  screen: FlowScreenBlueprint,
+  fixture: PreviewFrame,
+  data: PreviewData,
+  choices: Alternatives,
+  back = false,
+): Record<string, unknown> | undefined {
+  const c = screen.slots[slot]?.[choices[slot] ?? 0]?.component;
+  if (!c) return;
+  const values = fixture.slots?.[slot]?.[c];
+  if (values) return values;
+  const copy = { ...screen.copy, ...fixture.copy };
+  const caption =
+    fixture.captions?.[screen.slots.collection?.[choices.collection ?? 0]?.component ?? ""] ??
+    fixture.caption;
+  return c === "Header"
+    ? {
+        title: fillCopy(copy.title, data),
+        ...(caption ? { sub: caption } : {}),
+        ...(back ? { style: "back" } : {}),
+      }
+    : c === "Button" && fixture.next && copy.primaryAction
+      ? { label: fillCopy(copy.primaryAction, data), goto: fixture.next }
+      : c === "Empty" && copy.empty
+        ? { title: fillCopy(copy.empty, data) }
+        : undefined;
+}
+
 export function previewScreen(
   id: string,
   screen: FlowScreenBlueprint,
@@ -106,9 +135,6 @@ export function previewScreen(
 ): ScreenLike {
   screen = { ...screen, copy: { ...screen.copy, ...fixture.copy } };
   const title = fillCopy(screen.copy.title, data);
-  const caption =
-    fixture.captions?.[screen.slots.collection?.[choices.collection ?? 0]?.component ?? ""] ??
-    fixture.caption;
   return {
     id,
     title,
@@ -116,16 +142,7 @@ export function previewScreen(
       const alternative = screen.slots[slot]?.[choices[slot] ?? 0];
       if (!alternative || (slot === "actions" && fixture.hideActions)) return [];
       const { component: c, variants } = alternative;
-      const values = fixture.slots?.[slot]?.[c];
-      const props =
-        values ??
-        (c === "Header"
-          ? { title, ...(caption ? { sub: caption } : {}), ...(back ? { style: "back" } : {}) }
-          : c === "Button" && fixture.next && screen.copy.primaryAction
-            ? { label: fillCopy(screen.copy.primaryAction, data), goto: fixture.next }
-            : c === "Empty" && screen.copy.empty
-              ? { title: fillCopy(screen.copy.empty, data) }
-              : undefined);
+      const props = previewSlotProps(slot, screen, fixture, data, choices, back);
       if (!props) throw new Error(`Missing sample for ${id}/${slot}/${c}`);
       const copy =
         c === "HandoffReceipt" && screen.copy.waiting ? { summary: fillCopy(screen.copy.waiting, data) } : {};

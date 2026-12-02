@@ -293,7 +293,10 @@ test.each(["no-preference", "reduce"] as const)(
       const control = (await nextRole.boundingBox())!;
       expect(control.y - (content.y + content.height)).toBeLessThanOrEqual(72);
       await page.keyboard.press("Tab");
-      expect(await nextRole.evaluate((el) => el === document.activeElement)).toBe(true);
+      expect(
+        await nextRole.evaluate((el) => el === document.activeElement),
+        await page.locator(":focus").evaluate((el) => el.outerHTML),
+      ).toBe(true);
       await page.keyboard.press("Enter");
       await at(next!);
       if (next === "check_in")
@@ -792,6 +795,14 @@ test.each(flowBlueprints.list)(
         const alternatives = screen.slots[slot] ?? [];
         if (alternatives.length < 2) continue;
         const select = page.getByLabel(`${slot} layout`, { exact: false });
+        expect(
+          await select.locator("option").evaluateAll((options) =>
+            options.map((option) => ({
+              label: option.textContent,
+              disabled: (option as HTMLOptionElement).disabled,
+            })),
+          ),
+        ).toEqual(alternatives.map(({ component }) => ({ label: component, disabled: false })));
         for (const { component } of alternatives) await select.selectOption({ label: component });
       }
     }
