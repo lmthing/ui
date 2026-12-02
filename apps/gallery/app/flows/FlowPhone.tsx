@@ -55,7 +55,14 @@ export function FlowPhone({
           ? 4 * space.xl
           : space.md
     : size.control.md * (tall ? (hasComposer ? 11 : hasBottomAction ? 9 : 6) : hasComposer ? 7 : 4);
-  const height = component.Gallery.flowHeight + extra;
+  const factRows = screen.components.reduce(
+    (count, entry) => count + (entry.c === "KeyValue" && Array.isArray(entry.pairs) ? entry.pairs.length : 0),
+    0,
+  );
+  const height =
+    component.Gallery.flowHeight +
+    extra +
+    (compact && factRows ? factRows * (size.control.md + space.md) + space.lg : 0);
   return (
     <YStack height={height} width="100%" backgroundColor="$bg" data-flow-phone={screen.id}>
       <PhoneScreen

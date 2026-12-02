@@ -2,7 +2,7 @@ import { prompt } from "../../entry/flow-book_slot.generated";
 import type { FlowBlueprint } from "./blueprint";
 import { flowDesignGuidance, screenParts } from "./screens";
 
-const { alt, step, facts, handoff, states, error, refusal, success } = screenParts("calendly");
+const { alt, step, facts, handoff, states, error, refusal, success } = screenParts("calendly", "cal_com");
 const guest = step("guest");
 const times = [
   ...alt(
@@ -38,6 +38,16 @@ export const bookSlot: FlowBlueprint<"book_slot"> = {
   title: "Book a slot",
   roles: ["guest", "host"],
   references: {
+    cal_com: {
+      app: "Cal.com",
+      url: "https://cal.com/docs/api-reference/v2/bookings/confirm-a-booking",
+      observation: "Pending and confirmed bookings keep the held appointment details and reference visible.",
+    },
+    fresha: {
+      app: "Fresha",
+      url: "https://www.fresha.com/help-center",
+      observation: "A settled booking opens a confirmation with appointment details and follow-up actions.",
+    },
     calendly: {
       app: "Calendly",
       url: "https://help.calendly.com/hc/en-us/articles/4403226634647-How-to-add-times-to-an-email",
@@ -71,7 +81,13 @@ export const bookSlot: FlowBlueprint<"book_slot"> = {
     availability: guest("calendar", "Choose a time", { collection: times }, "Review time"),
     review: guest("detail", "Review booking", { facts }, "Confirm booking"),
     request_review: guest("detail", "Review booking request", { facts }, "Request booking"),
-    awaiting_host: guest("detail", "Awaiting confirmation", { summary: handoff }, undefined, "record_arrive"),
+    awaiting_host: guest(
+      "detail",
+      "Awaiting confirmation",
+      { summary: handoff, facts },
+      undefined,
+      "record_arrive",
+    ),
     host_review: step("host")(
       "detail",
       "Review booking request",
@@ -92,7 +108,17 @@ export const bookSlot: FlowBlueprint<"book_slot"> = {
     confirmed: guest(
       "success",
       "Booking confirmed",
-      { facts: handoff, actions: management },
+      {
+        facts: handoff,
+        highlight: alt(
+          "Success",
+          "Confirm the settled booking with its outcome and readable appointment proof.",
+          { detail: ["full"] },
+          "fresha",
+          "cal_com",
+        ),
+        actions: management,
+      },
       "Reschedule",
       "record_arrive",
     ),
@@ -128,7 +154,7 @@ export const bookSlot: FlowBlueprint<"book_slot"> = {
       },
       "Keep booking",
     ),
-    cancelled: guest("detail", "Booking cancelled", { facts: handoff }),
+    cancelled: guest("detail", "Booking cancelled", { facts: [...handoff, ...facts] }),
   },
   states: states(
     "Availability",

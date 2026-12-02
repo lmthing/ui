@@ -109,20 +109,20 @@ export const borrowReturn: FlowBlueprint<"borrow_return"> = {
   steps: {
     browse: borrower("list", "Browse loan items", { collection: items }),
     reserve: borrower("detail", "Reserve {item}", { facts }, "Reserve item"),
-    reserved: borrower("detail", "Reservation saved", { summary: handoff }),
+    reserved: borrower("detail", "Reservation saved", { summary: handoff, facts }),
     prepare: lender(
       "detail",
       "Prepare reservation",
       { summary: instructions, facts, related: expected },
       "Mark ready",
     ),
-    ready: borrower("detail", "Ready for pickup", { summary: handoff }),
+    ready: borrower("detail", "Ready for pickup", { summary: handoff, facts }),
     hand_out: lender("detail", "Hand out {item}", { facts, related: expected }, "Record hand-out"),
-    on_loan: borrower("detail", "On loan", { summary: handoff }, undefined, "record_arrive"),
+    on_loan: borrower("detail", "On loan", { summary: handoff, facts }, undefined, "record_arrive"),
     on_loan_drop_off: borrower(
       "detail",
       "On loan",
-      { summary: handoff },
+      { summary: handoff, facts },
       "Document drop-off",
       "record_arrive",
     ),
@@ -140,7 +140,7 @@ export const borrowReturn: FlowBlueprint<"borrow_return"> = {
       },
       "Send drop-off details",
     ),
-    drop_off_sent: borrower("detail", "Drop-off sent", { summary: handoff }),
+    drop_off_sent: borrower("detail", "Drop-off sent", { summary: handoff, facts }),
     check_in: lender("detail", "Check in {item}", { facts, related: expected }, "Inspect return"),
     partial_check_in: lender(
       "detail",
@@ -148,8 +148,9 @@ export const borrowReturn: FlowBlueprint<"borrow_return"> = {
       { facts, related: expected },
       "Record partial return",
     ),
-    partial_received: borrower("detail", "Part of loan returned", { summary: handoff }),
+    partial_received: borrower("detail", "Part of loan returned", { summary: handoff, facts }),
     condition: lender("detail", "Check return condition", {
+      facts,
       highlight: alt(
         "Card",
         "Preview the outbound unit and its baseline condition; make clear that no return has been recorded yet.",
@@ -169,7 +170,7 @@ export const borrowReturn: FlowBlueprint<"borrow_return"> = {
     damage_held: borrower(
       "detail",
       "Returned with damage",
-      { summary: handoff, context: hold },
+      { summary: handoff, facts, context: hold },
       undefined,
       "record_arrive",
     ),
@@ -179,7 +180,7 @@ export const borrowReturn: FlowBlueprint<"borrow_return"> = {
   states: states(
     "Loan items",
     "No items are available to borrow.",
-    "Awaiting pickup",
+    "Reserved, not ready",
     "{item} is reserved. {lender} will let you know when it is ready.",
     error("{error_title}", "Review details"),
     refusal("Item not handed out"),

@@ -97,7 +97,7 @@ export const sendUpdate: FlowBlueprint<"send_update"> = {
     digest_wait: sender(
       "detail",
       "Daily recap not shared yet",
-      { summary: digestContext },
+      { summary: digestContext, facts },
       "Record completion",
     ),
     shared: { role: "sender", ...shared },
@@ -126,7 +126,7 @@ export const sendUpdate: FlowBlueprint<"send_update"> = {
       copy: { title: "Updates", empty: "No updates have been shared here yet." },
     },
     waiting: {
-      ...screen("detail", "Daily recap not shared yet", { summary: digestContext }),
+      ...screen("detail", "Daily recap not shared yet", { summary: digestContext, facts }),
       copy: { title: "Daily recap not shared yet", waiting },
     },
     error: error("Update not shared", "Review draft"),

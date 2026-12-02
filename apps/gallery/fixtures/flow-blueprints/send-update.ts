@@ -33,7 +33,7 @@ const detail = facts([
   ["Reference", data.reference],
 ]);
 const waiting = note(fillCopy(flowBlueprints.get("send_update")!.states.waiting.copy.waiting, data));
-const waitingFrame = { caption: activityCaption, slots: { summary: waiting } };
+const waitingFrame = { caption: activityCaption, slots: { summary: waiting, facts: activity } };
 const shared = {
   settled: true,
   slots: {

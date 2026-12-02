@@ -288,7 +288,7 @@ test.each(["no-preference", "reduce"] as const)(
     ]) {
       await at(id!);
       await expect.poll(() => page.locator(":focus").getAttribute("data-flow-frame")).toBe(id);
-      const last = id === "damage_held" ? "context/text" : "summary/summary";
+      const last = id === "damage_held" ? "context/text" : "facts/r1/value";
       const content = (await phone().getByTestId(`${id}/${last}`).boundingBox())!;
       const control = (await nextRole.boundingBox())!;
       expect(control.y - (content.y + content.height)).toBeLessThanOrEqual(72);

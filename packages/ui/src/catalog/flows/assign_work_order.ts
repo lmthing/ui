@@ -28,14 +28,24 @@ const queue = [
     "maintainx",
   ),
 ];
-const candidates = alt(
-  "Choice",
-  "Choose one qualified owner using skill match, availability and open-work counts in labelled rows.",
-  { detail: ["full"] },
-  "maintainx",
-  "upkeep",
-  "servicetitan",
-);
+const candidates = [
+  ...alt(
+    "Choice",
+    "Choose one qualified owner using skill match, availability and open-work counts in labelled rows.",
+    { detail: ["full"] },
+    "maintainx",
+    "upkeep",
+    "servicetitan",
+  ),
+  ...alt(
+    "List",
+    "Choose eligible technician records, even a single candidate, using text identity and row presses before the separate dispatch action.",
+    { arrange: ["rows"], lead: ["none"], trail: ["none"], detail: ["full"] },
+    "maintainx",
+    "upkeep",
+    "linear",
+  ),
+];
 const decision = alt(
   "Actions",
   "Separate the next work transition from the safe alternative; use explicit verb-led labels.",
@@ -105,7 +115,7 @@ export const assignWorkOrder: FlowBlueprint<"assign_work_order"> = {
       { facts, collection: candidates, summary: context },
       "Assign & dispatch",
     ),
-    dispatched: dispatcher("detail", "Dispatch sent", { summary: handoff }),
+    dispatched: dispatcher("detail", "Dispatch sent", { summary: handoff, facts }),
     oversight: dispatcher("list", "Dispatch oversight", { collection: queue, context }, "Reassign"),
     // DispatchTimeline is proposed in docs/flows/components/DispatchTimeline.md; time-labelled List rows are the existing fallback, not a resource × hours board.
     reassign: dispatcher(
@@ -114,13 +124,13 @@ export const assignWorkOrder: FlowBlueprint<"assign_work_order"> = {
       { facts, collection: candidates, context },
       "Transfer work",
     ),
-    transferred: dispatcher("detail", "Ownership transferred", { summary: handoff }),
+    transferred: dispatcher("detail", "Ownership transferred", { summary: handoff, facts }),
     assigned: technician("list", "Assigned work", { collection: queue }),
     acknowledge: technician("detail", "Work order {reference}", { facts, context }, "Accept dispatch"),
     accepted: technician(
       "detail",
       "Dispatch acknowledged",
-      { summary: handoff },
+      { summary: handoff, facts },
       "Start work",
       "record_arrive",
     ),
@@ -133,7 +143,7 @@ export const assignWorkOrder: FlowBlueprint<"assign_work_order"> = {
     completed: { role: "technician", ...completed },
     status: requester("detail", "Work order status", { facts, context }),
     intake: requester("form", "Report work needed", { collection: field }, "Submit request"),
-    received: requester("detail", "Awaiting triage", { summary: handoff }),
+    received: requester("detail", "Awaiting triage", { summary: handoff, facts }),
     triage: dispatcher(
       "form",
       "Triage request",
@@ -222,7 +232,7 @@ export const assignWorkOrder: FlowBlueprint<"assign_work_order"> = {
       copy: { title: "{queue_title}", primaryAction: "New work order", empty: "{empty_line}" },
     },
     waiting: {
-      ...screen("detail", "Waiting for technician", { summary: handoff }),
+      ...screen("detail", "Waiting for technician", { summary: handoff, facts }),
       copy: {
         title: "Waiting for technician",
         waiting: "{reference} dispatched to {technician}; acknowledgement pending.",

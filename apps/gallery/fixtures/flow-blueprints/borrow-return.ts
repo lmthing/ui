@@ -127,7 +127,10 @@ export const borrowReturn = {
       next: "reserved",
     },
     reserved: {
-      slots: { summary: pending(`${sample.pickup}, ${sample.location}. The item has not been handed out.`) },
+      slots: {
+        facts: facts([["Borrower", sample.borrower]]),
+        summary: pending(`${sample.pickup}, ${sample.location}. The item has not been handed out.`),
+      },
       handoff: option === "direct_handoff" ? "hand_out" : "prepare",
     },
     prepare: {
@@ -144,6 +147,7 @@ export const borrowReturn = {
     },
     ready: {
       slots: {
+        facts: facts([["Borrower", sample.borrower]]),
         summary: receipt(
           unit,
           sample.reference,
@@ -168,12 +172,18 @@ export const borrowReturn = {
       next: option === "documented_drop_off" ? "on_loan_drop_off" : "on_loan",
     },
     on_loan: {
-      slots: { summary: confirmed(`Return by ${sample.due} to ${sample.location}.`, false) },
+      slots: {
+        facts: facts([["Borrower", sample.borrower]]),
+        summary: confirmed(`Return by ${sample.due} to ${sample.location}.`, false),
+      },
       settled: true,
       handoff: option === "partial_return" ? "partial_check_in" : "check_in",
     },
     on_loan_drop_off: {
-      slots: { summary: confirmed(`Use the return locker at ${sample.location} by ${sample.due}.`, false) },
+      slots: {
+        facts: facts([["Borrower", sample.borrower]]),
+        summary: confirmed(`Use the return locker at ${sample.location} by ${sample.due}.`, false),
+      },
       settled: true,
       next: "drop_off",
     },
@@ -182,7 +192,10 @@ export const borrowReturn = {
       next: "drop_off_sent",
     },
     drop_off_sent: {
-      slots: { summary: pending(`${drop_off}. Receipt not confirmed.`) },
+      slots: {
+        facts: facts([["Borrower", sample.borrower]]),
+        summary: pending(`${drop_off}. Receipt not confirmed.`),
+      },
       handoff: "check_in",
     },
     check_in: {
@@ -212,6 +225,7 @@ export const borrowReturn = {
     },
     partial_received: {
       slots: {
+        facts: facts([["Borrower", sample.borrower]]),
         summary: receipt(
           charger,
           sample.reference,
@@ -225,6 +239,7 @@ export const borrowReturn = {
     },
     condition: {
       slots: {
+        facts: facts([["Borrower", sample.borrower]]),
         highlight: {
           Card: {
             title: unit,
@@ -246,6 +261,7 @@ export const borrowReturn = {
     damage_held: {
       settled: true,
       slots: {
+        facts: facts([["At return", damage]]),
         summary: confirmed("Check-in recorded. Condition review pending."),
         context: note("The loan is closed. The drill cannot be borrowed while it is under review."),
       },
@@ -268,7 +284,7 @@ export const borrowReturn = {
   }),
   states: (data) => ({
     empty: { next: "browse" },
-    waiting: { slots: { summary: pending() } },
+    waiting: { slots: { facts: facts([["Borrower", sample.borrower]]), summary: pending() } },
     error: data.retry_field
       ? {
           slots: {

@@ -49,7 +49,7 @@ const waitingSlots = {
     "solv",
   ),
   summary: wait,
-  facts: handoff,
+  facts: [...handoff, ...facts],
 };
 const waiting = screen("detail", "Waiting for your turn", waitingSlots, undefined, "record_arrive");
 const called = alt(
@@ -139,7 +139,7 @@ export const checkInQueue: FlowBlueprint<"check_in_queue"> = {
   },
   steps: {
     check_in: visitor("detail", "Your check-in", { facts }, "Check in"),
-    arrival_pending: visitor("detail", "Arrival sent", { summary: handoff }),
+    arrival_pending: visitor("detail", "Arrival sent", { summary: handoff, facts }),
     arrivals: reception("list", "Arrivals to confirm", { collection: queue }),
     confirm_arrival: reception(
       "detail",
@@ -161,7 +161,7 @@ export const checkInQueue: FlowBlueprint<"check_in_queue"> = {
     called: visitor(
       "detail",
       "It's your turn",
-      { summary: called, facts: handoff },
+      { summary: called, facts: [...handoff, ...facts] },
       undefined,
       "record_arrive",
     ),

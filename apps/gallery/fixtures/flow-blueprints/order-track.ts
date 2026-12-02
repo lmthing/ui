@@ -308,6 +308,10 @@ export const orderTrack = {
       },
       order_placed: {
         slots: {
+          facts: facts([
+            ["Order", reference],
+            ["Merchant", merchant],
+          ]),
           summary: receipt(
             sample.order,
             reference,
@@ -387,6 +391,10 @@ export const orderTrack = {
       live_tracking: {
         slots: {
           summary: etaFrame,
+          facts: facts([
+            ["Order", reference],
+            ["Merchant", merchant],
+          ]),
           highlight: trackerCard,
           context: note("1 stop ahead of you. Drop-off preference: Leave at front porch."),
           related: {
@@ -418,6 +426,10 @@ export const orderTrack = {
       live_tracking_contact: {
         slots: {
           summary: etaFrame,
+          facts: facts([
+            ["Order", reference],
+            ["Merchant", merchant],
+          ]),
           highlight: trackerCard,
           context: note(
             note_sent ? `Sent to ${courier}: ${courier_note}` : `${courier} (${vehicle}) · ${courier_note}`,

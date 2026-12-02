@@ -151,7 +151,10 @@ export const bookSlot = {
       review: { slots: { facts: detail }, next: "confirmed" },
       request_review: { slots: { facts: detail }, next: "awaiting_host" },
       awaiting_host: {
-        slots: { summary: waiting(`${original}. Waiting for the booking team to accept.`) },
+        slots: {
+          facts: facts([["Appointment", durationAndZone]]),
+          summary: waiting(`${original}. Waiting for the booking team to accept.`),
+        },
         handoff: "host_review",
       },
       host_review: {
@@ -168,6 +171,7 @@ export const bookSlot = {
         settled: true,
         slots: {
           facts: forGuest(`${original} · 30 min`),
+          highlight: result("Time reserved", "Your consultation is booked.", "calendar"),
           actions: actions(
             ["Reschedule", "calendar", "change_time"],
             ["Cancel booking", "close", "review_cancel"],
@@ -195,13 +199,13 @@ export const bookSlot = {
       },
       cancelled: {
         settled: true,
-        slots: { facts: forGuest("Time released. Your consultation won't take place.") },
+        slots: { facts: { ...forGuest("Time released. Your consultation won't take place."), ...detail } },
       },
     };
   },
   states: ({ date = data.date, time = data.time, retry_step }) => ({
     empty: { next: retry_step ?? "availability" },
-    waiting: { slots: { summary: waiting() } },
+    waiting: { slots: { facts: facts([["Appointment", durationAndZone]]), summary: waiting() } },
     error: {
       slots: {
         facts: details(date, time),

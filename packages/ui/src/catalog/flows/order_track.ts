@@ -159,7 +159,7 @@ export const orderTrack: FlowBlueprint<"order_track"> = {
       },
       "Track parcel",
     ),
-    order_placed: customer("detail", "Order placed", { summary: handoff }),
+    order_placed: customer("detail", "Order placed", { summary: handoff, facts }),
     fulfillment_queue: fulfillment("list", "Fulfillment queue", {
       summary: alt(
         "Stats",
@@ -223,6 +223,7 @@ export const orderTrack: FlowBlueprint<"order_track"> = {
       "Cancel order",
     ),
     live_tracking: customer("tracker", "Track delivery", {
+      facts,
       summary: etaSummary,
       highlight: trackerHighlight,
       context: alt(
@@ -244,6 +245,7 @@ export const orderTrack: FlowBlueprint<"order_track"> = {
       ],
     }),
     live_tracking_contact: customer("tracker", "Track delivery", {
+      facts,
       summary: etaSummary,
       highlight: trackerHighlight,
       context: alt(

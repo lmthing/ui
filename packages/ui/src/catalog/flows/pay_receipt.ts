@@ -132,6 +132,7 @@ export const payReceipt: FlowBlueprint<"pay_receipt"> = {
       "detail",
       "Payment summary",
       {
+        facts: paymentFacts,
         collection: [
           ...itemizedLines,
           ...alt(
@@ -199,6 +200,7 @@ export const payReceipt: FlowBlueprint<"pay_receipt"> = {
     ),
     pending: payer("detail", "Payment pending", {
       summary: handoff,
+      facts: paymentFacts,
       context: alt(
         "Note",
         "Warn when a hold or bank transfer is still clearing and state that the final settled amount or timing may update.",
@@ -241,6 +243,7 @@ export const payReceipt: FlowBlueprint<"pay_receipt"> = {
       "Receipt sent",
       {
         summary: handoff,
+        facts: paymentFacts,
         context: alt(
           "Note",
           "Confirm the selected delivery channel and masked destination so the payer can verify where it went.",
@@ -281,6 +284,7 @@ export const payReceipt: FlowBlueprint<"pay_receipt"> = {
     }),
     receipt_shared: payer("detail", "Receipt shared", {
       summary: handoff,
+      facts: paymentFacts,
       context: alt(
         "Note",
         "Confirm the receipt reference stays unchanged and never exposes full card numbers.",
@@ -292,6 +296,7 @@ export const payReceipt: FlowBlueprint<"pay_receipt"> = {
     dispute: payer("form", "Report a payment issue", { collection: field, facts }, "Submit issue"),
     dispute_sent: payer("detail", "Issue submitted", {
       summary: handoff,
+      facts: paymentFacts,
       context: alt(
         "Note",
         "Explain that the original charge record remains preserved while the payee or issuer reviews the issue.",
@@ -348,6 +353,7 @@ export const payReceipt: FlowBlueprint<"pay_receipt"> = {
       "Receipt resent",
       {
         summary: handoff,
+        facts: paymentFacts,
         context: alt(
           "Note",
           "Confirm a copy of the current settled receipt was sent without altering the payment record.",
@@ -390,6 +396,7 @@ export const payReceipt: FlowBlueprint<"pay_receipt"> = {
     waiting: {
       ...screen("detail", "Payment pending", {
         summary: handoff,
+        facts: paymentFacts,
         context: alt(
           "Note",
           "Warn when a hold or bank transfer is still clearing and state that the final settled amount or timing may update.",

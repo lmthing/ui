@@ -41,6 +41,12 @@ function entryDetails(sample: PreviewData, includeNote = false) {
   };
 }
 
+const latestEntry = (entry: typeof newEntry) => ({
+  List: {
+    rows: [{ title: `${entry.title} details`, meta: `${entry.date} at ${entry.time}`, goto: "last_entry" }],
+  },
+});
+
 function history(entries: readonly (typeof newEntry)[]) {
   return {
     List: {
@@ -181,12 +187,37 @@ export const logEntry = {
           return { data: { ...data, subject_pending: "", subject_accepted: "yes" } };
         }
         if (option === "write_refused") return { inspect: "refusal", copy: data };
+        return {
+          data: {
+            ...data,
+            accepted_operation: data.operation!,
+            accepted_note: entryDetails(data, true).entry.note,
+          },
+        };
+      case "saving_correction":
+        return {
+          data: {
+            ...data,
+            accepted_operation: data.operation!,
+            accepted_note: entryDetails(data, true).entry.note,
+          },
+        };
     }
   },
   steps: (sample, option, invalid) => {
     const corrected = sample.operation === "correct_entry";
     const update = updatesSubject(option);
     const latest = entryDetails(sample, true);
+    const accepted = entryDetails(
+      sample.accepted_operation
+        ? {
+            subject: sample.subject!,
+            operation: sample.accepted_operation,
+            [`${sample.accepted_operation}_note`]: sample.accepted_note!,
+          }
+        : { subject: sample.subject!, operation: "correct_entry" },
+      true,
+    );
     const logTarget = option === "quick_entry" || option === "update_subject_quick" ? "quick_log" : "draft";
     return {
       subject_fact: {
@@ -214,6 +245,7 @@ export const logEntry = {
       history: {
         caption: "Recent care · November 2026",
         slots: {
+          collection: latestEntry(accepted.entry),
           related: history(earlier),
           actions: actions(
             ["Log an entry", "drop", logTarget],
@@ -224,7 +256,9 @@ export const logEntry = {
         },
       },
       last_entry: {
-        slots: { facts: entryDetails({ subject: sample.subject!, operation: "correct_entry" }, true).facts },
+        slots: {
+          facts: accepted.facts,
+        },
       },
       draft: {
         ...draft("draft", sample, Boolean(invalid)),
@@ -258,14 +292,24 @@ export const logEntry = {
         caption: "Recent care · November 2026",
         settled: true,
         slots: {
-          facts: sample.subject_accepted && !corrected ? subjectFacts(sample, true) : latest.facts,
+          facts:
+            sample.subject_accepted && !corrected
+              ? subjectFacts(sample, true)
+              : facts([
+                  ["Status", "Saved"],
+                  ...(latest.entry.note ? [["Note", latest.entry.note] as const] : []),
+                ]),
+          collection: latestEntry(latest.entry),
           related: history([latest.entry, ...(corrected ? earlier.slice(1) : earlier)]),
         },
       },
       read_only_history: {
         caption: "Recent care · Read-only",
         settled: true,
-        slots: { related: history(sample.subject_pending ? [latest.entry, ...earlier] : earlier) },
+        slots: {
+          collection: latestEntry(accepted.entry),
+          related: history(sample.subject_pending ? [accepted.entry, ...earlier] : earlier),
+        },
       },
     };
   },
