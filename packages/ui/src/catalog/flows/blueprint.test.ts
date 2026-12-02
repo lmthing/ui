@@ -21,6 +21,7 @@ it("exports the matching preset ids, explicit state screens and researched booki
     "recurring_reminders",
     "borrow_return",
     "log_entry",
+    "find_and_filter",
   ]);
   for (const flow of flowBlueprints.list) {
     expect(Object.keys(flow.states)).toEqual(flowStates);
@@ -57,6 +58,26 @@ it("keeps physical custody and condition review distinct from reservation and dr
   expect(steps.on_loan?.motion).toBe("record_arrive");
   expect(steps.damage_held?.motion).toBe("record_arrive");
   expect(steps.review_damage?.role).toBe("lender");
+});
+
+it("captures find_and_filter slots, options, and motion signatures", () => {
+  const flow = flowBlueprints.get("find_and_filter");
+  if (flow?.id !== "find_and_filter") throw new Error("Missing find_and_filter blueprint");
+  expect(flow.roles).toEqual(["seeker", "curator"]);
+  expect(Object.keys(flow.options)).toEqual(["filter_sheet", "structured_filters", "saved_views"]);
+  expect(flow.options.filter_sheet?.steps).toEqual(["filter_sheet"]);
+  expect(flow.options.structured_filters?.steps).toEqual(["rule_builder"]);
+  expect(flow.options.saved_views?.steps).toEqual(["save_view", "view_saved"]);
+  expect(flow.steps.results?.slots.collection?.map(({ component }) => component)).toEqual([
+    "List",
+    "WorkQueueRow",
+    "MapList",
+    "ProductGrid",
+  ]);
+  expect(flow.steps.filter_sheet?.motion).toBe("count_up");
+  expect(flow.steps.results?.motion).toBe("count_up");
+  expect(flow.states.success.motion).toBe("count_up");
+  expect(flow.steps.view_saved?.motion).toBe("record_arrive");
 });
 
 it("bounds registry types to the blueprint id union and FlowBlueprint values", () => {
