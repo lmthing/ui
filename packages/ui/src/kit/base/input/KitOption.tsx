@@ -45,7 +45,7 @@ function OptionHeader({ title, icon, value, on, multi, look, reserveIcon }: Opti
         </YStack>
       )}
       <YStack flex={1} minWidth={component.base.none}>
-        <KitText role="body" part="title" breakLongWords>
+        <KitText role="body" part="title" breakLongWords naturalWrap>
           {title}
         </KitText>
       </YStack>

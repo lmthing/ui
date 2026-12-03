@@ -157,6 +157,7 @@ it("grows a two-line field without losing its label, value or editing target", a
   expect(long.height).toBeGreaterThan(short.height);
   const box = (await input.boundingBox())!;
   const caption = (await label.boundingBox())!;
+  expect(caption.width).toBeCloseTo(long.width);
   expect(box.y).toBeGreaterThanOrEqual(caption.y + caption.height);
   await input.fill("30");
   await input.blur();
@@ -215,5 +216,39 @@ it("retains every character at the label and badge schema limits", async () => {
   for (const node of [label, badge]) {
     const rect = (await node.boundingBox())!;
     expect(rect.x + rect.width).toBeLessThanOrEqual(screen.x + screen.width);
+  }
+});
+
+it("fills each available line before wrapping field and choice labels", async () => {
+  for (const address of ["labels/capacity/label", "labels/choice/r1/title"]) {
+    const result = await part(address).evaluate((element) => {
+      const text = element.firstChild!;
+      const style = getComputedStyle(element);
+      const canvas = document.createElement("canvas").getContext("2d")!;
+      canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const lines: { top: number; words: string[] }[] = [];
+      for (const word of element.textContent!.matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(text, word.index);
+        range.setEnd(text, word.index + word[0].length);
+        const top = range.getBoundingClientRect().top;
+        if (lines.at(-1)?.top !== top) lines.push({ top, words: [] });
+        lines.at(-1)!.words.push(word[0]);
+      }
+      const width = element.getBoundingClientRect().width;
+      return {
+        wrap: style.textWrap,
+        lines: lines.map(({ words }) => words.join(" ")),
+        nextWordFits: lines
+          .slice(0, -1)
+          .map(
+            ({ words }, index) =>
+              canvas.measureText([...words, lines[index + 1]!.words[0]].join(" ")).width <= width,
+          ),
+      };
+    });
+    expect(result.wrap).toBe("wrap");
+    expect(result.nextWordFits).not.toContain(true);
+    if (process.env.U33_CAPTURE === "1") console.log(address, JSON.stringify(result));
   }
 });

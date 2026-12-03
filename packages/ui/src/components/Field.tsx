@@ -378,7 +378,7 @@ export function Field(input: Props<typeof props, typeof meta>) {
   );
   return (
     <KitCard style="plain" part="root" padded inset="none" density={density}>
-      <KitText role="label" part="label" density={density} breakLongWords balance>
+      <KitText role="label" part="label" density={density} breakLongWords>
         {input.label}
       </KitText>
       {input.kind === "range" ? (
