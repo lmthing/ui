@@ -302,7 +302,8 @@ and `drawer_scrim` are shell controls. Footer ids must be distinct from place id
 Motion: the first rendered state is complete. Opening slides the panel from the leading edge
 and fades the scrim; dismissal reverses it. Selection updates immediately and dismisses without
 animating unchanged rows. Retarget from the current position on interruption; exiting controls
-are inert and unregistered. Reduced motion uses only the `fast` fade, with no travel or stagger.
+are inert and unregistered. Reduced motion cuts the opaque panel in/out and uses the `fast`
+fade only on the scrim, avoiding background text showing through labels, with no travel or stagger.
 Gallery cases cover closed header, open, grouped, dark, reduced motion and long labels.
 
 ### `SectionTitle` · built · structure · phone · body · weight 1

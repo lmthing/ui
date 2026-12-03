@@ -11,7 +11,7 @@ function modalTargets(panel: HTMLElement | null) {
 }
 
 export function useModalFocus(onDismiss: () => void, returnTo: string | undefined, enabled = true) {
-  const { nativeHost } = useKit();
+  const { nativeHost, root } = useKit();
   const panel = useRef<TamaguiElement>(null);
   const dismiss = useRef(onDismiss);
   dismiss.current = onDismiss;
@@ -25,7 +25,7 @@ export function useModalFocus(onDismiss: () => void, returnTo: string | undefine
         if (typeof restore === "function") restore();
       };
     const node = panel.current as HTMLElement | null;
-    const sourceRoot = node?.closest("[data-kit-screen]");
+    const sourceRoot = node?.closest("[data-kit-screen]") ?? (root.current as HTMLElement | null);
     const addressed =
       returnTo && sourceRoot?.querySelector<HTMLElement>(`[data-testid="${CSS.escape(returnTo)}"]`);
     const before = addressed || (document.activeElement as HTMLElement | null);
@@ -55,15 +55,18 @@ export function useModalFocus(onDismiss: () => void, returnTo: string | undefine
     return () => {
       document.removeEventListener("keydown", keydown);
       queueMicrotask(() => {
+        const target =
+          (returnTo && sourceRoot?.querySelector<HTMLElement>(`[data-testid="${CSS.escape(returnTo)}"]`)) ||
+          before;
         if (
           (document.activeElement === document.body || node?.contains(document.activeElement)) &&
-          before?.isConnected
+          target?.isConnected
         )
-          before.focus({ preventScroll: true });
+          target.focus({ preventScroll: true });
       });
       unsubscribeBack?.();
       if (typeof restore === "function") restore();
     };
-  }, [returnTo, nativeHost, enabled]);
+  }, [returnTo, nativeHost, enabled, root]);
   return panel;
 }

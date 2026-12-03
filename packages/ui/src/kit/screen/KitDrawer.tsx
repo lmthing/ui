@@ -85,7 +85,7 @@ function DrawerRow({ place, selected, onPress }: { place: DrawerPlace; selected:
       accessibilityRole="button"
       accessibilityLabel={badge ? `${place.label}, ${badge}` : place.label}
       aria-current={selected ? "page" : undefined}
-      accessibilityState={{ selected, disabled: !interactive }}
+      {...(!isWeb ? { accessibilityState: { selected, disabled: !interactive } } : {})}
       onPress={press}
       {...webActivation(press)}
       disabled={!interactive}
@@ -175,6 +175,8 @@ function DrawerPanel({
       zIndex={zIndex.sheet}
       pointerEvents={open ? "auto" : "none"}
       data-drawer-state={open ? "open" : "exiting"}
+      onPointerDown={(event) => event.stopPropagation()}
+      onTouchStart={(event) => event.stopPropagation()}
       {...(!open
         ? {
             "aria-hidden": true,
@@ -199,7 +201,7 @@ function DrawerPanel({
         role="dialog"
         aria-modal
         aria-label={appName}
-        accessibilityViewIsModal={open}
+        {...(!isWeb ? { accessibilityViewIsModal: open } : {})}
         {...(isWeb ? { tabIndex: -1, style: { touchAction: "pan-y" } } : {})}
         position="absolute"
         top={0}
@@ -213,11 +215,17 @@ function DrawerPanel({
         shadowOpacity={elevation.sheet.shadowOpacity}
         elevation={elevation.sheet.elevation}
         x={environment.reduceMotion ? 0 : (rtl ? 1 : -1) * component.Drawer.width * (1 - progress)}
-        opacity={environment.reduceMotion ? progress : 1}
+        opacity={environment.reduceMotion && !open ? 0 : 1}
         paddingTop={environment.insets.top}
         paddingBottom={environment.insets.bottom}
         {...swipe.handlers}
         onPointerDownCapture={() => {
+          swiping.current = false;
+        }}
+        onTouchStartCapture={() => {
+          swiping.current = false;
+        }}
+        onKeyDownCapture={() => {
           swiping.current = false;
         }}
       >
@@ -254,11 +262,17 @@ function DrawerPanel({
             <KitIcon name="close" decorative />
           </YStack>
         </XStack>
-        <ScrollView flex={1} minHeight={0}>
+        <ScrollView
+          flex={1}
+          minHeight={0}
+          onScroll={() => {
+            if (isWeb && panel.ref.current) announceMotionSettled(panel.ref.current as HTMLElement);
+          }}
+        >
           <YStack paddingHorizontal={space.sm} paddingBottom={space.md} gap={space.lg}>
             {drawerGroups(places).map((group) => (
               <YStack key={group.label} gap={space.xs}>
-                {group.label && (
+                {Boolean(group.label) && (
                   <YStack paddingHorizontal={space.md} paddingTop={space.sm}>
                     <KitText part={null} role="caption" tone="muted" emphasis="strong" breakLongWords>
                       {group.label}
