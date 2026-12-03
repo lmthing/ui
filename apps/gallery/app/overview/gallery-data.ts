@@ -17,6 +17,8 @@ export type Cell = {
   state: StateName;
   drawn?: true;
   scanner?: true;
+  /** A date or time Field drawn with its picker open, at this step. */
+  picker?: "date" | "time";
 };
 export const componentIds = (Object.keys(components) as ComponentName[]).sort();
 
@@ -45,7 +47,8 @@ export function cellsOf(id: ComponentName): Cell[] {
   ];
 }
 
-const cellState = (cell: Cell) => (cell.scanner ? "scanner" : cell.drawn ? "drawn" : cell.state);
+const cellState = (cell: Cell) =>
+  cell.picker ? `picker_${cell.picker}` : cell.scanner ? "scanner" : cell.drawn ? "drawn" : cell.state;
 export const cellKey = (cell: Cell) => `${cell.index}_${cellState(cell)}`;
 export const cellLabel = (cell: Cell) => `${cellState(cell)} ${cell.index + 1}`;
 

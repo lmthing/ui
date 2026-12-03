@@ -15,6 +15,7 @@ import {
   KitProvider,
   PartScope,
   PhoneScreen,
+  PickerPreviewContext,
   publishBrowserAgent,
   renderers,
   useKitStyle,
@@ -33,8 +34,22 @@ import {
 import type { ScreenLike, ThemeChoice } from "@lmthing/ui/catalog";
 import { cellKey, cellLabel, cellsOf, DraftPreview, screenPresets, type Cell } from "./overview";
 
+// Fixed today and time so picker frames draw the same on every run.
+const pickerPreview = { today: "2026-11-24", now: "09:00" } as const;
+
+/** Each date or time Field example once more with its picker open; an instant also at its time step. */
+function pickerCells(cells: Cell[]): Cell[] {
+  return cells.flatMap((cell) => {
+    const { kind, value } = cell.example as { kind?: string; value?: string };
+    if (cell.state !== "filled" || (kind !== "date" && kind !== "time")) return [];
+    const open = { ...cell, picker: kind } as const;
+    return kind === "date" && value?.includes("T") ? [open, { ...cell, picker: "time" as const }] : [open];
+  });
+}
+
 function screenCells(id: ComponentName): Cell[] {
   const cells = cellsOf(id);
+  if (id === "Field") return [...cells, ...pickerCells(cells)];
   if (id !== "Documents") return cells;
   // Keep the folder skeleton beside its filled example for visual review only.
   const folders = cells[components.Documents.examples.findIndex(({ style }) => style === "folders")];
@@ -59,7 +74,14 @@ function LookFrame({ screen, width, children }: { screen: string; width: number;
   );
 }
 
-function lookView(id: ComponentName, state: Cell["state"], input: Record<string, unknown>, view: ReactNode) {
+function lookView(id: ComponentName, cell: Cell, input: Record<string, unknown>, view: ReactNode) {
+  const { state, picker } = cell;
+  if (picker)
+    return (
+      <PickerPreviewContext.Provider value={{ ...pickerPreview, step: picker }}>
+        {view}
+      </PickerPreviewContext.Provider>
+    );
   if (id === "Signature" && state === "filled")
     return <SignaturePreview style={input.style}>{view}</SignaturePreview>;
   if (id !== "Field") return view;
@@ -104,7 +126,7 @@ function Screen({
       >
         <LookFrame {...{ width, screen }}>
           <PartScope screen={screen} component={previewComponent} rev={1} state={cell.state}>
-            {lookView(id, cell.state, input, view)}
+            {lookView(id, cell, input, view)}
           </PartScope>
         </LookFrame>
       </KitProvider>

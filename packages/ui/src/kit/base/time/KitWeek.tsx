@@ -13,11 +13,19 @@ const Column = ({ children }: { children?: ReactNode }) => (
 );
 
 /**
- * A calendar grid: weekday initials (Monday first) over rows of seven equal columns. `cells` holds one
- * entry per slot, `null` for a blank before day 1 or after the last day; put a `KitDay` in each day.
+ * A calendar grid: weekday initials (Monday first, or the caller's `initials` in display order) over rows
+ * of seven equal columns. `cells` holds one entry per slot, `null` for a blank before day 1 or after the
+ * last day; put a `KitDay` in each day.
  */
-export function KitWeekGrid({ cells }: { cells: readonly (ReactNode | null)[] }) {
-  const { weekdayInitials } = useWords().words;
+export function KitWeekGrid({
+  cells,
+  initials,
+}: {
+  cells: readonly (ReactNode | null)[];
+  initials?: readonly string[];
+}) {
+  const monday = useWords().words.weekdayInitials;
+  const weekdayInitials = initials ?? monday;
   const rows = Array.from({ length: Math.ceil(cells.length / 7) }, (_, row) =>
     cells.slice(row * 7, row * 7 + 7),
   );
