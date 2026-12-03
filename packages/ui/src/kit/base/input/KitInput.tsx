@@ -26,15 +26,16 @@ function useInputLayout({ kind, icon, inset, compact, trailingTarget }: InputPro
   return { lead, start, end: trail, captionStart: start + leadWidth + component.base.borderWidth };
 }
 
-type OpenKey = { key: string; altKey?: boolean; preventDefault(): void };
+type OpenKey = { nativeEvent: { key: string; altKey?: boolean }; preventDefault(): void };
 
 function pickerOpeners(open: InputProps["onOpenPicker"]) {
   if (!open) return {};
   if (!isWeb) return { onPressIn: () => open("pointer") };
   return {
     onClick: () => open("pointer"),
-    onKeyDown: (event: OpenKey) => {
-      if (!event.altKey || event.key !== "ArrowDown") return;
+    // React Native Web reports key presses on a text input through onKeyPress.
+    onKeyPress: (event: OpenKey) => {
+      if (!event.nativeEvent.altKey || event.nativeEvent.key !== "ArrowDown") return;
       event.preventDefault();
       open("keyboard");
     },

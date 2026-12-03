@@ -62,7 +62,7 @@ export function KitTemporalPicker({
     setStep("time");
   };
   const done = () => {
-    const wire = writeTemporal({ ...parts, date: date ?? day, time });
+    const wire = parts.instant ? writeTemporal({ ...parts, date: date ?? day, time }) : time;
     if (wire) onCommit?.(wire);
   };
   const shownDate = date ?? day;
