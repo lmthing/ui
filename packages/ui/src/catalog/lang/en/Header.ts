@@ -1,1 +1,1 @@
-export const words = { backLabel: "Back" } as const;
+export const words = { backLabel: "Back", menuLabel: "Menu" } as const;

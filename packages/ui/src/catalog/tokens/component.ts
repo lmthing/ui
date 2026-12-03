@@ -19,6 +19,7 @@ export type Swatch = (typeof swatchNames)[number];
 // Fixed values for kit bases and single components that no scale token covers.
 // Key by base (`base`) or by component id. Add a key only when no token in space/size/radius/type fits.
 export const component = {
+  Drawer: { width: 320, maxWidth: "84%", maxGroups: 3 },
   base: {
     borderWidth: 1,
     strongBorder: 2,

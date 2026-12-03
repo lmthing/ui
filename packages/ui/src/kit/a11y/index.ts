@@ -1,6 +1,7 @@
 import { createContext } from "react";
 import { isWeb } from "tamagui";
 import { size } from "../../catalog";
+export { useModalFocus } from "./use-modal-focus";
 
 /** The visible row label, inherited by its independent controls unless they supply their own. */
 export const RowLabelContext = createContext<string | undefined>(undefined);

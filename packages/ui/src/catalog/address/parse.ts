@@ -12,6 +12,7 @@ export function parseAddress(value: string): Address | null {
   const address: Address = { screen, component };
   if (third === undefined) return address;
   if (component === shellComponentId && fourth !== undefined) {
+    if (third === "drawer" && slugPattern.test(fourth)) return { ...address, part: `drawer/${fourth}` };
     const part = shellActionSlots.find((slot) => slot === `${third}/${fourth}`);
     if (part) return { ...address, part };
   }

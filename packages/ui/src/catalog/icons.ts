@@ -14,6 +14,7 @@ export const iconTable = {
   plus: "Plus",
   minus: "Minus",
   close: "X",
+  menu: "Menu",
   search: "Search",
   settings: "Settings",
   bell: "Bell",

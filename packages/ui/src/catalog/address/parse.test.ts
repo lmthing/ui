@@ -22,10 +22,13 @@ describe("address grammar", () => {
       }
     }
   });
-  it.each(["back", "close", "action/0", "action/1", "r1"])("round-trips the shell part %s", (part) => {
-    const value = `home/shell/${part}`;
-    expect(formatAddress(parseAddress(value)!)).toBe(value);
-  });
+  it.each(["back", "close", "menu", "drawer", "drawer/plants", "action/0", "action/1", "r1"])(
+    "round-trips the shell part %s",
+    (part) => {
+      const value = `home/shell/${part}`;
+      expect(formatAddress(parseAddress(value)!)).toBe(value);
+    },
+  );
   it.each([
     "",
     "/home",
@@ -38,11 +41,19 @@ describe("address grammar", () => {
     "home/l1/title/root",
     "home/l1/action/0",
     "home/shell/action/2",
+    "home/l1/drawer/plants",
+    "home/shell/drawer/Plants",
+    "home/shell/drawer/plants/root",
     "home/l1/r_notes_/root",
     "home/l1/r_notes_a__b/root",
     "home//title",
   ])("rejects malformed %s", (value) => expect(parseAddress(value)).toBeNull());
   it("climbs through every ancestor, including gaps and direct parts", () => {
+    expect(climb(parseAddress("home/shell/drawer/plants")!)).toEqual({
+      screen: "home",
+      component: "shell",
+      part: "drawer",
+    });
     let address = parseAddress("home/l1/r2/title");
     const parents = [];
     while (address) {
