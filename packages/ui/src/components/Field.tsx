@@ -232,7 +232,7 @@ export const examples = [
   { kind: "file", label: "Plant care notes", hint: "Choose the notes you want to share." },
   { kind: "date", label: "Checked in at", value: "2026-11-30T09:00:00Z" },
   { kind: "number", label: "Maximum number of preorders", value: "25" },
-  { kind: "number", label: "Maximum number of preorders per pickup slot", value: "25" },
+  { kind: "number", label: "Maximum number of preorders accepted for each pickup slot", value: "25" },
 ] satisfies z.input<typeof props>[];
 const { choose, write, read } = probesFor("Field");
 export const probes = [
@@ -378,7 +378,7 @@ export function Field(input: Props<typeof props, typeof meta>) {
   );
   return (
     <KitCard style="plain" part="root" padded inset="none" density={density}>
-      <KitText role="label" part="label" density={density} breakLongWords>
+      <KitText role="label" part="label" density={density} breakLongWords balance>
         {input.label}
       </KitText>
       {input.kind === "range" ? (

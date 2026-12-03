@@ -196,18 +196,20 @@ function SkeletonOption({
             {item.icon && <Bar width={size.icon.lg} height={size.icon.lg} />}
           </YStack>
         )}
-        <YStack flex={1}>
+        <YStack flex={1} minWidth={component.base.none}>
           <SkeletonText text={item.title ?? ""} role="body" />
         </YStack>
         <XStack gap={space.sm} height={typography.body.lineHeight} alignItems="center">
           {item.value && <SkeletonText text={item.value} role="body" />}
-          {(look === "list" || item.on) && (
-            <Bar
-              width={size.icon.md}
-              height={size.icon.md}
-              borderRadius={look === "list" ? radius.pill : radius.sm}
-            />
-          )}
+          <YStack width={size.icon.md}>
+            {(look === "list" || item.on) && (
+              <Bar
+                width={size.icon.md}
+                height={size.icon.md}
+                borderRadius={look === "list" ? radius.pill : radius.sm}
+              />
+            )}
+          </YStack>
         </XStack>
       </XStack>
       {(item.badge || item.sub) && (
@@ -224,7 +226,7 @@ function SkeletonOptions({ items = [], question, look = "cards" }: ShapeProps) {
   const { loadingLabel } = useWords().words;
   const reserveIcon = items.some((item) => item.icon !== undefined);
   return (
-    <YStack accessibilityLabel={loadingLabel} aria-busy gap={space.sm}>
+    <YStack accessibilityLabel={loadingLabel} aria-busy gap={space.xs}>
       {question && <SkeletonText text={question} role="heading" />}
       {items.map((item, index) => (
         <SkeletonOption key={index} item={item} look={look} reserveIcon={reserveIcon} />

@@ -17,7 +17,7 @@ const Frame = styled(YStack, {
 });
 const Badge = styled(YStack, {
   backgroundColor: "$accentSoft",
-  paddingHorizontal: space.sm + space.xs / 2,
+  paddingHorizontal: space.sm,
   paddingVertical: space.xs,
   borderRadius: radius.pill,
   maxWidth: "100%",

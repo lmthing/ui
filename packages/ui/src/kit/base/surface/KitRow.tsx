@@ -219,7 +219,7 @@ function statusRoom({
 }) {
   const available = width - Math.ceil(textMeasurer(font, titleType)(label));
   const endWidth = chevron ? size.icon.sm + space.sm : 0;
-  const chrome = 2 * (space.sm + space.xs / 2) + (warning ? size.icon.sm + space.xs : 0);
+  const chrome = 2 * space.sm + (warning ? size.icon.sm + space.xs : 0);
   const badge = textMeasurer(font, badgeType);
   const statusText = status.replaceAll(" ·", "\u00a0·");
   const expected = badge(statusText) + chrome;

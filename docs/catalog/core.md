@@ -485,8 +485,8 @@ One labelled piece of information, including contact details or a private accoun
   `label` text(60), `value` text(40) optional (one line), `hint` text(60) optional, `options` text(16),
   2–4 (required for `choice` only). Kind `repeat` uses its own `repeat` prop (`never`, `daily`, `weekdays`,
   `weekly`, `monthly`, `yearly`), never `value`; omit `repeat` for other kinds.
+- Labels wrap without an ellipsis and grow the field vertically; long phone labels normally occupy two lines.
 - Date and time values retain their wire representation (`YYYY-MM-DD`, `HH:MM`, or ISO date-time).
-  Labels wrap without an ellipsis and grow the field vertically; long phone labels normally occupy two lines.
   The field displays them in the screen language. A date-time shows both the source date and clock time.
 - `email` and `phone` use the corresponding keyboards. `password` starts masked and has a local Show/Hide
   control. `code` uses 4–8 digit boxes (`length`, six if omitted). Do not prefill either private kind.

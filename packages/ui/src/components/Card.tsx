@@ -168,7 +168,16 @@ function CardText({ title, emphasis, body, meta, goto, reward, duration, badge, 
   return (
     <>
       {header}
-      {badge && <CardBadge {...{ badge, density }} tone={tone === "neutral" ? "accent" : tone} />}
+      {badge && (
+        <kit.KitTrail
+          kind="badge"
+          inline
+          value={badge}
+          part="badge"
+          tone={tone === "neutral" ? "accent" : tone}
+          density={density}
+        />
+      )}
       {body && (
         <kit.KitText role={media === "cover" ? "body" : "caption"} tone="muted" part="body" density={density}>
           {body}
@@ -189,26 +198,6 @@ function CardText({ title, emphasis, body, meta, goto, reward, duration, badge, 
         </kit.KitContent>
       )}
     </>
-  );
-}
-
-function CardBadge({
-  badge,
-  density,
-  tone,
-}: {
-  badge: string;
-  density: catalog.ThemeDensity;
-  tone: "accent" | "good" | "warn" | "bad";
-}) {
-  return (
-    <kit.KitContent
-      density={density}
-      leadingAlign="row"
-      lead={<kit.KitTrail kind="badge" inline value={badge} part="badge" tone={tone} density={density} />}
-    >
-      {null}
-    </kit.KitContent>
   );
 }
 

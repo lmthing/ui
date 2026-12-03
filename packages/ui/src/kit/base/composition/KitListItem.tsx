@@ -4,6 +4,7 @@ import { usePartContext } from "../../part";
 import { useControlValue } from "../../interact";
 import {
   space,
+  size,
   type AxisValue,
   type IconName,
   type PhotoInput,
@@ -44,6 +45,8 @@ type ItemProps = {
   mark?: AxisValue<"mark"> | undefined;
   surface?: SurfaceFinish | undefined;
   record?: boolean;
+  /** Keep status pills on one end rail when only some rows link. */
+  reserveChevron?: boolean;
 };
 function titleTone({ row, tone, mark }: ItemProps): TextTone {
   if (row.me || mark === "new") return "accent";
@@ -103,7 +106,7 @@ function RecordText(props: ItemProps) {
   );
 }
 
-type AccessoryProps = Pick<ItemProps, "row" | "tone" | "density" | "trail" | "style"> & {
+type AccessoryProps = Pick<ItemProps, "row" | "tone" | "density" | "trail" | "style" | "reserveChevron"> & {
   pending?: boolean;
 };
 
@@ -196,10 +199,13 @@ function itemTrail({ row, style, trail, density, tone, pending }: AccessoryProps
 
 /** Filled and loading records keep exactly the same arrangement and wrapping of accessories. */
 export function recordAccessory(props: AccessoryProps) {
-  const trail = itemTrail(props, true);
+  const kind = props.row.trail ?? props.trail;
+  const reserveChevron = props.reserveChevron && (kind === "none" || kind === "chevron");
+  const trail =
+    itemTrail(props, true) ?? (reserveChevron ? <YStack width={size.icon.sm} aria-hidden /> : null);
   const badge = itemBadge(props, true);
   if (!badge || !trail) return badge ?? trail;
-  return (props.row.trail ?? props.trail) === "chevron" ? (
+  return reserveChevron || kind === "chevron" ? (
     <XStack alignItems="center" gap={space.xs} maxWidth="100%">
       {badge}
       {trail}
@@ -233,11 +239,14 @@ export function KitListItem(props: ItemProps) {
   const recordLead = recordRail && (row.photo || !row.icon);
   const photoLead = row.photo && (lead === undefined || lead === "thumb" || lead === "avatar");
   const separateChevron = record && kind === "chevron" && !!row.goto && !expand;
-  const trailing = separateChevron
-    ? itemBadge(props, true)
-    : record
-      ? recordAccessory(props)
-      : itemTrail(props);
+  const reserveChevron =
+    record && props.reserveChevron && !expand && !separateChevron && (kind === "none" || kind === "chevron");
+  const trailing =
+    separateChevron || reserveChevron
+      ? itemBadge(props, true)
+      : record
+        ? recordAccessory(props)
+        : itemTrail(props);
   return (
     <KitRow
       leadingAlign={centerRail || photoLead ? "row" : "line"}
@@ -249,7 +258,13 @@ export function KitListItem(props: ItemProps) {
       {...(expand ? { role: "button" as const, expanded: open } : {})}
       leading={recordLead ? <KitRecordLead title={row.title} photo={row.photo} /> : itemLead(props)}
       trailing={trailing}
-      end={separateChevron ? itemTrail(props, true) : undefined}
+      end={
+        separateChevron ? (
+          itemTrail(props, true)
+        ) : reserveChevron ? (
+          <YStack width={size.icon.sm} aria-hidden />
+        ) : undefined
+      }
       {...(centerRail || (record && statusLabel)
         ? ({
             centerContent: centerRail,

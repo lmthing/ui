@@ -19,9 +19,10 @@ it.each([
 });
 
 it("lets long field names wrap without clipping the label", () => {
-  const label = "Maximum number of preorders per pickup slot";
+  const label = "Maximum number of preorders accepted for each pickup slot";
   const html = renderInstance("Field", { label, kind: "number", value: "25" }, "filled", theme);
   expect(styleAt(html, "home/c1/label")).toContain("overflow-wrap:anywhere");
+  expect(styleAt(html, "home/c1/label")).toContain("text-wrap:balance");
   expect(styleAt(html, "home/c1/label")).not.toContain("text-overflow:ellipsis");
 });
 

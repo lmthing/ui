@@ -57,9 +57,11 @@ function OptionHeader({ title, icon, value, on, multi, look, reserveIcon }: Opti
         )}
         {look === "list" ? (
           <OptionMark multi={multi} on={on} />
-        ) : on ? (
-          <KitIcon name="check" tone="accent" scale="md" decorative />
-        ) : null}
+        ) : (
+          <YStack width={size.icon.md}>
+            {on && <KitIcon name="check" tone="accent" scale="md" decorative />}
+          </YStack>
+        )}
       </XStack>
     </XStack>
   );
