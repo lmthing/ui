@@ -232,6 +232,14 @@ only the visible item plus a count. `codeOwned` keeps `Header` and `TabBar` avai
 host-rendered previews but out of Writer formats, prompts and content recipes. The host draws new
 screens with `ScreenShell`.
 
+**U32 host chrome:** add `kit/screen/KitDrawer.tsx` (and adjacent tests) plus its gallery fixture.
+`ScreenShell.drawer` opts into a menu leading button, keeping Back on detail pages and suppressing
+tabs. The controlled drawer uses shared modal focus, swipe and animation helpers, token-only
+leading-edge geometry and elevation, stable `shell/drawer[/<place>]` hit parts, up to three groups
+and one footer. It is not a catalog id, Writer option or model probe. Closing removes interactive
+parts before the visual exit; reduced motion fades. Gallery is U32's real-screen gate; harness
+navigation policy and app projection integration belong to H68 and A27 respectively.
+
 **Names.** File, view, `meta.id` and wire `c` are the same PascalCase id. Resolve exact ids, then
 case/separator-insensitive ids, then migration aliases through `legacyTarget` (4.6). Avoid browser
 globals (`MapPins`, `ClientHistory`, `EventCard`). Packs and archetypes use lowercase ids.

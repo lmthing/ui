@@ -285,6 +285,27 @@ previews that still mount them are renderable, but recipes, Writer schemas and c
 The component address segment `shell` is reserved. The host may use the shell's `titleFocusRef` as
 the focus target on arrival or when Back cannot restore the original trigger.
 
+#### Side menu (host-only chrome)
+
+`KitDrawer` is a kit view beside Header and TabBar, never a Writer line or model choice.
+The host supplies the app name, current role, stable place ids, icons, labels, optional count
+badges, selected place, up to three labelled groups and one optional footer row. Extra groups
+fold into one unlabelled list without losing places. `ScreenShell` with `drawer` uses a `menu`
+leading button on root pages and omits tabs; detail pages retain Back, and sheets retain Close.
+The leading-edge panel covers the phone over a scrim. Row activation, scrim, Close, Escape and
+a swipe toward the leading edge inside the panel dismiss it. There is no edge-swipe opener.
+Focus stays in the open panel and returns to the menu trigger on dismissal. The host owns
+navigation and supplies already-decided places; the kit never chooses tabs versus menu.
+Parts are `<screen>/shell/drawer` and `<screen>/shell/drawer/<place>`; `menu`, `drawer_close`
+and `drawer_scrim` are shell controls. Footer ids must be distinct from place ids.
+
+Motion: the first rendered state is complete. Opening slides the panel from the leading edge
+and fades the scrim; dismissal reverses it. Selection updates immediately and dismisses without
+animating unchanged rows. Retarget from the current position on interruption; exiting controls
+are inert and unregistered. Reduced motion cuts the opaque panel in/out and uses the `fast`
+fade only on the scrim, avoiding background text showing through labels, with no travel or stagger.
+Gallery cases cover closed header, open, grouped, dark, reduced motion and long labels.
+
 ### `SectionTitle` · built · structure · phone · body · weight 1
 A small heading above a group of content, with one optional link on the right ("See all").
 - Pick: label a group so the screen scans; names a `List` `shelf`. Not the host-drawn screen title.

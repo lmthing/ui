@@ -1,70 +1,10 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { isWeb, ScrollView, YStack, type TamaguiElement } from "tamagui";
+import type { ReactNode } from "react";
+import { isWeb, ScrollView, YStack } from "tamagui";
+import { useModalFocus } from "../../a11y";
 import { useKit } from "../../provider";
 import { component, motionProfiles, zIndex } from "../../../catalog";
 import { useReveal } from "../../motion";
 import { announceMotionSettled } from "../../part";
-
-function modalTargets(panel: HTMLElement | null) {
-  return Array.from(panel?.querySelectorAll<HTMLElement>("button, input, [tabindex], a[href]") ?? []).filter(
-    (target) =>
-      target.tabIndex >= 0 &&
-      !target.closest('[inert], [hidden], [disabled], [aria-hidden="true"], [aria-disabled="true"]'),
-  );
-}
-
-function useModalFocus(onDismiss: () => void, returnTo: string | undefined) {
-  const { nativeHost } = useKit();
-  const panel = useRef<TamaguiElement>(null);
-  const dismiss = useRef(onDismiss);
-  dismiss.current = onDismiss;
-  useLayoutEffect(() => {
-    const restore = nativeHost?.focusModal?.(panel.current);
-    const unsubscribeBack = nativeHost?.listenBack?.(() => dismiss.current());
-    if (typeof document === "undefined")
-      return () => {
-        unsubscribeBack?.();
-        if (typeof restore === "function") restore();
-      };
-    const node = panel.current as HTMLElement | null;
-    const sourceRoot = node?.closest("[data-kit-screen]");
-    const addressed =
-      returnTo && sourceRoot?.querySelector<HTMLElement>(`[data-testid="${CSS.escape(returnTo)}"]`);
-    const before = addressed || (document.activeElement as HTMLElement | null);
-    (modalTargets(node)[0] ?? node)?.focus({ preventScroll: true });
-    const keydown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        dismiss.current();
-      }
-      if (event.key === "Tab") {
-        const targets = modalTargets(node);
-        const first = targets[0];
-        const last = targets.at(-1);
-        if (!first) {
-          event.preventDefault();
-        } else if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last?.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first?.focus();
-        }
-      }
-    };
-    document.addEventListener("keydown", keydown);
-    return () => {
-      document.removeEventListener("keydown", keydown);
-      queueMicrotask(() => {
-        if (document.activeElement === document.body && before?.isConnected)
-          before.focus({ preventScroll: true });
-      });
-      unsubscribeBack?.();
-      if (typeof restore === "function") restore();
-    };
-  }, [returnTo, nativeHost]);
-  return panel;
-}
 
 /** A modal inside its screen, with keyboard focus contained and restored when dismissed. */
 export function KitOverlay({

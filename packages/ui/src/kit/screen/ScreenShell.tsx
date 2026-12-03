@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from "react";
-import { XStack, YStack } from "tamagui";
+import { XStack, YStack, isWeb } from "tamagui";
 import {
   component,
   radius,
@@ -11,7 +11,8 @@ import {
 } from "../../catalog";
 import { KitAction, KitTabBar, KitText } from "../base";
 import { PartScope } from "../part";
-import { KitHostChrome, useKit, useKitStyle, useWords } from "../provider";
+import { KitHostChrome, KitVisualOnly, useKit, useKitStyle, useWords } from "../provider";
+import { KitDrawer, type KitDrawerProps } from "./KitDrawer";
 
 const placeTabLimit = 5;
 
@@ -38,6 +39,8 @@ export type ScreenShellProps = {
   tabs?: readonly ScreenShellTab[];
   /** Zero-based index into the place tabs. */
   at?: number;
+  /** Controlled host-only menu. Back takes precedence on detail pages; sheets never open it. */
+  drawer?: Omit<KitDrawerProps, "screen" | "onNavigate"> & { onOpen(): void };
   /** Only tabs supply a destination. The host decides what Back, Close and action slots do. */
   onTap?: (address: string, goto?: string) => void;
   children: ReactNode;
@@ -67,6 +70,7 @@ export function ScreenShell({
   present,
   tabs,
   at = 0,
+  drawer,
   onTap,
   children,
 }: ScreenShellProps) {
@@ -81,7 +85,9 @@ export function ScreenShell({
   const sheet = present === "sheet";
   const corner = radius[frame.corner];
   const bottom = keyboardHeight ? 0 : insets.bottom;
-  const placeTabs = !sheet && tabs?.length ? tabs.slice(0, placeTabLimit) : undefined;
+  const menu = !sheet && !back ? drawer : undefined;
+  const covered = Boolean(menu?.open);
+  const placeTabs = !drawer && !sheet && tabs?.length ? tabs.slice(0, placeTabLimit) : undefined;
   return (
     <YStack
       flex={1}
@@ -90,65 +96,93 @@ export function ScreenShell({
       backgroundColor={sheet ? "$surface" : "$bg"}
       {...(sheet ? { borderTopLeftRadius: corner, borderTopRightRadius: corner } : {})}
     >
-      <PartScope screen={screen} component={shellComponentId} rev={1} state="filled">
-        <KitHostChrome onLink={onTap && ((_target, address) => onTap(address))}>
-          <YStack
-            flexShrink={0}
-            backgroundColor="$surface"
-            borderBottomWidth={component.base.borderWidth}
-            borderBottomColor="$line"
-            paddingTop={sheet ? space.sm : insets.top}
-          >
-            {sheet && (
-              <YStack
-                alignSelf="center"
-                width={component.base.grabberWidth}
-                height={space.xs}
-                borderRadius={radius.pill}
-                backgroundColor="$muted"
-                aria-hidden
-                accessibilityElementsHidden
-              />
-            )}
-            <XStack
-              alignItems="center"
-              gap={space.xs}
-              minHeight={size.control.lg + space.xs}
-              paddingVertical={space.xs}
-              {...horizontal}
-            >
-              {back && <ShellButton address="back" icon="chevron_left" label={words.backLabel} />}
-              <YStack flex={1} minWidth={0} accessibilityRole="header">
-                <KitText
-                  role="heading"
-                  part="title"
-                  {...(titleFocusRef ? { focusRef: titleFocusRef } : {})}
-                  breakLongWords
-                >
-                  {title}
-                </KitText>
-              </YStack>
-              {shellActionSlots.map((address) => {
-                const action = actions?.find((entry) => entry.address === address);
-                return action && <ShellButton key={address} {...action} />;
-              })}
-              {sheet && <ShellButton address="close" icon="close" label={words.closeLabel} />}
-            </XStack>
-          </YStack>
-        </KitHostChrome>
-      </PartScope>
-      <YStack flex={1} minHeight={0} paddingBottom={placeTabs ? 0 : bottom}>
-        {children}
-      </YStack>
-      {placeTabs && (
-        <YStack flexShrink={0} backgroundColor="$surface" paddingBottom={bottom} {...horizontal}>
+      <YStack
+        flex={1}
+        minHeight={0}
+        pointerEvents={covered ? "none" : "auto"}
+        {...(covered
+          ? {
+              "aria-hidden": true,
+              ...(isWeb ? { inert: true } : { importantForAccessibility: "no-hide-descendants" as const }),
+            }
+          : {})}
+      >
+        <KitVisualOnly active={covered}>
           <PartScope screen={screen} component={shellComponentId} rev={1} state="filled">
-            <KitHostChrome onLink={onTap && ((goto, address) => onTap(address, goto))}>
-              <KitTabBar at={at} tabs={placeTabs.map((tab, index) => ({ ...tab, id: `r${index + 1}` }))} />
+            <KitHostChrome
+              onLink={
+                ((onTap || menu) &&
+                  ((_target, address) => {
+                    if (menu && address === `${screen}/shell/menu`) menu.onOpen();
+                    else onTap?.(address);
+                  })) ||
+                undefined
+              }
+            >
+              <YStack
+                flexShrink={0}
+                backgroundColor="$surface"
+                borderBottomWidth={component.base.borderWidth}
+                borderBottomColor="$line"
+                paddingTop={sheet ? space.sm : insets.top}
+              >
+                {sheet && (
+                  <YStack
+                    alignSelf="center"
+                    width={component.base.grabberWidth}
+                    height={space.xs}
+                    borderRadius={radius.pill}
+                    backgroundColor="$muted"
+                    aria-hidden
+                    accessibilityElementsHidden
+                  />
+                )}
+                <XStack
+                  alignItems="center"
+                  gap={space.xs}
+                  minHeight={size.control.lg + space.xs}
+                  paddingVertical={space.xs}
+                  {...horizontal}
+                >
+                  {back && <ShellButton address="back" icon="chevron_left" label={words.backLabel} />}
+                  {menu && <ShellButton address="menu" icon="menu" label={words.menuLabel} />}
+                  <YStack flex={1} minWidth={0} accessibilityRole="header">
+                    <KitText
+                      role="heading"
+                      part="title"
+                      {...(titleFocusRef ? { focusRef: titleFocusRef } : {})}
+                      breakLongWords
+                    >
+                      {title}
+                    </KitText>
+                  </YStack>
+                  {shellActionSlots.map((address) => {
+                    const action = actions?.find((entry) => entry.address === address);
+                    return action && <ShellButton key={address} {...action} />;
+                  })}
+                  {sheet && <ShellButton address="close" icon="close" label={words.closeLabel} />}
+                </XStack>
+              </YStack>
             </KitHostChrome>
           </PartScope>
-        </YStack>
-      )}
+          <YStack flex={1} minHeight={0} paddingBottom={placeTabs ? 0 : bottom}>
+            {children}
+          </YStack>
+          {placeTabs && (
+            <YStack flexShrink={0} backgroundColor="$surface" paddingBottom={bottom} {...horizontal}>
+              <PartScope screen={screen} component={shellComponentId} rev={1} state="filled">
+                <KitHostChrome onLink={onTap && ((goto, address) => onTap(address, goto))}>
+                  <KitTabBar
+                    at={at}
+                    tabs={placeTabs.map((tab, index) => ({ ...tab, id: `r${index + 1}` }))}
+                  />
+                </KitHostChrome>
+              </PartScope>
+            </YStack>
+          )}
+        </KitVisualOnly>
+      </YStack>
+      {menu && <KitDrawer {...menu} screen={screen} onNavigate={onTap} />}
     </YStack>
   );
 }
