@@ -67,7 +67,7 @@ describe("Field schema", () => {
     {},
     { label: "" },
     { label: "   " },
-    { label: "a".repeat(25) },
+    { label: "a".repeat(61) },
     { label: "Name", value: "" },
     { label: "Name", value: "a".repeat(41) },
     { label: "Name", hint: "a".repeat(61) },
@@ -95,7 +95,7 @@ describe("Field schema", () => {
   ])("rejects invalid input", (input) => expect(props.safeParse(input).success).toBe(false));
   it("accepts exact text limits and two to four distinct choice options", () => {
     expect(
-      props.safeParse({ label: "a".repeat(24), value: "a".repeat(40), hint: "a".repeat(60) }).success,
+      props.safeParse({ label: "a".repeat(60), value: "a".repeat(40), hint: "a".repeat(60) }).success,
     ).toBe(true);
     for (const count of [2, 4]) {
       expect(
@@ -160,7 +160,7 @@ describe("Field fallback and metadata", () => {
     expect(fallback({ cast: casts[0]! })).toEqual({ kind: "text", label: placeholderDetail });
     expect(fallback({ cast: casts[1]! })).toEqual({ kind: "text", label: "name" });
     expect(fallback({ cast: casts[2]! }).label).toBe("Arrival time");
-    expect(fallback({ cast: casts[3]! }).label).toHaveLength(24);
+    expect(fallback({ cast: casts[3]! }).label).toHaveLength(60);
   });
 });
 

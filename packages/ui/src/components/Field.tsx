@@ -149,7 +149,7 @@ function fitsRange({ min, max, lower, upper }: Endpoints) {
 export const props = z.strictObject({
   ...variantProps(meta.variants),
   kind: z.enum(["text", "number", "date", "time", "choice", "repeat", "toggle", "slider", "photo", "range", "voice", "email", "password", "code", "phone", "file"]).default("text"),
-  label: text(24),
+  label: text(60),
   value: text(40).refine((value) => !/[\r\n]/.test(value), "A field is one line").optional(),
   length: z.int().min(4).max(8).optional(),
   repeat: z.enum(repeatOptions).optional(), hint: text(60).optional(),
@@ -183,7 +183,10 @@ export const props = z.strictObject({
 export function fallback({ cast, lang }: FallbackInput): z.input<typeof props> {
   const { placeholderDetail } = wordsFor(lang);
 
-  return { kind: "text", label: clip(thingOf(cast)?.fields[0]?.trim() || placeholderDetail, 24) };
+  return {
+    kind: "text",
+    label: clip(thingOf(cast)?.fields[0]?.trim() || placeholderDetail, props.shape.label.maxLength!),
+  };
 }
 const interval = {
   kind: "number",
@@ -228,6 +231,8 @@ export const examples = [
   { kind: "phone", label: "Phone number", value: "+1 202-555-0142" },
   { kind: "file", label: "Plant care notes", hint: "Choose the notes you want to share." },
   { kind: "date", label: "Checked in at", value: "2026-11-30T09:00:00Z" },
+  { kind: "number", label: "Maximum number of preorders", value: "25" },
+  { kind: "number", label: "Maximum number of preorders per pickup slot", value: "25" },
 ] satisfies z.input<typeof props>[];
 const { choose, write, read } = probesFor("Field");
 export const probes = [
@@ -373,7 +378,7 @@ export function Field(input: Props<typeof props, typeof meta>) {
   );
   return (
     <KitCard style="plain" part="root" padded inset="none" density={density}>
-      <KitText role="label" part="label" density={density}>
+      <KitText role="label" part="label" density={density} breakLongWords>
         {input.label}
       </KitText>
       {input.kind === "range" ? (

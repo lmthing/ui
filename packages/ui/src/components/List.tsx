@@ -289,6 +289,23 @@ export const examples = [
       },
     ],
   },
+  {
+    rows: [
+      {
+        title: "Morgan Lee",
+        meta: "Maximum number of preorders: 25",
+        badge: "Ready for pickup",
+        tone: "good",
+        goto: "preorder",
+      },
+      {
+        title: "Afternoon pickup",
+        meta: "Collect from the side entrance",
+        badge: "Awaiting confirmation",
+        tone: "warn",
+      },
+    ],
+  },
 ] satisfies z.input<typeof props>[];
 const { choose, write, read } = c.probesFor("List");
 export const probes = [

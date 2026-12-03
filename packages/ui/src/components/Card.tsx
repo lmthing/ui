@@ -38,7 +38,7 @@ export const props = z
     title: catalog.text(40),
     body: catalog.text(120).optional(),
     meta: catalog.text(24).optional(),
-    badge: catalog.text(12).optional(),
+    badge: catalog.text(40).optional(),
     reward: catalog.text(12).optional(),
     duration: catalog.text(12).optional(),
     icon: catalog.icon.optional(),
@@ -107,6 +107,12 @@ export const examples = [
     meta: "LC-104 · Bike in bay 7",
     icon: "bike",
     goto: "repair",
+  },
+  { title: "Morgan Lee", badge: "Ready for pickup", tone: "good", body: "Preorder" },
+  {
+    title: "Morning appointment",
+    badge: "Arrival confirmed · queue updated",
+    tone: "good",
   },
 ] satisfies z.input<typeof props>[];
 

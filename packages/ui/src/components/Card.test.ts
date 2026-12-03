@@ -31,6 +31,7 @@ describe("Card schema", () => {
       title: ["", " ", 4, "a".repeat(41)],
       body: ["", " ", "a".repeat(121)],
       meta: ["", " ", "a".repeat(25)],
+      badge: ["", " ", "a".repeat(41)],
       icon: ["unknown", null],
       photo: ["https://example.org/image.png", `lib:${"a".repeat(61)}`, "local:0", "local:dog"],
       goto: ["", "Bad ID", "a".repeat(65)],
@@ -66,6 +67,7 @@ const maximum = {
   title: "a".repeat(40),
   body: "a".repeat(120),
   meta: "a".repeat(24),
+  badge: "a".repeat(40),
   photo: `lib:${"a".repeat(60)}`,
   goto: "a".repeat(64),
 };
@@ -191,7 +193,7 @@ it("keeps the title, badge and link when brief hides body and metadata from the 
 });
 
 it("orders a long linked record title before its badge and supporting facts", () => {
-  const input = examples.at(-1)!;
+  const input = examples.find(({ title }) => title === "Rear derailleur replacement")!;
   const html = renderInstance("Card", input, "filled", theme);
   const parts = ["title", "badge", "body", "meta"].map((part) =>
     html.indexOf(`data-testid="home/c1/${part}"`),

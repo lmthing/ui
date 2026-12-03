@@ -172,8 +172,16 @@ export function defaultLines(
     const input = inputOf(line, defs, lineCast);
     if (shelfBrowse && line.c === "List") browseMedia(input, lineCast);
     if (grouped.length && line.c === "SectionTitle") input.text = clip(grouped[groupIndex]![0], 24);
-    if (line.c === "Field" && !line.variant)
-      input.label = clip(thingOf(cast)?.fields[fieldIndex++] ?? placeholderTitle(fieldIndex), 24);
+    if (line.c === "Field" && !line.variant) {
+      const label = thingOf(cast)?.fields[fieldIndex++] ?? placeholderTitle(fieldIndex);
+      const field = defs.Field!.fallback({
+        cast: {
+          ...cast,
+          things: [{ type: thingOf(cast)?.type ?? "", fields: [label] }],
+        },
+      }) as Record<string, unknown>;
+      input.label = field.label;
+    }
     // Label supporting defaults without pretending to know a domain field.
     if (line.c === "Note" && !input.text) input.text = placeholderDetail;
     finishInput(defs[line.c]!, line, input);
