@@ -46,6 +46,8 @@ async function closed() {
 it("opens from Menu, traps focus, registers rows, navigates and restores the trigger", async () => {
   await visit();
   await opened();
+  expect(await page.getByRole("button", { name: "Messages", exact: true }).innerText()).toBe("Messages");
+  expect(await page.getByRole("button", { name: "Schedule, 2", exact: true }).innerText()).toMatch(/2/);
   expect(await close().evaluate((node) => document.activeElement === node)).toBe(true);
   await close().press("Shift+Tab");
   const footer = page.getByRole("button", { name: "Settings", exact: true });

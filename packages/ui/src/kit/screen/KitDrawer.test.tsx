@@ -12,7 +12,10 @@ const drawer = {
   appName: "Sample",
   role: "Member",
   selected: "inbox",
-  places: [{ id: "inbox", icon: "mail", label: "Inbox", goto: "inbox", count: 0 }],
+  places: [
+    { id: "inbox", icon: "mail", label: "Inbox", goto: "inbox", count: 0 },
+    { id: "updates", icon: "bell", label: "Updates", goto: "updates", count: 2 },
+  ],
   footer: { id: "settings", icon: "settings", label: "Settings", goto: "settings" },
 } as const;
 function render(open: boolean, back = false, present: "page" | "sheet" = "page") {
@@ -33,15 +36,22 @@ function render(open: boolean, back = false, present: "page" | "sheet" = "page")
     </TamaguiProvider>,
   );
 }
-it("renders stable host-only drawer places, selection and a zero count", () => {
+it("renders stable host-only drawer places and selection", () => {
   const html = render(true);
   for (const part of ["drawer", "drawer/inbox", "drawer/settings", "drawer_close", "drawer_scrim"])
     expect(html).toContain(`home/shell/${part}`);
   expect(html).toContain('aria-current="page"');
-  expect(html).toContain('aria-label="Inbox, 0"');
   expect(html).toContain('role="dialog"');
   expect(html).toContain("inert");
   expect(html).not.toContain('role="tablist"');
+});
+it("omits zero count badges and announcements while retaining positive counts", () => {
+  const html = render(true);
+  expect(html).toContain('aria-label="Inbox"');
+  expect(html).not.toContain('aria-label="Inbox, 0"');
+  expect(html).not.toMatch(/>0</);
+  expect(html).toContain('aria-label="Updates, 2"');
+  expect(html).toMatch(/>2</);
 });
 it("omits closed drawer parts, preserves Back and sheet Close, and never mixes tabs with menu", () => {
   expect(render(false)).toContain("home/shell/menu");

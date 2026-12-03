@@ -76,7 +76,7 @@ function DrawerRow({ place, selected, onPress }: { place: DrawerPlace; selected:
   const part = usePart(`drawer/${place.id}`);
   const { interactive } = useKit();
   const { lang } = useWords();
-  const badge = place.count !== undefined ? badgeLine(place.count, lang) : undefined;
+  const badge = place.count ? badgeLine(place.count, lang) : undefined;
   const press = interactive ? onPress : undefined;
   return (
     <XStack
