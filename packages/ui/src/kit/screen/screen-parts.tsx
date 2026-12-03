@@ -266,7 +266,8 @@ export function ScreenContent({
             flex: 1,
             minHeight: 0,
             keyboardShouldPersistTaps: "handled",
-            keyboardDismissMode: "on-drag",
+            // RN Web treats layout/programmatic scrolls as drags and blurs the input.
+            keyboardDismissMode: isWeb ? "none" : "on-drag",
             onScroll,
             contentContainerStyle: { paddingVertical: space.gutter, ...horizontal },
           }}
