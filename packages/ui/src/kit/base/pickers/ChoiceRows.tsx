@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { XStack, YStack, type TamaguiElement } from "tamagui";
 import { space } from "../../../catalog";
+import { useVariantDensity } from "../../provider";
 import { KitText } from "../text";
 import { PickCell } from "./PickCell";
 
@@ -38,6 +39,8 @@ export function ChoiceRows<T>({
   columns: number;
   onChoose?: ((value: T) => void) | undefined;
 }) {
+  // Density sets the space between rows; columns stay close so six fit a 320px phone.
+  const gap = space[useVariantDensity().gap];
   const chosen = choices.findIndex((choice) => choice.value === selected);
   const [focus, setFocus] = useState<number>();
   const at = focus ?? Math.max(0, chosen);
@@ -49,7 +52,7 @@ export function ChoiceRows<T>({
     choices.slice(row * columns, row * columns + columns),
   );
   return (
-    <YStack gap={space.xs} role="group" aria-label={label}>
+    <YStack gap={gap} role="group" aria-label={label}>
       <KitText role="caption" tone="muted" part={null}>
         {label}
       </KitText>
