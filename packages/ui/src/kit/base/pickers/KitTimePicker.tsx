@@ -54,6 +54,7 @@ export function KitTimePicker({
         <ChoiceRows<boolean>
           label={copy.dayPeriod}
           columns={2}
+          shape="segment"
           selected={afternoon}
           choices={periods.map((label, index) => ({ value: index === 1, label }))}
           onChoose={onChange && ((next) => set((hour % 12) + (next ? 12 : 0), minute))}

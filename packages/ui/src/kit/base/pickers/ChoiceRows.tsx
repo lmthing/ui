@@ -31,12 +31,14 @@ export function ChoiceRows<T>({
   choices,
   selected,
   columns,
+  shape = "wide",
   onChoose,
 }: {
   label: string;
   choices: readonly Choice<T>[];
   selected: T | undefined;
   columns: number;
+  shape?: "wide" | "segment";
   onChoose?: ((value: T) => void) | undefined;
 }) {
   // Density sets the space between rows; columns stay close so six fit a 320px phone.
@@ -65,7 +67,7 @@ export function ChoiceRows<T>({
             return (
               <PickCell
                 key={column}
-                shape="wide"
+                shape={shape}
                 label={choice.label}
                 {...(choice.name ? { name: choice.name } : {})}
                 selected={index === chosen}

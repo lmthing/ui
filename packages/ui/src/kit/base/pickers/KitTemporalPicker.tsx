@@ -101,11 +101,8 @@ export function KitTemporalPicker({
         </>
       )}
       <XStack justifyContent="space-between" alignItems="center" gap={space.sm}>
-        {step === "date" ? (
-          <PickButton label={copy.today} onPress={onCommit && (() => pick(day))} />
-        ) : (
-          <PickButton label={words.cancelLabel} onPress={onClose} />
-        )}
+        <PickButton label={words.cancelLabel} onPress={onClose} />
+        {step === "date" && <PickButton label={copy.today} onPress={onCommit && (() => pick(day))} />}
         {step === "time" && <PickButton label={copy.done} kind="primary" onPress={onCommit && done} />}
       </XStack>
     </YStack>

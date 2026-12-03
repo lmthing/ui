@@ -28,18 +28,23 @@ export function PickCell({
   /** Today in a month, or the current period. */
   current?: boolean;
   onPress?: (() => void) | undefined;
-  shape?: "round" | "wide";
+  /** `round` days, `wide` equal grid choices, `segment` one half of a two-way toggle (a quieter fill). */
+  shape?: "round" | "wide" | "segment";
   /** False keeps the cell out of the tab order (roving focus in a grid). */
   focusable?: boolean;
   cellRef?: Ref<TamaguiElement>;
   onKeyDown?: (event: KeyEvent) => void;
 }) {
   const round = shape === "round";
+  const segment = shape === "segment";
+  const edge = segment ? (selected ? "$accent" : "$line") : current && !selected ? "$accent" : "transparent";
+  const fill = selected ? (segment ? "$accentSoft" : "$accent") : "transparent";
   return (
     <YStack
       ref={cellRef}
       {...(isWeb ? ({ tag: "button", type: "button" } as object) : {})}
       flex={1}
+      {...(round ? {} : { flexBasis: component.base.none })}
       minWidth={component.base.dayMinWidth}
       {...(round ? { maxWidth: size.control.md } : {})}
       height={size.control.md}
@@ -49,8 +54,8 @@ export function PickCell({
       padding={component.base.none}
       borderRadius={radius.pill}
       borderWidth={component.base.strongBorder}
-      borderColor={current && !selected ? "$accent" : "transparent"}
-      backgroundColor={selected ? "$accent" : round ? "transparent" : "$raised"}
+      borderColor={edge}
+      backgroundColor={fill}
       accessibilityRole="button"
       accessibilityLabel={name ?? label}
       aria-pressed={selected}
@@ -71,7 +76,7 @@ export function PickCell({
     >
       <KitText
         role="body"
-        tone={selected ? "onAccent" : current ? "accent" : "text"}
+        tone={selected ? (segment ? "accent" : "onAccent") : current ? "accent" : "text"}
         part={null}
         tabular
         {...(current || selected ? { emphasis: "strong" as const } : {})}
