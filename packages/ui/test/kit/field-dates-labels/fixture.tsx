@@ -2,7 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { TamaguiProvider } from "tamagui";
 import { components, createRegistry, repairComponent, stampItemIds, themeName } from "@lmthing/ui/catalog";
-import { createScreenController, KitProvider, PartScope } from "@lmthing/ui/kit";
+import { createScreenController, KitProvider, PartScope, PhoneScreen } from "@lmthing/ui/kit";
 import { Field } from "../../../src/components/Field";
 import { Button } from "../../../src/components/Button";
 import { Sheet } from "../../../src/components/Sheet";
@@ -135,6 +135,50 @@ function Fixture() {
           </div>
         </section>
       </KitProvider>
+      <section data-testid="labels">
+        <PhoneScreen
+          theme={theme}
+          interactive
+          screen={{
+            id: "labels",
+            components: [
+              { c: "Field", id: "short", label: "Capacity", kind: "number", value: "25" },
+              {
+                c: "Field",
+                id: "capacity",
+                label: "Maximum number of preorders accepted for each pickup slot",
+                kind: "number",
+                value: "25",
+              },
+              {
+                c: "Card",
+                id: "ready",
+                title: "Morgan Lee",
+                badge: "Ready for pickup",
+                tone: "good",
+              },
+              {
+                c: "Choice",
+                id: "choice",
+                ...components.Choice.examples.at(-1)!,
+              },
+              { c: "List", id: "records", ...components.List.examples.at(-1)! },
+            ],
+          }}
+        />
+      </section>
+      <section data-testid="label-limits">
+        <PhoneScreen
+          theme={theme}
+          screen={{
+            id: "limits",
+            components: [
+              { c: "Field", id: "field", label: "W".repeat(60) },
+              { c: "Card", id: "card", title: "Status", badge: "W".repeat(40) },
+            ],
+          }}
+        />
+      </section>
     </TamaguiProvider>
   );
 }

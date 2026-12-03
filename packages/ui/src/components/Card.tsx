@@ -38,7 +38,7 @@ export const props = z
     title: catalog.text(40),
     body: catalog.text(120).optional(),
     meta: catalog.text(24).optional(),
-    badge: catalog.text(12).optional(),
+    badge: catalog.text(40).optional(),
     reward: catalog.text(12).optional(),
     duration: catalog.text(12).optional(),
     icon: catalog.icon.optional(),
@@ -108,6 +108,12 @@ export const examples = [
     icon: "bike",
     goto: "repair",
   },
+  { title: "Morgan Lee", badge: "Ready for pickup", tone: "good", body: "Preorder" },
+  {
+    title: "Morning appointment",
+    badge: "Arrival confirmed · queue updated",
+    tone: "good",
+  },
 ] satisfies z.input<typeof props>[];
 
 const { choose, write, read } = catalog.probesFor("Card");
@@ -162,7 +168,16 @@ function CardText({ title, emphasis, body, meta, goto, reward, duration, badge, 
   return (
     <>
       {header}
-      {badge && <CardBadge {...{ badge, density }} tone={tone === "neutral" ? "accent" : tone} />}
+      {badge && (
+        <kit.KitTrail
+          kind="badge"
+          inline
+          value={badge}
+          part="badge"
+          tone={tone === "neutral" ? "accent" : tone}
+          density={density}
+        />
+      )}
       {body && (
         <kit.KitText role={media === "cover" ? "body" : "caption"} tone="muted" part="body" density={density}>
           {body}
@@ -183,26 +198,6 @@ function CardText({ title, emphasis, body, meta, goto, reward, duration, badge, 
         </kit.KitContent>
       )}
     </>
-  );
-}
-
-function CardBadge({
-  badge,
-  density,
-  tone,
-}: {
-  badge: string;
-  density: catalog.ThemeDensity;
-  tone: "accent" | "good" | "warn" | "bad";
-}) {
-  return (
-    <kit.KitContent
-      density={density}
-      leadingAlign="row"
-      lead={<kit.KitTrail kind="badge" inline value={badge} part="badge" tone={tone} density={density} />}
-    >
-      {null}
-    </kit.KitContent>
   );
 }
 

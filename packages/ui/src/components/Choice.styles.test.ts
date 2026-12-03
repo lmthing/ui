@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { component, components, size, type as typography } from "@lmthing/ui/catalog";
+import { component, components, size, space, type as typography } from "@lmthing/ui/catalog";
 import { elementAt, renderInstance, styleAt } from "../../test/render";
 
 const theme = { preset: "calm", mode: "light", accent: "moss" } as const;
 
 describe("Choice filled layout", () => {
+  it("keeps loading question and option gaps equal to the filled group", () => {
+    const filled = renderInstance("Choice", components.Choice.examples[0], "filled", theme);
+    const loading = renderInstance("Choice", components.Choice.examples[0], "loading", theme);
+    const skeleton = elementAt(loading, "home/c1/root").children[0]!;
+    expect(styleAt(loading, skeleton)).toContain(`gap:${space.xs}px`);
+    expect(styleAt(filled, "home/c1/root")).toContain(`gap:${space.xs}px`);
+  });
   it("reserves the same icon column for options with and without icons", () => {
     const html = renderInstance(
       "Choice",

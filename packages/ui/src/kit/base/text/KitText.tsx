@@ -63,6 +63,8 @@ type TextProps = {
   strike?: boolean;
   /** Keep an unbroken name or code inside its available width. */
   breakLongWords?: boolean;
+  /** Use the available line width before wrapping a control label. */
+  naturalWrap?: boolean;
   /** Announce changes to this persistent text without moving focus. */
   live?: "polite";
   /** A stable addressed text region for live status updates. */
@@ -186,13 +188,13 @@ function useFigureTypography({ role, align, tabular }: TextProps) {
   return { align: align ?? (figure ? "end" : "start"), tabular: tabular ?? role === "number" } as const;
 }
 
-function wrapProse({ role = "body", lines, children, breakLongWords }: TextProps) {
+function wrapProse({ role = "body", lines, children, breakLongWords, naturalWrap }: TextProps) {
   if (!isWeb || typeof children !== "string") return {};
   const pretty = role === "body" && !lines;
-  if (!pretty && !breakLongWords) return {};
+  if (!pretty && !breakLongWords && !naturalWrap) return {};
   return {
     style: {
-      ...(pretty && { textWrap: "pretty" }),
+      ...((pretty || naturalWrap) && { textWrap: naturalWrap ? "wrap" : "pretty" }),
       ...(breakLongWords && { overflowWrap: "anywhere" }),
     } as never,
   };

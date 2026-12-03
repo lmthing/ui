@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import type { Browser, Locator, Page } from "playwright-core";
 import { createServer, type ViteDevServer } from "vite";
 import { fileURLToPath, URL as FileURL } from "node:url";
+import { mkdir } from "node:fs/promises";
 import { launchChrome } from "../../../scripts";
 import { galleryConfig } from "../../../scripts/look";
 
@@ -144,4 +145,110 @@ it("gives titles priority and keeps complete status words", async () => {
     expect(first!.x).toBeCloseTo(second!.x);
   }
   expect(errors).toEqual([]);
+});
+
+it("grows a two-line field without losing its label, value or editing target", async () => {
+  const label = part("labels/capacity/label");
+  const input = part("labels/capacity/field");
+  expect(await label.textContent()).toBe("Maximum number of preorders accepted for each pickup slot");
+  expect(await geometry(label)).toMatchObject({ lines: 2, fits: true });
+  const long = (await part("labels/capacity/root").boundingBox())!;
+  const short = (await part("labels/short/root").boundingBox())!;
+  expect(long.height).toBeGreaterThan(short.height);
+  const box = (await input.boundingBox())!;
+  const caption = (await label.boundingBox())!;
+  expect(caption.width).toBeCloseTo(long.width);
+  expect(box.y).toBeGreaterThanOrEqual(caption.y + caption.height);
+  await input.fill("30");
+  await input.blur();
+  expect(await input.inputValue()).toBe("30");
+});
+
+it("keeps the customer's Ready status and wrapped choice titles whole", async () => {
+  const status = part("labels/ready/badge");
+  expect(await status.textContent()).toBe("Ready for pickup");
+  expect(await geometry(status.getByText("Ready for pickup"), '[data-testid$="/badge"]')).toMatchObject({
+    fits: true,
+    lines: 1,
+  });
+  const title = part("labels/choice/r1/title");
+  expect(await title.textContent()).toBe("Maximum weekly walk duration");
+  expect(await geometry(title)).toMatchObject({ fits: true, lines: 2 });
+  const choice = part("labels/choice/r2/root");
+  await choice.click();
+  expect(await choice.getAttribute("aria-checked")).toBe("true");
+  expect(await part("labels/choice/r1/root").getAttribute("aria-checked")).toBe("false");
+  expect(errors).toEqual([]);
+});
+
+it("captures the full-label phone regression", async () => {
+  if (process.env.U33_CAPTURE !== "1") return;
+  const directory = fileURLToPath(new FileURL("../../../shots/LabelsWrap/", import.meta.url));
+  await mkdir(directory, { recursive: true });
+  await part("labels").screenshot({ path: `${directory}/phone.png` });
+  await part("label-limits").screenshot({ path: `${directory}/limits.png` });
+});
+
+it("aligns complete statuses when only one record has a disclosure", async () => {
+  const first = (await part("labels/records/r1/badge").boundingBox())!;
+  const second = (await part("labels/records/r2/badge").boundingBox())!;
+  expect(first.x + first.width).toBeCloseTo(second.x + second.width);
+  expect(await part("labels/records/r2/trail").count()).toBe(0);
+  for (const row of ["r1", "r2"]) {
+    const badge = part(`labels/records/${row}/badge`);
+    expect(await geometry(badge.locator("span").last(), '[data-testid$="/badge"]')).toMatchObject({
+      fits: true,
+    });
+    expect((await badge.textContent())?.replaceAll("\u00a0", " ")).not.toContain("…");
+  }
+});
+
+it("retains every character at the label and badge schema limits", async () => {
+  const label = part("limits/field/label");
+  expect(await label.textContent()).toBe("W".repeat(60));
+  expect(await geometry(label)).toMatchObject({ fits: true });
+  const badge = part("limits/card/badge");
+  expect(await badge.textContent()).toBe("W".repeat(40));
+  expect(await geometry(badge.locator("span").last(), '[data-testid$="/badge"]')).toMatchObject({
+    fits: true,
+  });
+  const screen = (await part("label-limits").boundingBox())!;
+  for (const node of [label, badge]) {
+    const rect = (await node.boundingBox())!;
+    expect(rect.x + rect.width).toBeLessThanOrEqual(screen.x + screen.width);
+  }
+});
+
+it("fills each available line before wrapping field and choice labels", async () => {
+  for (const address of ["labels/capacity/label", "labels/choice/r1/title"]) {
+    const result = await part(address).evaluate((element) => {
+      const text = element.firstChild!;
+      const style = getComputedStyle(element);
+      const canvas = document.createElement("canvas").getContext("2d")!;
+      canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const lines: { top: number; words: string[] }[] = [];
+      for (const word of element.textContent!.matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(text, word.index);
+        range.setEnd(text, word.index + word[0].length);
+        const top = range.getBoundingClientRect().top;
+        if (lines.at(-1)?.top !== top) lines.push({ top, words: [] });
+        lines.at(-1)!.words.push(word[0]);
+      }
+      const width = element.getBoundingClientRect().width;
+      return {
+        wrap: style.textWrap,
+        lines: lines.map(({ words }) => words.join(" ")),
+        nextWordFits: lines
+          .slice(0, -1)
+          .map(
+            ({ words }, index) =>
+              canvas.measureText([...words, lines[index + 1]!.words[0]].join(" ")).width <= width,
+          ),
+      };
+    });
+    expect(result.wrap).toBe("wrap");
+    expect(result.nextWordFits).not.toContain(true);
+    if (process.env.U33_CAPTURE === "1") console.log(address, JSON.stringify(result));
+  }
 });

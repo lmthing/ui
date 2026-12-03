@@ -120,6 +120,14 @@ export const examples = [
   },
   days,
   { ...days, detail: "brief" },
+  {
+    question: "Which weekly walk plan works best for your dog?",
+    options: [
+      { title: "Maximum weekly walk duration", icon: "dog", value: "90 min", badge: "Most popular" },
+      { title: "Shorter walks close to home", value: "30 min" },
+    ],
+    at: 0,
+  },
 ] satisfies z.input<typeof props>[];
 
 const { choose, write, read } = probesFor("Choice");

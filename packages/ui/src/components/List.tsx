@@ -289,6 +289,23 @@ export const examples = [
       },
     ],
   },
+  {
+    rows: [
+      {
+        title: "Morgan Lee",
+        meta: "Maximum number of preorders: 25",
+        badge: "Ready for pickup",
+        tone: "good",
+        goto: "preorder",
+      },
+      {
+        title: "Afternoon pickup",
+        meta: "Collect from the side entrance",
+        badge: "Awaiting confirmation",
+        tone: "warn",
+      },
+    ],
+  },
 ] satisfies z.input<typeof props>[];
 const { choose, write, read } = c.probesFor("List");
 export const probes = [
@@ -445,6 +462,7 @@ function ListRow(row: ListRow, index: number, layout: ListRowLayout) {
       lead={leading}
       style={style ?? "inset"}
       record
+      reserveChevron={layout.reserveChevron}
     />
   );
   return row.unread || row.pinned ? (
@@ -544,6 +562,7 @@ function skeletonRow(row: ListRow, lead: ListProps["lead"], record = false) {
 }
 
 type ListRowLayout = Pick<ListProps, "style" | "lead" | "trail" | "aspect"> & {
+  reserveChevron: boolean;
   density: c.ThemeDensity;
   pending: boolean | undefined;
   grid: boolean;
@@ -572,6 +591,7 @@ function ListRows(input: ListProps & { enhancedShelf: boolean; pending?: boolean
       pending,
       grid,
       enhancedShelf,
+      reserveChevron: style !== "expand" && rows.some((entry) => entry.goto && entry.trail === "chevron"),
       unread,
       pinned,
     }),
@@ -636,6 +656,7 @@ export function List(input: ListProps) {
                       density,
                       tone: row.tone,
                       pending: true,
+                      reserveChevron: rows.some((entry) => entry.goto && entry.trail === "chevron"),
                     }),
                   },
             )}

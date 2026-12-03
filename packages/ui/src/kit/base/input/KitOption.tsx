@@ -44,8 +44,8 @@ function OptionHeader({ title, icon, value, on, multi, look, reserveIcon }: Opti
           {icon && <KitIcon name={icon} tone={on ? "accent" : "muted"} scale="lg" part="icon" />}
         </YStack>
       )}
-      <YStack flex={1}>
-        <KitText role="body" part="title">
+      <YStack flex={1} minWidth={component.base.none}>
+        <KitText role="body" part="title" breakLongWords naturalWrap>
           {title}
         </KitText>
       </YStack>
@@ -57,9 +57,11 @@ function OptionHeader({ title, icon, value, on, multi, look, reserveIcon }: Opti
         )}
         {look === "list" ? (
           <OptionMark multi={multi} on={on} />
-        ) : on ? (
-          <KitIcon name="check" tone="accent" scale="md" decorative />
-        ) : null}
+        ) : (
+          <YStack width={size.icon.md}>
+            {on && <KitIcon name="check" tone="accent" scale="md" decorative />}
+          </YStack>
+        )}
       </XStack>
     </XStack>
   );
