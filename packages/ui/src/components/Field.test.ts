@@ -48,8 +48,8 @@ describe("Field schema", () => {
   it.each(examples)("accepts a real example", (example) =>
     expect(props.safeParse(example).success).toBe(true),
   );
-  it("applies defaults, trims text and derives the input action", () => {
-    expect(props.parse({ label: "  Name  ", value: "  Fern  ", hint: "  Required  " })).toEqual({
+  it("applies defaults, trims authored text and derives the input action", () => {
+    expect(props.parse({ label: "  Name  ", value: "Fern", hint: "  Required  " })).toEqual({
       kind: "text",
       label: "Name",
       value: "Fern",
@@ -57,6 +57,16 @@ describe("Field schema", () => {
       mode: "input",
       detail: "full",
     });
+  });
+  it("keeps a typed value exactly as typed at every keystroke", () => {
+    // Hosts re-render the field from this value after each keystroke; a trimmed
+    // "Use " followed by "r" would store "User".
+    const typed = "Use red lead";
+    for (let end = 1; end <= typed.length; end++) {
+      const value = typed.slice(0, end);
+      expect(props.parse({ label: "Notes", value }).value).toBe(value);
+    }
+    expect(props.parse({ label: "Notes", value: " Use " }).value).toBe(" Use ");
   });
   it("accepts offset timestamps at minute precision without changing the stored value", () => {
     const value = "2026-12-05T23:45-08:00";
@@ -69,6 +79,7 @@ describe("Field schema", () => {
     { label: "   " },
     { label: "a".repeat(61) },
     { label: "Name", value: "" },
+    { label: "Name", value: "   " },
     { label: "Name", value: "a".repeat(41) },
     { label: "Name", hint: "a".repeat(61) },
     { label: "Name", kind: "address" },

@@ -150,7 +150,10 @@ export const props = z.strictObject({
   ...variantProps(meta.variants),
   kind: z.enum(["text", "number", "date", "time", "choice", "repeat", "toggle", "slider", "photo", "range", "voice", "email", "password", "code", "phone", "file"]).default("text"),
   label: text(60),
-  value: text(40).refine((value) => !/[\r\n]/.test(value), "A field is one line").optional(),
+  // Untrimmed like Composer: hosts redraw from the typed value each keystroke, so trimming "Use " drops the space.
+  value: z.string().min(1).max(40).meta({ kind: "text", max: 40 })
+    .refine((value) => value.trim() !== "", "A field value is not blank")
+    .refine((value) => !/[\r\n]/.test(value), "A field is one line").optional(),
   length: z.int().min(4).max(8).optional(),
   repeat: z.enum(repeatOptions).optional(), hint: text(60).optional(),
   options: z.array(text(16)).min(2).max(4).optional(),
