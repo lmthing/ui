@@ -15,14 +15,31 @@ export const inputRadius = (
   corner: KitStyle["frame"]["corner"] = "md",
 ) => shifted(kind === "search" ? "lg" : corner, shift);
 
-function useInputLayout({ kind, icon, inset, compact }: InputProps) {
+function useInputLayout({ kind, icon, inset, compact, trailingTarget }: InputProps) {
   const spacing = useVariantDensity();
   const lead = icon ?? (kind === "search" ? "search" : undefined);
   const leadWidth = lead ? size.icon.md + space.sm : component.base.none;
   const end = compact ? space.sm : space.md;
+  const trail = trailingTarget ? component.base.none : end;
   const start =
     inset === "avatar" ? size.avatar.md + space[spacing.gap] - leadWidth - component.base.borderWidth : end;
-  return { lead, start, end, captionStart: start + leadWidth + component.base.borderWidth };
+  return { lead, start, end: trail, captionStart: start + leadWidth + component.base.borderWidth };
+}
+
+type OpenKey = { nativeEvent: { key: string; altKey?: boolean }; preventDefault(): void };
+
+function pickerOpeners(open: InputProps["onOpenPicker"]) {
+  if (!open) return {};
+  if (!isWeb) return { onPressIn: () => open("pointer") };
+  return {
+    onClick: () => open("pointer"),
+    // React Native Web reports key presses on a text input through onKeyPress.
+    onKeyPress: (event: OpenKey) => {
+      if (!event.nativeEvent.altKey || event.nativeEvent.key !== "ArrowDown") return;
+      event.preventDefault();
+      open("keyboard");
+    },
+  };
 }
 
 function TextControl({
@@ -51,6 +68,7 @@ function TextControl({
   return (
     <Input
       {...((options.part !== null ? address : {}) as Record<string, unknown>)}
+      {...(pickerOpeners(options.onOpenPicker) as object)}
       flex={1}
       unstyled
       {...(isWeb && { outlineStyle: "none" })}
@@ -68,6 +86,7 @@ function TextControl({
       lineHeight={typography.body.lineHeight}
       minHeight={size.control.md}
       {...(options.compact ? { width: component.base.none, minWidth: size.control.md } : {})}
+      {...(options.onOpenPicker || options.trailing ? { minWidth: component.base.none } : {})}
       readOnly={!editable}
       editable={editable}
       {...(disabled || loading ? { disabled: true } : {})}
@@ -112,7 +131,7 @@ export function KitInput(props: InputProps) {
       )}
       <XStack
         alignItems="center"
-        gap={space.sm}
+        gap={props.trailingTarget && !lead ? component.base.none : space.sm}
         minHeight={size.control.md}
         paddingLeft={ruled && !props.inset && !caption ? component.base.none : start}
         paddingRight={end}

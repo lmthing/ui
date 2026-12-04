@@ -1,7 +1,8 @@
 import { useControlValue, useDateEdit, useNumericControl } from "../../../interact";
 import { useState, type ReactNode } from "react";
 import { isWeb } from "tamagui";
-import { fieldTimeLine, isoDateTime, snapNumber, type IconName } from "../../../../catalog";
+import { clock, fieldTimeLine, isoDateTime, snapNumber, type IconName } from "../../../../catalog";
+import { dayPeriods, parseTypedTime } from "../../pickers";
 import { useKit } from "../../../provider";
 import { useComponentState, type usePart } from "../../../part";
 
@@ -35,6 +36,10 @@ export type InputProps = {
   /** Private text belongs to its mounted control, not the controller. */
   privateEntry?: { value: string; onChange: (value: string) => void; masked: boolean };
   trailing?: ReactNode;
+  /** The trailing slot is its own 44px target and carries its own inset. */
+  trailingTarget?: boolean;
+  /** A date or time field opens its picker from a tap on the box or Alt+Down. */
+  onOpenPicker?: ((how: "pointer" | "keyboard") => void) | undefined;
 };
 
 function useInputEdit(props: InputProps, address: string, declared: boolean) {
@@ -112,6 +117,9 @@ function useTemporalEdit(
     toWire(next: string) {
       const original = draft?.original ?? value ?? "";
       setDraft({ original, typed: next });
+      // A time of day can be typed as people say it ("9:30 pm", "2130"); the wire keeps HH:MM.
+      if (kind === "time" && (original === "" || clock.safeParse(original).success))
+        return parseTypedTime(next, dayPeriods(lang)) ?? next;
       const offset = original.match(/(?:Z|[+-]\d{2}:\d{2})$/)?.[0];
       return offset && isoDateTime.safeParse(`${next}${offset}`).success ? `${next}${offset}` : next;
     },

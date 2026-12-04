@@ -1,8 +1,13 @@
-import { useWords } from "../../provider";
-import { placeholderTitle, placeholderValue } from "../../../catalog";
+import { useContext, useRef, useState } from "react";
+import { YStack, type TamaguiElement } from "tamagui";
+import { minimumTouchSize } from "../../a11y";
+import { useKit, useWords } from "../../provider";
+import { formatAddress, placeholderTitle, placeholderValue } from "../../../catalog";
+import { useControlValue } from "../../interact";
+import { KitTemporalPicker, PickButton, PickerPreviewContext, readTemporal } from "../pickers";
 import { CodeField, KitAction, KitChip, KitTrack, KitInput, PasswordField } from "../input";
 import { KitSlider } from "../slider";
-import { KitContent, KitText } from "../text";
+import { KitContent, KitIcon, KitText } from "../text";
 import { KitPhoto } from "../media";
 import { KitTrail } from "../helpers";
 import { usePartContext } from "../../part";
@@ -116,11 +121,85 @@ function TextField({ kind, label, value }: FieldProps) {
     />
   );
 }
+/**
+ * A date or time field: the formatted value in a text box that still takes typing, and a picker that
+ * opens under it from a tap on the box, its expand button or Alt+Down, and writes through the same part.
+ */
+function TemporalField({ kind, label, value }: FieldProps) {
+  const kit = useKit();
+  const copy = useWords().words.fieldPicker;
+  const preview = useContext(PickerPreviewContext);
+  const { screen, component } = usePartContext();
+  const address = formatAddress({ screen, component, part: "field" });
+  const stored = useControlValue(address, value ?? "");
+  const current = kit.controller ? stored || undefined : value;
+  const live = Boolean(kit.interactive && kit.controller?.actionsAt(address).includes("type"));
+  const [open, setOpen] = useState<false | "pointer" | "keyboard">(false);
+  const toggle = useRef<TamaguiElement>(null);
+  const shown = Boolean(preview) || open !== false;
+  const close = () => {
+    setOpen(false);
+    (toggle.current as { focus?: () => void } | null)?.focus?.();
+  };
+  const temporal = kind === "date" ? "date" : "time";
+  const both = readTemporal(current).instant;
+  const icon = temporal === "date" ? "calendar" : "clock";
+  const name = both ? copy.chooseDateTime : temporal === "date" ? copy.chooseDate : copy.chooseTime;
+  return (
+    <>
+      <KitInput
+        label={label}
+        hint={label}
+        value={value}
+        kind={temporal}
+        part="field"
+        localizeTime
+        {...(live ? { onOpenPicker: (how: "pointer" | "keyboard") => setOpen(how) } : {})}
+        trailingTarget
+        trailing={
+          live || preview ? (
+            <PickButton
+              label={name}
+              icon={icon}
+              iconOnly
+              expanded={shown}
+              buttonRef={toggle}
+              onPress={live ? () => (open ? close() : setOpen("keyboard")) : undefined}
+            />
+          ) : (
+            <YStack width={minimumTouchSize} alignItems="center" aria-hidden>
+              <KitIcon name={icon} tone="muted" decorative />
+            </YStack>
+          )
+        }
+      />
+      {shown && (
+        <KitTemporalPicker
+          kind={temporal}
+          value={current}
+          today={preview?.today}
+          now={preview?.now}
+          step={preview?.step}
+          autoFocus={open === "keyboard"}
+          onCommit={
+            live
+              ? (wire) => {
+                  kit.controller?.edit(address, wire);
+                  close();
+                }
+              : undefined
+          }
+          onClose={close}
+        />
+      )}
+    </>
+  );
+}
 const controls = {
   text: TextField,
   number: TextField,
-  date: TextField,
-  time: TextField,
+  date: TemporalField,
+  time: TemporalField,
   choice: ChoiceField,
   repeat: ChoiceField,
   toggle: ToggleField,
