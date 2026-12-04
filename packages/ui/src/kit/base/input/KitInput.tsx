@@ -30,7 +30,8 @@ type OpenKey = { nativeEvent: { key: string; altKey?: boolean }; preventDefault(
 
 function pickerOpeners(open: InputProps["onOpenPicker"]) {
   if (!open) return {};
-  if (!isWeb) return { onPressIn: () => open("pointer") };
+  // On native a tap opens the picker only: the soft keyboard stays down (Android and iOS honour this prop).
+  if (!isWeb) return { onPressIn: () => open("pointer"), showSoftInputOnFocus: false };
   return {
     onClick: () => open("pointer"),
     // React Native Web reports key presses on a text input through onKeyPress.
