@@ -80,8 +80,8 @@ const geometry = (label: Locator, clip?: string) =>
 
 it("shows the exact date, time and timestamp in each screen language", async () => {
   for (const [lang, values] of [
-    ["en-US", ["Dec 5, 2026", "9:00 AM", "Nov 30, 2026, 9:00 AM UTC", "Nov 30, 2026, 9:00 AM UTC-05:00"]],
-    ["fr-FR", ["5 déc. 2026", "09:00", "30 nov. 2026, 09:00 UTC", "30 nov. 2026, 09:00 UTC-05:00"]],
+    ["en-US", ["Dec 5, 2026", "9:00 AM", "Nov 30, 2026, 9:00 AM", "Nov 30, 2026, 9:00 AM"]],
+    ["fr-FR", ["5 déc. 2026", "09:00", "30 nov. 2026, 09:00", "30 nov. 2026, 09:00"]],
   ] as const) {
     for (const [index, value] of values.entries()) {
       expect(await part(`dates/${lang.slice(0, 2)}_${index}/field`).inputValue()).toBe(value);
@@ -95,10 +95,10 @@ it("edits the wall time without rewriting the stored offset", async () => {
   await read.locator("button").dispatchEvent("click");
   expect(await read.getAttribute("data-read")).toContain("2026-11-30T09:00:00-05:00");
   await field.focus();
-  expect(await field.inputValue()).toBe("30 nov. 2026, 09:00 UTC-05:00");
+  expect(await field.inputValue()).toBe("30 nov. 2026, 09:00");
   await field.fill("2026-12-01T15:30");
   await field.blur();
-  expect(await field.inputValue()).toBe("1 déc. 2026, 15:30 UTC-05:00");
+  expect(await field.inputValue()).toBe("1 déc. 2026, 15:30");
   await read.locator("button").dispatchEvent("click");
   expect(await read.getAttribute("data-read")).toContain("2026-12-01T15:30-05:00");
 });

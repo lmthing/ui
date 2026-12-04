@@ -118,8 +118,8 @@ async function log(option: string) {
   await at("subject_fact");
 }
 const instant = "2026-11-29T18:45:00+02:00";
-const displayTime = "29 Nov 2026, 18:45 UTC+02:00";
-const originalTime = "26 Nov 2026, 08:40 UTC";
+const displayTime = "29 Nov 2026, 18:45";
+const originalTime = "26 Nov 2026, 08:40";
 
 test.each(["update_subject", "update_subject_quick"])(
   "collects and confirms an explicit subject timestamp for %s",

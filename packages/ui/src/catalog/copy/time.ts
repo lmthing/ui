@@ -65,7 +65,10 @@ export function timeOfDayLine(time: string, lang?: string): string {
       }).format(date);
 }
 
-/** Localize a field's wall time; an explicit source offset does not shift its calendar day. */
+/**
+ * Localize a field's wall time as a person reads it: date and time only, never a zone. A timestamp shows the wall
+ * time it was written with, so its source offset never shifts the calendar day or adds "UTC" to the screen.
+ */
 export function fieldTimeLine(value: string, kind: "date" | "time" | "text", lang?: string) {
   const timestamp = isoDateTime.safeParse(value).success;
   const date = timestamp || (kind === "date" && isoDate.safeParse(value).success);
@@ -76,12 +79,9 @@ export function fieldTimeLine(value: string, kind: "date" | "time" | "text", lan
     : date
       ? `${value}T00:00`
       : `2000-01-01T${value}`;
-  const localized = new Intl.DateTimeFormat(localeOf(lang), {
+  return new Intl.DateTimeFormat(localeOf(lang), {
     ...(date && { dateStyle: "medium" }),
     ...(time && { timeStyle: "short" }),
     timeZone: "UTC",
   }).format(new Date(`${wallTime}Z`));
-  // Preserve the source offset even on hosts without Intl fixed-offset time zones.
-  const zone = timestamp ? value.slice(wallTime.length) : "";
-  return zone ? `${localized} ${zone === "Z" ? "UTC" : `UTC${zone}`}` : localized;
 }

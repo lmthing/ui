@@ -67,8 +67,8 @@ it("formats the full provider date without a timezone shift", () => {
 });
 
 it.each([
-  ["en-US", "Dec 5, 2026", "9:00 AM", "Dec 5, 2026, 11:45 PM UTC-08:00"],
-  ["fr-FR", "5 déc. 2026", "09:00", "5 déc. 2026, 23:45 UTC-08:00"],
+  ["en-US", "Dec 5, 2026", "9:00 AM", "Dec 5, 2026, 11:45 PM"],
+  ["fr-FR", "5 déc. 2026", "09:00", "5 déc. 2026, 23:45"],
 ] as const)("localizes dates, clocks and same-wall-time timestamps for %s", (lang, date, time, timestamp) => {
   expect(fieldTimeLine("2026-12-05", "date", lang)).toBe(date);
   expect(fieldTimeLine("09:00", "time", lang)).toBe(time);

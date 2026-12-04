@@ -134,7 +134,7 @@ it("offers date then time for an instant and keeps its offset", async () => {
   await picker.getByRole("button", { name: "30", exact: true }).click();
   await picker.getByRole("button", { name: "Done" }).click();
   expect(await stored("en-US", "instant")).toBe("2026-12-01T15:30Z");
-  expect(await input("en-US", "instant").inputValue()).toBe("Dec 1, 2026, 3:30 PM UTC");
+  expect(await input("en-US", "instant").inputValue()).toBe("Dec 1, 2026, 3:30 PM");
 });
 
 it("follows the screen language for week start and the 24-hour clock", async () => {

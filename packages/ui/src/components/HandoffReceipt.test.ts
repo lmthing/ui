@@ -52,7 +52,8 @@ it.each([
   expect(parts.get("home/c1/reference")?.text).toEqual([sample.reference]);
   expect(parts.get("home/c1/sender")?.text).toEqual([sample.fromRole]);
   expect(parts.get("home/c1/recipient")?.text).toEqual([sample.toRole]);
-  expect(parts.get("home/c1/time")?.text.join("")).toMatch(/9:30.*UTC/);
+  expect(parts.get("home/c1/time")?.text.join("")).toMatch(/9:30/);
+  expect(parts.get("home/c1/time")?.text.join("")).not.toMatch(/UTC/);
   expect(parts.get("home/c1/time")?.text.join("")).toMatch(new RegExp(`^${event} · `));
   const read = readComponent(def, input, "receipt").join("\n");
   expect(read).toContain(label);

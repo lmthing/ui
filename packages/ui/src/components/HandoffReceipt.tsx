@@ -127,7 +127,6 @@ function handoffTime(at: string, event: string, lang?: string) {
     hour: "numeric",
     minute: "2-digit",
     timeZone: "UTC",
-    timeZoneName: "short",
   }).format(new Date(at));
   return `${event} · ${value}`;
 }

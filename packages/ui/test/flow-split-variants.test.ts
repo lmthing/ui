@@ -75,8 +75,8 @@ it("requires explicit subject input even for quick entry and preserves both acce
   expect(fixture.steps(pending, "update_subject").saving!.next).toBe("subject_updated");
   const accepted = { ...fixture.data, subject_time: "2026-11-29T18:45:00+02:00", subject_accepted: "yes" };
   const done = fixture.steps(accepted, "update_subject");
-  expect(JSON.stringify(done.subject_updated)).toContain("29 Nov 2026, 18:45 UTC+02:00");
-  expect(JSON.stringify(done.updated_history)).toContain("29 Nov 2026, 18:45 UTC+02:00");
+  expect(JSON.stringify(done.subject_updated)).toContain("29 Nov 2026, 18:45");
+  expect(JSON.stringify(done.updated_history)).toContain("29 Nov 2026, 18:45");
   expect(done.correct_entry!.next).toBe("saving_correction");
   expect(done.corrected!.next).toBe("updated_history");
 });
@@ -90,8 +90,8 @@ it("retains both requested and accepted subject times throughout the entry save"
       (state) => fixture.states(data)[state as "waiting" | "error" | "refusal"],
     ),
   ]) {
-    expect(JSON.stringify(frame)).toContain("29 Nov 2026, 18:45 UTC+02:00");
-    expect(JSON.stringify(frame)).toContain("26 Nov 2026, 08:40 UTC");
+    expect(JSON.stringify(frame)).toContain("29 Nov 2026, 18:45");
+    expect(JSON.stringify(frame)).toContain("26 Nov 2026, 08:40");
     expect(frame!.settled).not.toBe(true);
   }
 });

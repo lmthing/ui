@@ -351,12 +351,12 @@ changed("cuts the arrival in reduced motion and leaves a returned record quiet",
   await tap("pickup_time/add/root");
   expect(await part("dispatch/receipt/phase").textContent()).toBe("Awaiting receipt");
   expect(await part("dispatch/receipt/summary").textContent()).toContain("13:43 UTC");
-  expect(await part("dispatch/receipt/time").textContent()).toContain("2:21 PM UTC");
+  expect(await part("dispatch/receipt/time").textContent()).toContain("2:21 PM");
   expect(await page.locator("[data-record-arrival]").count()).toBe(0);
   await tap("dispatch/next/root");
   expect(await part("dispatch/receipt/phase").textContent()).toBe("Received");
   expect(await part("dispatch/receipt/summary").textContent()).toContain("13:43 UTC");
-  expect(await part("dispatch/receipt/time").textContent()).toContain("2:25 PM UTC");
+  expect(await part("dispatch/receipt/time").textContent()).toContain("2:25 PM");
   await tap("dispatch/next/root");
   expect(await part("walk_notes/header/sub").textContent()).toBe("TROT-92");
   expect(await page.getByText("13:43 UTC", { exact: true }).textContent()).toBe("13:43 UTC");
