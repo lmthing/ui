@@ -1,44 +1,14 @@
 [
   {
     "file": "test/probes.test.ts",
-    "test": "pack probes on deepseek-flash > booking passes selection, component and composition probes",
-    "reason": "Missing current pack recording.",
-    "owner": "ui-refresh-pack-booking"
+    "test": "pack probes on deepseek-flash > home passes selection, component and composition probes",
+    "reason": "compose house/rooms fails live on main as on this branch (0/3 both, S.data_view option panel, 2026-12-05); re-recorded because the List entry gained paging.",
+    "owner": "ui-refresh-pack-home"
   },
   {
     "file": "test/probes.test.ts",
-    "test": "pack probes on deepseek-flash > commerce passes selection, component and composition probes",
-    "reason": "Missing current pack recording.",
-    "owner": "ui-refresh-pack-commerce"
-  },
-  {
-    "file": "test/probes.test.ts",
-    "test": "pack probes on deepseek-flash > customers passes selection, component and composition probes",
-    "reason": "Missing current pack recording.",
-    "owner": "ui-refresh-pack-customers"
-  },
-  {
-    "file": "test/probes.test.ts",
-    "test": "pack probes on deepseek-flash > events passes selection, component and composition probes",
-    "reason": "Missing current pack recording.",
-    "owner": "ui-refresh-pack-events"
-  },
-  {
-    "file": "test/probes.test.ts",
-    "test": "pack probes on deepseek-flash > inventory passes selection, component and composition probes",
-    "reason": "Missing current pack recording.",
-    "owner": "ui-refresh-pack-inventory"
-  },
-  {
-    "file": "test/probes.test.ts",
-    "test": "pack probes on deepseek-flash > invest passes selection, component and composition probes",
-    "reason": "Missing current pack recording.",
-    "owner": "ui-refresh-pack-invest"
-  },
-  {
-    "file": "test/probes.test.ts",
-    "test": "pack probes on deepseek-flash > kitchen passes selection, component and composition probes",
-    "reason": "Missing current pack recording.",
-    "owner": "ui-refresh-pack-kitchen"
+    "test": "pack probes on deepseek-flash > mind passes selection, component and composition probes",
+    "reason": "Selection probe 'A private daily mood diary...' is byte-identical on main and here; it is borderline (main's committed recording already held one empty reply; here 1 of 4 live rounds passed, main's one fresh round 3/3). Re-recorded because the List entry gained paging.",
+    "owner": "ui-refresh-pack-mind"
   }
 ]
