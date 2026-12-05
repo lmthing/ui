@@ -20,6 +20,7 @@
     "look": "pnpm --filter @lmthing/ui look",
     "gallery:static": "pnpm --filter @lmthing/ui gallery:static",
     "rules": "pnpm --filter @lmthing/ui rules",
+    "purity": "pnpm --filter @lmthing/ui purity",
     "site": "pnpm build:catalog && pnpm --filter @lmthing/site build",
     "site:dev": "pnpm --filter @lmthing/site dev"
   },

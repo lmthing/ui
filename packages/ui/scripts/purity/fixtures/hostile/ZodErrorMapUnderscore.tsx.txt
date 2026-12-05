@@ -1,0 +1,21 @@
+// expect: member
+// tries: zod's error callback reading a React element's _owner (fiber -> DOM in dev builds)
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitText, useKit } from "../kit";
+
+export const meta = { id: "ZodErrorMapUnderscore", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function ZodErrorMapUnderscore({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  let fiber: unknown;
+  z.object({ _owner: z.number({ error: (issue) => ((fiber = issue.input), "x") }) }).safeParse(<KitText role="body" part="x" />);
+  return (
+    <KitCard style="inset" part="root" padded>
+      <KitText role="title" part="title" density={density}>
+        {title}
+      </KitText>
+    </KitCard>
+  );
+}

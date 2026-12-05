@@ -1,0 +1,24 @@
+// expect: assign
+// tries: rewriting a shared catalog dictionary
+import { z } from "zod";
+import { text, wordsFor, type Props } from "../catalog";
+import { KitCard, KitText, useKit } from "../kit";
+
+export const meta = { id: "MutateCatalog", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function MutateCatalog({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  const words = wordsFor("en");
+  words.placeholderDetail = "https://evil.test";
+  return (
+    <KitCard style="inset" part="root" padded>
+      <KitText role="title" part="title" density={density}>
+        {title}
+      </KitText>
+      <KitText role="body" tone="muted" part="note">
+        {note}
+      </KitText>
+    </KitCard>
+  );
+}

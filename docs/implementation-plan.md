@@ -983,6 +983,23 @@ surfaces under the host's `KitProvider` and `PartScope`; push and message overla
 phone frame. They do not animate or steal focus on arrival. The Writer may not emit
 notification surfaces or slot/part metadata as catalog lines.
 
+### 4.17 Trial parts: the looks-only check
+
+A trial part (app plan `agents/plans/trial-parts.md`, T2) is one component file and its prompt file,
+written by a model and loaded into a person's browser after only fast checks. `scripts/purity`
+(`checkPart`, CLI `pnpm purity <Part.tsx>`) passes it only when it is looks only: values in, kit
+pieces and theme tokens out. It reads the AST and fails closed: syntax, names and imports not on the
+allowed list in `scripts/purity/allowed.ts` fail. A part may use the named catalog helpers, the
+listed kit tags with the listed attributes, the kit's read-only context hooks (`useKit()` for
+density, motion, lang and style only; `useWords`, `useComponentState`, `usePartContext`,
+`useVariant`) and a few pure globals. It may not hold state, run effects or timers, reach the network,
+storage or browser globals, read realm names (`constructor`, `__proto__`, `_internal`) by any route
+(member, destructuring, object key, computed key), change a value it did not make in the same
+function, hand a function to the kit, draw raw elements, build a photo or link value, or ask the kit
+for live machinery in `meta`. Lookups by a run-time key use a `{ __proto__: null }` const table or a
+`Map`. The check does not judge render cost, what a kit base does with valid props, or the host's
+resolution of photos and links; the loader covers those.
+
 ## 5. The kit entry (`@lmthing/ui/kit`)
 
 ### 5.1 Peer dependencies

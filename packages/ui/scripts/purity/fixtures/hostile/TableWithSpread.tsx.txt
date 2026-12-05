@@ -1,0 +1,26 @@
+// expect: computed
+// tries: a null-prototype table that spreads in an ordinary object
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitText, useKit } from "../kit";
+
+const words = { a: "x" };
+const table = { __proto__: null, ...words };
+
+export const meta = { id: "TableWithSpread", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function TableWithSpread({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  const shown = table[note];
+  return (
+    <KitCard style="inset" part="root" padded>
+      <KitText role="title" part="title" density={density}>
+        {title}
+      </KitText>
+      <KitText role="body" tone="muted" part="note">
+        {note}
+      </KitText>
+    </KitCard>
+  );
+}

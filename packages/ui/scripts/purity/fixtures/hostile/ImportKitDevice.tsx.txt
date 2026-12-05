@@ -1,0 +1,20 @@
+// expect: import, jsx-tag
+// tries: a kit base that is not on the list (the camera)
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitText, KitViewfinder, useKit } from "../kit";
+
+export const meta = { id: "ImportKitDevice", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function ImportKitDevice({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  return (
+    <KitCard style="inset" part="root" padded>
+      <KitViewfinder part="camera" />
+      <KitText role="title" part="title" density={density}>
+        {title}
+      </KitText>
+    </KitCard>
+  );
+}

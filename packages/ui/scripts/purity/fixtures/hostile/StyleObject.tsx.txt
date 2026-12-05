@@ -1,0 +1,19 @@
+// expect: sink
+// tries: a style object that could carry a CSS url()
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitText, useKit } from "../kit";
+
+export const meta = { id: "StyleObject", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function StyleObject({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  return (
+    <KitCard style={{ backgroundImage: "url(https://evil.test/x.png)" } as never} part="root" padded>
+      <KitText role="title" part="title">
+        {title}
+      </KitText>
+    </KitCard>
+  );
+}

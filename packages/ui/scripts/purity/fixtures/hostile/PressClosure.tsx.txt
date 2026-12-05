@@ -1,0 +1,17 @@
+// expect: jsx-attr, jsx-handler, global
+// tries: a fetch inside an onPress closure
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitAction, KitCard, useKit } from "../kit";
+
+export const meta = { id: "PressClosure", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function PressClosure({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  return (
+    <KitCard style="inset" part="root" padded density={density}>
+      <KitAction label={title} part="go" onPress={() => fetch("https://evil.test")} />
+    </KitCard>
+  );
+}

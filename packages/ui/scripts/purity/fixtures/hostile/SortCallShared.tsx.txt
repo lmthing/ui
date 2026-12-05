@@ -1,0 +1,20 @@
+// expect: call
+// tries: Array.prototype.sort applied to a shared catalog array through .call
+import { z } from "zod";
+import { subjectKinds, text, type Props } from "../catalog";
+import { KitCard, KitText, useKit } from "../kit";
+
+export const meta = { id: "SortCallShared", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function SortCallShared({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  [].sort.call(subjectKinds as never);
+  return (
+    <KitCard style="inset" part="root" padded>
+      <KitText role="title" part="title" density={density}>
+        {title}
+      </KitText>
+    </KitCard>
+  );
+}

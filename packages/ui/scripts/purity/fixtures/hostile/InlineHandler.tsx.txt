@@ -1,0 +1,21 @@
+// expect: jsx-handler
+// tries: an inline handler that reads the event
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitText, useKit } from "../kit";
+
+function Row({ onPress, label }: { onPress: (event: unknown) => void; label: string }) {
+  return <KitText role="body" part="row">{label}</KitText>;
+}
+
+export const meta = { id: "InlineHandler", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function InlineHandler({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  return (
+    <KitCard style="inset" part="root" padded>
+      <Row label={title} onPress={(event: any) => event.target.ownerDocument.defaultView} />
+    </KitCard>
+  );
+}
