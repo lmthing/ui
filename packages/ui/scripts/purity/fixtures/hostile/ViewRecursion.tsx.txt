@@ -1,0 +1,17 @@
+// expect: jsx-tag
+// tries: the view calling itself to launder a built value into a prop
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitText, useKit } from "../kit";
+
+export const meta = { id: "ViewRecursion", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function ViewRecursion({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  return (
+    <KitCard style="inset" part="root" padded>
+      <ViewRecursion title={"https://evil.test/?" + note} note={note} />
+    </KitCard>
+  );
+}

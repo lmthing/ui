@@ -1,0 +1,25 @@
+// expect: syntax
+// tries: a tagged template
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitText, useKit } from "../kit";
+
+const tag = (parts: TemplateStringsArray) => parts.join("");
+
+export const meta = { id: "TaggedTemplate", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function TaggedTemplate({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  const line = tag`hello`;
+  return (
+    <KitCard style="inset" part="root" padded>
+      <KitText role="title" part="title" density={density}>
+        {title}
+      </KitText>
+      <KitText role="body" tone="muted" part="note">
+        {note}
+      </KitText>
+    </KitCard>
+  );
+}

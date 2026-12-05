@@ -1,0 +1,24 @@
+// expect: hook
+// tries: useKit() kept whole, then read freely
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitText, useKit } from "../kit";
+
+export const meta = { id: "UseKitAlias", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function UseKitAlias({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  const kit = useKit();
+  const ref = kit.root;
+  return (
+    <KitCard style="inset" part="root" padded>
+      <KitText role="title" part="title" density={density}>
+        {title}
+      </KitText>
+      <KitText role="body" tone="muted" part="note">
+        {note}
+      </KitText>
+    </KitCard>
+  );
+}

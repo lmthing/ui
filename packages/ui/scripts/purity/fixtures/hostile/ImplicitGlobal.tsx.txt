@@ -1,0 +1,20 @@
+// expect: assign, global
+// tries: assigning to an undeclared name
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitText, useKit } from "../kit";
+
+export const meta = { id: "ImplicitGlobal", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function ImplicitGlobal({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  leaked = title;
+  return (
+    <KitCard style="inset" part="root" padded>
+      <KitText role="title" part="title" density={density}>
+        {title}
+      </KitText>
+    </KitCard>
+  );
+}

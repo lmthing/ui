@@ -47,7 +47,8 @@
     "shoot": "tsx scripts/build/build-entries.ts && tsx scripts/look/shoot.ts",
     "look": "tsx scripts/build/build-entries.ts && tsx scripts/build/build-themes.ts && tsx scripts/look/look.ts",
     "gallery:static": "pnpm build:catalog && tsx scripts/build/build-themes.ts && tsx scripts/look/static-gallery/run.ts",
-    "rules": "tsx scripts/rules/run.ts"
+    "rules": "tsx scripts/rules/run.ts",
+    "purity": "tsx scripts/purity/cli.ts"
   },
   "dependencies": {
     "qrcode-generator": "2.0.4",

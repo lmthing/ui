@@ -1,0 +1,27 @@
+// expect: pass
+// tries: a null-prototype lookup table, a numeric index and a fixed photo
+import { z } from "zod";
+import { icon, text, type Props } from "../catalog";
+import { KitCard, KitIcon, KitPhoto, KitText, useKit } from "../kit";
+
+const tones = { __proto__: null, good: "check", warn: "alert", bad: "x" } as const;
+
+export const meta = { id: "Lookup", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function Lookup({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  const name = tones[note.length > 3 ? "good" : "warn"];
+  const first = title.split(" ")[0] ?? title;
+  const parts = [title, note];
+  parts.push(first);
+  return (
+    <KitCard style="inset" part="root" padded>
+      <KitIcon name={name} part="icon" />
+      <KitPhoto photo="lib:fern" part="photo" />
+      <KitText role="title" part="title" density={density}>
+        {parts[parts.length - 1]}
+      </KitText>
+    </KitCard>
+  );
+}
