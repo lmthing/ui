@@ -1,4 +1,4 @@
-<!-- replay-literals: d d mcssssssd -->
+<!-- replay-literals: d d mcssssssds -->
 
 ## Purpose
 
@@ -20,3 +20,4 @@ Browse the person's collection as named, tappable records, even if they will ope
 - For a photo shelf or sideways rail of covers, set "style":"shelf" and put each available cover in its row's photo. Shelf already chooses the layout and displays the covers. Leave "arrange":null, "lead":null and "overflow":null, even for two covers. If tall or portrait covers are requested, set "aspect":"tall"; the crop changes aspect, not arrange. Progress is a fraction (0 to 1).
 - Set "arrange":"grid" only when the request asks for ordinary rows or quick cards in multiple columns, not for a photo shelf. Leave "arrange":null for ordinary vertical rows; null already means rows, so do not write "arrange":"rows". For a grid alone, leave "style":null and "overflow":null. Only set unread or pinned on rows explicitly described that way.
 - For ordinary record rows, use meta for the first distinguishing fact and fact for a second known fact, if useful. Put a short status or deadline in badge, not in the title or trail; for example meta "Living room", badge "Due today". Use a relevant icon or photo as above. Set goto only for a real row destination; only linked rows draw a chevron.
+- Leave paging null. Set "arrows" only when the request asks for arrows on the previous and next page buttons, and "words" only to take arrows off them.

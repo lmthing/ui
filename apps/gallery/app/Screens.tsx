@@ -25,6 +25,7 @@ import { config, drawPreviewEnvironment, previewComponent, resolveGalleryImage }
 import { createPreviewController, SignaturePreview } from "./draw";
 import { galleryParts } from "./parts";
 import { choiceFitScreen } from "./choice-fit";
+import { pagedListScreens } from "./paged-list";
 import {
   lookPhoto,
   mediaProgressFixtures,
@@ -207,6 +208,17 @@ export function Screens({
                 theme={{ preset: preset.id, mode, accent: accents[0]!.id }}
               />
             ))}
+            {id === "List" &&
+              pagedListScreens.map((screen) => (
+                <FixtureScreen
+                  key={screen.id}
+                  id={id}
+                  screen={screen}
+                  width={width}
+                  selected={false}
+                  theme={{ preset: preset.id, mode, accent: accents[0]!.id }}
+                />
+              ))}
             {id === "Segmented" && (
               <FixtureScreen
                 id={id}

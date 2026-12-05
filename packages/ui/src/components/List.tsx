@@ -50,6 +50,8 @@ const rowProps = z.strictObject({
 // prettier-ignore
 export const props = z.strictObject({
   ...c.variantProps(meta.variants), style: z.enum(["cards", "shelf", "expand"]).optional(),
+  // How the host draws this list's page buttons when it pages (c.pageButton); the rows draw the same either way.
+  paging: z.enum(c.listPaging).optional(),
   rows: z.array(rowProps).min(1).max(6),
 }).refine(({ style, group, rows }) =>
   (style !== "shelf" || (rows.length >= 2 && rows.every((row) => row.photo))) &&
@@ -306,6 +308,13 @@ export const examples = [
       },
     ],
   },
+  {
+    paging: "arrows",
+    rows: [
+      { title: "Sunrise vinyasa", meta: "Monday · 07:00" },
+      { title: "Gentle hatha", meta: "Monday · 12:30" },
+    ],
+  },
 ] satisfies z.input<typeof props>[];
 const { choose, write, read } = c.probesFor("List");
 export const probes = [
@@ -348,6 +357,12 @@ export const probes = [
       "List all four names in this order: Fern, Monstera, Basil, Aloe. Names only, no icons or links. Keep all four in the data, but preview two with See all below.",
     ),
     variant: { axis: "overflow", value: "peek", itemTitles: ["Fern", "Monstera", "Basil", "Aloe"] },
+  },
+  {
+    ...write(
+      "List two classes in this order: Sunrise vinyasa on Monday at 07:00, then Gentle hatha on Monday at 12:30. Show arrows on the previous and next page buttons.",
+    ),
+    expectProps: { paging: "arrows" },
   },
   read("Mark Fern as watered", { address: "l1/r1/trail", action: "toggle" }),
 ] satisfies c.Probe[];
