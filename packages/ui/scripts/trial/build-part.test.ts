@@ -27,11 +27,11 @@ const prompt =
   "## Purpose\n\nMark one thing with a short label.\n\n## Pick\n\nA one-word status on a thing.\n";
 const unchecked = async () => ({ checked: false as const });
 
-async function write(source: string, name = "Badge") {
-  await mkdir(dir, { recursive: true });
-  const file = join(dir, `${name}.tsx`);
+async function write(source: string, name = "Badge", where = dir) {
+  await mkdir(where, { recursive: true });
+  const file = join(where, `${name}.tsx`);
   await writeFile(file, source);
-  await writeFile(join(dir, `${name}.prompt.md`), prompt);
+  await writeFile(join(where, `${name}.prompt.md`), prompt);
   return file;
 }
 
@@ -71,6 +71,8 @@ describe("buildPart", () => {
     expect((await buildPart(await write(part), "badge", { purity: unchecked, unchecked: true })).hash).toBe(
       hash,
     );
+    const elsewhere = await write(part, "Badge", join(dir, "elsewhere/deeper"));
+    expect((await buildPart(elsewhere, "badge", { purity: unchecked, unchecked: true })).hash).toBe(hash);
   });
   it("fails closed without the purity check and on any purity finding", async () => {
     const file = await write(part);

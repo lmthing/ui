@@ -17,6 +17,8 @@ async function viewModule(file: string, source: string, view: string) {
   const scope = new Set([...Object.keys(split.imports), jsxRuntime]);
   const out = await build({
     stdin: { contents: split.source, loader: "tsx", resolveDir: dirname(file), sourcefile: basename(file) },
+    // The bundle's file comment is relative to this: the same part builds the same bytes anywhere.
+    absWorkingDir: dirname(file),
     bundle: true,
     write: false,
     format: "cjs",
