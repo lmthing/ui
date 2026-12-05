@@ -148,6 +148,13 @@ export function namespaceMember(id: ts.Identifier) {
 export function checkReference(ctx: PartContext, id: ts.Identifier) {
   const binding = ctx.resolve(id);
   if (binding.kind === "local") {
+    if (binding.flavor === "other")
+      return fail(
+        ctx,
+        id,
+        "syntax",
+        `"${id.text}" is bound by something other than a variable, parameter or function`,
+      );
     if (isView(ctx, binding.declaration))
       fail(ctx, id, "alias", `the view ${ctx.id} may not be used inside the part`);
     return;

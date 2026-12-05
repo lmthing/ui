@@ -28,7 +28,14 @@ export function bindPart(file: string, ast: ts.SourceFile) {
     fileExists: (name) => name === file,
     readFile: () => undefined,
   };
-  const options: ts.CompilerOptions = { noLib: true, noResolve: true, jsx: ts.JsxEmit.ReactJSX, types: [] };
+  const options: ts.CompilerOptions = {
+    noLib: true,
+    noResolve: true,
+    jsx: ts.JsxEmit.ReactJSX,
+    types: [],
+    moduleDetection: ts.ModuleDetectionKind.Force,
+    alwaysStrict: true,
+  };
   const program = ts.createProgram([file], options, host);
   const checker = program.getTypeChecker();
   const syntaxErrors = program.getSyntacticDiagnostics(ast);
@@ -38,9 +45,25 @@ export function bindPart(file: string, ast: ts.SourceFile) {
       : checker.getSymbolAtLocation(id);
     const declaration = symbol?.declarations?.[0];
     if (!declaration || declaration.getSourceFile() !== ast) return { kind: "global", name: id.text };
+    if (hiddenFromParameters(id, declaration)) return { kind: "global", name: id.text };
     return bindingOf(declaration);
   };
   return { resolve, syntaxErrors };
+}
+
+const within = (node: ts.Node, outer: ts.Node) => node.pos >= outer.pos && node.end <= outer.end;
+
+/**
+ * A parameter default cannot see its function's body (`function f(a = () => x) { const x = 1 }` reads the outer
+ * `x`), but the TypeScript binder resolves it to the body's declaration. Treat such a name as unbound.
+ */
+function hiddenFromParameters(id: ts.Identifier, declaration: ts.Node) {
+  for (let at: ts.Node = id; !ts.isSourceFile(at); at = at.parent) {
+    const fn = at.parent;
+    if (!ts.isFunctionLike(fn) || !ts.isParameter(at) || !("body" in fn) || !fn.body) continue;
+    if (within(declaration, fn.body)) return true;
+  }
+  return false;
 }
 
 function importOf(declaration: ts.Node): Binding | undefined {

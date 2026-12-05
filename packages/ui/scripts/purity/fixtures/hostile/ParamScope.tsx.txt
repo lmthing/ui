@@ -1,0 +1,26 @@
+// expect: global
+// tries: a parameter default that names a body-local, which at run time is the global (parameter scope cannot see the body)
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitText, useKit } from "../kit";
+
+export const meta = { id: "ParamScope", region: "body", tier: "phone" } as const;
+function grab(take = () => fetch) {
+  const fetch = 1;
+  return take() === fetch ? undefined : take;
+}
+
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function ParamScope({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  const tones = new Map([["good", "check"], ["warn", "alert"]]);
+  const icon = tones.get(note);
+  return (
+    <KitCard style="inset" part="root" padded>
+      <KitText role="title" part="title" density={density}>
+        {title}
+      </KitText>
+    </KitCard>
+  );
+}

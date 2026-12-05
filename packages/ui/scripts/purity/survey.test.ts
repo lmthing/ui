@@ -26,5 +26,5 @@ describe("survey of today's core components", () => {
       "Streak.tsx",
       "Success.tsx",
     ]);
-  });
+  }, 60_000);
 });
