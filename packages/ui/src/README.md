@@ -8,6 +8,7 @@ Folders (exactly these):
 - `packs/` one folder per domain pack (U3 drafts, U5 and U7 final)
 - `surfaces/` LockScreen, Widget, Message (U6)
 - `kit/` React infrastructure the views use (U2)
+- `trial/` trial parts, one per ui branch `trial/<part-id>`; empty on main (trial parts plan)
 - `entry/` generated entry files, never edited (U0)
 
 Rules:

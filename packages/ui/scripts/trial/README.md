@@ -1,0 +1,14 @@
+# trial
+
+Builds one trial part (trial parts plan, decisions 2 to 4). A part is written on a ui branch `trial/<part-id>`
+as `src/trial/<Id>.tsx` (meta, props, examples and a view named `<Id>`) with `<Id>.prompt.md` beside it.
+
+`pnpm trial:build src/trial/<Id>.tsx --part <part-id> --out <dir>` writes `<dir>/<part-id>.json`: the catalog's
+`builtPartSchema` (`src/catalog/trial`) with `hash = partHash(...)`.
+
+- `build-part.ts` the build: purity check, prompt, data (meta, props as JSON Schema, examples), view module.
+- `part-source.ts` splits the source: the data the build reads in Node, and the view alone for the browser.
+- `purity-hook.ts` the one call to the purity check (T2). Without it the build refuses unless `--unchecked`.
+
+The module is CommonJS. It may `require` only `react/jsx-runtime` and `@lmthing/ui/kit` (names one by one);
+the host gives it those and nothing else, and loads it only after the hash matches.
