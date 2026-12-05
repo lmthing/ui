@@ -8,7 +8,7 @@ as `src/trial/<Id>.tsx` (meta, props, examples and a view named `<Id>`) with `<I
 
 - `build-part.ts` the build: purity check, prompt, data (meta, props as JSON Schema, examples), view module.
 - `part-source.ts` splits the source: the data the build reads in Node, and the view alone for the browser.
-- `purity-hook.ts` the one call to the purity check (T2). Without it the build refuses unless `--unchecked`.
+- `purity-hook.ts` the one call to the purity check (`scripts/purity`, T2) on the exact source and prompt it builds.
 
 The module is CommonJS. It may `require` only `react/jsx-runtime` and `@lmthing/ui/kit` (names one by one);
 the host gives it those and nothing else, and loads it only after the hash matches.

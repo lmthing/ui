@@ -25,7 +25,7 @@ export function Badge({ label }: Props<typeof props, Meta>) {
 `;
 const prompt =
   "## Purpose\n\nMark one thing with a short label.\n\n## Pick\n\nA one-word status on a thing.\n";
-const unchecked = async () => ({ checked: false as const });
+const pass = () => [];
 
 async function write(source: string, name = "Badge", where = dir) {
   await mkdir(where, { recursive: true });
@@ -59,7 +59,7 @@ describe("part source", () => {
 
 describe("buildPart", () => {
   it("builds data, prompt and a module that requires only its host's scope, addressed by its hash", async () => {
-    const built = await buildPart(await write(part), "badge", { purity: unchecked, unchecked: true });
+    const built = await buildPart(await write(part), "badge", { purity: pass });
     const { hash, ...content } = built;
     expect(hash).toBe(partHash(content));
     expect(built.meta).toMatchObject({ id: "Badge", purpose: "Mark one thing with a short label." });
@@ -68,32 +68,24 @@ describe("buildPart", () => {
       "@lmthing/ui/kit",
       "react/jsx-runtime",
     ]);
-    expect((await buildPart(await write(part), "badge", { purity: unchecked, unchecked: true })).hash).toBe(
-      hash,
-    );
+    expect((await buildPart(await write(part), "badge", { purity: pass })).hash).toBe(hash);
     const elsewhere = await write(part, "Badge", join(dir, "elsewhere/deeper"));
-    expect((await buildPart(elsewhere, "badge", { purity: unchecked, unchecked: true })).hash).toBe(hash);
+    expect((await buildPart(elsewhere, "badge", { purity: pass })).hash).toBe(hash);
   });
-  it("fails closed without the purity check and on any purity finding", async () => {
+  it("fails on any purity finding, and the real check refuses a part that reaches the network", async () => {
     const file = await write(part);
-    await expect(buildPart(file, "badge", { purity: unchecked })).rejects.toThrow(/purity check/);
-    const finding = async () => ({
-      checked: true as const,
-      findings: [{ line: 3, rule: "global", reason: "window" }],
-    });
+    const finding = () => [{ line: 3, rule: "global", reason: "window" }];
     await expect(buildPart(file, "badge", { purity: finding })).rejects.toThrow(/line 3 global: window/);
+    const hostile = part.replace("return <KitCard", "fetch(label);\n  return <KitCard");
+    await expect(buildPart(await write(hostile), "badge")).rejects.toThrow(/is not pure/);
   });
   it("refuses meta that could act and examples the schema refuses", async () => {
     const acting = part.replace(
       'states: ["filled"],',
       'states: ["filled"], actions: { parts: { root: ["press"] } },',
     );
-    await expect(
-      buildPart(await write(acting), "badge", { purity: unchecked, unchecked: true }),
-    ).rejects.toThrow();
+    await expect(buildPart(await write(acting), "badge", { purity: pass })).rejects.toThrow();
     const wrong = part.replace('[{ label: "New" }]', '[{ label: "" }]');
-    await expect(
-      buildPart(await write(wrong), "badge", { purity: unchecked, unchecked: true }),
-    ).rejects.toThrow(/every example/);
+    await expect(buildPart(await write(wrong), "badge", { purity: pass })).rejects.toThrow(/every example/);
   });
 });

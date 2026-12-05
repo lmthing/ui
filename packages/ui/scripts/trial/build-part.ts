@@ -6,7 +6,7 @@ import { z } from "zod";
 import { builtPartSchema, partHash, sha256Hex, trialMetaSchema, type BuiltPart } from "../../src/catalog";
 import { parsePrompt } from "../build/entries";
 import { dataSource, jsxRuntime, viewSource } from "./part-source";
-import { checkPurity, type PurityResult } from "./purity-hook";
+import { checkPurity, type PurityCheck } from "./purity-hook";
 
 const pkg = fileURLToPath(new URL("../../", import.meta.url));
 const cache = join(pkg, "node_modules/.cache/trial");
@@ -68,17 +68,16 @@ async function partData(file: string, source: string) {
 export async function buildPart(
   file: string,
   part: string,
-  options: { unchecked?: boolean; purity?: (file: string, source: string) => Promise<PurityResult> } = {},
+  options: { purity?: PurityCheck } = {},
 ): Promise<BuiltPart> {
+  // Read once: the check, the split, the bundle and the hash all see these exact texts.
   const source = await readFile(file, "utf8");
-  const purity = await (options.purity ?? checkPurity)(file, source);
-  if (purity.checked && purity.findings.length)
-    throw new Error(
-      `${file} is not pure:\n${purity.findings.map((f) => `  line ${f.line} ${f.rule}: ${f.reason}`).join("\n")}`,
-    );
-  if (!purity.checked && !options.unchecked)
-    throw new Error("The purity check (T2) is not installed; refusing to build without it.");
   const prompt = await readFile(file.replace(/\.tsx$/u, ".prompt.md"), "utf8");
+  const findings = (options.purity ?? checkPurity)(file, source, prompt);
+  if (findings.length)
+    throw new Error(
+      `${file} is not pure:\n${findings.map((f) => `  line ${f.line} ${f.rule}: ${f.reason}`).join("\n")}`,
+    );
   const text = parsePrompt(file, prompt);
   const data = await partData(file, source);
   const meta = trialMetaSchema.parse({ ...data.meta, ...text });
@@ -103,8 +102,8 @@ async function main(args: string[]) {
   const out = rest.includes("--out") ? flag("--out") : undefined;
   const part = rest.includes("--part") ? flag("--part") : undefined;
   if (!file || !out || !part)
-    throw new Error("Usage: pnpm trial:build <src/trial/Id.tsx> --part <part-id> --out <dir> [--unchecked]");
-  const built = await buildPart(resolve(file), part, { unchecked: rest.includes("--unchecked") });
+    throw new Error("Usage: pnpm trial:build <src/trial/Id.tsx> --part <part-id> --out <dir>");
+  const built = await buildPart(resolve(file), part);
   await mkdir(resolve(out), { recursive: true });
   const target = join(resolve(out), `${built.part}.json`);
   await writeFile(target, `${JSON.stringify(built, null, 2)}\n`);
