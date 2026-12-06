@@ -43,6 +43,6 @@ describe("a returned loan (packs are used, round 4)", () => {
     expect(returned).not.toContain("Remind");
     const [open] = loanReading({ loans: [out], detail: "full" }, "en", today);
     expect(open).toContain("Mark returned");
-    expect(loanReturned(out)).toBeUndefined();
+    expect(loanReturned({})).toBeUndefined();
   });
 });

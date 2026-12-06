@@ -60,7 +60,7 @@ export const meta = {
   parts: ["root", "empty"],
   states: ["filled", "empty", "loading"],
   actions: { items: { root: ["press"], portfolio: ["press"] } },
-  read: (input, state, lang, _data, currency): string[] =>
+  read: (input, state, lang?, _data?, currency?): string[] =>
     state === "filled" ? serviceReading((input as z.output<typeof props>).services, lang, currency) : [],
 } as const satisfies Meta;
 // prettier-ignore
