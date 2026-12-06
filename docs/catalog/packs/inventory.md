@@ -69,7 +69,7 @@ and "Returned".
 - Pick: things lent to or borrowed from people. Not a list of anything (`List`), not money owed (money
   `Split`), not bookings (booking `Appointment`).
 - Writes: `loans` of `thing` text(28), `photo` optional, `person` text(20), `way` (`lent`, `borrowed`),
-  `since` date, `due` date optional, `conditionOut` text(48) optional, `conditionIn` text(48) optional, 1–6.
+  `since` date, `due` date optional, `conditionOut` text(48) optional, `conditionIn` text(48) optional, `returnedOn` date optional (a returned loan reads so and offers no buttons), 1–6.
   Overdue is computed; a due date cannot precede the start date.
 - Variants: density: `comfortable`, `compact`; surface: `card`, `outlined`; detail: `full`, `brief`.
 - Parts → actions: `root`, `empty`; loans `root`, loans `thing`, loans `photo`, loans `person`, loans `way`,
