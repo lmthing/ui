@@ -4,6 +4,7 @@ import {
   clip,
   icon,
   placeholderTitle,
+  pointFields,
   screenId,
   text,
   thingOf,
@@ -13,7 +14,7 @@ import {
   type Props,
   variantProps,
 } from "../catalog";
-import { KitCard, KitGrid, KitIcon, KitRow, KitText, KitTile } from "../kit";
+import { KitCard, KitGrid, KitIcon, KitRow, KitText, KitTile, usePoint } from "../kit";
 import { prompt } from "../entry/prompt-Actions.generated";
 
 export const meta = {
@@ -120,11 +121,15 @@ export const probes = [
 
 export function Actions({ items, arrange }: Props<typeof props, typeof meta>) {
   const surface = "card";
+  // An extension at the tile point (trial parts T6b) draws each shortcut from its contract's props.
+  const Tile = usePoint("tile");
   return (
     <KitCard part="root" surface={surface}>
       <KitGrid arrange={arrange} columns={items.length === 3 ? 3 : 2}>
         {items.map(({ id, icon, label, goto }) =>
-          arrange === "rows" ? (
+          Tile ? (
+            <Tile key={id} item={id} {...pointFields({ icon, label, goto }, ["icon", "label", "goto"])} />
+          ) : arrange === "rows" ? (
             <KitRow
               key={id}
               item={id}

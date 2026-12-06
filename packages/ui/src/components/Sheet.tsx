@@ -1,4 +1,4 @@
-import { useWords, KitAction, KitIcon, KitRow, KitSheet, KitText, KitTrail, useKit } from "../kit";
+import { useWords, KitAction, KitIcon, KitRow, KitSheet, KitText, KitTrail, useKit, usePoint } from "../kit";
 import { z } from "zod";
 import {
   probesFor,
@@ -6,6 +6,7 @@ import {
   itemVariantProps,
   itemsOf,
   placeholderTitle,
+  pointFields,
   screenId,
   text,
   thingOf,
@@ -163,9 +164,21 @@ export function Sheet(input: Props<typeof props, typeof meta>) {
   const { style, title, sub, items, at, action } = input;
   const density = useKit().density;
   const { closeLabel } = useWords().words;
+  // An extension at the row point (trial parts T6b) draws each row from its contract's props.
+  const Row = usePoint("row");
   return (
     <KitSheet title={title} sub={sub} closeLabel={closeLabel}>
       {items.map((row, index) => {
+        if (Row)
+          return (
+            <Row
+              key={row.id}
+              item={row.id}
+              {...pointFields(row, ["label", "meta", "value", "icon", "tone", "goto"])}
+              does={style === "picker" ? "select" : style === "menu" ? "press" : "read"}
+              {...(style === "picker" && index === at && { chosen: true })}
+            />
+          );
         const time = style === "detail" && /(?:^|\s)\d{1,2}:\d{2}\b/.test(row.value ?? "");
         return (
           <KitRow

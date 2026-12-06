@@ -14,6 +14,7 @@ import {
   useComponentState,
   useLiveControls,
   useKit,
+  usePoint,
 } from "../kit";
 import {
   wordsFor,
@@ -24,6 +25,7 @@ import {
   isoDate,
   itemsOf,
   placeholderTitle,
+  pointFields,
   probesFor,
   reviewCountLine,
   reviewFitLine,
@@ -349,18 +351,49 @@ export function Review(input: ReviewProps) {
   const state = useComponentState();
   const density = useKit().density;
   const live = useLiveControls(meta, input) as ReviewView & { reviews?: ReviewItem[] };
+  // Extensions at the row and header points (trial parts T6b) draw from their contracts' props.
+  const Row = usePoint("row");
+  const Header = usePoint("header");
   if (state === "empty")
     return (
       <KitCard part="root" {...{ density }} surface="card">
         <KitEmpty part="text" />
       </KitCard>
     );
-  if (input.style === "summary") return <ReviewSummary {...input} density={density} />;
+  if (input.style === "summary")
+    return Header ? (
+      <KitCard part="root" padded {...{ density }} surface="card">
+        <Header
+          {...pointFields(input, ["average", "count"])}
+          {...(input.detail === "full" && { bars: input.bars })}
+        />
+      </KitCard>
+    ) : (
+      <ReviewSummary {...input} density={density} />
+    );
   return (
     <KitCard part="root" padded {...{ density }} surface="card">
       {live.reviews?.map((review, index) => (
         <KitContent key={review.id} group={index ? "response" : "content"} {...{ density }}>
-          <ReviewEntry {...{ review, density }} />
+          {Row ? (
+            <Row
+              item={review.id}
+              {...pointFields(review, [
+                "name",
+                "stars",
+                "date",
+                "text",
+                "reply",
+                "photos",
+                "fitScale",
+                "verified",
+                "spoiler",
+                "expanded",
+              ])}
+            />
+          ) : (
+            <ReviewEntry {...{ review, density }} />
+          )}
         </KitContent>
       ))}
     </KitCard>

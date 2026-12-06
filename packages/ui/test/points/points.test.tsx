@@ -91,20 +91,23 @@ describe("a component with points draws exactly as before with no extension", ()
   const theme = contractThemes.light;
   const elsewhere: PointRegistry = (component, point) =>
     component === "other" ? () => <KitText role="body">{point}</KitText> : undefined;
-  it.each(hosts)("%s: every example, every state", (id) => {
+  const examples = hosts.flatMap((id) =>
+    components[id].examples.map((example, index) => ({
+      id,
+      index,
+      example: example as Record<string, unknown>,
+    })),
+  );
+  it.each(examples)("$id example $index, every state", ({ id, example }) => {
     const def = components[id];
     const points = extensionPoints[id]!;
-    def.examples.forEach((example) => {
-      // A point whose styles this example is not drawn in is never asked, even when the host answers it.
-      const outside = probe((point) => !pointApplies(points[point]!, example as Record<string, unknown>));
-      for (const state of def.meta.states) {
-        const today = markup(renderInstance(id, example, state, theme, photos));
-        expect(markup(renderInstance(id, example, state, theme, { ...photos, points: elsewhere }))).toBe(
-          today,
-        );
-        expect(markup(renderInstance(id, example, state, theme, { ...photos, points: outside }))).toBe(today);
-      }
-    });
+    // A point whose styles this example is not drawn in is never asked, even when the host answers it.
+    const outside = probe((point) => !pointApplies(points[point]!, example));
+    for (const state of def.meta.states) {
+      const today = markup(renderInstance(id, example, state, theme, photos));
+      expect(markup(renderInstance(id, example, state, theme, { ...photos, points: elsewhere }))).toBe(today);
+      expect(markup(renderInstance(id, example, state, theme, { ...photos, points: outside }))).toBe(today);
+    }
   });
 });
 
