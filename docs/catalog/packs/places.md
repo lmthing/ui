@@ -135,3 +135,10 @@ service; `Address` directions and calls are `service` parts. `Hours` works on th
 ## Open questions
 
 - **Weather?** In `trips` (a forecast for trip days).
+
+## Data model
+
+`packages/ui/src/packs/places/model.ts` is this pack's data model (lmthing decisions 36 and 37): venues, regular opening days and exceptions, fuel stations and their grades. The visitor can save a venue and open its details.
+Every placed component is proved satisfiable from it with no model call (`test/pack-models`, report in
+`test/pack-models/reports/places.txt`); left-out components carry their reasons in the model's `leaves`.
+See the ui plan, "Pack models".

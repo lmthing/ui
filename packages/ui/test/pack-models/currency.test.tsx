@@ -55,6 +55,7 @@ const moneyShowing = [
   "inventory Listing",
   "inventory Wishlist",
   "inventory Warranties",
+  "places StationRates",
   "team Approval",
   "team OpenShift",
   "team PayStub",
