@@ -36,7 +36,7 @@ function importsText() {
       .map(([name, use]) => useText(name, use))
       .join(", ")}; types \`Meta\` and \`Props\` (\`import { type Meta, type Props }\`).`,
     `- \`../kit\`: the tags below, and \`useKit\`.`,
-    "- `react`: types only (`import type { ReactNode } from \"react\"`). The JSX runtime is implicit.",
+    '- `react`: types only (`import type { ReactNode } from "react"`). The JSX runtime is implicit.',
   ];
   return lines.join("\n");
 }
@@ -68,7 +68,8 @@ function tagsText() {
   const checker = program.getTypeChecker();
   const file = program.getSourceFile(entry);
   const module = file && checker.getSymbolAtLocation(file);
-  if (!file || !module) throw new Error("Generate the entries first: tsx scripts/build/build-entries.ts --cached");
+  if (!file || !module)
+    throw new Error("Generate the entries first: tsx scripts/build/build-entries.ts --cached");
   const exported = new Map(checker.getExportsOfModule(module).map((symbol) => [symbol.name, symbol]));
   const allowed = new Set(allowedAttributes);
   const aliases = new Map<string, string>();
@@ -94,7 +95,8 @@ function tagsText() {
   const tags = Object.entries(allowedModules.kit).flatMap(([name, use]) => {
     if (use !== "tag") return [];
     const symbol = exported.get(name);
-    const parameter = symbol && checker.getTypeOfSymbolAtLocation(symbol, file).getCallSignatures()[0]?.getParameters()[0];
+    const parameter =
+      symbol && checker.getTypeOfSymbolAtLocation(symbol, file).getCallSignatures()[0]?.getParameters()[0];
     if (!parameter) return [`- \`<${name}>\`: no attributes.`];
     const props = checker
       .getTypeOfSymbolAtLocation(parameter, file)

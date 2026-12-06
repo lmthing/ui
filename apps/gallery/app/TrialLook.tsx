@@ -27,7 +27,16 @@ function runModule(source: string): Record<string, unknown> {
     if (!Object.hasOwn(scope, name)) throw new Error(`Trial part asked for ${name}, outside its scope.`);
     return scope[name];
   };
-  const shadowed = ["window", "self", "globalThis", "document", "navigator", "location", "fetch", "localStorage"];
+  const shadowed = [
+    "window",
+    "self",
+    "globalThis",
+    "document",
+    "navigator",
+    "location",
+    "fetch",
+    "localStorage",
+  ];
   const run = new Function("require", "module", "exports", ...shadowed, `"use strict";\n${source}`);
   run(require, module, module.exports, ...shadowed.map(() => undefined));
   return module.exports;
@@ -49,13 +58,31 @@ class Boundary extends Component<{ frame: string; children: ReactNode }, { error
   }
 }
 
-function Frame({ View, example, mode, frame, width }: { View: View; example: object; mode: "light" | "dark"; frame: string; width: number }) {
+function Frame({
+  View,
+  example,
+  mode,
+  frame,
+  width,
+}: {
+  View: View;
+  example: object;
+  mode: "light" | "dark";
+  frame: string;
+  width: number;
+}) {
   const theme = { preset: "calm", mode, accent: accents[0]!.id } as never;
   return (
     <YStack gap={space.xs}>
       <Text fontSize={12}>{frame}</Text>
       <kit.KitProvider theme={theme} parts={galleryParts}>
-        <YStack width={width} backgroundColor="$bg" paddingHorizontal={space.md} paddingVertical={space.lg} data-look-frame={frame}>
+        <YStack
+          width={width}
+          backgroundColor="$bg"
+          paddingHorizontal={space.md}
+          paddingVertical={space.lg}
+          data-look-frame={frame}
+        >
           <kit.PartScope screen={frame} component={previewComponent} rev={1} state="filled">
             <Boundary frame={frame}>
               <View {...example} />
@@ -81,14 +108,27 @@ export function TrialLook({ width }: { width: number }) {
   }
   return (
     <TamaguiProvider config={config} defaultTheme="kit_calm_light_moss">
-      <XStack padding={space.lg} gap={space.xl} alignItems="flex-start" backgroundColor="$bg" data-trial-ready="1">
+      <XStack
+        padding={space.lg}
+        gap={space.xl}
+        alignItems="flex-start"
+        backgroundColor="$bg"
+        data-trial-ready="1"
+      >
         {failure || !View || !built ? (
           <Text data-trial-error="module">{failure ?? "No view."}</Text>
         ) : (
           (["light", "dark"] as const).map((mode) => (
             <YStack key={mode} gap={space.lg}>
               {built.examples.map((example, index) => (
-                <Frame key={index} View={View!} example={example} mode={mode} frame={`${mode}_${index + 1}`} width={width} />
+                <Frame
+                  key={index}
+                  View={View!}
+                  example={example}
+                  mode={mode}
+                  frame={`${mode}_${index + 1}`}
+                  width={width}
+                />
               ))}
             </YStack>
           ))

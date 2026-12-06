@@ -28,7 +28,10 @@ export async function shootPart(built: BuiltPart, shot: string): Promise<string[
       },
     });
     await page.addInitScript(`globalThis.__trialPart = ${JSON.stringify(built)};`);
-    page.on("console", (message) => message.type() === "error" && problems.push(`console: ${message.text()}`));
+    page.on(
+      "console",
+      (message) => message.type() === "error" && problems.push(`console: ${message.text()}`),
+    );
     page.on("pageerror", (error) => problems.push(`page error: ${error.message}`));
     await page.goto(`${base}?trial=1&w=${shootLimits.width}`, { waitUntil: "networkidle" });
     await page.waitForSelector("[data-trial-ready]", { timeout: shootLimits.readyMs });

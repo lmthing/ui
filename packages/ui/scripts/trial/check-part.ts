@@ -13,7 +13,13 @@ const pkg = fileURLToPath(new URL("../../", import.meta.url));
 export type CheckStage = "purity" | "types" | "build" | "render";
 export type CheckFinding = { line?: number; rule?: string; text: string };
 export type StageResult = { stage: CheckStage; ok: boolean; ms: number; findings: CheckFinding[] };
-export type CheckReport = { ok: boolean; stages: StageResult[]; built?: string; hash?: string; shot?: string };
+export type CheckReport = {
+  ok: boolean;
+  stages: StageResult[];
+  built?: string;
+  hash?: string;
+  shot?: string;
+};
 
 /** A shown finding is one line; a type error's chain is joined. */
 const findingChars = 400;
@@ -43,7 +49,9 @@ async function timed(stage: CheckStage, run: () => Promise<CheckFinding[]>): Pro
   try {
     findings = await run();
   } catch (error) {
-    findings = [{ text: (error instanceof Error ? error.message : String(error)).slice(0, findingChars * 4) }];
+    findings = [
+      { text: (error instanceof Error ? error.message : String(error)).slice(0, findingChars * 4) },
+    ];
   }
   return { stage, ok: findings.length === 0, ms: Math.round(performance.now() - started), findings };
 }
@@ -60,7 +68,11 @@ export async function checkTrialPart(file: string, part: string, out: string): P
   const name = relative(pkg, file);
   const stages = [
     await timed("purity", async () =>
-      checkPart({ file: name, source, prompt }).map(({ line, rule, reason }) => ({ line, rule, text: reason })),
+      checkPart({ file: name, source, prompt }).map(({ line, rule, reason }) => ({
+        line,
+        rule,
+        text: reason,
+      })),
     ),
     await timed("types", async () => typeFindings(file)),
   ];
@@ -101,7 +113,9 @@ async function main(args: string[]) {
   for (const { stage, ok, ms, findings } of report.stages) {
     console.log(`${ok ? "PASS" : "FAIL"} ${stage} (${ms} ms)`);
     for (const finding of findings)
-      console.log(`  ${finding.line ? `line ${finding.line} ` : ""}${finding.rule ? `[${finding.rule}] ` : ""}${finding.text}`);
+      console.log(
+        `  ${finding.line ? `line ${finding.line} ` : ""}${finding.rule ? `[${finding.rule}] ` : ""}${finding.text}`,
+      );
   }
   console.log(join(resolve(out), "check.json"));
 }

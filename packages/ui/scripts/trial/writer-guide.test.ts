@@ -46,7 +46,10 @@ describe("the fast lane's type check", () => {
   const bad = join(here, "../../src/trial/TypeProbeBad.tsx");
   beforeAll(() => {
     writeFileSync(ok, sample.replaceAll("Milestone", "TypeProbeOk"));
-    writeFileSync(bad, sample.replaceAll("Milestone", "TypeProbeBad").replace('role="display"', 'role="huge"'));
+    writeFileSync(
+      bad,
+      sample.replaceAll("Milestone", "TypeProbeBad").replace('role="display"', 'role="huge"'),
+    );
   });
   afterAll(() => {
     rmSync(ok, { force: true });
