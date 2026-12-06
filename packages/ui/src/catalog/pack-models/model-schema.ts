@@ -36,7 +36,8 @@ export const modelFieldSchema = z.discriminatedUnion("kind", [
     max: z.int().positive(),
     /** What the words name: a person's name never titles a class, a thing never names a person. */
     names: z.enum(["person", "thing", "place", "service", "event", "words", "code"]),
-    sample: z.strictObject({ pool: z.array(z.string().min(1)).min(1) }),
+    /** `with`: take the same position as that field's pick, so facts of one record belong together. */
+    sample: z.strictObject({ pool: z.array(z.string().min(1)).min(1), with: ref.optional() }),
   }),
   numeric("number"),
   numeric("integer"),
@@ -110,6 +111,7 @@ export type Source =
   | { count: string; via: string; where?: Record<string, readonly string[]> | undefined }
   | { today: number }
   | { join: readonly [string, string] }
+  | { one: string }
   | { values: string }
   | { labels: string }
   | { fixed: string | number | boolean; why: string }
@@ -144,6 +146,8 @@ export const sourceSchema: z.ZodType<Source> = z.lazy(() =>
     z.strictObject({ today: z.int() }),
     /** A date and a time of the record, as one instant. */
     z.strictObject({ join: z.tuple([path, path]) }),
+    /** A list holding the one value of a field (an event's one person, where the input takes several). */
+    z.strictObject({ one: path }),
     z.strictObject({ values: path }),
     z.strictObject({ labels: path }),
     z.strictObject({ fixed: literal, why: z.string().min(1) }),

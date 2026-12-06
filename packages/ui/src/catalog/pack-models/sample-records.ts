@@ -61,6 +61,8 @@ function fieldSample(
   i: number,
   salt: number,
   title: boolean,
+  key: string,
+  positions: Record<string, number>,
   values: SampleRecord["values"],
   today: string,
   parents: (entity: string) => SampleRecord[],
@@ -68,8 +70,13 @@ function fieldSample(
   if (!field.required && field.gaps && (i + 1) % field.gaps === 0) return null;
   switch (field.kind) {
     case "text":
-    case "photo":
-      return field.sample.pool[pick(field.sample.pool.length, i, salt, title)]!;
+    case "photo": {
+      const leader = "with" in field.sample ? field.sample.with : undefined;
+      const at = leader !== undefined ? positions[leader] : undefined;
+      const index = at ?? pick(field.sample.pool.length, i, salt, title);
+      if (leader === undefined) positions[key] = index;
+      return field.sample.pool[index % field.sample.pool.length]!;
+    }
     case "boolean":
       return field.sample.pool[i % field.sample.pool.length]!;
     case "number":
@@ -108,7 +115,9 @@ function fieldOrder(fields: Record<string, ModelField>): string[] {
     if (done.includes(key) || seen.has(key)) return;
     seen.add(key);
     const field = fields[key]!;
-    const after = (field.kind === "date" || field.kind === "instant") && field.sample.after;
+    const after =
+      ((field.kind === "date" || field.kind === "instant") && field.sample.after) ||
+      ((field.kind === "text" || field.kind === "photo") && "with" in field.sample && field.sample.with);
     if (after && fields[after]) visit(after, seen);
     done.push(key);
   };
@@ -138,8 +147,9 @@ export function sampleRecords(model: PackModel, today: string): SampleFixture {
     const order = fieldOrder(type.fields);
     records[typeId] = Array.from({ length: type.count }, (_, i) => {
       const values: SampleRecord["values"] = {};
+      const positions: Record<string, number> = {};
       for (const key of order)
-        values[key] = fieldSample(type.fields[key]!, i, mix(`${model.pack}.${typeId}.${key}`), key === type.title, values, today, (e) =>
+        values[key] = fieldSample(type.fields[key]!, i, mix(`${model.pack}.${typeId}.${key}`), key === type.title, key, positions, values, today, (e) =>
           e === typeId ? [] : (records[e] ?? []),
         );
       return { id: `${typeId}_${i + 1}`, values };

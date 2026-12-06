@@ -101,6 +101,12 @@ export function sourceInfo(
     return { kind: "integer", required: true, min: 0, max: target.count, says: `count of ${target.plural}` };
   }
   if ("today" in source) return { kind: "date", required: true, says: `the day shown (today ${source.today >= 0 ? "+" : ""}${source.today})` };
+  if ("one" in source) {
+    const found = resolvePath(model, type, source.one);
+    if (found?.field.kind !== "text" && found?.field.kind !== "enum") return `${source.one} on ${type} is not text or a choice`;
+    const info = fieldInfo(found.field, found.via.length === 0, `[${type}.${source.one}]`);
+    return found.field.kind === "text" ? { ...info, kind: "list-text" } : { ...info, kind: "list-enum" };
+  }
   if ("join" in source) {
     const [date, time] = source.join.map((part) => resolvePath(model, type, part));
     if (date?.field.kind !== "date" || time?.field.kind !== "time") return `${source.join.join(" + ")} is not a date and a time`;

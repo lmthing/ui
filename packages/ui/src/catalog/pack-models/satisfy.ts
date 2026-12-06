@@ -189,12 +189,12 @@ export function checkUse(model: PackModel, def: Definition, use: ComponentUse): 
   for (const role of use.roles) if (!model.roles[role]) walk.problems.push(`no role ${role}`);
   const tree = needTree(def);
   const looks = lookAxes(def);
-  const key = def.meta.items?.key;
-  if (use.shows === "list") {
-    const rows = key ? use.props[key] : undefined;
-    if (!rows || typeof rows !== "object" || !("rows" in rows) || rows.rows !== use.type)
-      walk.problems.push(`a list of ${use.type} must fill ${key ?? "its item list"} with ${use.type} rows`);
-  }
+  // A list placement fills one of the component's lists with the type's own records (grouped or not).
+  const listsType = (source: Source) =>
+    typeof source === "object" &&
+    (("rows" in source && source.rows === use.type && !source.via) || ("group" in source && source.of.rows === use.type));
+  if (use.shows === "list" && !Object.entries(use.props).some(([name, source]) => tree[name]?.node === "rows" && listsType(source)))
+    walk.problems.push(`a list of ${use.type} must fill one of the component's lists with ${use.type} records`);
   for (const [name, source] of Object.entries(use.props))
     if (looks.has(name)) {
       if (typeof source !== "object" || !("fixed" in source)) walk.problems.push(`${name}: a look is fixed, never read`);

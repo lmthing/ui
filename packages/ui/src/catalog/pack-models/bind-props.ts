@@ -92,6 +92,10 @@ export function evaluate(model: PackModel, fixture: SampleFixture, scope: Scope,
       (record) => record.values[source.via] === scope.record?.id && matches(record, source.where),
     ).length;
   if ("today" in source) return shiftDay(fixture.today, source.today);
+  if ("one" in source) {
+    const value = read(model, fixture, scope, source.one);
+    return value === undefined || value === null ? undefined : [value];
+  }
   if ("join" in source) {
     const [date, time] = source.join.map((part) => read(model, fixture, scope, part));
     return typeof date === "string" && typeof time === "string" ? `${date}T${time}:00Z` : undefined;

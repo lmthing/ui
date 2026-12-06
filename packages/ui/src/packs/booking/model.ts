@@ -17,7 +17,7 @@ export const model = {
       count: 3,
       fields: {
         name: { kind: "text", label: "Name", required: true, max: 28, names: "service", sample: { pool: ["Morning flow", "Strength basics", "Gentle stretch", "Power hour"] } },
-        about: { kind: "text", label: "About", required: false, max: 60, names: "words", sample: { pool: ["Slow breathing and long holds", "Full-body work with light weights", "Easy moves for stiff backs"] } },
+        about: { kind: "text", label: "About", required: false, max: 60, names: "words", sample: { pool: ["Slow breathing and long holds", "Full-body work with light weights", "Easy moves for stiff backs", "Fast circuits, short rests"], with: "name" } },
         minutes: { kind: "integer", label: "Minutes", required: true, min: 15, max: 180, unit: "min", sample: { min: 45, max: 75, step: 15 } },
         price: { kind: "money", label: "Price", required: true, min: 0, max: 50000, sample: { min: 1200, max: 2400, step: 300 } },
         capacity: { kind: "integer", label: "Places", required: true, min: 2, max: 30, sample: { min: 8, max: 14, step: 2 } },
