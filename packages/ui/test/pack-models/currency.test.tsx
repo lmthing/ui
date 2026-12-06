@@ -55,6 +55,9 @@ const moneyShowing = [
   "inventory Listing",
   "inventory Wishlist",
   "inventory Warranties",
+  "team Approval",
+  "team OpenShift",
+  "team PayStub",
 ];
 
 describe("pack models in the app currency", () => {

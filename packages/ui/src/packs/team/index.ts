@@ -2,6 +2,8 @@ export { pack } from "./pack";
 export * from "./components";
 export * from "./archetypes";
 
+export { model } from "./model";
+
 export const example =
   '{"id":"h1","c":"Header","title":"Grind weekly rota","sub":"16–22 November"}\n' +
   '{"id":"s1","c":"Segmented","options":[{"label":"Week"},{"label":"Open shifts"}],"at":0}\n' +
