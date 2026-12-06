@@ -1,0 +1,73 @@
+# projects
+## ProjectBrief: satisfied (lead; shows one project)
+  projectRef <- project.code (text)
+  title <- project.title (text)
+  objective <- project.objective (text)
+  owner <- project.owner (text)
+  start <- project.start (date)
+  target <- project.target (date)
+  sections <- Brief sections of the Project
+  sections[].heading <- section.heading (text)
+  sections[].body <- section.body (text)
+  links <- Project resources of the Project
+  links[].label <- resource.label (text)
+  links[].kind <- resource.kind (enum)
+  links[].goto <- resource.route (text)
+  editGoto <- opens edit_brief
+  edit.press -> job edit_brief (Edit project brief, lead)
+  root.press -> opens the record
+  open.press -> not drawn: the brief links only to internal project resources
+## ProjectStatus: satisfied (lead; shows one check_in)
+  projectRef <- check_in.project.code (text)
+  status <- check_in.status (enum)
+  headline <- check_in.headline (text)
+  author <- check_in.project.owner (text)
+  updatedAt <- check_in.date (date)
+  wins <- [check_in.win]
+  blockers <- [check_in.blocker]
+  postGoto <- opens post_check_in
+  milestone.press -> not drawn: this check-in has no milestone card
+  update.press -> job post_check_in (Post a check-in, lead)
+## Scope: satisfied (lead; shows one project)
+  projectRef <- project.code (text)
+  revision <- project.revision (integer)
+  deliverables <- Deliverables of the Project
+  deliverables[].deliverableRef <- deliverable.code (text)
+  deliverables[].title <- deliverable.title (text)
+  deliverables[].acceptance <- deliverable.acceptance (text)
+  deliverables[].due <- deliverable.due (date)
+  deliverables[].acceptedAt <- deliverable.accepted (date)
+  deliverables[].goto <- opens deliverable
+  excluded <- [project.excluded]
+  style <- fixed "baseline": show the agreed deliverables alongside the exclusions
+  root.press -> opens the record
+  accept.check -> job accept (Accept a deliverable, lead)
+  remove.press -> job remove (Remove a deliverable, lead)
+## TimeLog: satisfied (lead; shows one project)
+  week <- the day shown (today -1)
+  entries <- Time entries of the Project
+  entries[].projectRef <- time_entry.project.code (text)
+  entries[].title <- time_entry.title (text)
+  entries[].start <- time_entry.start (instant)
+  entries[].end <- time_entry.end (instant)
+  entries[].billable <- time_entry.billable (boolean)
+  entries[].note <- time_entry.note (text)
+  entries[].goto <- opens time_entry
+  addGoto <- opens log_time
+  timer.start -> not drawn: no host timer target is selected in this manual log
+  timer.stop -> not drawn: no timer has been started in this manual log
+  discard.press -> not drawn: there is no running timer to discard
+  add.press -> job log_time (Add time manually, lead)
+  export.press -> looks only: opens the sharing sheet without changing logged entries
+  root.press -> opens the record
+  remove.press -> job remove_time (Remove time entry, lead)
+## Tasks: left out (Tasks require an array of prerequisite task refs per row, including an empty array for root tasks, and optional parent tasks refer to the same type. The model cannot project a list of refs or sample self-references; assignee choices also come from the host.)
+## Gantt: left out (Each bar requires its predecessor task refs as an array, including an empty array for roots. The model cannot project a list of refs from dependency records or sample refs between records of the same task type.)
+## Milestones: left out (Each gate needs a list of required deliverable refs, and whether each has been accepted comes from host project_deliverables data. Static rows alone cannot show whether a gate was reached.)
+## jobs
+  edit_brief: lead updates project, sets objective, target; by ProjectBrief edit.press (lead)
+  post_check_in: lead creates check_in, sets project, headline, status, date, win, blocker; by ProjectStatus update.press (lead)
+  accept: lead updates deliverable, sets accepted; by Scope accept.check (lead)
+  remove: lead deletes deliverable; by Scope remove.press (lead)
+  log_time: lead creates time_entry, sets project, title, start, end, billable, note; by TimeLog add.press (lead)
+  remove_time: lead deletes time_entry; by TimeLog remove.press (lead)
