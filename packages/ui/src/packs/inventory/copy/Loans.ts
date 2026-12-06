@@ -2,7 +2,18 @@ import { appointmentDate } from "../../../catalog";
 import { inventoryWordsFor } from "../lang";
 
 type Condition = { conditionOut?: string | undefined; conditionIn?: string | undefined };
-type Loan = Condition & { since: string; due?: string | undefined; way: "lent" | "borrowed"; person: string };
+type Loan = Condition & {
+  since: string;
+  due?: string | undefined;
+  way: "lent" | "borrowed";
+  person: string;
+  returnedOn?: string | undefined;
+};
+
+/** "Returned 3 Dec 2026" for a loan that came back; undefined while it is out. */
+export function loanReturned({ returnedOn }: Pick<Loan, "returnedOn">, lang?: string) {
+  return returnedOn ? inventoryWordsFor(lang).loans.returnedOn(appointmentDate(returnedOn, lang)) : undefined;
+}
 
 export function loanCondition({ conditionOut, conditionIn }: Condition, lang?: string) {
   const words = inventoryWordsFor(lang).loans;
@@ -40,6 +51,7 @@ export function loanReading(
 ): string[] {
   const words = inventoryWordsFor(lang).loans;
   const rows = loans.map((loan, index) => {
+    const returned = loanReturned(loan, lang);
     const { since, due, overdue } = loanDates(loan, detail, lang, today);
     const reminder = words.remind[loan.way](loan.person);
     const notes = loanCondition(loan, lang).map(({ text }) => text);
@@ -47,10 +59,9 @@ export function loanReading(
       `${words.way[loan.way]}${loan.person}`,
       since,
       due,
-      overdue,
+      returned ? undefined : overdue,
       ...notes,
-      words.returned,
-      reminder,
+      ...(returned ? [returned] : [words.returned, reminder]),
     ];
     return `r${index + 1} ${words.reading(lines.filter((line): line is string => Boolean(line)))}`;
   });

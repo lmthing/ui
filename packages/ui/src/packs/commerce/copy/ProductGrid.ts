@@ -1,4 +1,4 @@
-import { documentFieldLine, moneyLine, percentageLine } from "../../../catalog";
+import { documentFieldLine, moneyLine, percentageLine, type AppCurrency } from "../../../catalog";
 import { commerceWordsFor } from "../lang";
 import { offerRemaining } from "./Promo";
 
@@ -13,15 +13,16 @@ export function dealBadge(
   );
 }
 
-export function productAmounts({ price, was }: ProductPrice, lang?: string) {
+/** Prices in the app's currency (a EUR shop never reads "$26"). */
+export function productAmounts({ price, was }: ProductPrice, lang?: string, currency?: AppCurrency) {
   return {
-    price: moneyLine(price, undefined, undefined, lang),
-    was: was === undefined ? undefined : moneyLine(was, undefined, undefined, lang),
+    price: moneyLine(price, currency, undefined, lang),
+    was: was === undefined ? undefined : moneyLine(was, currency, undefined, lang),
   };
 }
 
-export function productReading(item: ProductPrice & { name: string }, lang?: string) {
-  const { price, was } = productAmounts(item, lang);
+export function productReading(item: ProductPrice & { name: string }, lang?: string, currency?: AppCurrency) {
+  const { price, was } = productAmounts(item, lang, currency);
   const amount = was === undefined ? price : commerceWordsFor(lang).priceChange(was, price);
   return documentFieldLine(item.name, amount, lang);
 }
@@ -38,8 +39,8 @@ type GridReading = {
   })[];
 };
 
-export function dealsReading(input: GridReading, lang?: string): string[] {
-  if (input.style !== "deals") return input.items.map((item) => productReading(item, lang));
+export function dealsReading(input: GridReading, lang?: string, currency?: AppCurrency): string[] {
+  if (input.style !== "deals") return input.items.map((item) => productReading(item, lang, currency));
   const words = commerceWordsFor(lang);
   const remaining = offerRemaining(input, lang);
   return [
@@ -51,7 +52,7 @@ export function dealsReading(input: GridReading, lang?: string): string[] {
           ? undefined
           : documentFieldLine(words.claimed, percentageLine(item.claimed, lang), lang);
       const badge = item.badge === undefined ? dealBadge(item, lang) : undefined;
-      return [productReading(item, lang), badge, claimed].filter(Boolean).join(words.receiptSeparator);
+      return [productReading(item, lang, currency), badge, claimed].filter(Boolean).join(words.receiptSeparator);
     }),
   ];
 }
