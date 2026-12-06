@@ -103,6 +103,35 @@ async function namedDoor(root: string, folder: string) {
   ).flat();
 }
 
+/**
+ * `catalog/points/table.ts` (trial parts T6): every `export const <name>Points` in the folder, so a component's
+ * points are one new file and no shared table is edited by hand.
+ */
+async function pointTable(root: string) {
+  const folder = join(root, "src", "catalog/points");
+  const entries = await children(folder);
+  if (!entries) return undefined;
+  const files = entries
+    .map(({ name }) => name)
+    .filter((name) => /^[\w-]+\.ts$/.test(name) && !/\.test\.ts$|^(index|fills|point|table)\.ts$/.test(name))
+    .sort();
+  const found = await Promise.all(
+    files.map(async (name) => {
+      const text = await readFile(join(folder, name), "utf8");
+      return [...text.matchAll(/^export const (\w+Points)\b/gm)].map((match) => ({
+        name: match[1]!,
+        file: name.replace(/\.ts$/, ""),
+      }));
+    }),
+  );
+  const tables = found.flat();
+  return [
+    ...tables.map(({ name, file }) => `import { ${name} } from "./${file}";`),
+    "",
+    `export const pointTables = [${tables.map(({ name }) => name).join(", ")}] as const;`,
+  ];
+}
+
 export async function generateDoors(root: string, { defs, packs }: Entries) {
   const namedFolders = ["catalog/copy", "kit/base", ...packs.map(({ id }) => `packs/${id}/copy`)];
   const named = namedFolders.map(async (folder) => ({ folder, lines: await namedDoor(root, folder) }));
@@ -118,5 +147,7 @@ export async function generateDoors(root: string, { defs, packs }: Entries) {
   for (const { folder, lines } of await Promise.all([...named, ...components])) {
     if (lines) doors[`${folder}/index.ts`] = lines.length ? lines : ["export {};"];
   }
+  const points = await pointTable(root);
+  if (points) doors["catalog/points/table.ts"] = points;
   return doors;
 }

@@ -35,7 +35,7 @@ function importsText() {
     `- \`../catalog\`: ${Object.entries(allowedModules.catalog)
       .map(([name, use]) => useText(name, use))
       .join(", ")}; types \`Meta\` and \`Props\` (\`import { type Meta, type Props }\`).`,
-    `- \`../kit\`: the tags below, and \`useKit\`.`,
+    `- \`../kit\`: the tags below, \`useKit\` and \`useKitState\`.`,
     '- `react`: types only (`import type { ReactNode } from "react"`). The JSX runtime is implicit.',
   ];
   return lines.join("\n");

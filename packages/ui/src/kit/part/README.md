@@ -6,6 +6,7 @@ Built in step U2. Read plan 5.5 and 5.9 first.
 
 Files (exactly these, plus `index.ts` as the folder's door unless it is listed):
 - `part-context.ts` context holding screen, component and item ids
+- `points.tsx` the extension point registry (T6): `KitPoints` (host) and `usePoint(point)` (a component's view)
 - `usePart.ts` returns `{ ref, onLayout, testID }` plus accessibility props
 - `index.ts`
 

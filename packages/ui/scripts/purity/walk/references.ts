@@ -4,11 +4,13 @@ import {
   forbiddenMemberPattern,
   forbiddenMembers,
   kitHook,
+  kitState,
   type ModuleKey,
   type Use,
 } from "../allowed";
 import { fail, unwrap, type PartContext } from "./context";
 import { moduleKey, useOf } from "./imports";
+import { checkStateCall, handleUseAllowed, isStateHandle } from "./local-state";
 
 export function badMemberName(name: string) {
   return forbiddenMembers.includes(name) || forbiddenMemberPattern.test(name);
@@ -114,12 +116,19 @@ function hookUse(ctx: PartContext, call: ts.Node): boolean {
 }
 
 /** Does this name (`x`, or `ns.x` for a namespace import) appear in a form its allowed use permits? */
-function usedAs(ctx: PartContext, node: ts.Expression, use: Use | "hook", global: boolean): boolean {
+function usedAs(
+  ctx: PartContext,
+  node: ts.Expression,
+  use: Use | "hook" | "state",
+  global: boolean,
+): boolean {
   const parent = node.parent;
   const called = ts.isCallExpression(parent) && parent.expression === node;
   const passed = global && ts.isCallExpression(parent) && parent.arguments.includes(node);
   if (use === "value") return true;
   if (use === "hook") return called && hookUse(ctx, parent);
+  // The call's own shape is reported by checkStateCall; here only "called, not passed around".
+  if (use === "state") return called && (checkStateCall(ctx, parent), true);
   if (use === "call") return called || passed;
   if (use === "tag")
     return (ts.isJsxOpeningLikeElement(parent) || ts.isJsxClosingElement(parent)) && parent.tagName === node;
@@ -131,8 +140,9 @@ function usedAs(ctx: PartContext, node: ts.Expression, use: Use | "hook", global
   );
 }
 
-export function useOfImport(module: ModuleKey, name: string): Use | "hook" | undefined {
+export function useOfImport(module: ModuleKey, name: string): Use | "hook" | "state" | undefined {
   if (module === "kit" && name === kitHook.name) return "hook";
+  if (module === "kit" && name === kitState.name) return "state";
   return useOf(module, name);
 }
 
@@ -157,6 +167,8 @@ export function checkReference(ctx: PartContext, id: ts.Identifier) {
       );
     if (isView(ctx, binding.declaration))
       fail(ctx, id, "alias", `the view ${ctx.id} may not be used inside the part`);
+    if (isStateHandle(ctx, binding.declaration) && !handleUseAllowed(ctx, id))
+      fail(ctx, id, "hook", `the handle "${id.text}" is only given to <${kitState.tag} local>`);
     return;
   }
   if (binding.kind === "global") {
@@ -174,10 +186,11 @@ export function checkReference(ctx: PartContext, id: ts.Identifier) {
   const use = useOfImport(key, member.name);
   if (!use) return fail(ctx, id, "import", `"${member.name}" is not an allowed value import`);
   if (!usedAs(ctx, member.node, use, false))
-    fail(ctx, id, use === "hook" ? "hook" : "alias", aliasReason(member.name, use));
+    fail(ctx, id, use === "hook" || use === "state" ? "hook" : "alias", aliasReason(member.name, use));
 }
 
-function aliasReason(name: string, use: Use | "hook") {
+function aliasReason(name: string, use: Use | "hook" | "state") {
+  if (use === "state") return `${name}() may only be called, as const [value, handle] = ${name}(initial)`;
   if (use === "hook")
     return `${name}() may only be read for ${kitHook.fields.join(", ")}, straight off the call`;
   if (use === "call") return `"${name}" may only be called`;

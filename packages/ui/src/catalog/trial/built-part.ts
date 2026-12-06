@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { fillsProblem, fillsSchema } from "../points";
 import { trialLimits } from "./limits";
 
 /** A component id: PascalCase, the same name for file, view and wire `c`. */
@@ -32,6 +33,8 @@ export const trialMetaSchema = z.strictObject({
       message: "Parts start with root and are unique",
     }),
   states: z.tuple([z.literal("filled")]),
+  /** An extension (T6): the component and point it fills and the events it sends; absent for a trial part. */
+  fills: fillsSchema.optional(),
 });
 
 /** The props as JSON Schema (draft 2020-12, from `z.toJSONSchema`): data, never code. */
@@ -43,21 +46,28 @@ export const trialPropsSchema = z
   );
 
 /** What an app graph carries for a trial part it names: enough to validate and project. */
-export const trialPartSchema = z.strictObject({
+const trialPartObject = z.strictObject({
   part: partIdSchema,
   hash: partHashSchema,
   meta: trialMetaSchema,
   props: trialPropsSchema,
 });
+const fitsPoint = [
+  (part: Pick<z.infer<typeof trialPartObject>, "meta" | "props">) => fillsProblem(part) === undefined,
+  "An extension takes exactly its point's props",
+] as const;
+export const trialPartSchema = trialPartObject.refine(...fitsPoint);
 
 /** One built part as the ui build writes it and the harness stores and serves it. */
-export const builtPartSchema = trialPartSchema.extend({
-  examples: z.array(z.record(z.string(), z.json())).min(1).max(trialLimits.examples),
-  /** The part's prompt Markdown, exactly as read. */
-  prompt: z.string().min(1).max(trialLimits.promptChars),
-  /** CommonJS for the web app; it may require only the host's trial scope. */
-  module: z.string().min(1).max(trialLimits.moduleChars),
-});
+export const builtPartSchema = trialPartObject
+  .extend({
+    examples: z.array(z.record(z.string(), z.json())).min(1).max(trialLimits.examples),
+    /** The part's prompt Markdown, exactly as read. */
+    prompt: z.string().min(1).max(trialLimits.promptChars),
+    /** CommonJS for the web app; it may require only the host's trial scope. */
+    module: z.string().min(1).max(trialLimits.moduleChars),
+  })
+  .refine(...fitsPoint);
 
 export type TrialMeta = z.infer<typeof trialMetaSchema>;
 export type TrialPart = z.infer<typeof trialPartSchema>;

@@ -62,6 +62,8 @@ export const allowedModules = {
     leftLine: "call",
     trendWord: "call",
     appointmentDate: "call",
+    listPoints: "value",
+    collectionPoints: "value",
   },
   kit: {
     KitText: "tag",
@@ -95,6 +97,7 @@ export const allowedModules = {
     KitRouteStop: "tag",
     KitBubble: "tag",
     KitActionDivider: "tag",
+    KitSwitch: "tag",
   },
   prompt: { prompt: { members: ["purpose", "pick", "writeHints"] } },
   react: {},
@@ -103,6 +106,13 @@ export type ModuleKey = keyof typeof allowedModules;
 
 /** The kit's one read of the theme: only these fields, read straight off the call (`useKit().density`). */
 export const kitHook = { name: "useKit", fields: ["density", "motion", "lang", "style"] } as const;
+
+/**
+ * Contained state (trial parts T6, behaviour tier 2): the one kit hook that holds a value inside a part, and the one
+ * tag and attribute its handle may reach (`walk/local-state.ts`). Timers, effects, network, storage and globals stay
+ * refused; the value never reaches records or the host.
+ */
+export const kitState = { name: "useKitState", tag: "KitSwitch", attribute: "local" } as const;
 
 /** Globals a part may name. Same uses as imports; "call" here also allows passing the function as a value. */
 export const allowedGlobals: Record<string, Use> = {

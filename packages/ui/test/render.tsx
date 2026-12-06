@@ -15,8 +15,10 @@ import {
 } from "@lmthing/ui/catalog";
 import {
   createScreenController,
+  KitPoints,
   KitProvider,
   PartScope,
+  type PointRegistry,
   PhoneScreen,
   kitFonts,
   kitThemes,
@@ -49,6 +51,7 @@ export const config = createTamagui({
 });
 
 export type Theme = ThemeChoice;
+const noPoints: PointRegistry = () => undefined;
 export type RenderOptions = {
   thing?: string;
   lang?: string;
@@ -58,6 +61,12 @@ export type RenderOptions = {
   resolveImage?: ImageResolver;
   deviceData?: DeviceData | undefined;
   previewSelection?: true;
+  /** Extension points (T6): the host's registry, around the instance as the phone puts it. */
+  points?: PointRegistry;
+  /** Draw this in the instance's part scope instead of its view (a host drawing a point in a line's place). */
+  draw?: () => React.ReactNode;
+  /** An interactive host whose controller offers the instance's actions, so presses are drawn as pressable. */
+  interactive?: true;
 };
 
 export function exampleDeviceData(def: Definition, input: Record<string, unknown>, state: StateName) {
@@ -117,9 +126,11 @@ export function renderInstance(
   const controller =
     settings.previewSelection && def.meta.selectionBinding && state === "filled"
       ? createPreviewController(def, parsed, screen.id, { state })
-      : deviceData && !gated
-        ? createScreenController({ screen, defs, deviceData, lang, interactive: false })
-        : undefined;
+      : settings.interactive
+        ? createScreenController({ screen, defs, deviceData, lang, interactive: true })
+        : deviceData && !gated
+          ? createScreenController({ screen, defs, deviceData, lang, interactive: false })
+          : undefined;
   const frame = { config, defaultTheme: themeName(theme), disableRootThemeClass };
   const phone = {
     defs,
@@ -143,12 +154,15 @@ export function renderInstance(
             theme={theme}
             lang={lang}
             controller={controller}
+            {...(settings.interactive ? { interactive: true } : {})}
             {...(resolvePhoto ? { resolvePhoto } : {})}
             {...(resolveImage ? { resolveImage } : {})}
           >
-            <PartScope {...part}>
-              <View {...stampItemIds(def.meta, parsed)} />
-            </PartScope>
+            <KitPoints registry={settings.points ?? noPoints}>
+              <PartScope {...part}>
+                {settings.draw ? settings.draw() : <View {...stampItemIds(def.meta, parsed)} />}
+              </PartScope>
+            </KitPoints>
           </KitProvider>
         )}
       </TamaguiProvider>,

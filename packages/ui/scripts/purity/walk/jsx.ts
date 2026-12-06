@@ -2,6 +2,7 @@ import ts from "typescript";
 import {
   allowedAttributes,
   bannedAttributes,
+  kitState,
   sinkAttributes,
   sinkLiteral,
   wordAttributes,
@@ -11,6 +12,7 @@ import { fail, unwrap, type PartContext } from "./context";
 import { visitExpression } from "./expressions";
 import { moduleKey, useOf } from "./imports";
 import { isView } from "./references";
+import { checkLocalAttribute } from "./local-state";
 import { checkHandler, fixedOrPassed } from "./sinks";
 
 type Tag = "kit" | "local";
@@ -56,9 +58,11 @@ function checkAttribute(
   name: string,
   node: ts.Node,
   value?: ts.Expression,
+  tagName?: ts.JsxTagNameExpression,
 ) {
   if (bannedAttributes.includes(name))
     return fail(ctx, node, "jsx-attr", `attribute "${name}" is not allowed`);
+  if (name === kitState.attribute) return checkLocalAttribute(ctx, node, tagName, value);
   if (tag === "kit" && !allowedAttributes.includes(name))
     fail(ctx, node, "jsx-attr", `attribute "${name}" is not on the allowed list for kit tags`);
   if (/^on[A-Z]/.test(name)) checkHandler(ctx, node, value);
@@ -163,7 +167,7 @@ function visitOpening(ctx: PartContext, node: ts.JsxOpeningLikeElement): Tag | u
       continue;
     }
     const value = attributeValue(attribute);
-    checkAttribute(ctx, tag, attribute.name.text, attribute, value);
+    checkAttribute(ctx, tag, attribute.name.text, attribute, value, node.tagName);
     if (value) visitExpression(ctx, value);
   }
   return tag;

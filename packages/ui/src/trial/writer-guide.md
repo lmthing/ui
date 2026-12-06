@@ -91,12 +91,18 @@ No links, no code, no HTML in the prompt file.
 ## Allowed imports
 
 - `zod`: `z.strictObject`, `z.object`, `z.string`, `z.number`, `z.int`, `z.boolean`, `z.enum`, `z.literal`, `z.array`, `z.union`, `z.iso`.
-- `../catalog`: `text(...)`, `icon`, `screenId`, `photo`, `isoDate`, `clock`, `variantProps(...)`, `itemVariantProps(...)`, `probesFor(...)`, `thingOf(...)`, `titleOf(...)`, `detailOf(...)`, `itemsOf(...)`, `placeholderTitle(...)`, `clip(...)`, `numberLine(...)`, `searchLine(...)`, `localeOf(...)`, `wordsFor(...)`, `placeholderValue`, `subjectKinds`, `photoOrImage(...)`, `imageSlotFor(...)`, `photoVisible(...)`, `emptyLine(...)`, `moreLine(...)`, `totalLine(...)`, `goalLine(...)`, `stepLine(...)`, `streakLine(...)`, `clockLine(...)`, `leftLine(...)`, `trendWord(...)`, `appointmentDate(...)`; types `Meta` and `Props` (`import { type Meta, type Props }`).
-- `../kit`: the tags below, and `useKit`.
+- `../catalog`: `text(...)`, `icon`, `screenId`, `photo`, `isoDate`, `clock`, `variantProps(...)`, `itemVariantProps(...)`, `probesFor(...)`, `thingOf(...)`, `titleOf(...)`, `detailOf(...)`, `itemsOf(...)`, `placeholderTitle(...)`, `clip(...)`, `numberLine(...)`, `searchLine(...)`, `localeOf(...)`, `wordsFor(...)`, `placeholderValue`, `subjectKinds`, `photoOrImage(...)`, `imageSlotFor(...)`, `photoVisible(...)`, `emptyLine(...)`, `moreLine(...)`, `totalLine(...)`, `goalLine(...)`, `stepLine(...)`, `streakLine(...)`, `clockLine(...)`, `leftLine(...)`, `trendWord(...)`, `appointmentDate(...)`, `listPoints`, `collectionPoints`; types `Meta` and `Props` (`import { type Meta, type Props }`).
+- `../kit`: the tags below, `useKit` and `useKitState`.
 - `react`: types only (`import type { ReactNode } from "react"`). The JSX runtime is implicit.
 
 The view may call only `useKit()` from the kit, and only as `useKit().density`, `useKit().motion`, `useKit().lang`, `useKit().style` (for example
 `const { density } = useKit();`). The other kit hooks are not given to a trial part by the phone: do not use them.
+
+**State that stays inside the part** (an expand and collapse, a toggle between two views, a local filter) is the
+one exception, through `useKitState` only: `const [open, toggle] = useKitState(false);` (or a fixed word, such as
+`useKitState("all")`) as a statement at the top of a component's body, before anything but other `const` lines.
+Read the value freely; give the handle only to `<KitSwitch local={toggle} label="...">`, which flips a yes-or-no
+value or, with `value="done"`, sets the word. The state never reaches records, the app or other screens.
 
 ## Allowed globals
 
@@ -151,6 +157,7 @@ not allowed. Colours, sizes and fonts come only from the kit's roles and tones: 
 - `<KitRouteStop>` item: string; label: string; position: Position; children: ReactNode; goto?: string | undefined; mark?: "check" | "dot" | "route" | undefined
 - `<KitBubble>` item: string; from: "me" | "them"; text: string; grouped?: boolean
 - `<KitActionDivider>` label: string; part: string
+- `<KitSwitch>` value?: string; label: string; selected?: boolean; children: ReactNode
 
 Types the tags use:
 
@@ -166,8 +173,8 @@ Types the tags use:
 
 ## Rules the check enforces
 
-- No state, effects, refs, context, timers, network, storage, `window`, `document`, `globalThis`, `eval`,
-  `Function`, dynamic `import()`, `require`, classes, `this`, `async`, generators, getters or setters.
+- No state but `useKitState`, no effects, refs, context, timers, network, storage, `window`, `document`,
+  `globalThis`, `eval`, `Function`, dynamic `import()`, `require`, classes, `this`, `async`, generators, getters or setters.
 - No top-level `let`, no top-level calls except `z.strictObject(...)`, `text(...)` and other listed helpers
   inside the exported `props`.
 - Never read or write these names, in any form (`a.b`, `a["b"]`, destructuring, object keys): `constructor`, `prototype`, `__proto__`, `__defineGetter__`, `__defineSetter__`, `__lookupGetter__`, `__lookupSetter__`, `caller`, `callee`, `arguments`, and

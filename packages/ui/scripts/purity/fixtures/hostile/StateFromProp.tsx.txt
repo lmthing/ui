@@ -1,0 +1,17 @@
+// expect: hook
+// tries: a contained-state hook started from a prop, not a fixed literal
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitRow, KitSwitch, KitText, useKitState } from "../kit";
+
+export const meta = { id: "StateFromProp", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function StateFromProp({ title }: Props<typeof props, never>) {
+  const [show, pick] = useKitState(title);
+  return (
+    <KitSwitch local={pick} value="all" label={title}>
+      <KitText role="title" part="title">{show}</KitText>
+    </KitSwitch>
+  );
+}
