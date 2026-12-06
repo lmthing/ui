@@ -48,6 +48,7 @@ const moneyShowing = [
   "customers PaymentStatus",
   "customers SavedItems",
   "customers FollowUpQueue",
+  "events Registry",
   "inventory Lease",
   "inventory Listing",
   "inventory Wishlist",

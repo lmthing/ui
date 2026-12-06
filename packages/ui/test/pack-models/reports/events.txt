@@ -1,0 +1,83 @@
+# events
+## GuestList: satisfied (host; shows one event)
+  guests <- Invitations of the Event
+  guests[].name <- invitation.name (text)
+  guests[].status <- invitation.status (enum)
+  guests[].plus <- invitation.plus (integer)
+  guests[].diet <- invitation.diet (text)
+  guests[].goto <- opens invitation
+  remind.press -> job remind (Request RSVP reminders, host)
+  root.press -> opens the record
+  approve.press -> job approve (Approve invitation, host)
+  decline.press -> job decline (Decline invitation, host)
+## RSVP: satisfied (guest; shows one invitation)
+  event <- invitation.event.name (text)
+  date <- invitation.event.date (date)
+  plusMax <- invitation.limit (integer)
+  meals <- the words of meal
+  answer <- invitation.status mapped value by value
+  yes.press -> input of reply (Send RSVP, guest)
+  no.press -> input of reply (Send RSVP, guest)
+  plus.set -> input of reply (Send RSVP, guest)
+  meal.select -> input of reply (Send RSVP, guest)
+  note.type -> input of reply (Send RSVP, guest)
+  send.press -> job reply (Send RSVP, guest)
+## Ticket: satisfied (guest; shows one pass)
+  event <- pass.invitation.event.name (text)
+  date <- pass.invitation.event.date (date)
+  time <- pass.invitation.event.opens (time)
+  place <- pass.invitation.event.place (text)
+  type <- pass.tier (text)
+  holder <- pass.invitation.name (text)
+  number <- pass.number (text)
+  status <- pass.status (enum)
+  transfer <- pass.transferable (boolean)
+  transfer.press -> job transfer (Transfer pass, guest)
+## Sessions: satisfied (guest; shows one event)
+  tracks <- the words of track
+  sessions <- Sessions of the Event
+  sessions[].id <- session.code (text)
+  sessions[].title <- session.title (text)
+  sessions[].track <- the word for session.track
+  sessions[].start <- session.start (time)
+  sessions[].end <- session.end (time)
+  sessions[].room <- session.room (text)
+  sessions[].speaker <- session.speaker (text)
+  sessions[].booked <- session.booked (integer)
+  sessions[].capacity <- session.capacity (integer)
+  sessions[].saved <- session.saved (boolean)
+  sessions[].goto <- opens session
+  track.select -> looks only: filters the programme by track
+  root.press -> opens the record
+  save.toggle -> job bookmark (Change agenda bookmark, guest)
+## Registry: satisfied (guest; shows one event)
+  gifts <- Donation gifts of the Event
+  gifts[].title <- gift.title (text)
+  gifts[].price <- gift.cost (money)
+  gifts[].where <- gift.source (text)
+  gifts[].claimed <- gift.claimed (boolean)
+  host <- fixed false: public view: hide who reserved each gift
+  claim.press -> job claim (Claim a donation gift, guest)
+  unclaim.press -> not drawn: only the host can release a claim
+## Registry: satisfied (host; shows one event)
+  gifts <- Donation gifts of the Event
+  gifts[].title <- gift.title (text)
+  gifts[].price <- gift.cost (money)
+  gifts[].where <- gift.source (text)
+  gifts[].claimed <- gift.claimed (boolean)
+  host <- fixed true: host view: show the claim-management control
+  claim.press -> not drawn: the host manages existing claims instead of making one
+  unclaim.press -> job unclaim (Release a donation gift, host)
+## Vendors: left out (The graph marks cost as money but not vendors[].paid. The proof rejects a minor-unit money field for the required paid amount; a plain number would discard its currency semantics.)
+## Door: left out (Only its hint comes from props. Ticket matching, scanner readiness, arrivals and check-in feedback are host device data (doorTickets, doorScanner, doorFeedback).)
+## FindDate: left out (A participant needs a positional list of answers, one per candidate date, read from response records; the engine cannot project scalar arrays from rows or supply the host's eventViewer identity.)
+## Seating: left out (The tables need a list of guest names per table and a separate list of unassigned names. The engine cannot project scalar lists from related records or filter by an empty seat assignment.)
+## jobs
+  approve: host updates invitation, status -> yes; by GuestList approve.press (host)
+  decline: host updates invitation, status -> no; by GuestList decline.press (host)
+  remind: host updates invitation, sets reminded; by GuestList remind.press (host)
+  reply: guest updates invitation, sets status, plus, meal, note; by RSVP send.press (guest)
+  transfer: guest updates pass, status -> transferred; by Ticket transfer.press (guest)
+  bookmark: guest updates session, sets saved; by Sessions save.toggle (guest)
+  claim: guest updates gift, sets claimed; by Registry claim.press (guest)
+  unclaim: host updates gift, sets claimed; by Registry unclaim.press (host)
