@@ -146,7 +146,7 @@ function ProductTilePrice(
   density: c.ThemeDensity,
   deals: boolean,
   lang: string | undefined,
-  currency: c.AppCurrency,
+  currency?: c.AppCurrency,
 ) {
   const { price, was } = productAmounts(item, lang, currency);
   const amount = (
