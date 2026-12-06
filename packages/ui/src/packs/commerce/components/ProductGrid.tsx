@@ -27,7 +27,7 @@ export const meta = {
   states: ["filled", "empty", "loading"],
   clocks: [offerClock()],
   actions: { items: { root: ["press"], add: ["press"] }, noGoto: { items: ["add"] } },
-  read: (input, state, lang, _data, currency): string[] =>
+  read: (input, state, lang?, _data?, currency?): string[] =>
     state === "filled" ? dealsReading(input as z.output<typeof props>, lang, currency) : [],
 } as const satisfies c.Meta;
 
