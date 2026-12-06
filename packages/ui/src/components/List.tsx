@@ -596,20 +596,26 @@ function ListRows(input: ListProps & { enhancedShelf: boolean; pending?: boolean
   const grid = isListGrid(input);
   const layout = style === "shelf" ? (rows.length <= 2 ? "grid" : "strip") : grid ? "grid" : "rows";
   const listRowGap = style === "cards" ? "cards" : undefined;
+  // An extension at the row point (trial parts T6) draws each row from its contract's props.
+  const Row = kit.usePoint("row");
   const children = rows.map((row, index) =>
-    ListRow(row, index, {
-      style,
-      density,
-      lead,
-      trail,
-      aspect,
-      pending,
-      grid,
-      enhancedShelf,
-      reserveChevron: style !== "expand" && rows.some((entry) => entry.goto && entry.trail === "chevron"),
-      unread,
-      pinned,
-    }),
+    Row && !pending ? (
+      <Row key={row.id} {...rowPoint(row)} />
+    ) : (
+      ListRow(row, index, {
+        style,
+        density,
+        lead,
+        trail,
+        aspect,
+        pending,
+        grid,
+        enhancedShelf,
+        reserveChevron: style !== "expand" && rows.some((entry) => entry.goto && entry.trail === "chevron"),
+        unread,
+        pinned,
+      })
+    ),
   );
   const groups: { id: string; heading: string; children: typeof children }[] = [];
   if (group === "sections" && !pending)
@@ -624,6 +630,17 @@ function ListRows(input: ListProps & { enhancedShelf: boolean; pending?: boolean
     </kit.KitGrid>
   );
 }
+/** A row as the row point's contract gives it to an extension (`listPoints.points.row`). */
+function rowPoint(row: ListRow) {
+  const { id, title, meta, fact, badge, value, body, goto } = row;
+  const given = { meta, fact, badge, value, body, goto };
+  return {
+    item: id,
+    title,
+    ...Object.fromEntries(Object.entries(given).filter(([, text]) => text !== undefined)),
+  };
+}
+
 export function List(input: ListProps) {
   const { style } = input;
   const grid = isListGrid(input);

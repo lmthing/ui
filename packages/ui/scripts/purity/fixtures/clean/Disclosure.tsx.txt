@@ -1,0 +1,33 @@
+// expect: pass
+// tries: contained state: an expand and collapse and a word filter held inside the part (T6)
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitSwitch, KitText, useKit, useKitState } from "../kit";
+
+export const meta = { id: "Disclosure", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function Disclosure({ title, note }: Props<typeof props, never>) {
+  const density = useKit().density;
+  const [open, toggle] = useKitState(false);
+  const [show, pick] = useKitState("all");
+  return (
+    <KitCard style="inset" part="root" padded>
+      <KitSwitch local={toggle} label={title} selected={open}>
+        <KitText role="title" part="title" density={density}>
+          {title}
+        </KitText>
+      </KitSwitch>
+      <KitSwitch local={pick} value="done" label="Done" selected={show === "done"}>
+        <KitText role="caption" part="filter">
+          {show}
+        </KitText>
+      </KitSwitch>
+      {open && (
+        <KitText role="body" tone="muted" part="note">
+          {note}
+        </KitText>
+      )}
+    </KitCard>
+  );
+}

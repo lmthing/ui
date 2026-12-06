@@ -19,3 +19,4 @@ export * from "../migrations";
 export * from "../signatures";
 export type { Definition, FallbackInput } from "../probes";
 export { trialKitName, trialKitScope } from "../trial";
+export * from "../points";

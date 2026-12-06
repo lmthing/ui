@@ -1,0 +1,19 @@
+// expect: hook
+// tries: a contained-state handle passed to a kit tag other than KitSwitch
+import { z } from "zod";
+import { text, type Props } from "../catalog";
+import { KitCard, KitRow, KitSwitch, KitText, useKitState } from "../kit";
+
+export const meta = { id: "StateHandleLeak", region: "body", tier: "phone" } as const;
+export const props = z.strictObject({ title: text(40), note: text(80) });
+
+export function StateHandleLeak({ title }: Props<typeof props, never>) {
+  const [open, toggle] = useKitState(false);
+  return (
+    <KitCard style="inset" part="root" padded>
+      <KitRow label={title} trailing={toggle}>
+        <KitText role="title" part="title">{open ? title : ""}</KitText>
+      </KitRow>
+    </KitCard>
+  );
+}

@@ -1010,6 +1010,30 @@ model's guide: the allowed list, each allowed kit tag with its allowed attribute
 types, the lookup and array rules, and one sample part. The phone gives a part only `Kit*` tags and
 `useKit`; the guide tells the model so (the other context hooks pass the check but do not load).
 
+### 4.18 Extension points and contained state (trial parts T6)
+
+App plan `agents/plans/trial-parts.md`, second wave, T6; spec "Trial parts grow". A component may name extension
+points: typed contracts in `src/catalog/points/` (data, built without React), one file per owner, gathered into
+the generated `table.ts`. Each point has `scope` (whose part scope the extension is drawn in), Zod `props`, closed
+`events` (each an action the host already declares on a part, offered under a prop condition) and `samples`.
+`List` owns `row`; every collection line owns `pager`, `empty` and `heading`, because the app draws those as host
+lines (`Button` with `pageFor`, `Empty` with `emptyFor`, `SectionTitle` with `labelFor`), so one extension serves
+every collection. An extension is a trial part whose `meta.fills` names the owner, point and the events it sends;
+its props must be the point's props exactly (`fillsProblem`), and it is never a component a line names.
+
+A view asks the kit's registry (`usePoint`, host `KitPoints`); with no extension it draws exactly as before, and
+the component's own tests stay unchanged. `test/points/` holds the contract run against any extension in
+`src/trial`: the samples parse, draw in light and dark in the host's scope, and make pressable exactly the declared
+events (and nothing else); the purity check runs beside it. `src/trial/ArrowsPager.tsx` is `paging: arrows` built
+by hand as a pager extension and draws byte for byte as it; `src/trial/OpenRow.tsx` is a row extension.
+
+**Contained state (behaviour tier 2).** One kit hook, `useKitState(initial)` (a boolean or a fixed word), admitted
+by the same rule `trialKitName` the phone scope, the gallery and the allowed list read. Only as
+`const [value, handle] = useKitState(literal)`, a statement of a component's body before anything but `const`
+lines; the value is read freely, the handle only given to `<KitSwitch local={handle}>`, a press with no address
+that flips the value or sets a word and never reaches the controller, the host or records. Effects, timers,
+network, storage, globals and React's own hooks stay refused (`scripts/purity/walk/local-state.ts`).
+
 ## 5. The kit entry (`@lmthing/ui/kit`)
 
 ### 5.1 Peer dependencies

@@ -7,3 +7,4 @@ export { actionGeometry, KitAction, KitActionDivider, type ActionKind } from "./
 export { KitStepper } from "./KitStepper";
 export { CodeField, PasswordField } from "./credential-fields";
 export { CredentialPreviewContext } from "./credential-preview";
+export { KitSwitch, useKitState, type KitLocal } from "./KitSwitch";

@@ -3,3 +3,4 @@ node_modules/.cache/
 /src/packs/*/copy/index.ts
 /src/kit/base/index.ts
 /src/catalog/copy/index.ts
+/src/catalog/points/table.ts

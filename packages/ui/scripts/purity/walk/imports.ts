@@ -1,5 +1,5 @@
 import ts from "typescript";
-import { allowedModules, kitHook, type ModuleKey, type Use } from "../allowed";
+import { allowedModules, kitHook, kitState, type ModuleKey, type Use } from "../allowed";
 import { fail, type PartContext } from "./context";
 
 /** A part lives at `src/components/<Id>.tsx` or `src/packs/<pack>/components/<Id>.tsx`. */
@@ -35,7 +35,7 @@ export function checkImport(ctx: PartContext, node: ts.ImportDeclaration) {
   for (const element of bindings?.elements ?? []) {
     if (element.isTypeOnly) continue;
     const name = (element.propertyName ?? element.name).text;
-    if (!useOf(module, name) && !(module === "kit" && name === kitHook.name))
+    if (!useOf(module, name) && !(module === "kit" && (name === kitHook.name || name === kitState.name)))
       fail(ctx, element, "import", `"${name}" from "${text}" is not on the allowed list`);
   }
 }
