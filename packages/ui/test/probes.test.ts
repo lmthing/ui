@@ -17,9 +17,12 @@ import {
   type Definition,
 } from "@lmthing/ui/catalog";
 
-import { probeModels, replayCall } from "../scripts";
+import { pinProbeClock, probeModels, replayCall } from "../scripts";
 import { componentFilter, selectedIds, selectedLayouts, wholePack } from "../scripts/build";
 import { partialRunAnnotation } from "./known";
+
+// Prompts are replayed under the same pinned date they were recorded under (llm.config.ts probeClock).
+pinProbeClock();
 
 const registry = createRegistry({ includeDrafts: true });
 const required = probeModels.filter((model) => model.required);
