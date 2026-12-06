@@ -55,6 +55,11 @@ const moneyShowing = [
   "inventory Listing",
   "inventory Wishlist",
   "inventory Warranties",
+  "money AccountCard",
+  "money Transactions",
+  "money Bills",
+  "money Split",
+  "money Loan",
 ];
 
 describe("pack models in the app currency", () => {
