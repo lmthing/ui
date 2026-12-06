@@ -46,7 +46,7 @@ async function viewModule(file: string, source: string, view: string) {
 }
 
 /** Read `meta`, `props` and `examples` without loading the kit: the data alone, run in Node. */
-async function partData(file: string, source: string) {
+export async function partData(file: string, source: string) {
   const catalog = join(pkg, "src/catalog/index.ts");
   const { source: data } = dataSource(file, source, { "../catalog": catalog, zod: "zod" });
   await mkdir(cache, { recursive: true });
