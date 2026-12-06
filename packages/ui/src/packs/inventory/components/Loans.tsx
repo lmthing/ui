@@ -1,7 +1,7 @@
 import { z } from "zod";
 import * as c from "../../../catalog";
 import * as kit from "../../../kit";
-import { loanCondition, loanDates, loanReading, loanToday } from "../copy";
+import { loanCondition, loanDates, loanReading, loanReturned, loanToday } from "../copy";
 import { inventoryWordsFor } from "../lang";
 import { prompt } from "../../../entry/prompt-Loans.generated";
 
@@ -35,6 +35,7 @@ export const meta = {
       "condition_in",
       "returned",
       "returned_label",
+      "returned_on",
       "remind",
       "remind_label",
     ],
@@ -57,8 +58,11 @@ const loan = z
     due: c.isoDate.optional(),
     conditionOut: c.text(48).optional(),
     conditionIn: c.text(48).optional(),
+    // The day it came back: a returned loan reads so and offers no return or reminder.
+    returnedOn: c.isoDate.optional(),
   })
-  .refine(({ since, due }) => !due || since <= due, { path: ["due"] });
+  .refine(({ since, due }) => !due || since <= due, { path: ["due"] })
+  .refine(({ since, returnedOn }) => !returnedOn || since <= returnedOn, { path: ["returnedOn"] });
 export const props = z.strictObject({ ...c.variantProps(meta.variants), loans: z.array(loan).min(1).max(6) });
 
 export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props> {
@@ -178,7 +182,9 @@ function LoanRow({ row, today, density, surface, detail }: LoanRowProps) {
     lang,
     words: { loans: words },
   } = kit.useWords(inventoryWordsFor);
-  const dates = loanDates(row, detail, lang, today);
+  // A loan that came back is never overdue.
+  const dates = { ...loanDates(row, detail, lang, today), ...(row.returnedOn && { overdue: undefined }) };
+  const returnedOn = loanReturned(row, lang);
   const [out, back] = loanCondition(row, lang);
   const thumbnail = row.photo && <kit.KitPhoto part="photo" photo={row.photo} label={row.thing} />;
   return (
@@ -206,10 +212,16 @@ function LoanRow({ row, today, density, surface, detail }: LoanRowProps) {
           meta={{ ...back, role: "caption" }}
           density={density}
         />
-        <kit.KitGrid density={density}>
-          <kit.KitAction part="returned" label={words.returned} kind="secondary" full />
-          <kit.KitAction part="remind" label={words.remind[row.way](row.person)} kind="quiet" full />
-        </kit.KitGrid>
+        {returnedOn ? (
+          <kit.KitText part="returned_on" role="caption" tone="good" density={density}>
+            {returnedOn}
+          </kit.KitText>
+        ) : (
+          <kit.KitGrid density={density}>
+            <kit.KitAction part="returned" label={words.returned} kind="secondary" full />
+            <kit.KitAction part="remind" label={words.remind[row.way](row.person)} kind="quiet" full />
+          </kit.KitGrid>
+        )}
       </kit.KitCard>
     </kit.PartScope>
   );

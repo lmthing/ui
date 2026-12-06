@@ -27,8 +27,8 @@ export const meta = {
   states: ["filled", "empty", "loading"],
   clocks: [offerClock()],
   actions: { items: { root: ["press"], add: ["press"] }, noGoto: { items: ["add"] } },
-  read: (input, state, lang): string[] =>
-    state === "filled" ? dealsReading(input as z.output<typeof props>, lang) : [],
+  read: (input, state, lang, _data, currency): string[] =>
+    state === "filled" ? dealsReading(input as z.output<typeof props>, lang, currency) : [],
 } as const satisfies c.Meta;
 
 const itemProps = z.strictObject({
@@ -141,8 +141,14 @@ type TileProps = {
   offerSlot: boolean;
 };
 
-function ProductTilePrice(item: TileProps["item"], density: c.ThemeDensity, deals: boolean, lang?: string) {
-  const { price, was } = productAmounts(item, lang);
+function ProductTilePrice(
+  item: TileProps["item"],
+  density: c.ThemeDensity,
+  deals: boolean,
+  lang: string | undefined,
+  currency: c.AppCurrency,
+) {
+  const { price, was } = productAmounts(item, lang, currency);
   const amount = (
     <kit.KitText role="number" numberScale="compact" tabular part="price" {...{ density }}>
       {price}
@@ -266,7 +272,8 @@ function ProductTile({ item, menu, density, deals, offerSlot }: TileProps) {
       a11y={words.addProduct(item.name)}
     />
   );
-  const { amount, offer } = ProductTilePrice(item, density, deals, lang);
+  const currency = kit.useAppCurrency();
+  const { amount, offer } = ProductTilePrice(item, density, deals, lang, currency);
   const details = <ProductTileDetails {...{ item, menu, density, group, amount, offer }} />;
   return (
     <kit.KitCard part="tile" padded {...{ density }}>
@@ -302,7 +309,8 @@ function ProductTile({ item, menu, density, deals, offerSlot }: TileProps) {
 function ProductSkeleton({ item, menu, density, deals, offerSlot }: TileProps) {
   const { lang, words } = kit.useWords(commerceWordsFor);
   const group = density === "compact" ? "content" : "response";
-  const { price, was } = productAmounts(item, lang);
+  const currency = kit.useAppCurrency();
+  const { price, was } = productAmounts(item, lang, currency);
   const prices = [["number", price, "start", "compact"]] satisfies Parameters<
     typeof kit.KitSkeleton
   >[0]["content"];
