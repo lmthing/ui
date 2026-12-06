@@ -2,6 +2,8 @@ export { pack } from "./pack";
 export * from "./components";
 export * from "./archetypes";
 
+export { model } from "./model";
+
 export const example = [
   '{"id":"h1","c":"Header","title":"Trot summer hiring"}\n',
   '{"id":"f1","c":"JobFeed","jobs":[{"jobId":"walker","title":"Summer dog walker","employer":"Trot","place":"North Park","workplace":"onsite","pay":{"min":18,"max":22,"per":"hour"},"easyApply":true,"saved":false,"posted":"2026-11-20","goto":"hiring_post"},{"jobId":"trainer","title":"Assistant trainer","employer":"Coast Dogs","workplace":"hybrid","easyApply":false,"saved":false,"posted":"2026-11-17","goto":"trainer_post"}]}\n',

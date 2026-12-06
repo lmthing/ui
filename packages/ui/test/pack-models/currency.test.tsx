@@ -50,6 +50,7 @@ const moneyShowing = [
   "customers SavedItems",
   "customers FollowUpQueue",
   "events Registry",
+  "hiring Offer",
   "inventory Lease",
   "inventory Listing",
   "inventory Wishlist",
