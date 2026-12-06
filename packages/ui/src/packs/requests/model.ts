@@ -361,6 +361,8 @@ export const model = {
           min: 0,
           max: 600,
           sample: { min: 0, max: 0 },
+          // Work that started has time on it; a ready order has none yet.
+          cases: [{ when: { status: ["working", "blocked", "done"] }, sample: { min: 15, max: 240, step: 15 } }],
         },
       },
     },
@@ -370,7 +372,7 @@ export const model = {
       title: "text",
       count: 6,
       fields: {
-        order: { kind: "ref", label: "Work order", required: true, entity: "order" },
+        order: { kind: "ref", label: "Work order", required: true, entity: "order", sample: { every: true } },
         text: {
           kind: "text",
           label: "Task",

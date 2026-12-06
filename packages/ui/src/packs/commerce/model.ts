@@ -192,13 +192,15 @@ export const model = {
           final: [],
           sample: { pool: ["delivery", "pickup"] },
         },
+        // Only a delivery has an address; a pick-up is collected at the shop.
         place: {
           kind: "text",
           label: "Address",
-          required: true,
+          required: false,
           max: 60,
           names: "place",
           sample: { pool: ["12 Mill Lane, Leeds", "4 Park Row, Leeds", "9 Kings Road, York"] },
+          cases: [{ when: { mode: ["pickup"] }, empty: true }],
         },
         method: {
           kind: "enum",
@@ -240,7 +242,7 @@ export const model = {
           names: "words",
           sample: { pool: ["Line"] },
         },
-        order: { kind: "ref", label: "Order", required: true, entity: "order" },
+        order: { kind: "ref", label: "Order", required: true, entity: "order", sample: { every: true } },
         product: { kind: "ref", label: "Product", required: true, entity: "product" },
         qty: {
           kind: "integer",

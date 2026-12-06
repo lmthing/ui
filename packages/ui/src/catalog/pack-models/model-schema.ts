@@ -13,11 +13,30 @@ const path = z.string().regex(/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/);
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const literal = z.union([z.string(), z.number(), z.boolean()]);
 
-const base = { label: z.string().min(1), required: z.boolean(), gaps: z.int().min(2).optional() };
 /** Dates relative to today (`days: [-30, -1]` is the past month), or to another date field of the record; with
  * `dayStep`, only every dayStep-th day of the range (`dayStep: 365` with `after`: whole years, as a warranty runs);
  * with `values` and `with`, the day offset at that text field's position (milk keeps days, rice months). */
 const days = z.tuple([z.int(), z.int()]);
+/**
+ * A sample rule that holds while the record is in some state (round 2): `when` names fields of the same record, a
+ * choice with its values, any other field with `set` or `empty`; the first case that matches applies. `empty`: the
+ * field stays empty (an optional field: a pick-up order has no address); `sample`: the field's sample rule in this
+ * case, over its usual one (a yearly task was last done months ago); `parent`: for a reference, the record it points
+ * at has this date field within these days of today (a checked-in booking is on a class that has started).
+ */
+export const sampleCaseSchema = z.strictObject({
+  when: z.record(ref, z.array(ref).min(1)),
+  empty: z.literal(true).optional(),
+  sample: z.record(z.string(), z.unknown()).optional(),
+  parent: z.strictObject({ field: ref, days }).optional(),
+});
+export type SampleCase = z.infer<typeof sampleCaseSchema>;
+const base = {
+  label: z.string().min(1),
+  required: z.boolean(),
+  gaps: z.int().min(2).optional(),
+  cases: z.array(sampleCaseSchema).min(1).optional(),
+};
 const dateSample = z.strictObject({
   days,
   after: ref.optional(),
@@ -111,9 +130,14 @@ export const modelFieldSchema = z.discriminatedUnion("kind", [
     kind: z.literal("ref"),
     entity: ref,
     /** `counts`: how many records point at each parent, in the parents' order (a full class has its bookings);
-     * records past the listed counts spread over the parents as usual. */
+     * records past the listed counts spread over the parents as usual. `every`: every parent has at least one
+     * record pointing at it (an order has its lines, a recipe its steps). */
     sample: z
-      .strictObject({ spread: z.literal(true).optional(), counts: z.array(z.int().min(0)).min(1).optional() })
+      .strictObject({
+        spread: z.literal(true).optional(),
+        counts: z.array(z.int().min(0)).min(1).optional(),
+        every: z.literal(true).optional(),
+      })
       .optional(),
   }),
 ]);
@@ -127,6 +151,18 @@ export const modelTypeSchema = z.strictObject({
   /** How many sample records. */
   count: z.int().min(1).max(30),
   fields: z.record(ref, modelFieldSchema),
+  /** Facts the pack's components work out from the fields, so an app never stores them (a care task's next due
+   * date, from when it was last done and how often it repeats): `words` find a field that would repeat one. */
+  derived: z
+    .record(
+      ref,
+      z.strictObject({
+        label: z.string().min(1),
+        kind: z.enum(["text", "number", "integer", "money", "date", "time", "instant", "boolean"]),
+        words: z.array(z.string().min(1)).min(1),
+      }),
+    )
+    .optional(),
 });
 export type ModelType = z.infer<typeof modelTypeSchema>;
 

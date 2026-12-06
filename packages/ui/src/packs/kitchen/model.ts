@@ -24,7 +24,8 @@ export const model = {
           required: true,
           max: 32,
           names: "thing",
-          sample: { pool: ["Tomato and lentil soup"] },
+          // One recipe in the pack's own samples; an app with more recipes takes the next, its facts with it.
+          sample: { pool: ["Tomato and lentil soup", "Chickpea curry", "Mushroom risotto", "Salmon traybake"] },
         },
         servings: {
           kind: "integer",
@@ -40,7 +41,7 @@ export const model = {
           required: true,
           max: 24,
           names: "words",
-          sample: { pool: ["1 bowl (350 g)"] },
+          sample: { pool: ["1 bowl (350 g)", "1 plate (400 g)", "1 plate (380 g)", "1 fillet and veg"], with: "title" },
         },
         calories: {
           kind: "integer",
@@ -49,7 +50,7 @@ export const model = {
           min: 0,
           max: 3000,
           unit: "kcal",
-          sample: { min: 310, max: 310 },
+          sample: { min: 310, max: 520, values: [310, 450, 520, 480], with: "title" },
         },
         protein: {
           kind: "number",
@@ -58,7 +59,7 @@ export const model = {
           min: 0,
           max: 200,
           unit: "g",
-          sample: { min: 17, max: 17 },
+          sample: { min: 12, max: 32, values: [17, 15, 12, 32], with: "title" },
         },
         carbs: {
           kind: "number",
@@ -67,7 +68,7 @@ export const model = {
           min: 0,
           max: 400,
           unit: "g",
-          sample: { min: 44, max: 44 },
+          sample: { min: 30, max: 70, values: [44, 52, 70, 30], with: "title" },
         },
         fat: {
           kind: "number",
@@ -76,7 +77,7 @@ export const model = {
           min: 0,
           max: 200,
           unit: "g",
-          sample: { min: 7, max: 7 },
+          sample: { min: 7, max: 24, values: [7, 16, 18, 24], with: "title" },
         },
         allergen: {
           kind: "text",
@@ -84,7 +85,7 @@ export const model = {
           required: true,
           max: 16,
           names: "words",
-          sample: { pool: ["Celery"] },
+          sample: { pool: ["Celery", "Mustard", "Milk", "Fish"], with: "title" },
         },
       },
     },
@@ -94,7 +95,7 @@ export const model = {
       title: "name",
       count: 5,
       fields: {
-        recipe: { kind: "ref", label: "Recipe", required: true, entity: "recipe" },
+        recipe: { kind: "ref", label: "Recipe", required: true, entity: "recipe", sample: { every: true } },
         name: {
           kind: "text",
           label: "Ingredient",
@@ -138,7 +139,7 @@ export const model = {
       title: "text",
       count: 4,
       fields: {
-        recipe: { kind: "ref", label: "Recipe", required: true, entity: "recipe" },
+        recipe: { kind: "ref", label: "Recipe", required: true, entity: "recipe", sample: { every: true } },
         text: {
           kind: "text",
           label: "Step",
@@ -229,6 +230,8 @@ export const model = {
           min: 0,
           max: 3000,
           sample: { min: 50, max: 600, values: [320, 310, 60, 540, 110], with: "name" },
+          // A snack is small whatever it is called.
+          cases: [{ when: { meal: ["snack"] }, sample: { min: 50, max: 250, values: [150, 200, 60, 180, 110] } }],
         },
         date: { kind: "date", label: "Day", required: true, sample: { days: [0, 0] } },
       },
@@ -304,6 +307,12 @@ export const model = {
           min: 0,
           max: 3000,
           sample: { min: 430, max: 710, values: [430, 645, 510, 710, 625], with: "title" },
+          // A planned meal's calories fit the meal: a snack is small, breakfast lighter than dinner.
+          cases: [
+            { when: { meal: ["snack"] }, sample: { min: 90, max: 240, values: [150, 120, 200, 240, 90] } },
+            { when: { meal: ["breakfast"] }, sample: { min: 290, max: 450, values: [320, 380, 290, 450, 410] } },
+            { when: { meal: ["lunch"] }, sample: { min: 420, max: 600, values: [480, 550, 420, 600, 510] } },
+          ],
         },
       },
     },
