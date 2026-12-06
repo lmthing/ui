@@ -187,3 +187,10 @@ community with sample members and says that a real one needs a shared app.
 ## Open questions
 
 - **Direct messages?** Default: core `chat` archetype; no pack component.
+
+## Data model
+
+`packages/ui/src/packs/social/model.ts` is this pack's data model (lmthing decisions 36 and 37): a neighbourhood circle with posts and top-level comments, photo stories, an event and RSVPs, a poll and a shareable invite.
+Every placed component is proved satisfiable from it with no model call (`test/pack-models`, report in
+`test/pack-models/reports/social.txt`); left-out components carry their reasons in the model's `leaves`.
+See the ui plan, "Pack models".

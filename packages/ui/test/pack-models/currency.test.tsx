@@ -54,6 +54,7 @@ const moneyShowing = [
   "invest Holdings",
   "invest Watchlist",
   "invest InvestmentActivity",
+  "hiring Offer",
   "inventory Lease",
   "inventory Listing",
   "inventory Wishlist",
@@ -66,6 +67,10 @@ const moneyShowing = [
   "paperwork Receipts",
   "property Units",
   "property LeaseRenewal",
+  "places StationRates",
+  "team Approval",
+  "team OpenShift",
+  "team PayStub",
 ];
 
 describe("pack models in the app currency", () => {
