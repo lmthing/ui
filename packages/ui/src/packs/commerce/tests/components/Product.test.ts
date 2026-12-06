@@ -129,6 +129,11 @@ describe("Product states and parts", () => {
       'aria-label="Remove from saved items"',
     );
   });
+  it.each([4, 16])("keeps %i in stock without showing a low-stock warning", (stock) => {
+    const html = renderInstance("Product", { ...sale, stock }, "filled", theme);
+    expect(addressedElements(html).has("home/c1/stock")).toBe(false);
+    expect(elementAt(html, "home/c1/add").attributes).not.toContain('aria-disabled="true"');
+  });
   it("shows nonactionable loading and success states", () => {
     for (const state of ["loading", "success"] as const) {
       const html = renderInstance("Product", sale, state, theme);

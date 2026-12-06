@@ -2,6 +2,9 @@ import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import {
   affordancesOf,
   components,
+  bindProps,
+  packModels,
+  sampleRecords,
   createRegistry,
   readComponent,
   stampItemIds,
@@ -16,6 +19,30 @@ const cell = { day: 3, meal: "dinner", title: "Nonna's lasagne", photo: "lib:foo
 const input = { week: "2026-11-16", meals: ["lunch", "dinner"], cells: [cell] };
 type Row = Partial<typeof cell> & { id: string; day: number; meal: string; filled: boolean };
 const parsedRows = (value: unknown) => (value as { rows: Row[] }).rows;
+
+const kitchen = packModels.kitchen;
+const sampleKitchen = sampleRecords(kitchen, "2026-12-06");
+
+it("ties calories to each sample dish rather than increasing them by day", () => {
+  const use = kitchen.uses.find(({ component }) => component === "MealPlan")!;
+  const meals = props.parse(bindProps(kitchen, sampleKitchen, use));
+  expect(meals.cells.find(({ title }) => title === "Lentil soup")!.kcal).toBeLessThan(
+    meals.cells.find(({ title }) => title === "Fish pie")!.kcal!,
+  );
+  expect(meals.cells.find(({ title }) => title === "Veggie chilli")!.kcal).toBeLessThan(
+    meals.cells.find(({ title }) => title === "Fish pie")!.kcal!,
+  );
+});
+
+it("sets a longer bake timer than the soup timer", () => {
+  const use = kitchen.uses.find(({ component }) => component === "KitchenTimers")!;
+  const { timers } = components.KitchenTimers.props.parse(bindProps(kitchen, sampleKitchen, use));
+  expect(timers.find(({ label }) => label === "Bread")!.seconds).toBeGreaterThan(
+    timers.find(({ label }) => label === "Soup")!.seconds,
+  );
+  expect(timers.find(({ label }) => label === "Bread")!.seconds).toBeGreaterThanOrEqual(30 * 60);
+});
+
 describe("MealPlan schema and boundaries", () => {
   it.each(examples)("accepts each domain example", (example) =>
     expect(props.safeParse(example).success).toBe(true),

@@ -3,6 +3,9 @@ import type { z } from "zod";
 import {
   atDeviceTime,
   components,
+  bindProps,
+  packModels,
+  sampleRecords,
   createRegistry,
   packReady,
   placeholderTitle,
@@ -23,6 +26,31 @@ const screen = (input: z.input<typeof def.props> = ongoing!, state: StateName = 
 });
 const draw = (input = ongoing!, state: StateName = "filled") =>
   renderInstance("SlaPolicy", input, state, theme, { component: "sl" });
+
+it("records the first staff reply from the sample request's thread", () => {
+  const model = packModels.requests;
+  const fixture = sampleRecords(model, "2026-12-06");
+  const sla = def.props.parse(
+    bindProps(
+      model,
+      fixture,
+      model.uses.find(({ component }) => component === "SlaPolicy")!,
+    ),
+  );
+  const thread = components.RequestThread.props.parse(
+    bindProps(
+      model,
+      fixture,
+      model.uses.find(({ component }) => component === "RequestThread")!,
+    ),
+  );
+  expect(sla.requestRef).toBe(thread.number);
+  const firstReply = thread.entries.find(({ by }) => by !== thread.entries[0]?.by)!;
+  expect(sla.respondedAt).toBe(`${firstReply.date}T${firstReply.time}:00Z`);
+  expect(Date.parse(sla.openedAt)).toBeLessThanOrEqual(
+    Date.parse(`${thread.entries[0]!.date}T${thread.entries[0]!.time}:00Z`),
+  );
+});
 
 describe("SlaPolicy wire contract", () => {
   it.each(def.examples)("accepts its domain examples", (example) => {
