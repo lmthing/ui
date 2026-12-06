@@ -34,8 +34,8 @@ const textsSchema = z.strictObject({
   }),
 });
 
-/** The list shape the slow lane read off the trial's placed line (`trials judge`, stage binds). */
-const shapeSchema = z.strictObject({
+/** The list shape the slow lane read off the trial's placed line (`trials judge`, stage binds); other keys say where it came from. */
+const shapeSchema = z.object({
   key: z.string().regex(/^[a-z][A-Za-z0-9_]*$/u),
   defaults: z.record(z.string().regex(/^[a-z][A-Za-z0-9_]*$/u), z.json()),
 });
