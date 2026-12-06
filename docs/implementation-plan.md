@@ -1580,6 +1580,13 @@ Original planning estimates remain provisional: U0 0.5 week, U1 1, U2 1–1.5, U
 U6 1.5, U7 ongoing, U8 1 when a second consumer appears. U0–U3 sum to about 3.5–4 weeks alongside
 lmthing Phase 0; one developer doing both adds that time. These are not current completion estimates.
 
+### Component needs (lmthing packs are used, decisions 28 and 29)
+
+`catalog/needs` derives what a component needs from an app's records from its own props schema and meta
+(`componentNeeds`): its row cells, other data props (kind, required, choice values, domain; money from
+`majorMoneySlots`), declared actions, and why a host cannot fill it (`blocked`). It is the one source the harness
+reads; a component whose needs cannot be derived is listed by the test, never hand-declared in the harness.
+
 ## 14. Open questions, with the default to build
 
 - [ ] **Licence:** stay private/unlicensed until a second consumer, or choose a permissive licence.
