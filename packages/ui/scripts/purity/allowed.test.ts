@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { trialKitName } from "../../src/catalog/trial/kit-scope";
+import { trialKitName } from "../../src/catalog";
 import { allowedAttributes, allowedModules, bannedAttributes, kitHook, sinkAttributes } from "./allowed";
 
 const src = fileURLToPath(new URL("../../src/", import.meta.url));
