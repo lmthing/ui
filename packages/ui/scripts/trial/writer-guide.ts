@@ -11,7 +11,7 @@ import {
   kitHook,
   mutatingMethods,
   type Use,
-} from "../purity/allowed";
+} from "../purity";
 
 const pkg = fileURLToPath(new URL("../../", import.meta.url));
 const here = fileURLToPath(new URL("./", import.meta.url));

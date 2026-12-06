@@ -2,8 +2,7 @@ import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { allowedAttributes, allowedModules } from "../purity/allowed";
-import { checkPart } from "../purity";
+import { allowedAttributes, allowedModules, checkPart } from "../purity";
 import { typeFindings } from "./check-part";
 import { writerGuide, writerGuideFile } from "./writer-guide";
 
