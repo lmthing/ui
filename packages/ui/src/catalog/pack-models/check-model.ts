@@ -16,8 +16,17 @@ function fieldProblems(
     if (field.min > field.max) out.push(`${at}: min above max`);
     if (field.sample.min < field.min || field.sample.max > field.max)
       out.push(`${at}: samples outside the range`);
-    if (field.sample.values?.some((value) => value < field.sample.min || value > field.sample.max))
+    if (
+      field.sample.values?.some(
+        (value) => value !== null && (value < field.sample.min || value > field.sample.max),
+      )
+    )
       out.push(`${at}: a listed sample is outside its range`);
+    if (field.required && field.sample.values?.includes(null))
+      out.push(`${at}: required, and a listed sample is empty`);
+    const above = field.sample.above === undefined ? undefined : fields[field.sample.above];
+    if (field.sample.above !== undefined && !["number", "integer", "money"].includes(above?.kind ?? ""))
+      out.push(`${at}: above ${field.sample.above}, not a number`);
   }
   if (field.kind === "enum") {
     const values = field.values.map(({ value }) => value);
@@ -131,6 +140,9 @@ export function checkRecords(model: PackModel, fixture: SampleFixture): string[]
           if (typeof value !== "number" || value < field.sample.min || value > field.sample.max)
             out.push(`${at}: outside its range`);
           if (field.kind !== "number" && !Number.isInteger(value)) out.push(`${at}: not whole`);
+          const floor = field.sample.above === undefined ? undefined : record.values[field.sample.above];
+          if (typeof floor === "number" && typeof value === "number" && value <= floor)
+            out.push(`${at}: not above ${field.sample.above}`);
         } else if (field.kind === "enum") {
           if (!field.values.some((entry) => entry.value === value)) out.push(`${at}: not a value`);
         } else if (field.kind === "ref") {
@@ -142,6 +154,8 @@ export function checkRecords(model: PackModel, fixture: SampleFixture): string[]
           const after = field.sample.after ? record.values[field.sample.after] : undefined;
           const base = typeof after === "string" ? after.slice(0, 10) : fixture.today;
           const gap = dayGap(base, String(value).slice(0, 10));
+          if ((gap - field.sample.days[0]) % (field.sample.dayStep ?? 1) !== 0)
+            out.push(`${at}: ${gap} days is off its step of ${field.sample.dayStep}`);
           if (gap < field.sample.days[0] || gap > field.sample.days[1])
             out.push(
               `${at}: ${gap} days from ${field.sample.after ?? "today"}, the rule says ${field.sample.days.join(" to ")}`,
@@ -164,6 +178,15 @@ export function checkRecords(model: PackModel, fixture: SampleFixture): string[]
         new Set(records.map(({ values }) => values[key])).size < 2
       )
         out.push(`${typeId}.${key}: every record has the same time`);
+    for (const [key, field] of Object.entries(type.fields)) {
+      if (field.kind !== "ref" || !field.sample?.counts) continue;
+      const parents = fixture.records[field.entity] ?? [];
+      field.sample.counts.slice(0, parents.length).forEach((count, k) => {
+        const have = records.filter(({ values }) => values[key] === parents[k]!.id).length;
+        if (have < count)
+          out.push(`${typeId}.${key}: ${have} records point at ${parents[k]!.id}, the rule says ${count}`);
+      });
+    }
   }
   return out;
 }

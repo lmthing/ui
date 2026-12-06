@@ -365,7 +365,13 @@ export const model = {
           final: [],
           sample: { pool: ["cupboard", "fridge", "freezer", "fridge"] },
         },
-        use_by: { kind: "date", label: "Use by", required: true, sample: { days: [2, 40] } },
+        // Each food keeps as it does: rice for months, milk for days, frozen peas for months, eggs for weeks.
+        use_by: {
+          kind: "date",
+          label: "Use by",
+          required: true,
+          sample: { days: [2, 300], values: [300, 4, 150, 14], with: "name" },
+        },
       },
     },
   },

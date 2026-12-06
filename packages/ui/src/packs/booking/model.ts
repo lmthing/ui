@@ -1,14 +1,27 @@
 import type { PackModel } from "../../catalog";
 
+/** Clients: never the names of the staff who teach them. */
 const people = [
   "Maya Lopez",
   "Sam Morgan",
   "Robin Bell",
   "Anna Ruiz",
   "Ben Carter",
-  "Ivy Chen",
-  "Leo Park",
-  "Nora Hale",
+  "Tom Reyes",
+  "Ella Ward",
+  "Omar Haddad",
+  "Grace Kim",
+  "Jonah Price",
+  "Lucy Grant",
+  "Priya Shah",
+  "Dan Okafor",
+  "Kate Moss",
+  "Felix Wong",
+  "Rosa Diaz",
+  "Hugo Lane",
+  "Mia Novak",
+  "Sara Bloom",
+  "Theo Grant",
 ];
 
 /** Booking's data model (lmthing decisions 36 and 37): services people book, sessions of them, bookings. */
@@ -56,7 +69,7 @@ export const model = {
           min: 15,
           max: 180,
           unit: "min",
-          sample: { min: 45, max: 75, step: 15 },
+          sample: { min: 30, max: 60, values: [60, 45, 45, 30], with: "name" },
         },
         price: {
           kind: "money",
@@ -64,7 +77,7 @@ export const model = {
           required: true,
           min: 0,
           max: 50000,
-          sample: { min: 1200, max: 2400, step: 300 },
+          sample: { min: 1200, max: 2000, values: [1400, 1800, 1200, 2000], with: "name" },
         },
         capacity: {
           kind: "integer",
@@ -72,7 +85,8 @@ export const model = {
           required: true,
           min: 2,
           max: 30,
-          sample: { min: 8, max: 14, step: 2 },
+          // Small groups: a strength class of six fills, a stretch class takes ten.
+          sample: { min: 6, max: 12, values: [8, 6, 10, 12], with: "name" },
         },
         photo: {
           kind: "photo",
@@ -100,7 +114,8 @@ export const model = {
           kind: "photo",
           label: "Photo",
           required: true,
-          sample: { pool: ["lib:people_maya", "lib:people_sam", "lib:people_anna"] },
+          // Each teacher keeps one portrait that fits the name.
+          sample: { pool: ["lib:people_anna", "lib:people_sam", "lib:people_maya"], with: "name" },
         },
         role: {
           kind: "text",
@@ -144,7 +159,29 @@ export const model = {
             { value: "full", label: "Full" },
           ],
           final: [],
-          sample: { pool: ["open"] },
+          // In the sessions' order, as their bookings fill them: today's 07:00 class is full.
+          sample: {
+            pool: [
+              "open",
+              "open",
+              "open",
+              "full",
+              "open",
+              "open",
+              "open",
+              "open",
+              "open",
+              "open",
+              "open",
+              "open",
+              "open",
+              "open",
+              "open",
+              "open",
+              "open",
+              "open",
+            ],
+          },
         },
       },
     },
@@ -152,9 +189,17 @@ export const model = {
       name: "Booking",
       plural: "Bookings",
       title: "client",
-      count: 24,
+      count: 30,
       fields: {
-        session: { kind: "ref", label: "Session", required: true, entity: "session" },
+        // Bookings per session in the sessions' order (some requested or cancelled, which take no place): today's
+        // 07:00 strength class is full, 07:30 nearly full, 08:30 filling, the rest have room.
+        session: {
+          kind: "ref",
+          label: "Session",
+          required: true,
+          entity: "session",
+          sample: { counts: [2, 0, 0, 8, 0, 0, 9, 0, 1, 2, 0, 0, 6, 0, 0, 2] },
+        },
         client: {
           kind: "text",
           label: "Client",
@@ -175,7 +220,18 @@ export const model = {
             { value: "cancelled", label: "Cancelled" },
           ],
           final: ["cancelled"],
-          sample: { pool: ["booked", "booked", "checked_in", "requested", "booked", "cancelled"] },
+          sample: {
+            pool: [
+              "booked",
+              "checked_in",
+              "booked",
+              "no_show",
+              "checked_in",
+              "booked",
+              "requested",
+              "cancelled",
+            ],
+          },
         },
       },
     },
@@ -200,19 +256,32 @@ export const model = {
           values: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((value) => ({ value, label: value })),
           final: [],
         },
-        on: {
-          kind: "boolean",
-          label: "Open",
-          required: true,
-          sample: { pool: [true, true, true, true, true, true, false] },
-        },
+        // Open every day the sample classes can fall on (07:00 to 20:30): long weekdays, shorter weekends.
+        on: { kind: "boolean", label: "Open", required: true, sample: { pool: [true] } },
         from: {
           kind: "time",
           label: "From",
           required: true,
-          sample: { from: "08:00", to: "09:00", step: 30 },
+          sample: {
+            from: "06:30",
+            to: "07:00",
+            step: 30,
+            at: ["06:30", "06:30", "06:30", "06:30", "06:30", "07:00", "07:00"],
+            with: "label",
+          },
         },
-        to: { kind: "time", label: "To", required: true, sample: { from: "17:00", to: "19:00", step: 60 } },
+        to: {
+          kind: "time",
+          label: "To",
+          required: true,
+          sample: {
+            from: "20:30",
+            to: "21:00",
+            step: 30,
+            at: ["21:00", "21:00", "21:00", "21:00", "21:00", "20:30", "20:30"],
+            with: "label",
+          },
+        },
       },
     },
     pass: {
@@ -255,14 +324,21 @@ export const model = {
       title: "client",
       count: 4,
       fields: {
-        session: { kind: "ref", label: "Session", required: true, entity: "session" },
+        // Waiting for today's full 07:00 class.
+        session: {
+          kind: "ref",
+          label: "Session",
+          required: true,
+          entity: "session",
+          sample: { counts: [0, 0, 0, 4] },
+        },
         client: {
           kind: "text",
           label: "Client",
           required: true,
           max: 24,
           names: "person",
-          sample: { pool: ["Maya Lopez", "Ben Carter", "Ivy Chen", "Nora Hale"] },
+          sample: { pool: ["Grace Kim", "Omar Haddad", "Lucy Grant", "Tom Reyes"] },
         },
         ahead: {
           kind: "integer",
@@ -447,7 +523,11 @@ export const model = {
             location: "place",
             assignee: "staff.name",
             capacity: "service.capacity",
-            filled: { count: "booking", via: "session", where: { status: ["booked", "checked_in"] } },
+            filled: {
+              count: "booking",
+              via: "session",
+              where: { status: ["booked", "checked_in", "no_show"] },
+            },
             status: { map: "state", to: { open: "available", full: "full" } },
             goto: { goto: "session" },
           },

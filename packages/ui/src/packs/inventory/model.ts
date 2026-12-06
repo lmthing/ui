@@ -28,7 +28,8 @@ export const model = {
           required: true,
           min: 0,
           max: 99,
-          sample: { min: 1, max: 6 },
+          // One drill, two tents, one ladder, one washer, five chairs (one short of six: the low-stock example).
+          sample: { min: 1, max: 5, values: [1, 2, 1, 1, 5], with: "name" },
         },
         min: {
           kind: "integer",
@@ -36,7 +37,8 @@ export const model = {
           required: true,
           min: 0,
           max: 99,
-          sample: { min: 1, max: 1 },
+          // A floor only where a count matters: the chairs.
+          sample: { min: 0, max: 6, values: [0, 0, 0, 0, 6], with: "name" },
         },
         where: {
           kind: "text",
@@ -168,7 +170,8 @@ export const model = {
       title: "text",
       count: 4,
       fields: {
-        repair: { kind: "ref", label: "Repair", required: true, entity: "repair" },
+        // The booked repair's whole story; the new one has no updates yet.
+        repair: { kind: "ref", label: "Repair", required: true, entity: "repair", sample: { counts: [4] } },
         when: {
           kind: "text",
           label: "When",
@@ -183,7 +186,7 @@ export const model = {
           required: true,
           max: 36,
           names: "words",
-          sample: { pool: ["Reported", "Visit booked", "Part ordered", "Called the fixer"], with: "when" },
+          sample: { pool: ["Reported", "Called the fixer", "Visit booked", "Part ordered"], with: "when" },
         },
       },
     },
@@ -222,7 +225,8 @@ export const model = {
           kind: "date",
           label: "Covered until",
           required: true,
-          sample: { days: [365, 1095], after: "bought" },
+          // Whole years from the day it was bought.
+          sample: { days: [365, 1095], after: "bought", dayStep: 365 },
         },
       },
     },
@@ -366,7 +370,7 @@ export const model = {
       name: "Lease",
       plural: "Leases",
       title: "tenant",
-      count: 2,
+      count: 1,
       fields: {
         tenant: {
           kind: "text",
@@ -376,7 +380,8 @@ export const model = {
           names: "person",
           sample: { pool: ["Maya Lopez", "Robin Bell"] },
         },
-        place: { kind: "ref", label: "Place", required: true, entity: "place" },
+        // The let place is the garden flat; the flat near the park is the one listed as free.
+        place: { kind: "ref", label: "Place", required: true, entity: "place", sample: { counts: [0, 1] } },
         start: { kind: "date", label: "Start", required: true, sample: { days: [-200, -30] } },
         end: { kind: "date", label: "End", required: true, sample: { days: [365, 365], after: "start" } },
         due: {

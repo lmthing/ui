@@ -66,7 +66,23 @@ export const model = {
           required: true,
           min: 0,
           max: 100000,
-          sample: { min: 1200, max: 8400, step: 600 },
+          // Each product at a price that fits it (cents): tote, mug, candle, throw, print, vase.
+          sample: { min: 1800, max: 8900, values: [2800, 2200, 1800, 8900, 3500, 4600], with: "name" },
+        },
+        was: {
+          kind: "money",
+          label: "Was",
+          required: false,
+          min: 0,
+          max: 100000,
+          // Only some products are on sale, each struck price a fair margin above its own price.
+          sample: {
+            min: 2400,
+            max: 11900,
+            values: [null, null, 2400, 11900, null, 5800],
+            with: "name",
+            above: "price",
+          },
         },
         stock: {
           kind: "integer",
@@ -314,7 +330,14 @@ export const model = {
         arrange: { fixed: "rows", why: "rows carry the short line under each name" },
         items: {
           rows: "product",
-          cells: { name: "name", price: "price", photo: "photo", sub: "sub", goto: { goto: "product" } },
+          cells: {
+            name: "name",
+            price: "price",
+            was: "was",
+            photo: "photo",
+            sub: "sub",
+            goto: { goto: "product" },
+          },
         },
       },
       actions: { "root.press": { open: true }, "add.press": { job: "add_to_cart" } },
@@ -324,7 +347,14 @@ export const model = {
       roles: ["customer"],
       shows: "one",
       type: "product",
-      props: { name: "name", price: "price", description: "about", stock: "stock", saved: "saved" },
+      props: {
+        name: "name",
+        price: "price",
+        was: "was",
+        description: "about",
+        stock: "stock",
+        saved: "saved",
+      },
       actions: {
         "qty.increment": { input: "add_to_cart" },
         "qty.decrement": { input: "add_to_cart" },

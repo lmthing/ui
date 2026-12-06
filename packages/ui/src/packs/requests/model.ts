@@ -164,7 +164,14 @@ export const model = {
       title: "text",
       count: 8,
       fields: {
-        request: { kind: "ref", label: "Request", required: true, entity: "request" },
+        // Each request's own conversation, in order: the tap's four messages, the lift's two, the heating's two.
+        request: {
+          kind: "ref",
+          label: "Request",
+          required: true,
+          entity: "request",
+          sample: { counts: [4, 2, 2] },
+        },
         author: {
           kind: "text",
           label: "From",
@@ -175,10 +182,10 @@ export const model = {
             pool: [
               "Ana Ruiz",
               "Sam Morgan",
+              "Ana Ruiz",
+              "Sam Morgan",
               "Ben Carter",
               "Nora Hale",
-              "Ivy Chen",
-              "Sam Morgan",
               "Leo Park",
               "Nora Hale",
             ],
@@ -195,21 +202,32 @@ export const model = {
             pool: [
               "It is dripping all night.",
               "Thanks, we will come tomorrow morning.",
-              "The lift stopped again at noon.",
-              "An engineer is on the way.",
               "Can you come before 10?",
               "Yes, I will be there at 9.",
+              "The lift stopped again at noon.",
+              "An engineer is on the way.",
               "Still cold this morning.",
               "We are ordering a new valve.",
             ],
           },
         },
-        date: { kind: "date", label: "Date", required: true, sample: { days: [-2, 0] } },
+        date: {
+          kind: "date",
+          label: "Date",
+          required: true,
+          sample: { days: [-2, 0], values: [-2, -2, -2, -2, 0, 0, -1, -1], with: "text" },
+        },
         time: {
           kind: "time",
           label: "Time",
           required: true,
-          sample: { from: "08:00", to: "18:00", step: 15 },
+          sample: {
+            from: "08:00",
+            to: "18:00",
+            step: 15,
+            at: ["08:15", "09:00", "17:30", "17:45", "12:15", "12:30", "08:45", "10:00"],
+            with: "text",
+          },
         },
         audience: {
           kind: "enum",
@@ -271,14 +289,21 @@ export const model = {
           names: "code",
           sample: { pool: ["WO-88", "WO-89"] },
         },
-        request: { kind: "ref", label: "Request", required: true, entity: "request" },
+        // WO-88 fixes the leaking tap, WO-89 the heating.
+        request: {
+          kind: "ref",
+          label: "Request",
+          required: true,
+          entity: "request",
+          sample: { counts: [1, 0, 1] },
+        },
         title: {
           kind: "text",
           label: "Job",
           required: true,
           max: 32,
           names: "thing",
-          sample: { pool: ["Repair visit", "Follow-up visit"] },
+          sample: { pool: ["Fix the dripping tap", "Fit a new radiator valve"] },
         },
         who: {
           kind: "text",
@@ -351,14 +376,21 @@ export const model = {
       title: "name",
       count: 3,
       fields: {
-        order: { kind: "ref", label: "Work order", required: true, entity: "order" },
+        // The tap's washer and tape on WO-88, the valve on WO-89.
+        order: {
+          kind: "ref",
+          label: "Work order",
+          required: true,
+          entity: "order",
+          sample: { counts: [2, 1] },
+        },
         name: {
           kind: "text",
           label: "Part",
           required: true,
           max: 32,
           names: "thing",
-          sample: { pool: ["Tap washer 15 mm", "PTFE tape", "Fuse 5 A"] },
+          sample: { pool: ["Tap washer 15 mm", "PTFE tape", "Radiator valve 15 mm"] },
         },
         qty: {
           kind: "integer",

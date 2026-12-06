@@ -4,6 +4,7 @@
   items <- Products
   items[].name <- product.name (text)
   items[].price <- product.price (money)
+  items[].was <- product.was (money)
   items[].photo <- product.photo (photo)
   items[].sub <- product.sub (text)
   items[].goto <- opens product
@@ -12,6 +13,7 @@
 ## Product: satisfied (customer; shows one product)
   name <- product.name (text)
   price <- product.price (money)
+  was <- product.was (money)
   description <- product.about (text)
   stock <- product.stock (integer)
   saved <- product.saved (boolean)
