@@ -14,3 +14,8 @@ export const probeModels: ProbeModel[] = [
   // The light model the product leans on: every component must pass on it.
   { id: "deepseek-flash", deployment: "DeepSeek-V4-Flash-0731", required: true, maxTokens: 4000, samples: 3 },
 ];
+
+// The one date every probe sees (live in `llm:check`, replayed in the probe tests), so prompts that show today,
+// a cycle day, days left or a default date do not change from one day to the next. Noon UTC keeps the same
+// calendar day in every time zone from UTC-11 to UTC+11. Moving it means re-recording the date-bearing probes.
+export const probeClock = "2026-12-06T12:00:00.000Z";

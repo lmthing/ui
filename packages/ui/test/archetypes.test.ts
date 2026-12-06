@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { archetypes, components, runComposeProbes } from "@lmthing/ui/catalog";
-import { compositionHistoryCast, probeModels, replayCall } from "../scripts/llm";
+import { compositionHistoryCast, pinProbeClock, probeModels, replayCall } from "../scripts/llm";
 import { selectedLayouts } from "../scripts/build";
+
+// Prompts are replayed under the same pinned date they were recorded under (llm.config.ts probeClock).
+pinProbeClock();
 
 const metas = Object.values(archetypes).map((def) => def.meta);
 const only = selectedLayouts(metas, import.meta.url);
