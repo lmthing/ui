@@ -1,0 +1,56 @@
+import { z } from "zod";
+import { text, type Meta, type Props } from "../catalog";
+import { KitCard, KitStrip, KitText } from "../kit";
+
+export const meta = {
+  id: "PlantStatusStrip",
+  group: "data",
+  region: "body",
+  weight: 1,
+  tier: "phone",
+  realPath: "Plant names and watering statuses from the Collection screen.",
+  parts: ["root", "plant", "name", "status"],
+  states: ["filled"],
+} as const satisfies Omit<Meta, "purpose" | "pick">;
+
+export const props = z.strictObject({
+  plants: z.array(z.strictObject({ name: text(40), status: text(24) })).max(200),
+});
+
+export const examples = [
+  {
+    plants: [
+      { name: "Pothos", status: "Watered" },
+      { name: "Calathea", status: "Due soon" },
+      { name: "Aloe", status: "Watered" },
+    ],
+  },
+  {
+    plants: [
+      { name: "Peace lily", status: "Due soon" },
+      { name: "Jade", status: "Watered" },
+      { name: "Fern", status: "Due soon" },
+    ],
+  },
+] satisfies z.input<typeof props>[];
+
+export function PlantStatusStrip({ plants }: Props<typeof props, Meta>) {
+  return (
+    <KitCard part="root" style="plain" inset="none">
+      <KitStrip list>
+        {plants.map((plant, i) => (
+          <KitCard
+            key={`r${i + 1}`}
+            part="plant"
+            look="tinted"
+            tone={plant.status === "Watered" ? "good" : plant.status === "Due soon" ? "warn" : "neutral"}
+            padded
+          >
+            <KitText part="name" role="label">{plant.name}</KitText>
+            <KitText part="status" role="caption">{plant.status}</KitText>
+          </KitCard>
+        ))}
+      </KitStrip>
+    </KitCard>
+  );
+}

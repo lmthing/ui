@@ -1,3 +1,5 @@
+import { promoteList, type ListShape } from "./promote-list";
+
 /** Where a promoted part goes: a domain pack, or the core when every app needs it (trial parts plan, decision 8). */
 export type PromoteTarget = { id: string; pack: string | "core" };
 /** The texts the promotion adds that the trial had none of: a pick naming catalog components and a near miss. */
@@ -29,7 +31,8 @@ function replaceOnce(source: string, find: RegExp, replace: string, what: string
  * The trial source as an ordinary catalog component (ui plan 4.2): the same meta, props, examples and view
  * under the catalog id, with purpose, pick and write hints from its generated prompt module, a fallback (its
  * first example's values, written out) and probes (the person's words chosen and written, and the near miss). The trial's own text
- * shape is fixed by the trial template and the purity check, so these edits are exact or fail.
+ * shape is fixed by the trial template and the purity check, so these edits are exact or fail. The list shape the
+ * slow lane read off the trial's line makes it a catalog list (`promote-list.ts`), so screen writers can be offered it.
  */
 export function promoteSource(
   source: string,
@@ -37,6 +40,7 @@ export function promoteSource(
   target: PromoteTarget,
   texts: PromoteTexts,
   example: Record<string, unknown>,
+  shape: ListShape,
 ) {
   const prefix = srcPrefix(target.pack);
   let out = source
@@ -66,6 +70,7 @@ export function promoteSource(
     `export function ${target.id}(`,
     "view",
   );
+  out = promoteList(out, target.id, shape).source;
   const tail = [
     "",
     // Written out, not read from `examples`: the browser catalog drops examples but keeps the fallback.

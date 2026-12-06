@@ -20,32 +20,34 @@ const texts = {
 
 describe("promoteSource", async () => {
   const sample = await readFile(
-    fileURLToPath(new URL("./sample/Milestone.tsx.txt", import.meta.url)),
+    fileURLToPath(new URL("./sample/PlantStatusStrip.tsx.txt", import.meta.url)),
     "utf8",
   );
-  it("turns the trial sample into a pack component", () => {
-    const out = promoteSource(sample, "Milestone", { id: "Reached", pack: "home" }, texts, { value: "1" });
+  const shape = { key: "plants", defaults: {} };
+  const target = { id: "StatusStrip", pack: "home" };
+  it("turns a list trial into a pack component", () => {
+    const out = promoteSource(sample, "PlantStatusStrip", target, texts, { plants: [] }, shape);
     expect(out).toContain('from "../../../catalog"');
     expect(out).toContain('from "../../../kit"');
-    expect(out).toContain('import { prompt } from "../../../entry/prompt-Reached.generated";');
-    expect(out).toMatch(/id: "Reached",\s+status: "ready",\s+purpose: prompt\.purpose,/u);
+    expect(out).toContain('import { prompt } from "../../../entry/prompt-StatusStrip.generated";');
+    expect(out).toMatch(/id: "StatusStrip",\s+status: "ready",\s+purpose: prompt\.purpose,/u);
     expect(out).toContain("as const satisfies Meta;");
-    expect(out).toContain("export function Reached(");
-    expect(out).not.toContain("export function Milestone(");
+    expect(out).toContain("export function StatusStrip(");
+    expect(out).not.toContain("export function PlantStatusStrip(");
     expect(out).toContain('choose("Show the steps of setting up", "Steps")');
     expect(out).toContain('write("Show my milestones")');
-    expect(out).toContain('return {"value":"1"};');
+    expect(out).toContain('return {"plants":[]};');
   });
   it("keeps core paths and leaves status out in the core", () => {
-    const out = promoteSource(sample, "Milestone", { id: "Reached", pack: "core" }, texts, { value: "1" });
+    const out = promoteSource(sample, "PlantStatusStrip", { ...target, pack: "core" }, texts, {}, shape);
     expect(out).toContain('from "../catalog"');
     expect(out).not.toContain('status: "ready"');
     expect(componentPath({ id: "Reached", pack: "core" })).toBe("components/Reached.tsx");
   });
   it("fails on a source that is not the trial shape", () => {
-    expect(() =>
-      promoteSource("export const x = 1;", "Milestone", { id: "Reached", pack: "home" }, texts, {}),
-    ).toThrow(/catalog import/u);
+    expect(() => promoteSource("export const x = 1;", "Milestone", target, texts, {}, shape)).toThrow(
+      /catalog import/u,
+    );
   });
 });
 

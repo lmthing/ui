@@ -15,6 +15,7 @@ import {
   type PromoteTarget,
   type PromoteTexts,
 } from "./promote-source";
+import type { ListShape } from "./promote-list";
 
 const pkg = fileURLToPath(new URL("../../", import.meta.url));
 const src = join(pkg, "src");
@@ -31,6 +32,12 @@ const textsSchema = z.strictObject({
     need: z.string().min(1).max(300),
     expect: z.string().regex(/^[A-Z][A-Za-z0-9]*$/u),
   }),
+});
+
+/** The list shape the slow lane read off the trial's placed line (`trials judge`, stage binds). */
+const shapeSchema = z.strictObject({
+  key: z.string().regex(/^[a-z][A-Za-z0-9_]*$/u),
+  defaults: z.record(z.string().regex(/^[a-z][A-Za-z0-9_]*$/u), z.json()),
 });
 
 /** The view and contract test every promoted component starts with (the pack's own test folder). */
@@ -109,6 +116,7 @@ export async function promotePart(
   part: string,
   target: PromoteTarget,
   texts: PromoteTexts,
+  shape: ListShape,
 ) {
   const trialId = basename(trialFile, ".tsx");
   const source = await readFile(trialFile, "utf8");
@@ -121,7 +129,7 @@ export async function promotePart(
     (await partData(trialFile, source)).examples as Record<string, unknown>[] | undefined
   )?.[0];
   if (!example) throw new Error(`${trialFile} has no first example.`);
-  await writeFile(file, promoteSource(source, trialId, target, texts, example));
+  await writeFile(file, promoteSource(source, trialId, target, texts, example, shape));
   const tests =
     target.pack === "core"
       ? join(pkg, "test/components")
@@ -148,14 +156,21 @@ export async function promotePart(
 async function main(args: string[]) {
   const [file, ...rest] = args;
   const flag = (name: string) => (rest.includes(name) ? rest[rest.indexOf(name) + 1] : undefined);
-  const [id, pack, part, textsFile] = [flag("--id"), flag("--pack"), flag("--part"), flag("--texts")];
-  if (!file || !id || !pack || !part || !textsFile)
+  const [id, pack, part, textsFile, shapeFile] = [
+    flag("--id"),
+    flag("--pack"),
+    flag("--part"),
+    flag("--texts"),
+    flag("--shape"),
+  ];
+  if (!file || !id || !pack || !part || !textsFile || !shapeFile)
     throw new Error(
-      "Usage: pnpm trial:promote <src/trial/TrialId.tsx> --part <part-id> --id <CatalogId> --pack <pack|core> --texts <texts.json>",
+      "Usage: pnpm trial:promote <src/trial/TrialId.tsx> --part <part-id> --id <CatalogId> --pack <pack|core> --texts <texts.json> --shape <shape.json>",
     );
   if (!/^[A-Z][A-Za-z0-9]*$/u.test(id)) throw new Error(`Invalid component id: ${id}`);
   const texts = textsSchema.parse(JSON.parse(await readFile(resolve(textsFile), "utf8")));
-  const done = await promotePart(resolve(file), part, { id, pack }, texts);
+  const shape = shapeSchema.parse(JSON.parse(await readFile(resolve(shapeFile), "utf8")));
+  const done = await promotePart(resolve(file), part, { id, pack }, texts, shape);
   console.log(`${relative(pkg, done.file)}\n${relative(pkg, done.test)}`);
 }
 
