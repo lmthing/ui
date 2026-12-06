@@ -215,3 +215,11 @@ required; remote answer collection, live multi-phone control and paid chance gam
 - **Custom game rules, unequal teams or graded answers?** Default: out of scope. Simple counters and
   choices stay core; league fixtures/tables load `sports`, marked exercises load `learning`, chores load
   `home`. Combining packs is optional at app level, never a dependency of `play`.
+
+## Data model
+
+`packages/ui/src/packs/play/model.ts` is this pack's data model (lmthing decisions 36 and 37): a host's game
+setup, players, teams, challenge categories, questions and prompt cards. Draws, turns and scores in the
+placements are local game state, not jobs on those setup records. Every placed component is proved
+satisfiable from the model with no model call (`test/pack-models`, report in `test/pack-models/reports/play.txt`);
+left-out components carry their reason in the model's `leaves`. See the ui plan, "Pack models".
