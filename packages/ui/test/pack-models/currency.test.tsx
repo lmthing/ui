@@ -38,6 +38,7 @@ function draw(model: PackModel, i: number, currency?: "EUR") {
 const moneyShowing = [
   "booking ServiceMenu",
   "booking Appointment",
+  "books Ledger",
   "commerce ProductGrid",
   "commerce Product",
   "commerce Cart",
@@ -50,10 +51,21 @@ const moneyShowing = [
   "customers SavedItems",
   "customers FollowUpQueue",
   "events Registry",
+  "invest Holdings",
+  "invest Watchlist",
+  "invest InvestmentActivity",
   "inventory Lease",
   "inventory Listing",
   "inventory Wishlist",
   "inventory Warranties",
+  "money AccountCard",
+  "money Transactions",
+  "money Bills",
+  "money Split",
+  "money Loan",
+  "paperwork Receipts",
+  "property Units",
+  "property LeaseRenewal",
 ];
 
 describe("pack models in the app currency", () => {

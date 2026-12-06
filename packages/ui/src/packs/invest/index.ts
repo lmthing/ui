@@ -2,6 +2,8 @@ export { pack } from "./pack";
 export * from "./components";
 export * from "./archetypes";
 
+export { model } from "./model";
+
 export const example = `{"id":"h1","c":"Header","title":"Nest","sub":"Education portfolio"}
 {"id":"a1","c":"Amount","emphasis":"hero","label":"Portfolio value","value":1100}
 {"id":"h2","c":"Holdings","portfolioId":"education","asOf":"2026-01-01T00:00:00Z","positions":[{"assetId":"global_fund","name":"Global Equity Fund","symbol":"GEF","class":"fund","units":0,"unitCost":0,"price":90,"quotedAt":"2026-03-01T16:00:00Z","goto":"global_fund"}]}

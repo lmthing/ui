@@ -1,0 +1,71 @@
+# money
+## AccountCard: satisfied (owner; lists account)
+  arrange = "rows" (look)
+  accounts <- Accounts
+  accounts[].name <- account.name (text)
+  accounts[].kind <- account.kind (enum)
+  accounts[].balance <- account.balance (money)
+  accounts[].swatch <- account.swatch (enum)
+  accounts[].goto <- opens account
+  root.press -> opens the record
+## Transactions: satisfied (owner; shows one account)
+  entries <- Transactions of the Account
+  entries[].date <- entry.date (date)
+  entries[].payee <- entry.payee (text)
+  entries[].category <- entry.category (text)
+  entries[].icon <- entry.icon (enum)
+  entries[].amount <- entry.amount (money)
+  entries[].status <- entry.status (enum)
+  entries[].goto <- opens transaction
+  root.press -> opens the record
+## Bills: satisfied (owner; lists bill)
+  bills <- Bills
+  bills[].name <- bill.name (text)
+  bills[].amount <- bill.amount (money)
+  bills[].due <- bill.due (date)
+  bills[].repeat <- bill.repeat (enum)
+  bills[].paid <- bill.paid (boolean)
+  bills[].icon <- bill.icon (enum)
+  paid.check -> job mark_paid (Mark bill paid or unpaid, owner)
+  root.press -> opens the record
+  manage.press -> not drawn: this is the due-date list, not the subscription manager
+## Split: satisfied (member; shows one household)
+  people <- Housemates of the Household
+  people[].name <- housemate.name (text)
+  people[].photo <- housemate.photo (photo)
+  expenses <- Shared expenses of the Household
+  expenses[].title <- expense.title (text)
+  expenses[].amount <- expense.amount (money)
+  expenses[].by <- position of payer.slot
+  expenses[].split <- expense.split (enum)
+  goto <- opens add_shared_expense
+  add.press -> job add_expense (Add a shared expense, member)
+  settle.press -> job settle (Acknowledge settlement, member)
+## AmountPad: satisfied (owner; shows one entry_form)
+  detail = "full" (look)
+  label <- entry_form.label (text)
+  note <- entry_form.note (boolean)
+  pad.type -> looks only: edits the unsaved amount; the keypad has no save action
+  note.type -> looks only: edits the unsaved note
+## Loan: satisfied (owner; shows one loan)
+  detail = "full" (look)
+  name <- loan.name (text)
+  principal <- loan.principal (money)
+  rate <- loan.rate (number)
+  payment <- loan.payment (money)
+  firstDue <- loan.first_due (date)
+  payments <- Loan payments of the Loan
+  payments[].due <- repayment.loan.first_due (date)
+  payments[].amount <- repayment.amount (money)
+  goto <- opens edit_loan
+  edit.press -> job edit_loan (Edit loan terms, owner)
+## Payoff: left out (The proof reads debts[].principal, debts[].payment, debts[].payments[].amount and extra as plain numbers, so it cannot bind minor-unit money fields to them as it does for Loan.)
+## PriceChart: left out (The chart needs an ordered list of numeric prices for a market range. The model only projects lists of text, photos, enum values or object rows, not a numeric series.)
+## CardControls: left out (The required channels input is a nested object of online, ATM and international flags; the model cannot bind a nested object from fields. Issuer updates and protected-card reveal also need the host.)
+## MoneyTransfer: left out (The required recipient input is a nested name/handle/photo object, which the model cannot bind. Sending money and scanning a code need a payment service and host scanner.)
+## CreditScore: left out (Refreshing is a host command (refresh_credit_score) drawn even for a saved report, and only an external bureau can return the score and rated factors. A local job cannot supply those results.)
+## jobs
+  mark_paid: owner updates bill, sets paid; by Bills paid.check (owner)
+  add_expense: member creates expense, sets household, payer, title, amount, split; by Split add.press (member)
+  settle: member updates housemate, sets settled; by Split settle.press (member)
+  edit_loan: owner updates loan, sets principal, payment, rate, first_due; by Loan edit.press (owner)

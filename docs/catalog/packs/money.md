@@ -228,3 +228,10 @@ any future lender sync or payment part must be `service` in `meta.partTiers`, no
 - **A debt already part-paid?** Default: opening principal plus payments, never a separate current balance.
   The showcase seeds at most 6 records; hosts calculate from the full stored history.
 - **A payment cannot clear the debt?** Default: show insufficient payment or the horizon, not a debt-free date.
+
+## Data model
+
+`packages/ui/src/packs/money/model.ts` models accounts and their transactions, bills, a household split, an
+expense-entry keypad and a loan with payment history. Account owners and housemates have separate jobs. The
+remaining components name their binding or host dependencies in `leaves`. See the ui plan, “Pack models”, and
+the proof in `test/pack-models/reports/money.txt`.

@@ -241,3 +241,9 @@ No current part silently sends a tenant acceptance, takes payment or creates a m
   record, never double-count a building and its rooms as occupied units.
 - **Wave and optional packs?** Wave to be decided. Index combinations may add `requests`, `customers` or
   `inventory`, but recipes never require them and the planned pack stays out of live prompts.
+
+## Data model
+
+`packages/ui/src/packs/property/model.ts` models units and tenancies, viewing appointments, inspection rooms and
+checks, meter histories, and a tenant's renewal offer. `leaves` records the missing month and money bindings.
+See the ui plan, “Pack models”, and the proof in `test/pack-models/reports/property.txt`.
