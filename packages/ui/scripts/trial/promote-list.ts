@@ -193,7 +193,8 @@ export function promoteList(source: string, viewName: string, shape: ListShape) 
       ts.isPropertyAssignment(property) && /^text\(/u.test(property.initializer.getText()),
   );
   if (!textCell) fail(`its rows have no text cell a screen reader could say.`);
-  if (!cells.properties.some((property) => property.name?.getText() === "goto")) {
+  const addsGoto = !cells.properties.some((property) => property.name?.getText() === "goto");
+  if (addsGoto) {
     const last = cells.properties[cells.properties.length - 1];
     edits.push(
       last
@@ -222,18 +223,29 @@ export function promoteList(source: string, viewName: string, shape: ListShape) 
   }
 
   // The kit's item around the row owns the item's root (its address and press); the row's key moves to it.
-  if (opening.tagName.getText() === "KitItem") fail("its rows are already kit items.");
+  // A trial whose rows a person can already tap draws them in KitItem (`item={`r${i + 1}`}`): the catalog
+  // addresses rows by their stamped id instead.
   const attributes = opening.attributes.properties.filter(ts.isJsxAttribute);
-  const key = attributes.find((attribute) => attribute.name.getText() === "key");
-  if (key) edits.push({ start: key.getFullStart(), end: key.getEnd(), text: "" });
-  const keyText = key?.initializer ? key.initializer.getText() : `{${index}}`;
-  const label = `${rowName}.${textCell.name.getText()}`;
-  edits.push({
-    start: row.getStart(),
-    end: row.getStart(),
-    text: `<KitItem key=${keyText} item={${rowName}.id} goto={${rowName}.goto} label={${label}}>`,
-  });
-  edits.push({ start: row.getEnd(), end: row.getEnd(), text: "</KitItem>" });
+  if (opening.tagName.getText() === "KitItem") {
+    const item = attributes.find((attribute) => attribute.name.getText() === "item");
+    if (!item?.initializer) fail("its kit item rows have no item.");
+    edits.push({
+      start: item.initializer.getStart(),
+      end: item.initializer.getEnd(),
+      text: `{${rowName}.id}`,
+    });
+  } else {
+    const key = attributes.find((attribute) => attribute.name.getText() === "key");
+    if (key) edits.push({ start: key.getFullStart(), end: key.getEnd(), text: "" });
+    const keyText = key?.initializer ? key.initializer.getText() : `{${index}}`;
+    const label = `${rowName}.${textCell.name.getText()}`;
+    edits.push({
+      start: row.getStart(),
+      end: row.getStart(),
+      text: `<KitItem key=${keyText} item={${rowName}.id} goto={${rowName}.goto} label={${label}}>`,
+    });
+    edits.push({ start: row.getEnd(), end: row.getEnd(), text: "</KitItem>" });
+  }
 
   // Every part drawn inside a row is an item part, after the item's root.
   const rowParts = partsIn(row);
@@ -270,6 +282,7 @@ export function promoteList(source: string, viewName: string, shape: ListShape) 
     names.includes("KitItem") ? whole : `import {${names.trimEnd()}, KitItem } from "${from}";`,
   );
   if (!/import \{[^}]*KitItem[^}]*\} from "(?:\.\.\/)+kit";/u.test(out)) fail("it does not import the kit.");
+  if (!addsGoto) return { source: out, itemParts };
   out = out.replace(
     /import \{([^}]*)\} from "((?:\.\.\/)+catalog)";/u,
     (whole, names: string, from: string) =>

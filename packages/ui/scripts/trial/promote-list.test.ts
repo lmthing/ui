@@ -25,6 +25,26 @@ describe("promoteList", async () => {
     );
     expect(source).toContain("{ plants }: Props<typeof props, typeof meta>");
   });
+  it("addresses a trial's own kit item rows by their stamped id (T5)", () => {
+    const tappable = strip
+      .replace("status: text(24) }", "status: text(24), goto: text(64).optional() }")
+      .replace("import { KitCard, KitStrip, KitText }", "import { KitCard, KitItem, KitStrip, KitText }")
+      .replace(
+        "<KitCard\n            key={`r${i + 1}`}",
+        "<KitItem key={`r${i + 1}`} item={`r${i + 1}`} goto={plant.goto} label={plant.name}><KitCard",
+      )
+      .replace("</KitCard>\n        ))}", "</KitCard></KitItem>\n        ))}");
+    const { source, itemParts } = promoteList(tappable, "PlantStatusStrip", { key: "plants", defaults: {} });
+    expect(source).toContain(
+      "<KitItem key={`r${i + 1}`} item={plant.id} goto={plant.goto} label={plant.name}><KitCard",
+    );
+    expect(source).not.toContain(
+      "<KitItem key={`r${i + 1}`} item={plant.id} goto={plant.goto} label={plant.name}><KitItem",
+    );
+    expect(source).not.toContain("screenId");
+    expect(source).toContain(".overwrite((row) => ({ ...row, linked: row.goto !== undefined }))");
+    expect(itemParts).toEqual(["root", "plant", "name", "status"]);
+  });
   it("refuses rows drawn from a destructured row", () => {
     const destructured = strip
       .replace("plants.map((plant, i) =>", "plants.map(({ name, status }, i) =>")
