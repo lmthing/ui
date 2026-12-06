@@ -80,6 +80,7 @@ export const allowedModules = {
     KitPhoto: "tag",
     KitCard: "tag",
     KitRow: "tag",
+    KitItem: "tag",
     KitBlock: "tag",
     KitContent: "tag",
     KitGrid: "tag",

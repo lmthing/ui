@@ -159,6 +159,11 @@ export type Meta = {
       parts: Readonly<Record<string, NestedPart>>;
     };
   };
+  /**
+   * One prop a screen fills from records as a summary (trial parts T5, promoted from a trial line): a number for
+   * `count` or `total`, `{label, value}` rows for `status`. Checked and drawn like a trial line's binding.
+   */
+  summary?: { key: string; aggregate: "count" | "total" | "status" };
   /** Optional independent, addressable collections alongside the legacy items. */
   collections?: Readonly<Record<string, NamedCollection>>;
   select?: SelectMeta; // Flags with runtime: true never enter wire snapshots.
