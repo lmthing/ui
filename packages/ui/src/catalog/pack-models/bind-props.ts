@@ -107,9 +107,15 @@ export function evaluate(model: PackModel, fixture: SampleFixture, scope: Scope,
   if ("fixed" in source) return source.fixed;
   if ("word" in source) return scope.enum?.field.values.find(({ value }) => value === scope.enum?.value)?.label;
   if ("value" in source) return scope.enum?.value;
-  if ("tally" in source)
-    return (fixture.records[source.tally] ?? []).filter((record) => record.values[source.field] === scope.enum?.value)
-      .length;
+  if ("tally" in source) {
+    const order = scope.enum?.field.values.map(({ value }) => value) ?? [];
+    const at = order.indexOf(scope.enum?.value ?? "");
+    return (fixture.records[source.tally] ?? []).filter((record) =>
+      source.reached
+        ? order.indexOf(String(record.values[source.field])) >= at
+        : record.values[source.field] === scope.enum?.value,
+    ).length;
+  }
   if ("rows" in source)
     return rowsOf(model, fixture, scope, source).map((record) =>
       cellsOf(model, fixture, { type: source.rows, record }, source.cells),
@@ -133,7 +139,7 @@ export function evaluate(model: PackModel, fixture: SampleFixture, scope: Scope,
         .map((record) => cellsOf(model, fixture, { type: source.of.rows, record }, source.of.cells)),
     }));
   }
-  const field = enumField(model, scope.type, source.each);
+  const field = enumField(model, source.on ?? scope.type, source.each);
   return (field?.values ?? []).map(({ value }) =>
     cellsOf(model, fixture, { ...scope, enum: { field, value } as Scope["enum"] }, source.cells),
   );

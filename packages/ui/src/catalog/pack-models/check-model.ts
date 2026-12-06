@@ -71,7 +71,7 @@ export function checkModel(
       if ("job" in action) jobs[action.job]?.push(`${use.component} ${key} (${use.roles.join(", ")})`);
   for (const [id, by] of Object.entries(jobs)) if (!by.length) problems.push(`job ${id}: no component action performs it`);
   for (const id of Object.keys(model.types))
-    if (!model.uses.some((use) => use.type === id || JSON.stringify(use.props).includes(`"rows":"${id}"`)))
+    if (!model.uses.some((use) => use.type === id || [`"rows":"${id}"`, `"on":"${id}"`, `"tally":"${id}"`].some((key) => JSON.stringify(use.props).includes(key))))
       problems.push(`${id}: no component shows it`);
   return { pack: model.pack, uses, problems, jobs };
 }

@@ -112,10 +112,11 @@ function checkNode(
   if (typeof source !== "object") return walk.problems.push(`${name}: needs rows, gets one field`);
   if ("rows" in source) return checkRows(walk, need, source, type, name);
   if ("each" in source) {
-    const found = sourceInfo(walk.model, type, { values: source.each }, each);
+    const found = sourceInfo(walk.model, source.on ?? type, { values: source.each }, each);
     if (typeof found === "string") return walk.problems.push(`${name}: ${found}`);
-    const field = enumAt(walk.model, type, source.each);
-    walk.lines.push(`${name} <- one row per value of ${type}.${source.each}`);
+    const field = enumAt(walk.model, source.on ?? type, source.each);
+    if (source.on) walk.types.add(source.on);
+    walk.lines.push(`${name} <- one row per value of ${source.on ?? type}.${source.each}`);
     return checkCells(walk, need.cells, source.cells, type, `${name}[]`, field, undefined);
   }
   if ("group" in source) {

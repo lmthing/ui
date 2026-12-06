@@ -1,0 +1,46 @@
+# data
+## Board: satisfied (member; lists card)
+  columns <- one row per value of card.status
+  columns[].label <- the choice's word
+  cards <- Work items
+  cards[].title <- card.title (text)
+  cards[].column <- position of status
+  cards[].tag <- card.tag (text)
+  cards[].who <- card.who (text)
+  cards[].goto <- opens card
+  root.press -> opens the record
+  root.move -> job move_card (Move, member)
+## Funnel: satisfied (member; shows one report)
+  title <- report.title (text)
+  stages <- one row per value of deal.stage
+  stages[].label <- the choice's word
+  stages[].count <- count of Deals
+  root.press -> not drawn: stages link nowhere
+## ActivityLog: satisfied (member; lists change)
+  entries <- Changes
+  entries[].who <- change.who (text)
+  entries[].photo <- change.photo (photo)
+  entries[].text <- change.text (text)
+  entries[].time <- change.time (text)
+  entries[].goto <- opens change
+  entries[].kind <- change.kind (enum)
+  kind.select -> looks only: filters the log by kind
+  root.press -> opens the record
+## SavedViews: satisfied (member; lists view)
+  views <- Saved views
+  views[].id <- view id
+  views[].label <- view.label (text)
+  views[].summary <- view.summary (text)
+  views[].layout <- view.layout (enum)
+  style <- fixed "list": a list, where a view can be removed
+  save.press -> job save_view (Save view, member)
+  root.select -> looks only: applies the view
+  remove.press -> job delete_view (Remove view, member)
+## BulkActions: left out (its rows are commands (archive, delete), not records; a command list is a screen's own controls)
+## Heatmap: left out (a matrix of counts per weekday and week or hour is an aggregate over time the model has no source for)
+## LineChart: left out (series of values per label are an aggregate over time the model has no source for)
+## Table: left out (each row's cells are a positional list of mixed values under declared columns, and it runs on host commands; the model binds named fields)
+## jobs
+  move_card: member updates card, sets status; by Board root.move (member)
+  save_view: member creates view, sets label, summary; by SavedViews save.press (member)
+  delete_view: member deletes view; by SavedViews remove.press (member)

@@ -1,6 +1,7 @@
 export { pack } from "./pack";
 export * from "./components";
 export * from "./archetypes";
+export { model } from "./model";
 
 // Keep the data-only entry equivalent to the worked JSONL.
 export const example = [

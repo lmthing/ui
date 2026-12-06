@@ -57,7 +57,7 @@ export const modelFieldSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     ...base,
     kind: z.literal("photo"),
-    sample: z.strictObject({ pool: z.array(z.string().regex(/^lib:[a-z][a-z0-9_]*$/)).min(1) }),
+    sample: z.strictObject({ pool: z.array(z.string().regex(/^lib:[a-z][a-z0-9_]*$/)).min(1), with: ref.optional() }),
   }),
   z.strictObject({
     ...base,
@@ -117,7 +117,7 @@ export type Source =
   | { fixed: string | number | boolean; why: string }
   | { word: true }
   | { value: true }
-  | { tally: string; field: string }
+  | { tally: string; field: string; reached?: true | undefined }
   | Rows
   | Group
   | Each;
@@ -131,7 +131,8 @@ export type Rows = {
   cells: Record<string, Source>;
 };
 export type Group = { group: string; key: string; into: string; keyAs?: "value" | "word" | undefined; of: Rows };
-export type Each = { each: string; cells: Record<string, Source> };
+/** One row per value of an enum field, of the type in scope or of `on`. */
+export type Each = { each: string; on?: string | undefined; cells: Record<string, Source> };
 
 const where = z.record(ref, z.array(ref).min(1));
 export const sourceSchema: z.ZodType<Source> = z.lazy(() =>
@@ -153,7 +154,8 @@ export const sourceSchema: z.ZodType<Source> = z.lazy(() =>
     z.strictObject({ fixed: literal, why: z.string().min(1) }),
     z.strictObject({ word: z.literal(true) }),
     z.strictObject({ value: z.literal(true) }),
-    z.strictObject({ tally: ref, field: ref }),
+    /** Records of `tally` whose `field` is the choice in scope; with `reached`, that choice or any after it. */
+    z.strictObject({ tally: ref, field: ref, reached: z.literal(true).optional() }),
     rowsSchema,
     z.strictObject({
       group: ref,
@@ -162,7 +164,7 @@ export const sourceSchema: z.ZodType<Source> = z.lazy(() =>
       keyAs: z.enum(["value", "word"]).optional(),
       of: rowsSchema,
     }),
-    z.strictObject({ each: path, cells: z.record(z.string(), sourceSchema) }),
+    z.strictObject({ each: path, on: ref.optional(), cells: z.record(z.string(), sourceSchema) }),
   ]),
 );
 const rowsSchema: z.ZodType<Rows> = z.lazy(() =>
