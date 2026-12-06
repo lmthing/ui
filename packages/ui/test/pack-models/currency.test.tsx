@@ -43,6 +43,7 @@ const moneyShowing = [
   "commerce Cart",
   "commerce OrderSummary",
   "commerce SavedList",
+  "community Dues",
   "customers ClientHistory",
   "customers Invoice",
   "customers PaymentStatus",

@@ -227,3 +227,11 @@ The showcase uses sample records and explains these limits; it does not claim to
   corrections are a new meeting record referencing the original, never silent rewriting.
 - **Wave and combinations?** Wave to be decided. Optional combinations are index proposals only;
   `social` posts, `events` guests and `team` shifts are not dependencies of this pack.
+
+## Data model
+
+`packages/ui/src/packs/community/model.ts` is this pack's data model (lmthing decisions 36 and 37): club
+membership, dues assessments and receipts, committee decisions and actions, and moderation cases. Members
+browse the directory and approved minutes; treasurers reconcile dues; moderators decide cases.
+The placements are proved satisfiable with no model call (`test/pack-models/reports/community.txt`). The model's
+`leaves` explain the record and host bindings needed for the other components. See the ui plan, "Pack models".

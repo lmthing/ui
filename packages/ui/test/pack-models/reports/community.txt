@@ -1,0 +1,74 @@
+# community
+## Members: satisfied (member; lists membership)
+  members <- Club members
+  members[].id <- membership.handle (text)
+  members[].name <- membership.name (text)
+  members[].roles <- [membership.role]
+  members[].joined <- membership.joined (date)
+  members[].votingRights <- membership.voting (boolean)
+  members[].goto <- opens membership
+  members[].committee <- membership.committee (text)
+  root.press -> opens the record
+  end.press -> not drawn: read-only member directory; ending membership needs the host's secretary permission and date
+## Dues: satisfied (treasurer; shows one dues_period)
+  period <- dues_period.title (text)
+  cadence <- dues_period.cadence (enum)
+  assessments <- Dues assessments of the Dues period
+  assessments[].id <- assessment.code (text)
+  assessments[].memberId <- assessment.member.handle (text)
+  assessments[].amount <- assessment.amount (money)
+  assessments[].due <- assessment.due (date)
+  receipts <- Dues receipts of the Dues period
+  receipts[].id <- receipt.code (text)
+  receipts[].assessmentId <- receipt.assessment.code (text)
+  receipts[].amount <- receipt.amount (money)
+  receipts[].date <- receipt.date (date)
+  receipts[].method <- receipt.method (enum)
+  receipts[].voided <- receipt.voided (boolean)
+  record.press -> job record_receipt (Record a receipt, treasurer)
+  remind.press -> not drawn: the ledger has no host reminder service
+  pay.press -> not drawn: the ledger is for a treasurer, not member payment
+  void.press -> job void_receipt (Void a receipt, treasurer)
+## Minutes: satisfied (member; shows one meeting)
+  title <- meeting.title (text)
+  date <- meeting.date (date)
+  chairId <- meeting.chair.handle (text)
+  decisions <- Meeting decisions of the Committee meeting
+  decisions[].id <- decision.code (text)
+  decisions[].title <- decision.title (text)
+  decisions[].text <- decision.text (text)
+  actions <- Committee actions of the Committee meeting
+  actions[].id <- follow_up id
+  actions[].decisionId <- follow_up.decision.code (text)
+  actions[].text <- follow_up.text (text)
+  actions[].ownerId <- follow_up.owner.handle (text)
+  actions[].due <- follow_up.due (date)
+  actions[].done <- follow_up.done (boolean)
+  approvedAt <- meeting.approved (instant)
+  approvedBy <- meeting.chair.handle (text)
+  approve.press -> not drawn: the members are reading an already approved record
+  root.press -> not drawn: no separate vote was recorded for these decisions
+  done.check -> not drawn: ticking actions requires owner or secretary permission from the host
+## ModQueue: satisfied (moderator; shows one policy)
+  items <- Moderation cases of the Moderation policy
+  items[].id <- review id
+  items[].kind <- review.kind (enum)
+  items[].author <- review.author (text)
+  items[].summary <- review.summary (text)
+  items[].submittedAt <- review.submitted (instant)
+  items[].status <- review.status (enum)
+  items[].goto <- opens review
+  rules <- the words of rule
+  root.press -> opens the record
+  approve.press -> job approve (Approve request or clear report, moderator)
+  decline.press -> job decline (Decline membership request, moderator)
+  remove.press -> job remove (Remove reported content, moderator)
+  reason.select -> input of decline (Decline membership request, moderator)
+## SignUpSheet: left out (The host sign-up record supplies the current viewer, claim ownership, roster and permission to claim or release; the seed props alone cannot provide those gates.)
+## Vote: left out (Eligibility, viewer identity, decision timing and cancellation permission are projected by the host's vote recordRuntime, not by the ballot seed props.)
+## jobs
+  record_receipt: treasurer creates receipt, sets period, assessment, code, amount, date, method; by Dues record.press (treasurer)
+  void_receipt: treasurer updates receipt, sets voided; by Dues void.press (treasurer)
+  approve: moderator updates review, status -> approved; by ModQueue approve.press (moderator)
+  decline: moderator updates review, status -> declined; by ModQueue decline.press (moderator)
+  remove: moderator updates review, status -> removed; by ModQueue remove.press (moderator)
