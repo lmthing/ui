@@ -91,7 +91,10 @@ export function evaluate(model: PackModel, fixture: SampleFixture, scope: Scope,
     return (fixture.records[source.count] ?? []).filter(
       (record) => record.values[source.via] === scope.record?.id && matches(record, source.where),
     ).length;
-  if ("today" in source) return shiftDay(fixture.today, source.today);
+  if ("today" in source) {
+    const day = shiftDay(fixture.today, source.today);
+    return source.monday ? shiftDay(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7)) : day;
+  }
   if ("one" in source) {
     const value = read(model, fixture, scope, source.one);
     return value === undefined || value === null ? undefined : [value];

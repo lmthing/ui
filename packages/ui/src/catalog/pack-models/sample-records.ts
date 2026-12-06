@@ -82,6 +82,10 @@ function fieldSample(
     case "number":
     case "integer":
     case "money":
+      if (field.sample.values) {
+        const at = field.sample.with !== undefined ? positions[field.sample.with] : undefined;
+        return field.sample.values[(at ?? i) % field.sample.values.length]!;
+      }
       return numberSample(field, i, salt);
     case "enum": {
       // An enum walks its pool in order: the pool states how often each value comes up.
@@ -117,7 +121,9 @@ function fieldOrder(fields: Record<string, ModelField>): string[] {
     const field = fields[key]!;
     const after =
       ((field.kind === "date" || field.kind === "instant") && field.sample.after) ||
-      ((field.kind === "text" || field.kind === "photo") && "with" in field.sample && field.sample.with);
+      ((field.kind === "text" || field.kind === "photo" || field.kind === "number" || field.kind === "integer" || field.kind === "money") &&
+        "with" in field.sample &&
+        field.sample.with);
     if (after && fields[after]) visit(after, seen);
     done.push(key);
   };

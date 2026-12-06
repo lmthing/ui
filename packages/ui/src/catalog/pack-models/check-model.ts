@@ -10,6 +10,8 @@ function fieldProblems(model: PackModel, at: string, field: ModelField, fields: 
   if (field.kind === "number" || field.kind === "integer" || field.kind === "money") {
     if (field.min > field.max) out.push(`${at}: min above max`);
     if (field.sample.min < field.min || field.sample.max > field.max) out.push(`${at}: samples outside the range`);
+    if (field.sample.values?.some((value) => value < field.sample.min || value > field.sample.max))
+      out.push(`${at}: a listed sample is outside its range`);
   }
   if (field.kind === "enum") {
     const values = field.values.map(({ value }) => value);

@@ -17,7 +17,14 @@ const base = { label: z.string().min(1), required: z.boolean(), gaps: z.int().mi
 /** Dates relative to today (`days: [-30, -1]` is the past month), or to another date field of the record. */
 const days = z.tuple([z.int(), z.int()]);
 const dateSample = z.strictObject({ days, after: ref.optional() });
-const range = z.strictObject({ min: z.number(), max: z.number(), step: z.number().positive().optional() });
+/** Numbers spread over min..max by step; or, with `values`, taken in turn (with `with`, at that text field's position). */
+const range = z.strictObject({
+  min: z.number(),
+  max: z.number(),
+  step: z.number().positive().optional(),
+  values: z.array(z.number()).min(1).optional(),
+  with: ref.optional(),
+});
 function numeric<K extends "number" | "integer" | "money">(kind: K) {
   return z.strictObject({
     ...base,
@@ -109,7 +116,7 @@ export type Source =
   | { map: string; to: Record<string, string | number | boolean> }
   | { index: string }
   | { count: string; via: string; where?: Record<string, readonly string[]> | undefined }
-  | { today: number }
+  | { today: number; monday?: true | undefined }
   | { join: readonly [string, string] }
   | { one: string }
   | { values: string }
@@ -144,7 +151,8 @@ export const sourceSchema: z.ZodType<Source> = z.lazy(() =>
     z.strictObject({ map: path, to: z.record(z.string(), literal) }),
     z.strictObject({ index: path }),
     z.strictObject({ count: ref, via: ref, where: where.optional() }),
-    z.strictObject({ today: z.int() }),
+    /** A day from today; with `monday`, the Monday that starts its week. */
+    z.strictObject({ today: z.int(), monday: z.literal(true).optional() }),
     /** A date and a time of the record, as one instant. */
     z.strictObject({ join: z.tuple([path, path]) }),
     /** A list holding the one value of a field (an event's one person, where the input takes several). */

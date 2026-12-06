@@ -1,0 +1,89 @@
+# kitchen
+## CookSteps: satisfied (cook; shows one recipe)
+  steps <- Steps of the Recipe
+  steps[].text <- step.text (text)
+  steps[].minutes <- step.minutes (integer)
+  timer.start -> looks only: a step timer on the phone
+  timer_stop.stop -> looks only: a step timer on the phone
+  next.press -> looks only: moves to the next step
+  back.press -> looks only: moves to the step before
+## Ingredients: satisfied (cook; shows one recipe)
+  servings <- recipe.servings (integer)
+  groups <- ingredient grouped by part
+  groups[].label <- ingredient.part (text)
+  groups[].items <- Ingredients of the Recipe
+  groups[].items[].name <- ingredient.name (text)
+  groups[].items[].amount <- ingredient.amount (number)
+  groups[].items[].unit <- ingredient.unit (enum)
+  servings.increment -> looks only: scales the amounts
+  servings_less.decrement -> looks only: scales the amounts
+  system.select -> looks only: metric or US units
+  shop.press -> job shop_recipe (Add to the shopping list, cook)
+  have.check -> looks only: ticks what is already in
+## NutritionFacts: satisfied (cook; shows one recipe)
+  title <- recipe.title (text)
+  servingLabel <- recipe.serving (text)
+  calories <- recipe.calories (integer)
+  protein <- recipe.protein (number)
+  carbs <- recipe.carbs (number)
+  fat <- recipe.fat (number)
+  nutrients <- Nutrients of the Recipe
+  nutrients[].label <- nutrient.label (text)
+  nutrients[].amount <- nutrient.amount (number)
+  nutrients[].unit <- nutrient.unit (text)
+  allergens <- [recipe.allergen]
+  servings.increment -> looks only: scales the figures
+  servings.decrement -> looks only: scales the figures
+  log.press -> job log_food (Log food, cook)
+## FoodLog: satisfied (cook; lists food)
+  meals <- food grouped by meal
+  meals[].meal <- food.meal (enum)
+  meals[].items <- Food log
+  meals[].items[].name <- food.name (text)
+  meals[].items[].kcal <- food.kcal (integer)
+  goto <- opens food
+  add.press -> job log_food (Log food, cook)
+  root.press -> opens the record
+## GroceryList: satisfied (cook; lists grocery)
+  aisles <- grocery grouped by aisle
+  aisles[].label <- grocery.aisle (text)
+  aisles[].items <- Shopping list
+  aisles[].items[].name <- grocery.name (text)
+  aisles[].items[].qty <- grocery.qty (text)
+  aisles[].items[].got <- grocery.got (boolean)
+  add.type -> job add_grocery (Add to the list, cook)
+  got.check -> job tick_grocery (Got it, cook)
+## MealPlan: satisfied (cook; lists planned)
+  week <- the day shown (today +0)
+  meals <- the values of meal
+  cells <- Meal plan
+  cells[].day <- position of day
+  cells[].meal <- planned.meal (enum)
+  cells[].title <- planned.title (text)
+  cells[].goto <- opens meal
+  cells[].kcal <- planned.kcal (integer)
+  root.press -> opens the record
+  add.press -> job plan_meal (Plan a meal, cook)
+## KitchenTimers: satisfied (cook; lists timer)
+  timers <- Timers
+  timers[].label <- timer.label (text)
+  timers[].seconds <- timer.seconds (integer)
+  root.start -> looks only: runs the timer on the phone
+  root.stop -> looks only: stops the timer
+  more.press -> looks only: adds a minute
+## Pantry: satisfied (cook; lists stock)
+  items <- Pantry
+  items[].name <- stock.name (text)
+  items[].qty <- stock.qty (text)
+  items[].place <- stock.place (enum)
+  items[].useBy <- stock.use_by (date)
+  items[].goto <- opens stock
+  root.press -> opens the record
+  used.press -> job use_up (Used up, cook)
+## jobs
+  log_food: cook creates food, sets name, meal, kcal; by NutritionFacts log.press (cook); FoodLog add.press (cook)
+  tick_grocery: cook updates grocery, sets got; by GroceryList got.check (cook)
+  add_grocery: cook creates grocery, sets name; by GroceryList add.type (cook)
+  shop_recipe: cook creates grocery; by Ingredients shop.press (cook)
+  plan_meal: cook creates planned, sets title, day, meal; by MealPlan add.press (cook)
+  use_up: cook deletes stock; by Pantry used.press (cook)
