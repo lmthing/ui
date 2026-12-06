@@ -6,10 +6,12 @@ const pressable = /\brole="(button|checkbox|switch|radio|link|tab)"|^<(button|in
 export function pressableParts(addresses: Map<string, AddressedElement>): Set<string> {
   const parts = new Set<string>();
   for (const [address, element] of addresses) {
-    const live = (node: AddressedElement): boolean =>
-      (pressable.test(node.attributes) && !/\baria-disabled="true"|\bdisabled=""/.test(node.attributes)) ||
-      node.children.some(live);
-    if (live(element)) parts.add(address.split("/").at(-1)!);
+    const own = (node: AddressedElement) =>
+      pressable.test(node.attributes) && !/\baria-disabled="true"|\bdisabled=""/.test(node.attributes);
+    const live = (node: AddressedElement): boolean => own(node) || node.children.some(live);
+    const part = address.split("/").at(-1)!;
+    // A root holds the whole component (or row): only its own press counts, not the controls inside it.
+    if (part === "root" ? own(element) : live(element)) parts.add(part);
   }
   return parts;
 }

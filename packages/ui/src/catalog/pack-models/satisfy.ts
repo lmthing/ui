@@ -11,7 +11,7 @@ export type ModelReport = { pack: string; uses: UseReport[]; problems: string[];
 
 const accepts: Record<FieldNeed["kind"], readonly SourceInfo["kind"][]> = {
   text: ["text", "words"],
-  id: ["text", "id", "goto", "enum"],
+  id: ["text", "words", "id", "goto", "enum"],
   integer: ["integer"],
   number: ["number", "integer"],
   money: ["money"],
@@ -102,7 +102,8 @@ function checkNode(
     const item = need.item;
     const fits =
       (item.kind === "enum" && info.kind === "list-enum" && info.values?.every((v) => item.values?.includes(v))) ||
-      (item.kind === "text" && info.kind === "list-text" && (info.maxLength ?? 0) <= (item.max ?? Infinity));
+      ((item.kind === "text" || item.kind === "id") && info.kind === "list-text" && (info.maxLength ?? 0) <= (item.max ?? Infinity)) ||
+      (item.kind === "photo" && info.kind === "list-photo");
     if (!fits) walk.problems.push(`${name} <- ${info.says}: needs a list of ${item.kind}`);
     else walk.lines.push(`${name} <- ${info.says}`);
     return;

@@ -9,7 +9,8 @@ export type SourceInfo = {
     | "goto"
     | "words"
     | "list-enum"
-    | "list-text";
+    | "list-text"
+    | "list-photo";
   required: boolean;
   values?: readonly string[];
   min?: number;
@@ -103,9 +104,10 @@ export function sourceInfo(
   if ("today" in source) return { kind: "date", required: true, says: `the day shown (today ${source.today >= 0 ? "+" : ""}${source.today})` };
   if ("one" in source) {
     const found = resolvePath(model, type, source.one);
-    if (found?.field.kind !== "text" && found?.field.kind !== "enum") return `${source.one} on ${type} is not text or a choice`;
+    const kind = found?.field.kind;
+    if (!found || (kind !== "text" && kind !== "enum" && kind !== "photo")) return `${source.one} on ${type} is not text, a choice or a photo`;
     const info = fieldInfo(found.field, found.via.length === 0, `[${type}.${source.one}]`);
-    return found.field.kind === "text" ? { ...info, kind: "list-text" } : { ...info, kind: "list-enum" };
+    return { ...info, kind: kind === "text" ? "list-text" : kind === "enum" ? "list-enum" : "list-photo" };
   }
   if ("join" in source) {
     const [date, time] = source.join.map((part) => resolvePath(model, type, part));
