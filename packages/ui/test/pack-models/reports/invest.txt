@@ -1,0 +1,55 @@
+# invest
+## Holdings: satisfied (investor; shows one portfolio)
+  portfolioId <- portfolio id
+  asOf <- portfolio.as_of (instant)
+  positions <- Positions of the Portfolio
+  positions[].assetId <- position.asset.code (text)
+  positions[].name <- position.asset.name (text)
+  positions[].symbol <- position.asset.symbol (text)
+  positions[].class <- position.asset.class (enum)
+  positions[].units <- position.units (number)
+  positions[].unitCost <- position.cost (money)
+  positions[].price <- position.asset.price (money)
+  positions[].quotedAt <- position.asset.quoted (instant)
+  positions[].goto <- opens holding
+  refresh.press -> not drawn: no market data service is attached
+  root.press -> opens the record
+## Watchlist: satisfied (investor; lists asset)
+  detail = "full" (look)
+  items <- Assets
+  items[].assetId <- asset.code (text)
+  items[].name <- asset.name (text)
+  items[].symbol <- asset.symbol (text)
+  items[].price <- asset.price (money)
+  items[].quotedAt <- asset.quoted (instant)
+  items[].target <- asset.target (money)
+  items[].direction <- asset.direction (enum)
+  items[].goto <- opens asset
+  refresh.press -> not drawn: no market data service is attached
+  root.press -> opens the record
+  remove.press -> job unwatch (Remove from watchlist, investor)
+## InvestmentActivity: satisfied (investor; shows one portfolio)
+  portfolioId <- portfolio id
+  since <- portfolio.since (instant)
+  openingCash <- portfolio.opening_cash (money)
+  openingContributed <- portfolio.opening_contributed (money)
+  entries <- Investment entries of the Portfolio
+  entries[].id <- activity id
+  entries[].at <- activity.at (instant)
+  entries[].kind <- activity.kind (enum)
+  entries[].voided <- activity.voided (boolean)
+  entries[].assetId <- activity.asset_code (text)
+  entries[].goto <- opens activity
+  entries[].units <- activity.units (number)
+  entries[].unitPrice <- activity.price (money)
+  entries[].amount <- activity.amount (money)
+  goto <- opens add_entry
+  add.press -> job add_entry (Record investment activity, investor)
+  root.press -> opens the record
+  void.press -> job void_entry (Void recorded activity, investor)
+## Performance: left out (Values and contributions over time require replay of the host portfolio statement, trades, receipts and dated quotes. The observation props do not contain the resulting series.)
+## Dividends: left out (Entitled units, the credited receipt, receipt/void eligibility and the computed cash amounts come from the host portfolio ledger at the entitlement instant; distribution props alone do not supply them.)
+## jobs
+  unwatch: investor updates asset, watch_state -> not_watched; by Watchlist remove.press (investor)
+  add_entry: investor creates activity, sets portfolio, name, at, kind, asset_code, units, price, amount; by InvestmentActivity add.press (investor)
+  void_entry: investor updates activity, sets voided; by InvestmentActivity void.press (investor)
