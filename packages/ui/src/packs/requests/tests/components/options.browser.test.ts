@@ -37,6 +37,22 @@ afterAll(async () => {
   await server?.close();
 });
 
+it("uses the model gallery clock to show how long ago a sample request opened", async () => {
+  const modelPage = await browser.newPage({ viewport: { width: 460, height: 900 } });
+  try {
+    await modelPage.clock.setFixedTime(new Date("2026-12-06T12:00"));
+    await modelPage.goto(
+      new URL("?model=requests&w=390&mode=light&uses=0", server.resolvedUrls!.local[0]).href,
+    );
+    const queue = modelPage.locator('[data-look-frame="RequestQueue_staff_light"]');
+    const ages = queue.locator('[data-testid$="/age"]');
+    await ages.first().waitFor();
+    expect(await ages.allTextContents()).toContain("1 day old");
+  } finally {
+    await modelPage.close();
+  }
+});
+
 it("uses each opt-in control through the mounted phone screen", async () => {
   await page.goto(new URL(route, server.resolvedUrls!.local[0]).href);
   const completed = page.getByRole("radio", { name: "Show completed" });
