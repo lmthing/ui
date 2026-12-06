@@ -1,4 +1,4 @@
-import { compactMoneyLine, emptyLine, numberLine, type PhotoInput } from "../../../catalog";
+import { compactMoneyLine, emptyLine, numberLine, type AppCurrency, type PhotoInput } from "../../../catalog";
 import { inventoryWordsFor } from "../lang";
 
 type Stock = { qty: number; min?: number | undefined };
@@ -25,7 +25,8 @@ export function thingMetadata({ serial, condition }: ItemDetails, lang?: string)
   ] as const;
 }
 
-export function thingCopy(record: RecordCopy, lang?: string) {
+/** A thing's figures; its value in the app's currency when the host has one. */
+export function thingCopy(record: RecordCopy, lang?: string, currency?: AppCurrency) {
   return {
     initials: record.name
       .split(/\s+/, 2)
@@ -33,7 +34,7 @@ export function thingCopy(record: RecordCopy, lang?: string) {
       .join("")
       .toLocaleUpperCase(lang),
     quantity: numberLine(record.qty, lang),
-    value: record.value === undefined ? undefined : compactMoneyLine(record.value, undefined, lang),
+    value: record.value === undefined ? undefined : compactMoneyLine(record.value, currency, lang),
     low: isLowStock(record) ? inventoryWordsFor(lang).things.low : undefined,
   };
 }
@@ -52,11 +53,12 @@ export function thingsReading(
     scan?: unknown;
   },
   lang?: string,
+  currency?: AppCurrency,
 ): string[] {
   const words = inventoryWordsFor(lang).things;
   const lines = items.length
     ? items.map((item) => {
-        const { quantity, value, low, initials } = thingCopy(item, lang);
+        const { quantity, value, low, initials } = thingCopy(item, lang, currency);
         const expected = item.expected === undefined ? undefined : numberLine(item.expected, lang);
         const counts =
           style === "audit"

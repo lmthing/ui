@@ -1,4 +1,4 @@
-import { currencies, moneyLine, type Currency } from "../../../catalog";
+import { currencies, moneyLine, type AppCurrency, type Currency } from "../../../catalog";
 import { commerceWordsFor, type CommerceWords } from "../lang";
 
 type CheckoutWords = CommerceWords["checkout"];
@@ -21,8 +21,12 @@ export function checkoutChoices(
   };
 }
 
-/** The host supplies one payable basket summary; absence is not a zero total. */
-export function checkoutAmount(records: readonly unknown[] | undefined, lang?: string) {
+/** The host supplies one payable basket summary; absence is not a zero total. Its own currency wins, else the app's. */
+export function checkoutAmount(
+  records: readonly unknown[] | undefined,
+  lang?: string,
+  appCurrency?: AppCurrency,
+) {
   const unavailable = commerceWordsFor(lang).checkout.unavailable;
   const record = records?.[0];
   if (records?.length !== 1 || !record || typeof record !== "object" || !("total" in record))
@@ -31,7 +35,7 @@ export function checkoutAmount(records: readonly unknown[] | undefined, lang?: s
   if (typeof total !== "number" || !Number.isFinite(total) || total < 0) return unavailable;
   const currency = "currency" in record ? record.currency : undefined;
   if (currency !== undefined && !currencies.includes(currency as Currency)) return unavailable;
-  return moneyLine(total, currency as Currency | undefined, undefined, lang);
+  return moneyLine(total, (currency as Currency | undefined) ?? appCurrency, undefined, lang);
 }
 
 export function checkoutReading(
@@ -39,13 +43,14 @@ export function checkoutReading(
   state: string,
   records: readonly unknown[] | undefined,
   lang?: string,
+  currency?: AppCurrency,
 ): string[] {
   const words = commerceWordsFor(lang).checkout;
   const details = [
     ...(input.time ? [words.time] : []),
     ...(input.mode === "delivery" && input.address ? [words.address] : []),
   ];
-  const total = [words.total, checkoutAmount(records, lang)];
+  const total = [words.total, checkoutAmount(records, lang, currency)];
   if (state === "success") return [words.success, ...details, ...total];
   if (state !== "filled") return [];
   return [

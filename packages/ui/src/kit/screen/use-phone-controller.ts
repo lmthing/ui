@@ -69,7 +69,7 @@ function createCommittedController(
 type ObserveLink = (goto: string, address: string, agent: boolean) => void;
 
 export function usePhoneController(props: PhoneScreenProps, observeLink?: ObserveLink) {
-  const { screen, defs, interaction, interactive = true, media, micCapture } = props;
+  const { screen, defs, interaction, interactive = true, media, micCapture, currency } = props;
   const { requestPhoto, parentGate, writeClipboard } = props;
   const { attachments, resolvePlayback } = props;
   const callbacks = useRef(props);
@@ -97,6 +97,7 @@ export function usePhoneController(props: PhoneScreenProps, observeLink?: Observ
       interactive,
       micCapture,
       requireMounted: true,
+      currency,
       media:
         media ??
         (hasMediaResolver
@@ -115,6 +116,7 @@ export function usePhoneController(props: PhoneScreenProps, observeLink?: Observ
     hasMediaResolver,
     store,
     interactive,
+    currency,
     Boolean(requestPhoto),
     writeClipboard,
     parentGate,

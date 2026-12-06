@@ -13,6 +13,7 @@ import { usePhoneController } from "./use-phone-controller";
 import {
   emptyDeviceData,
   type ActStep,
+  type AppCurrency,
   type Definition,
   type DeviceData,
   type ScreenLike,
@@ -80,6 +81,8 @@ export type PhoneScreenProps = {
   screen: ScreenLike;
   theme: ThemeChoice;
   lang?: string | undefined;
+  /** The app's currency (ISO 4217): every price on the screen is drawn and read in it. */
+  currency?: AppCurrency | undefined;
   parts?: PartRegistry | undefined;
   /** The host resolves destinations and history. The Header back control sends `"back"`. */
   onLink?: ((goto: string, address: string) => void) | undefined;

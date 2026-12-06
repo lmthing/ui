@@ -59,8 +59,8 @@ export const meta = {
     items: { root: ["press"], qty: ["increment", "decrement"] },
     when: { scan: { canScan: true } },
   },
-  read: (input, state, lang): string[] =>
-    state === "filled" ? thingsReading(input as z.output<typeof props>, lang) : [],
+  read: (input, state, lang?, _data?, currency?): string[] =>
+    state === "filled" ? thingsReading(input as z.output<typeof props>, lang, currency) : [],
 } as const satisfies c.Meta;
 
 const item = z.strictObject({
@@ -349,7 +349,7 @@ function ThingTileDetails(
 function ThingTile({ item, peer, layout, density, audit, maxQuantity, stackControls }: TileProps) {
   const rows = layout === "rows";
   const { lang, words } = kit.useWords(inventoryWordsFor);
-  const { value, low, initials } = thingCopy(item, lang);
+  const { value, low, initials } = thingCopy(item, lang, kit.useAppCurrency());
   const photo = (
     <kit.KitPhoto
       part="photo"
@@ -424,7 +424,7 @@ function ThingCountLoading(quantity: ReturnType<typeof thingCopy>["quantity"]) {
 function ThingLoading({ item, peer, layout, density, audit, stackControls }: TileProps) {
   const rows = layout === "rows";
   const { lang, words } = kit.useWords(inventoryWordsFor);
-  const { value, low, quantity } = thingCopy(item, lang);
+  const { value, low, quantity } = thingCopy(item, lang, kit.useAppCurrency());
   const stock = [value, low].filter(Boolean).join(words.things.priceStockSeparator);
   const reserveStock = peer?.value !== undefined || (peer && isLowStock(peer));
   const detail = (

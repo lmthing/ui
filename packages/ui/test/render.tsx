@@ -6,6 +6,7 @@ import {
   selectDeviceData,
   stampItemIds,
   themeName,
+  type AppCurrency,
   type ComponentName,
   type Definition,
   type DeviceData,
@@ -67,6 +68,8 @@ export type RenderOptions = {
   draw?: () => React.ReactNode;
   /** An interactive host whose controller offers the instance's actions, so presses are drawn as pressable. */
   interactive?: true;
+  /** The app's currency, as the host's controller carries it (prices drawn in it, never in a default). */
+  currency?: AppCurrency;
 };
 
 export function exampleDeviceData(def: Definition, input: Record<string, unknown>, state: StateName) {
@@ -109,6 +112,7 @@ export function renderInstance(
     disableRootThemeClass = false,
     resolvePhoto,
     resolveImage,
+    currency,
   } = settings;
   const def: Definition = components[id];
   const View = renderers[id as keyof typeof renderers] as (props: object) => React.ReactNode;
@@ -127,9 +131,9 @@ export function renderInstance(
     settings.previewSelection && def.meta.selectionBinding && state === "filled"
       ? createPreviewController(def, parsed, screen.id, { state })
       : settings.interactive
-        ? createScreenController({ screen, defs, deviceData, lang, interactive: true })
-        : deviceData && !gated
-          ? createScreenController({ screen, defs, deviceData, lang, interactive: false })
+        ? createScreenController({ screen, defs, deviceData, lang, currency, interactive: true })
+        : (deviceData || currency) && !gated
+          ? createScreenController({ screen, defs, deviceData, lang, currency, interactive: false })
           : undefined;
   const frame = { config, defaultTheme: themeName(theme), disableRootThemeClass };
   const phone = {
@@ -138,6 +142,7 @@ export function renderInstance(
     screen,
     theme,
     lang,
+    currency,
     resolvePhoto,
     resolveImage,
     deviceData,

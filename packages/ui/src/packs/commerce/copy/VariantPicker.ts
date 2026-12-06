@@ -1,4 +1,4 @@
-import { changeLine } from "../../../catalog";
+import { changeLine, type AppCurrency } from "../../../catalog";
 import { commerceWordsFor } from "../lang";
 
 type Detail = "full" | "brief";
@@ -21,14 +21,25 @@ export function shadeGroups<T extends Shade>(options: readonly T[]) {
   });
 }
 
-export function variantExtra(extra: number | undefined, detail: Detail, lang?: string) {
-  return detail === "brief" || extra === undefined ? undefined : changeLine(extra, "money", undefined, lang);
+/** A variant's extra cost in the app's currency when the host has one. */
+export function variantExtra(
+  extra: number | undefined,
+  detail: Detail,
+  lang?: string,
+  currency?: AppCurrency,
+) {
+  return detail === "brief" || extra === undefined ? undefined : changeLine(extra, "money", currency, lang);
 }
 
-export function variantReading(options: readonly Option[], detail: Detail, lang?: string) {
+export function variantReading(
+  options: readonly Option[],
+  detail: Detail,
+  lang?: string,
+  currency?: AppCurrency,
+) {
   const words = commerceWordsFor(lang);
   return options.flatMap(({ label, available, extra, depth, undertone }) => {
-    const price = variantExtra(extra, detail, lang);
+    const price = variantExtra(extra, detail, lang, currency);
     const notes = [
       depth && words.shadeDepth[depth],
       undertone && words.shadeUndertone[undertone],
