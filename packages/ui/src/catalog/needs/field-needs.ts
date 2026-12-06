@@ -32,6 +32,11 @@ export type FieldNeed = {
   values?: readonly string[];
   min?: number;
   max?: number;
+  /** What the value names, when the cell names a person (`meta({ subject: "person" })`): a host binds it only to a
+   * person's field, never to another record's title (a roster's attendee is a person, not the class). */
+  subject?: "person";
+  /** An icon: decoration, not a record fact, so one value may stand for every row. */
+  decoration?: true;
 };
 export type ComponentNeeds = {
   id: string;
@@ -67,7 +72,7 @@ function bounds(schema: z.ZodType) {
 export function fieldNeed(name: string, schema: z.ZodType): FieldNeed {
   const raw = unwrap(schema);
   const required = !schema.safeParse(undefined).success;
-  const meta = (raw.meta() ?? {}) as { kind?: string };
+  const meta = (raw.meta() ?? {}) as { kind?: string; subject?: string };
   let kind: NeedKind = "other";
   let values: readonly string[] | undefined;
   if (raw instanceof z.ZodEnum) {
@@ -87,6 +92,8 @@ export function fieldNeed(name: string, schema: z.ZodType): FieldNeed {
     required,
     kind,
     ...(values && { values }),
+    ...(meta.subject === "person" && kind === "text" && { subject: "person" as const }),
+    ...(meta.kind === "icon" && { decoration: true as const }),
     ...(["integer", "number", "text"].includes(kind) ? bounds(raw) : {}),
   };
 }
