@@ -220,17 +220,10 @@ export const model = {
             { value: "cancelled", label: "Cancelled" },
           ],
           final: ["cancelled"],
+          // The fixture only schedules sessions for today or later and has no time of day.
+          // Leave check-in and no-show to the instructor once the session starts.
           sample: {
-            pool: [
-              "booked",
-              "checked_in",
-              "booked",
-              "no_show",
-              "checked_in",
-              "booked",
-              "requested",
-              "cancelled",
-            ],
+            pool: ["booked", "booked", "booked", "booked", "booked", "booked", "requested", "cancelled"],
           },
         },
       },
@@ -540,6 +533,7 @@ export const model = {
       roles: ["staff"],
       shows: "one",
       type: "session",
+      where: { state: ["full"] },
       props: {
         sessionId: { id: true },
         title: "service.name",
