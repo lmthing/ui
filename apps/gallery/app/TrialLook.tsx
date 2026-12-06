@@ -1,11 +1,12 @@
 // `?trial=1&w=390`: one built trial part (trial parts plan, T3 fast lane), every example in a phone-width frame,
-// in calm light and calm dark. The built part is handed in as `globalThis.__trialPart` by `pnpm trial:check`;
+// in calm light and calm dark. The slow lane (T4) adds the theme axes: `&preset=<id>` (repeated, one column
+// each), `&mode=light|dark` (repeated) and `&density=comfortable|compact`. The built part is handed in as `globalThis.__trialPart` by `pnpm trial:check`;
 // its module runs the way the phone runs it: CommonJS that may require only the JSX runtime and the kit's
 // drawing pieces. Each frame says when it drew (`data-trial-drawn`) or threw (`data-trial-error`).
 import { Component, type ReactNode } from "react";
 import * as jsxRuntime from "react/jsx-runtime";
 import { TamaguiProvider, Text, XStack, YStack } from "tamagui";
-import { accents, space } from "@lmthing/ui/catalog";
+import { accents, presets, space, type ThemeChoice } from "@lmthing/ui/catalog";
 import * as kit from "@lmthing/ui/kit";
 import { config, previewComponent } from "../index";
 import { galleryParts } from "./parts";
@@ -58,20 +59,22 @@ class Boundary extends Component<{ frame: string; children: ReactNode }, { error
   }
 }
 
+type Axes = Pick<ThemeChoice, "preset" | "mode" | "density">;
+
 function Frame({
   View,
   example,
-  mode,
+  axes,
   frame,
   width,
 }: {
   View: View;
   example: object;
-  mode: "light" | "dark";
+  axes: Axes;
   frame: string;
   width: number;
 }) {
-  const theme = { preset: "calm", mode, accent: accents[0]!.id } as never;
+  const theme: ThemeChoice = { ...axes, accent: accents[0]!.id };
   return (
     <YStack gap={space.xs}>
       <Text fontSize={12}>{frame}</Text>
@@ -94,7 +97,28 @@ function Frame({
   );
 }
 
-export function TrialLook({ width }: { width: number }) {
+/** The columns to draw: each mode, then each preset (calm alone when none is named). */
+function columnsOf(presetIds: string[], modeIds: string[], density: string | null): Axes[] {
+  const shown = presets.filter(({ id }) => presetIds.includes(id)).map(({ id }) => id);
+  const modes = (["light", "dark"] as const).filter((mode) => !modeIds.length || modeIds.includes(mode));
+  const chosen = density === "compact" ? "compact" : "comfortable";
+  return modes.flatMap((mode) =>
+    (shown.length ? shown : (["calm"] as const)).map((preset) => ({ preset, mode, density: chosen })),
+  );
+}
+
+export function TrialLook({
+  width,
+  presets: presetIds = [],
+  modes = [],
+  density = null,
+}: {
+  width: number;
+  presets?: string[];
+  modes?: string[];
+  density?: string | null;
+}) {
+  const named = presetIds.length > 0 || density !== null;
   const built = (globalThis as { __trialPart?: Built }).__trialPart;
   let View: View | undefined;
   let failure: string | undefined;
@@ -118,20 +142,23 @@ export function TrialLook({ width }: { width: number }) {
         {failure || !View || !built ? (
           <Text data-trial-error="module">{failure ?? "No view."}</Text>
         ) : (
-          (["light", "dark"] as const).map((mode) => (
-            <YStack key={mode} gap={space.lg}>
-              {built.examples.map((example, index) => (
-                <Frame
-                  key={index}
-                  View={View!}
-                  example={example}
-                  mode={mode}
-                  frame={`${mode}_${index + 1}`}
-                  width={width}
-                />
-              ))}
-            </YStack>
-          ))
+          columnsOf(presetIds, modes, density).map((axes) => {
+            const column = named ? `${axes.preset}_${axes.mode}_${axes.density}` : axes.mode;
+            return (
+              <YStack key={column} gap={space.lg}>
+                {built.examples.map((example, index) => (
+                  <Frame
+                    key={index}
+                    View={View!}
+                    example={example}
+                    axes={axes}
+                    frame={`${column}_${index + 1}`}
+                    width={width}
+                  />
+                ))}
+              </YStack>
+            );
+          })
         )}
       </XStack>
     </TamaguiProvider>

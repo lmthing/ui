@@ -23,7 +23,15 @@ const width = Number(query.get("w")) || 0;
 const mode = query.get("mode");
 
 export function Gallery() {
-  if (query.has("trial")) return <TrialLook width={width || component.Gallery.flowWidth} />;
+  if (query.has("trial"))
+    return (
+      <TrialLook
+        width={width || component.Gallery.flowWidth}
+        presets={query.getAll("preset")}
+        modes={query.getAll("mode")}
+        density={query.get("density")}
+      />
+    );
   if (only === "KitDrawer")
     return (
       <DrawerGallery
