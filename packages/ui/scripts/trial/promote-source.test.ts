@@ -1,0 +1,84 @@
+import { readFile } from "node:fs/promises";
+import { describe, expect, it } from "vitest";
+import {
+  componentPath,
+  exampleLine,
+  exampleLiteral,
+  listFile,
+  packTestEdits,
+  promotePrompt,
+  promoteSource,
+} from "./promote-source";
+
+const texts = {
+  words: "Show my milestones",
+  purpose: "One milestone the person reached, with when.",
+  pick: "One milestone. Not a list of steps (Steps).",
+  near: { need: "Show the steps of setting up", expect: "Steps" },
+};
+
+describe("promoteSource", async () => {
+  const sample = await readFile(new URL("./sample/Milestone.tsx.txt", import.meta.url), "utf8");
+  it("turns the trial sample into a pack component", () => {
+    const out = promoteSource(sample, "Milestone", { id: "Reached", pack: "home" }, texts);
+    expect(out).toContain('from "../../../catalog"');
+    expect(out).toContain('from "../../../kit"');
+    expect(out).toContain('import { prompt } from "../../../entry/prompt-Reached.generated";');
+    expect(out).toMatch(/id: "Reached",\s+status: "ready",\s+purpose: prompt\.purpose,/u);
+    expect(out).toContain("as const satisfies Meta;");
+    expect(out).toContain("export function Reached(");
+    expect(out).not.toContain("export function Milestone(");
+    expect(out).toContain('choose("Show the steps of setting up", "Steps")');
+    expect(out).toContain('write("Show my milestones")');
+    expect(out).toContain("export function fallback(");
+  });
+  it("keeps core paths and leaves status out in the core", () => {
+    const out = promoteSource(sample, "Milestone", { id: "Reached", pack: "core" }, texts);
+    expect(out).toContain('from "../catalog"');
+    expect(out).not.toContain('status: "ready"');
+    expect(componentPath({ id: "Reached", pack: "core" })).toBe("components/Reached.tsx");
+  });
+  it("fails on a source that is not the trial shape", () => {
+    expect(() =>
+      promoteSource("export const x = 1;", "Milestone", { id: "Reached", pack: "home" }, texts),
+    ).toThrow(/catalog import/u);
+  });
+});
+
+describe("wiring", () => {
+  it("rewrites purpose and pick, keeps the writer bullets", () => {
+    const out = promotePrompt(
+      "## Purpose\n\nOld.\n\n## Pick\n\nUse KitRow.\n\n## Writer\n\n- Keep.\n",
+      texts,
+    );
+    expect(out).toBe(`## Purpose\n\n${texts.purpose}\n\n## Pick\n\n${texts.pick}\n\n## Writer\n\n- Keep.\n`);
+  });
+  it("adds an example line with a free id and escapes the door literal", () => {
+    expect(exampleLine("StatusStrip", { a: 1 }, ["ss1"])).toBe('{"id":"ss2","c":"StatusStrip","a":1}');
+    expect(exampleLiteral('{"t":"it\'s"}\n')).toBe('\'{"t":"it\\\'s"}\\n\'');
+  });
+  it("edits the pack tests that list or count components", () => {
+    const test = [
+      'import {\n  pack,\n  Turns,\n} from "..";',
+      'const ids = [\n  "Turns",\n];',
+      "expect([Turns].map((def) => def.meta.id)).toEqual(ids);",
+      "expect(defs).toHaveLength(1);",
+      'expect(probes.some((probe) => probe.kind === "read")).toBe(true);',
+    ].join("\n");
+    const out = packTestEdits(test, "StatusStrip");
+    expect(out).toContain("  Turns,\n  StatusStrip,\n} from");
+    expect(out).toContain('"Turns",\n  "StatusStrip",\n];');
+    expect(out).toContain("[Turns, StatusStrip].map((def)");
+    expect(out).toContain("toHaveLength(2)");
+    expect(out).toContain("if (def.meta.actions) expect(");
+  });
+  it("lists a file and folds the list into one line past twenty lines", () => {
+    expect(listFile("Files:\n- `A.tsx`\n\nRules.\n", "B.tsx")).toBe(
+      "Files:\n- `A.tsx`\n- `B.tsx`\n\nRules.\n",
+    );
+    const long = ["# x", ...Array.from({ length: 19 }, (_, i) => `- \`C${i}.tsx\``), ""].join("\n");
+    const folded = listFile(long, "D.tsx").split("\n");
+    expect(folded).toHaveLength(3);
+    expect(folded[1]).toMatch(/^- `C0\.tsx` .* `D\.tsx`$/u);
+  });
+});

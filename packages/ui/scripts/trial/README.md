@@ -12,6 +12,11 @@ as `src/trial/<Id>.tsx` (meta, props, examples and a view named `<Id>`) with `<I
 - `check-part.ts` the fast lane's checks (T3): `pnpm trial:check src/trial/<Id>.tsx --part <id> --out <dir>` runs the
   purity check and a strict type check, then the build and one render (`shoot-part.ts`: the gallery's `?trial=1`
   page, calm light and dark, screenshot), and writes `<dir>/check.json` with findings and times per stage.
+- `look-part.ts` the slow lane's theme check (T4): `pnpm trial:look <built.json> --out <dir>` draws the part in
+  `?trial=1` across every preset, both modes and both densities and runs the look tool's checks (`look.json`).
+- `promote-part.ts` (`pnpm trial:promote <src/trial/Id.tsx> --part <id> --id <CatalogId> --pack <pack|core>
+  --texts <json>`) moves a part into the catalog with probes, a contract test and its pack's wiring;
+  `promote-source.ts` holds the pure edits (tested).
 - `writer-guide.ts` writes `src/trial/writer-guide.md` for the coding model from `scripts/purity/allowed.ts`, the
   kit's types and `sample/` (`pnpm trial:guide`; `--check` fails when it is out of date).
 

@@ -49,8 +49,15 @@ async function sheet(
     issues.push({ kind: "console", frame: "page", part: "-", detail: error.message }),
   );
   try {
-    await page.addInitScript(`globalThis.__trialPart = ${JSON.stringify(built)}; globalThis.__name = (fn) => fn;`);
-    const query = new URLSearchParams({ trial: "1", w: String(lookAxes.width), mode: axes.mode, density: axes.density });
+    await page.addInitScript(
+      `globalThis.__trialPart = ${JSON.stringify(built)}; globalThis.__name = (fn) => fn;`,
+    );
+    const query = new URLSearchParams({
+      trial: "1",
+      w: String(lookAxes.width),
+      mode: axes.mode,
+      density: axes.density,
+    });
     for (const id of ids) query.append("preset", id);
     await page.goto(`${base}?${query}`, { waitUntil: "networkidle" });
     await page.waitForSelector("[data-trial-ready]", { timeout: lookAxes.readyMs });
@@ -60,7 +67,7 @@ async function sheet(
     const shot = join(out, `${axes.mode}-${axes.density}.png`);
     await page.locator("[data-trial-ready]").screenshot({ path: shot });
     const thrown = await page.evaluate(() =>
-      [...document.querySelectorAll("[data-trial-error]")].map((node) => ({
+      Array.from(document.querySelectorAll("[data-trial-error]")).map((node) => ({
         kind: "threw",
         frame: node.getAttribute("data-trial-error") ?? "",
         part: "-",
@@ -68,8 +75,8 @@ async function sheet(
       })),
     );
     await page.addScriptTag({ content: checks });
-    const found = await page.evaluate(
-      () => (window as unknown as { lookChecks: { find(): LookIssue[] } }).lookChecks.find(),
+    const found = await page.evaluate(() =>
+      (window as unknown as { lookChecks: { find(): LookIssue[] } }).lookChecks.find(),
     );
     const frames = await page.locator("[data-look-frame]").count();
     return { ...axes, shot, issues: [...issues, ...thrown, ...found], frames };
@@ -97,7 +104,14 @@ export async function lookPart(built: BuiltPart, out: string): Promise<LookRepor
     try {
       for (const mode of lookAxes.modes)
         for (const density of lookAxes.densities) {
-          const { frames: drawn, ...done } = await sheet(browser, base, built, { mode, density }, out, checks);
+          const { frames: drawn, ...done } = await sheet(
+            browser,
+            base,
+            built,
+            { mode, density },
+            out,
+            checks,
+          );
           frames += drawn;
           sheets.push(done);
         }

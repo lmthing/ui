@@ -39,10 +39,10 @@ export async function shootPart(built: BuiltPart, shot: string): Promise<string[
       await document.fonts.ready;
     });
     const frames = await page.evaluate(() => ({
-      errors: [...document.querySelectorAll("[data-trial-error]")].map(
+      errors: Array.from(document.querySelectorAll("[data-trial-error]")).map(
         (node) => `${node.getAttribute("data-trial-error")}: ${node.textContent ?? ""}`,
       ),
-      empty: [...document.querySelectorAll("[data-trial-drawn]")]
+      empty: Array.from(document.querySelectorAll("[data-trial-drawn]"))
         .filter((node) => node.getBoundingClientRect().height < 1)
         .map((node) => node.getAttribute("data-trial-drawn") ?? ""),
       drawn: document.querySelectorAll("[data-trial-drawn]").length,
