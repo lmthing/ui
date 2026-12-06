@@ -134,7 +134,11 @@ async function packEntry(folder: string, id: PackId) {
   const example = files.includes(join(folder, "example.jsonl"))
     ? await readFile(join(folder, "example.jsonl"), "utf8")
     : undefined;
-  return { id, meta, archetypes: archetypes.flat(), overrides: Boolean(override), composeProbes, example };
+  // A pack's data model (lmthing decisions 36 and 37) is exported by the door as `model` when `model.ts` exists.
+  const model = files.includes(join(folder, "model.ts"));
+  if (model && !exportedNames("model.ts", await readFile(join(folder, "model.ts"), "utf8")).includes("model"))
+    throw new Error(`${folder}/model.ts is missing export: model`);
+  return { id, meta, archetypes: archetypes.flat(), overrides: Boolean(override), composeProbes, example, model };
 }
 
 export async function scanEntries(root: string) {

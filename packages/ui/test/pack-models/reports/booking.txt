@@ -1,0 +1,106 @@
+# booking
+## ServiceMenu: satisfied (client; lists service)
+  services <- Services
+  services[].name <- service.name (text)
+  services[].minutes <- service.minutes (integer)
+  services[].price <- service.price (money)
+  services[].capacity <- service.capacity (integer)
+  services[].sub <- service.about (text)
+  services[].photo <- service.photo (photo)
+  services[].goto <- opens service
+  root.press -> job book (Book, client)
+  portfolio.press -> not drawn: no portfolio link is bound
+## Slots: satisfied (client; shows one service)
+  times <- Sessions of the Service
+  times[].time <- session.time (time)
+  times[].taken <- session.state mapped value by value
+  minutes <- service.minutes (integer)
+  root.select -> input of book (Book, client)
+## StaffPicker: satisfied (client; lists staff)
+  staff <- Staff
+  staff[].name <- staff.name (text)
+  staff[].photo <- staff.photo (photo)
+  staff[].role <- staff.role (text)
+  anyone.select -> input of book (Book, client)
+  root.select -> input of book (Book, client)
+## Appointment: satisfied (client; shows one booking)
+  service <- booking.session.service.name (text)
+  with <- booking.session.staff.name (text)
+  date <- booking.session.date (date)
+  time <- booking.session.time (time)
+  minutes <- booking.session.service.minutes (integer)
+  place <- booking.session.place (text)
+  price <- booking.session.service.price (money)
+  status <- booking.status mapped value by value
+  goto <- opens booking
+  style <- fixed "card": a client's own booking, with reschedule and cancel
+  root.press -> opens the record
+  reschedule.press -> job reschedule (Reschedule, client)
+  cancel.press -> job cancel_booking (Cancel, client)
+  edit.press -> not drawn: the summary style is not used
+  join.press -> not drawn: no video link is bound
+## SlotAgenda: satisfied (staff; lists session)
+  date <- the day shown (today +0)
+  sessions <- Sessions
+  sessions[].time <- session.time (time)
+  sessions[].title <- session.service.name (text)
+  sessions[].location <- session.place (text)
+  sessions[].assignee <- session.staff.name (text)
+  sessions[].capacity <- session.service.capacity (integer)
+  sessions[].filled <- count of Bookings
+  sessions[].status <- session.state mapped value by value
+  sessions[].goto <- opens session
+  root.press -> opens the record
+## ClassRoster: satisfied (staff; shows one session)
+  sessionId <- session id
+  title <- session.service.name (text)
+  at <- session.date at time
+  capacity <- session.service.capacity (integer)
+  attendees <- Bookings of the Session
+  attendees[].id <- booking id
+  attendees[].name <- booking.client (text)
+  attendees[].status <- booking.status mapped value by value
+  waitlistCount <- count of Waitlist
+  walkin.press -> job walk_in (Add a walk-in, staff)
+  promote.press -> job offer_spot (Offer a spot, staff)
+  checkin.toggle -> job check_in (Check in, staff)
+  noshow.press -> job mark_no_show (Mark no-show, staff)
+## Availability: satisfied (staff; lists hours)
+  days <- Working hours
+  days[].day <- hours.day (enum)
+  days[].on <- hours.on (boolean)
+  days[].from <- hours.from (time)
+  days[].to <- hours.to (time)
+  toggle.toggle -> job set_hours (Set working hours, staff)
+  from.type -> job set_hours (Set working hours, staff)
+  to.type -> job set_hours (Set working hours, staff)
+## Waitlist: satisfied (client; shows one spot)
+  ahead <- spot.ahead (integer)
+  joined <- spot.status mapped value by value
+  join.press -> job join_waitlist (Join the waitlist, client)
+  leave.press -> job leave_waitlist (Leave the waitlist, client)
+  review.press -> not drawn: no offer deadline is bound
+## SessionPack: satisfied (client; shows one pass)
+  packId <- pass id
+  title <- pass.title (text)
+  total <- pass.total (integer)
+  used <- pass.used (integer)
+  expires <- pass.expires (date)
+  service <- pass.service.name (text)
+  redeem.press -> job use_session (Use a session, client)
+  renew.press -> job renew_pass (Renew, client)
+  retry.press -> job use_session (Use a session, client)
+  renew_error.press -> job renew_pass (Renew, client)
+## jobs
+  book: client creates booking, status -> booked; by ServiceMenu root.press (client)
+  cancel_booking: client updates booking, status -> cancelled; by Appointment cancel.press (client)
+  reschedule: client updates booking, sets session; by Appointment reschedule.press (client)
+  check_in: staff updates booking, status -> checked_in; by ClassRoster checkin.toggle (staff)
+  mark_no_show: staff updates booking, status -> no_show; by ClassRoster noshow.press (staff)
+  walk_in: staff creates booking, status -> checked_in; by ClassRoster walkin.press (staff)
+  offer_spot: staff updates spot, status -> offered; by ClassRoster promote.press (staff)
+  set_hours: staff updates hours, sets on, from, to; by Availability toggle.toggle (staff); Availability from.type (staff); Availability to.type (staff)
+  join_waitlist: client creates spot, status -> waiting; by Waitlist join.press (client)
+  leave_waitlist: client updates spot, status -> left; by Waitlist leave.press (client)
+  use_session: client updates pass, sets used; by SessionPack redeem.press (client); SessionPack retry.press (client)
+  renew_pass: client creates pass; by SessionPack renew.press (client); SessionPack renew_error.press (client)

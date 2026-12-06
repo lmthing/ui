@@ -1,0 +1,210 @@
+import { z } from "zod";
+
+/**
+ * A pack's data model (lmthing recognisable apps, decisions 36 and 37): the record types its components show, how
+ * they refer to each other, the rules for sample records, its usual jobs, and where each component is placed and
+ * what fills it. Kinds, references and job operations use the app graph's own words (`protocol/src/graph`:
+ * `field.ts` kinds, `ref` with `entity`, enum `values`/`labels`/`final`; `job-recipe.ts` `create`/`update`/`delete`
+ * with `status: {field, from, to}`), so a model turns into planned records and jobs mechanically.
+ * Money is stored in minor units, as in the graph; a component that shows money gets major units.
+ */
+const ref = z.string().regex(/^[a-z][a-z0-9_]*$/);
+const path = z.string().regex(/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/);
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const literal = z.union([z.string(), z.number(), z.boolean()]);
+
+const base = { label: z.string().min(1), required: z.boolean(), gaps: z.int().min(2).optional() };
+/** Dates relative to today (`days: [-30, -1]` is the past month), or to another date field of the record. */
+const days = z.tuple([z.int(), z.int()]);
+const dateSample = z.strictObject({ days, after: ref.optional() });
+const range = z.strictObject({ min: z.number(), max: z.number(), step: z.number().positive().optional() });
+function numeric<K extends "number" | "integer" | "money">(kind: K) {
+  return z.strictObject({
+    ...base,
+    kind: z.literal(kind),
+    min: z.number(),
+    max: z.number(),
+    unit: z.string().min(1).optional(),
+    sample: range,
+  });
+}
+
+export const modelFieldSchema = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...base,
+    kind: z.literal("text"),
+    max: z.int().positive(),
+    /** What the words name: a person's name never titles a class, a thing never names a person. */
+    names: z.enum(["person", "thing", "place", "service", "event", "words", "code"]),
+    sample: z.strictObject({ pool: z.array(z.string().min(1)).min(1) }),
+  }),
+  numeric("number"),
+  numeric("integer"),
+  numeric("money"),
+  z.strictObject({ ...base, kind: z.literal("boolean"), sample: z.strictObject({ pool: z.array(z.boolean()).min(1) }) }),
+  z.strictObject({ ...base, kind: z.literal("date"), sample: dateSample }),
+  z.strictObject({
+    ...base,
+    kind: z.literal("time"),
+    sample: z.strictObject({ from: clock, to: clock, step: z.int().positive() }),
+  }),
+  z.strictObject({
+    ...base,
+    kind: z.literal("instant"),
+    sample: dateSample.extend({ from: clock, to: clock, step: z.int().positive() }),
+  }),
+  z.strictObject({
+    ...base,
+    kind: z.literal("photo"),
+    sample: z.strictObject({ pool: z.array(z.string().regex(/^lib:[a-z][a-z0-9_]*$/)).min(1) }),
+  }),
+  z.strictObject({
+    ...base,
+    kind: z.literal("enum"),
+    values: z.array(z.strictObject({ value: ref, label: z.string().min(1) })).min(1),
+    /** Values a record does not leave (the graph's `final`). */
+    final: z.array(ref),
+    /** Values the samples take, in turn; every value when absent. */
+    sample: z.strictObject({ pool: z.array(ref).min(1) }).optional(),
+  }),
+  z.strictObject({
+    ...base,
+    kind: z.literal("ref"),
+    entity: ref,
+    sample: z.strictObject({ spread: z.literal(true) }).optional(),
+  }),
+]);
+export type ModelField = z.infer<typeof modelFieldSchema>;
+
+export const modelTypeSchema = z.strictObject({
+  name: z.string().min(1),
+  plural: z.string().min(1),
+  /** The field that names one record. */
+  title: ref,
+  /** How many sample records. */
+  count: z.int().min(1).max(30),
+  fields: z.record(ref, modelFieldSchema),
+});
+export type ModelType = z.infer<typeof modelTypeSchema>;
+
+export const modelJobSchema = z.strictObject({
+  name: z.string().min(1),
+  role: ref,
+  op: z.enum(["create", "update", "delete"]),
+  on: ref,
+  status: z.strictObject({ field: ref, from: z.array(ref).min(1).optional(), to: ref }).optional(),
+  /** Fields the job writes from what the person enters or picks. */
+  sets: z.array(ref).optional(),
+  /** A repeating job (the graph's `schedule`): `last` is moved to today; the next one is due `interval` later. */
+  repeats: z.strictObject({ interval: ref, last: ref, unit: z.enum(["days", "weeks", "months"]) }).optional(),
+});
+export type ModelJob = z.infer<typeof modelJobSchema>;
+
+export type Source =
+  | string
+  | { goto: string }
+  | { id: true }
+  | { label: string }
+  | { map: string; to: Record<string, string | number | boolean> }
+  | { index: string }
+  | { count: string; via: string; where?: Record<string, readonly string[]> | undefined }
+  | { today: number }
+  | { join: readonly [string, string] }
+  | { values: string }
+  | { labels: string }
+  | { fixed: string | number | boolean; why: string }
+  | { word: true }
+  | { value: true }
+  | { tally: string; field: string }
+  | Rows
+  | Group
+  | Each;
+export type Rows = {
+  rows: string;
+  via?: string | undefined;
+  where?: Record<string, readonly string[]> | undefined;
+  /** Only rows whose date field is the day shown (today plus `today` days). */
+  day?: { field: string; today: number } | undefined;
+  order?: string | undefined;
+  cells: Record<string, Source>;
+};
+export type Group = { group: string; key: string; into: string; keyAs?: "value" | "word" | undefined; of: Rows };
+export type Each = { each: string; cells: Record<string, Source> };
+
+const where = z.record(ref, z.array(ref).min(1));
+export const sourceSchema: z.ZodType<Source> = z.lazy(() =>
+  z.union([
+    path,
+    z.strictObject({ goto: z.string().min(1) }),
+    z.strictObject({ id: z.literal(true) }),
+    z.strictObject({ label: path }),
+    z.strictObject({ map: path, to: z.record(z.string(), literal) }),
+    z.strictObject({ index: path }),
+    z.strictObject({ count: ref, via: ref, where: where.optional() }),
+    z.strictObject({ today: z.int() }),
+    /** A date and a time of the record, as one instant. */
+    z.strictObject({ join: z.tuple([path, path]) }),
+    z.strictObject({ values: path }),
+    z.strictObject({ labels: path }),
+    z.strictObject({ fixed: literal, why: z.string().min(1) }),
+    z.strictObject({ word: z.literal(true) }),
+    z.strictObject({ value: z.literal(true) }),
+    z.strictObject({ tally: ref, field: ref }),
+    rowsSchema,
+    z.strictObject({
+      group: ref,
+      key: z.string(),
+      into: z.string(),
+      keyAs: z.enum(["value", "word"]).optional(),
+      of: rowsSchema,
+    }),
+    z.strictObject({ each: path, cells: z.record(z.string(), sourceSchema) }),
+  ]),
+);
+const rowsSchema: z.ZodType<Rows> = z.lazy(() =>
+  z.strictObject({
+    rows: ref,
+    via: ref.optional(),
+    where: where.optional(),
+    day: z.strictObject({ field: ref, today: z.int() }).optional(),
+    order: ref.optional(),
+    cells: z.record(z.string(), sourceSchema),
+  }),
+);
+
+/** What a declared component action does here: a job, opening the record, local looks, or nothing drawn. */
+export const actionUseSchema = z.union([
+  z.strictObject({ job: ref }),
+  z.strictObject({ open: z.literal(true) }),
+  /** A pick or entry that fills the named job's input; the job runs from its own control. */
+  z.strictObject({ input: ref }),
+  z.strictObject({ local: z.string().min(1) }),
+  /** The control is not drawn with this placement's props (proved by a render). */
+  z.strictObject({ hidden: z.string().min(1) }),
+]);
+export type ActionUse = z.infer<typeof actionUseSchema>;
+
+export const componentUseSchema = z.strictObject({
+  component: z.string().regex(/^[A-Z][A-Za-z0-9]*$/),
+  roles: z.array(ref).min(1),
+  /** A list of the type's records, or one record of it. */
+  shows: z.enum(["list", "one"]),
+  type: ref,
+  where: where.optional(),
+  /** Inputs, each from the records; constants only through `{ fixed }` for looks, never a fact. */
+  props: z.record(z.string(), sourceSchema),
+  /** Every declared action, as `part.action`. */
+  actions: z.record(z.string(), actionUseSchema),
+});
+export type ComponentUse = z.infer<typeof componentUseSchema>;
+
+export const packModelSchema = z.strictObject({
+  pack: ref,
+  roles: z.record(ref, z.strictObject({ name: z.string().min(1), purpose: z.string().min(1) })),
+  types: z.record(ref, modelTypeSchema),
+  jobs: z.record(ref, modelJobSchema),
+  uses: z.array(componentUseSchema).min(1),
+  /** Components of the pack this model does not place, each with why. */
+  leaves: z.record(z.string(), z.string().min(1)),
+});
+export type PackModel = z.infer<typeof packModelSchema>;

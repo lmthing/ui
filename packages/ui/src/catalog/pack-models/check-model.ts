@@ -1,0 +1,120 @@
+import type { Definition } from "../probes";
+import { packModelSchema, type ModelField, type PackModel } from "./model-schema";
+import { clockSlots, dayGap, type SampleFixture } from "./sample-records";
+import { checkUse, type ModelReport } from "./satisfy";
+
+function fieldProblems(model: PackModel, at: string, field: ModelField, fields: Record<string, ModelField>): string[] {
+  const out: string[] = [];
+  if (field.kind === "text" && field.sample.pool.some((text) => [...text].length > field.max))
+    out.push(`${at}: a sample is longer than ${field.max}`);
+  if (field.kind === "number" || field.kind === "integer" || field.kind === "money") {
+    if (field.min > field.max) out.push(`${at}: min above max`);
+    if (field.sample.min < field.min || field.sample.max > field.max) out.push(`${at}: samples outside the range`);
+  }
+  if (field.kind === "enum") {
+    const values = field.values.map(({ value }) => value);
+    for (const value of [...field.final, ...(field.sample?.pool ?? [])])
+      if (!values.includes(value)) out.push(`${at}: ${value} is not a value`);
+  }
+  if ((field.kind === "date" || field.kind === "instant") && field.sample.after) {
+    const after = fields[field.sample.after];
+    if (after?.kind !== "date" && after?.kind !== "instant") out.push(`${at}: after ${field.sample.after}, not a date`);
+  }
+  if (field.kind === "ref" && !model.types[field.entity]) out.push(`${at}: no type ${field.entity}`);
+  return out;
+}
+
+/** The whole model against the pack's components: the schema, each type and job, and every placement. */
+export function checkModel(
+  model: PackModel,
+  components: Readonly<Record<string, Definition>>,
+  packOf: Readonly<Record<string, string>>,
+): ModelReport {
+  const problems: string[] = [];
+  const parsed = packModelSchema.safeParse(model);
+  if (!parsed.success) problems.push(...parsed.error.issues.map((i) => `model.${i.path.join(".")}: ${i.message}`));
+  for (const [id, type] of Object.entries(model.types)) {
+    if (type.fields[type.title]?.kind !== "text") problems.push(`${id}: its title ${type.title} is not a text field`);
+    for (const [key, field] of Object.entries(type.fields))
+      problems.push(...fieldProblems(model, `${id}.${key}`, field, type.fields));
+  }
+  for (const [id, job] of Object.entries(model.jobs)) {
+    const type = model.types[job.on];
+    if (!model.roles[job.role]) problems.push(`job ${id}: no role ${job.role}`);
+    if (!type) {
+      problems.push(`job ${id}: no type ${job.on}`);
+      continue;
+    }
+    const status = job.status && type.fields[job.status.field];
+    if (job.status && (status?.kind !== "enum" || ![job.status.to, ...(job.status.from ?? [])].every((v) => status.values.some(({ value }) => value === v))))
+      problems.push(`job ${id}: status ${job.status.field} -> ${job.status.to} is not a choice of ${job.on}`);
+    for (const key of [...(job.sets ?? []), ...(job.repeats ? [job.repeats.interval, job.repeats.last] : [])])
+      if (!type.fields[key]) problems.push(`job ${id}: ${job.on} has no field ${key}`);
+  }
+  const members = Object.keys(packOf).filter((id) => packOf[id] === model.pack);
+  for (const id of members) {
+    const placed = model.uses.some(({ component }) => component === id);
+    if (placed && model.leaves[id]) problems.push(`${id}: both placed and left out`);
+    if (!placed && !model.leaves[id]) problems.push(`${id}: neither placed nor left out with a reason`);
+  }
+  for (const id of Object.keys(model.leaves))
+    if (!members.includes(id)) problems.push(`${id}: left out, but not a ${model.pack} component`);
+  const uses = model.uses.map((use) => {
+    const def = components[use.component];
+    if (!def || packOf[use.component] !== model.pack)
+      return { component: use.component, roles: use.roles, shows: use.shows, type: use.type, lines: [], problems: [`not a ${model.pack} component`] };
+    return checkUse(model, def, use);
+  });
+  const jobs: Record<string, string[]> = Object.fromEntries(Object.keys(model.jobs).map((id) => [id, []]));
+  for (const use of model.uses)
+    for (const [key, action] of Object.entries(use.actions))
+      if ("job" in action) jobs[action.job]?.push(`${use.component} ${key} (${use.roles.join(", ")})`);
+  for (const [id, by] of Object.entries(jobs)) if (!by.length) problems.push(`job ${id}: no component action performs it`);
+  for (const id of Object.keys(model.types))
+    if (!model.uses.some((use) => use.type === id || JSON.stringify(use.props).includes(`"rows":"${id}"`)))
+      problems.push(`${id}: no component shows it`);
+  return { pack: model.pack, uses, problems, jobs };
+}
+
+/** Every sample record obeys its field and sample rule (ranges, the right side of today, pools, refs, variety). */
+export function checkRecords(model: PackModel, fixture: SampleFixture): string[] {
+  const out: string[] = [];
+  for (const [typeId, type] of Object.entries(model.types)) {
+    const records = fixture.records[typeId] ?? [];
+    if (records.length !== type.count) out.push(`${typeId}: ${records.length} records, the model says ${type.count}`);
+    for (const record of records)
+      for (const [key, field] of Object.entries(type.fields)) {
+        const value = record.values[key];
+        const at = `${record.id}.${key}`;
+        if (value === null || value === undefined) {
+          if (field.required) out.push(`${at}: required and empty`);
+          continue;
+        }
+        if (field.kind === "text" || field.kind === "photo" || field.kind === "boolean") {
+          if (!(field.sample.pool as readonly unknown[]).includes(value)) out.push(`${at}: not from its pool`);
+        } else if (field.kind === "number" || field.kind === "integer" || field.kind === "money") {
+          if (typeof value !== "number" || value < field.sample.min || value > field.sample.max) out.push(`${at}: outside its range`);
+          if (field.kind !== "number" && !Number.isInteger(value)) out.push(`${at}: not whole`);
+        } else if (field.kind === "enum") {
+          if (!field.values.some((entry) => entry.value === value)) out.push(`${at}: not a value`);
+        } else if (field.kind === "ref") {
+          if (!fixture.records[field.entity]?.some(({ id }) => id === value)) out.push(`${at}: points nowhere`);
+        } else if (field.kind === "time") {
+          if (!clockSlots(field.sample).includes(String(value))) out.push(`${at}: outside its hours`);
+        } else {
+          const after = field.sample.after ? record.values[field.sample.after] : undefined;
+          const base = typeof after === "string" ? after.slice(0, 10) : fixture.today;
+          const gap = dayGap(base, String(value).slice(0, 10));
+          if (gap < field.sample.days[0] || gap > field.sample.days[1])
+            out.push(`${at}: ${gap} days from ${field.sample.after ?? "today"}, the rule says ${field.sample.days.join(" to ")}`);
+        }
+      }
+    const titles = records.map(({ values }) => values[type.title]);
+    if (new Set(titles).size < Math.min(records.length, (type.fields[type.title] as { sample: { pool: unknown[] } }).sample.pool.length))
+      out.push(`${typeId}: titles repeat while the pool has more`);
+    for (const [key, field] of Object.entries(type.fields))
+      if ((field.kind === "time" || field.kind === "instant") && records.length >= 3 && new Set(records.map(({ values }) => values[key])).size < 2)
+        out.push(`${typeId}.${key}: every record has the same time`);
+  }
+  return out;
+}
