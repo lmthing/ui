@@ -8,7 +8,7 @@ import type { PhoneScreenProps } from "./PhoneScreen";
 
 export type NativeTabShot = Pick<
   PhoneScreenProps,
-  "defs" | "renderers" | "theme" | "lang" | "resolvePhoto" | "resolveImage" | "deviceData"
+  "defs" | "renderers" | "theme" | "lang" | "currency" | "resolvePhoto" | "resolveImage" | "deviceData"
 > & {
   screen: ScreenLike;
   values: Values;
@@ -26,6 +26,7 @@ export const NativeTabGhost = memo(function NativeTabGhost({ shot }: { shot: Nat
         interactive: false,
         store: createInteractionStore(shot.values),
         deviceData: shot.deviceData,
+        currency: shot.currency,
       }),
     [shot],
   );

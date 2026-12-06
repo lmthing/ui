@@ -129,7 +129,17 @@ export type PhoneScreenProps = {
   cue?: number | undefined;
 };
 function freezeNativeTab(
-  { defs, renderers, theme, lang, resolvePhoto, resolveImage, deviceData, screen }: PhoneScreenProps,
+  {
+    defs,
+    renderers,
+    theme,
+    lang,
+    currency,
+    resolvePhoto,
+    resolveImage,
+    deviceData,
+    screen,
+  }: PhoneScreenProps,
   controller: ScreenController,
   scrollTop: number,
 ): NativeTabShot {
@@ -138,6 +148,7 @@ function freezeNativeTab(
     renderers,
     theme,
     lang,
+    currency,
     resolvePhoto,
     resolveImage,
     deviceData,
