@@ -2,6 +2,8 @@ export { pack } from "./pack";
 export * from "./components";
 export * from "./archetypes";
 
+export { model } from "./model";
+
 export const example = `{"id":"h1","c":"Header","title":"Kanji Drop"}
 {"id":"s1","c":"Streak","count":12,"label":"days studying","days":[true,true,true,true,true,false,false]}
 {"id":"p1","c":"Path","units":[{"title":"Basic strokes","state":"done","icon":"pencil","goto":"strokes"},{"title":"Numbers","state":"done","icon":"target","goto":"numbers"},{"title":"Everyday signs","state":"done","icon":"pin","goto":"signs"},{"title":"Water radical","state":"current","icon":"drop","goto":"water"},{"title":"Mountains and rivers","state":"locked","icon":"mountain","goto":"rivers"},{"title":"Trees and forests","state":"locked","icon":"tree","goto":"trees"},{"title":"Fire and light","state":"locked","icon":"flame","goto":"fire"},{"title":"People and places","state":"locked","icon":"users","goto":"people"},{"title":"Days and months","state":"locked","icon":"calendar","goto":"dates"},{"title":"Movement","state":"locked","icon":"footprints","goto":"movement"},{"title":"Food and drink","state":"locked","icon":"apple","goto":"food"},{"title":"Nature review","state":"locked","icon":"trophy","goto":"review"}],"milestones":[3,7,11]}

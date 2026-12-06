@@ -164,3 +164,11 @@ All `phone`. A teacher's `class` layout with real students needs other people; t
 ## Open questions
 
 - **Speaking exercises?** Default: wait for misses; listening uses `Player`.
+
+## Data model
+
+`packages/ui/src/packs/learning/model.ts` is this pack's data model (lmthing decisions 36 and 37): a learner's
+course, lessons and practice, timetable, assignments, grades, achievements and worked examples. The quiz
+placement uses matching pairs. Each placement is proved satisfiable with no model call
+(`test/pack-models/reports/learning.txt`). The model's `leaves` record why SpeechCheck needs the host.
+See the ui plan, "Pack models".
