@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { checkRecords } from "./check-model";
 import type { PackModel } from "./model-schema";
-import { dayGap, sampleRecords } from "./sample-records";
+import { dayGap, sampleRecords, sampleValues } from "./sample-records";
 import { tinyModel } from "./tiny-model.test-data";
 
 it("builds the same records for the same today, obeying every rule", () => {
@@ -117,5 +117,94 @@ it("reports a was-price that is not above the price, and a parent short of its c
   expect(checkRecords(model, fixture)).toEqual([
     expect.stringContaining("lesson_2.was: not above price"),
     expect.stringContaining("seat.lesson: 1 records point at lesson_2"),
+  ]);
+});
+
+/** The tiny model with rules that follow a record's state: a past lesson for a seat that was used, no note on an
+ * empty seat, and a later date for a seat that is out. */
+function stateModel(): PackModel {
+  const lesson = tinyModel.types.lesson!;
+  const seat = tinyModel.types.seat!;
+  return {
+    ...tinyModel,
+    types: {
+      lesson: {
+        ...lesson,
+        count: 4,
+        fields: { ...lesson.fields, date: { kind: "date", label: "Date", required: true, sample: { days: [-3, 3] } } },
+      },
+      seat: {
+        ...seat,
+        count: 4,
+        fields: {
+          ...seat.fields,
+          lesson: {
+            kind: "ref",
+            label: "Lesson",
+            required: true,
+            entity: "lesson",
+            cases: [{ when: { state: ["out"] }, parent: { field: "date", days: [-30, 0] } }],
+          },
+          note: {
+            kind: "text",
+            label: "Note",
+            required: false,
+            max: 20,
+            names: "words",
+            sample: { pool: ["Mat by the window"] },
+            cases: [{ when: { state: ["out"] }, empty: true }],
+          },
+          booked: {
+            kind: "date",
+            label: "Booked",
+            required: true,
+            sample: { days: [-2, -1] },
+            cases: [{ when: { state: ["out"], note: ["empty"] }, sample: { days: [-20, -10] } }],
+          },
+        },
+      },
+    },
+  };
+}
+
+it("follows a record's state: its parent's date, an empty field, and a sample rule of its own", () => {
+  const model = stateModel();
+  const fixture = sampleRecords(model, "2026-11-21");
+  expect(checkRecords(model, fixture)).toEqual([]);
+  const lessons = Object.fromEntries(fixture.records.lesson!.map(({ id, values }) => [id, values.date]));
+  for (const { values } of fixture.records.seat!) {
+    if (values.state !== "out") continue;
+    expect(String(lessons[String(values.lesson)]) <= "2026-11-21").toBe(true);
+    expect(values.note).toBeNull();
+    expect(dayGap("2026-11-21", String(values.booked))).toBeLessThanOrEqual(-10);
+  }
+  expect(fixture.records.seat!.some(({ values }) => values.state === "out")).toBe(true);
+});
+
+it("keeps given values and follows them with the state's rules", () => {
+  const model = stateModel();
+  const fixture = sampleRecords(model, "2026-11-21");
+  const values = sampleValues(model, "seat", 0, "2026-11-21", (e) => fixture.records[e] ?? [], { state: "out" });
+  expect(values.state).toBe("out");
+  expect(values.note).toBeNull();
+  expect(dayGap("2026-11-21", String(values.booked))).toBeLessThanOrEqual(-10);
+});
+
+it("reports a record against its state's rule", () => {
+  const model = stateModel();
+  const fixture = sampleRecords(model, "2026-11-21");
+  const out = fixture.records.seat!.find(({ values }) => values.state === "out")!;
+  out.values.booked = "2026-11-20";
+  const future = fixture.records.lesson!.find(({ values }) => String(values.date) > "2026-11-21")!;
+  out.values.lesson = future.id;
+  expect(checkRecords(model, fixture)).toEqual([
+    expect.stringContaining("its state needs lesson.date"),
+    expect.stringContaining("the rule says -20 to -10"),
+  ]);
+  // A note on a seat that is out: no longer empty, so the booked rule is the usual one again.
+  out.values.note = "Mat by the window";
+  expect(checkRecords(model, fixture)).toEqual([
+    expect.stringContaining("its state needs lesson.date"),
+    expect.stringContaining("its state leaves it empty"),
   ]);
 });

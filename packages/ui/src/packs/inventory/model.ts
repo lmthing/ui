@@ -105,7 +105,14 @@ export const model = {
           gaps: 2,
           sample: { days: [6, 7], after: "since" },
         },
-        reminded: { kind: "boolean", label: "Reminded", required: true, sample: { pool: [false] } },
+        // A loan that came back is not chased.
+        reminded: {
+          kind: "boolean",
+          label: "Reminded",
+          required: true,
+          sample: { pool: [false] },
+          cases: [{ when: { returned: ["set"] }, sample: { pool: [false] } }],
+        },
       },
     },
     repair: {

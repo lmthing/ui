@@ -215,7 +215,22 @@ export const model = {
           // Each task's own rhythm: the fern weekly, Clover daily, the tyres monthly, the kettle every two months.
           sample: { min: 1, max: 2, values: [1, 1, 1, 2], with: "title" },
         },
-        last: { kind: "date", label: "Last done", required: true, sample: { days: [-6, -1] } },
+        // When it was last done follows how often it repeats: a yearly task months ago, a daily one yesterday.
+        last: {
+          kind: "date",
+          label: "Last done",
+          required: true,
+          sample: { days: [-6, -1] },
+          cases: [
+            { when: { repeat: ["daily", "weekdays"] }, sample: { days: [-1, -1] } },
+            { when: { repeat: ["monthly"] }, sample: { days: [-20, -3] } },
+            { when: { repeat: ["yearly"] }, sample: { days: [-300, -30] } },
+            { when: { repeat: ["never"] }, sample: { days: [-60, -1] } },
+          ],
+        },
+      },
+      derived: {
+        next: { label: "Next due", kind: "date", words: ["next", "due"] },
       },
     },
     chore: {
@@ -264,7 +279,17 @@ export const model = {
           max: 12,
           sample: { min: 1, max: 1 },
         },
-        last: { kind: "date", label: "Last done", required: true, sample: { days: [-3, -1] } },
+        last: {
+          kind: "date",
+          label: "Last done",
+          required: true,
+          sample: { days: [-3, -1] },
+          cases: [
+            { when: { repeat: ["daily", "weekdays"] }, sample: { days: [-1, -1] } },
+            { when: { repeat: ["monthly"] }, sample: { days: [-20, -3] } },
+            { when: { repeat: ["yearly"] }, sample: { days: [-300, -30] } },
+          ],
+        },
         points: {
           kind: "integer",
           label: "Points",
@@ -273,6 +298,9 @@ export const model = {
           max: 100,
           sample: { min: 1, max: 5 },
         },
+      },
+      derived: {
+        next: { label: "Next due", kind: "date", words: ["next", "due"] },
       },
     },
     device: {

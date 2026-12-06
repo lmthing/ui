@@ -334,6 +334,8 @@ export const model = {
           min: 0,
           max: 600,
           sample: { min: 0, max: 0 },
+          // Work that started has time on it; a ready order has none yet.
+          cases: [{ when: { status: ["working", "blocked", "done"] }, sample: { min: 15, max: 240, step: 15 } }],
         },
       },
     },

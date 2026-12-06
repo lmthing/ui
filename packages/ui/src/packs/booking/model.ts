@@ -198,7 +198,9 @@ export const model = {
           label: "Session",
           required: true,
           entity: "session",
-          sample: { counts: [2, 0, 0, 8, 0, 0, 9, 0, 1, 2, 0, 0, 6, 0, 0, 2] },
+          sample: { counts: [2, 0, 0, 8, 0, 0, 9, 0, 0, 3, 0, 0, 6, 0, 0, 2] },
+          // Someone checked in, or missed, a session that has started: today's or earlier.
+          cases: [{ when: { status: ["checked_in", "no_show"] }, parent: { field: "date", days: [-30, 0] } }],
         },
         client: {
           kind: "text",

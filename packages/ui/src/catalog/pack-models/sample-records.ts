@@ -1,4 +1,4 @@
-import type { ModelField, PackModel } from "./model-schema";
+import type { ModelField, PackModel, SampleCase } from "./model-schema";
 
 /** One sample record: a ref field holds the id of the record it points to; an empty optional field is null. */
 export type SampleRecord = { id: string; values: Record<string, string | number | boolean | null> };
@@ -66,8 +66,34 @@ function pick(n: number, i: number, salt: number, title: boolean): number {
   return (i + (title ? 0 : salt % n) + round * (1 + (salt % (n - 1)))) % n;
 }
 
-function fieldSample(
+/** The first case of a field whose `when` the record's values meet: a choice by its value, any other field by
+ * `set` or `empty`. */
+export function sampleCaseOf(
   field: ModelField,
+  values: Readonly<Record<string, unknown>>,
+): SampleCase | undefined {
+  const meets = (value: unknown, allowed: readonly string[]) =>
+    value === null || value === undefined
+      ? allowed.includes("empty")
+      : (typeof value === "string" && allowed.includes(value)) || allowed.includes("set");
+  return field.cases?.find((entry) => Object.entries(entry.when).every(([key, allowed]) => meets(values[key], allowed)));
+}
+
+/** The field with the sample rule of its matching case over its own. */
+export function caseField(field: ModelField, values: Readonly<Record<string, unknown>>): ModelField {
+  const entry = sampleCaseOf(field, values);
+  return entry?.sample ? ({ ...field, sample: { ...field.sample, ...entry.sample } } as ModelField) : field;
+}
+
+/** Whether a record's date or instant value is within `days` of today. */
+export function withinDays(value: unknown, days: readonly [number, number], today: string) {
+  if (typeof value !== "string") return false;
+  const gap = dayGap(today, value.slice(0, 10));
+  return gap >= days[0] && gap <= days[1];
+}
+
+function fieldSample(
+  declared: ModelField,
   i: number,
   salt: number,
   title: boolean,
@@ -77,6 +103,9 @@ function fieldSample(
   today: string,
   parents: (entity: string) => SampleRecord[],
 ): string | number | boolean | null {
+  const matched = sampleCaseOf(declared, values);
+  if (matched?.empty) return null;
+  const field = caseField(declared, values);
   if (!field.required && field.gaps && (i + 1) % field.gaps === 0) return null;
   switch (field.kind) {
     case "text":
@@ -125,11 +154,15 @@ function fieldSample(
       return `${day}T${slots[spread(slots.length, i, salt >>> 3)]!}:00Z`;
     }
     case "ref": {
-      const list = parents(field.entity);
-      if (!list.length) return null;
+      const all = parents(field.entity);
+      if (!all.length) return null;
+      // A case's parent rule keeps the record on a parent whose date fits (a checked-in booking, a class that began).
+      const rule = matched?.parent;
+      const fits = (parent: SampleRecord) => !rule || withinDays(parent.values[rule.field], rule.days, today);
       const counts = field.sample?.counts ?? [];
-      for (let k = 0, end = 0; k < Math.min(counts.length, list.length); k++)
-        if (i < (end += counts[k]!)) return list[k]!.id;
+      for (let k = 0, end = 0; k < Math.min(counts.length, all.length); k++)
+        if (i < (end += counts[k]!) && fits(all[k]!)) return all[k]!.id;
+      const list = all.filter(fits).length ? all.filter(fits) : all;
       return list[pick(list.length, i, salt, false)]!.id;
     }
   }
@@ -141,8 +174,16 @@ function fieldOrder(fields: Record<string, ModelField>): string[] {
   const visit = (key: string, seen: Set<string>) => {
     if (done.includes(key) || seen.has(key)) return;
     seen.add(key);
-    const sample = (fields[key]! as { sample?: { after?: string; with?: string } }).sample;
-    for (const lead of [sample?.after, sample?.with]) if (lead && fields[lead]) visit(lead, seen);
+    const field = fields[key]! as { sample?: { after?: string; with?: string }; cases?: SampleCase[] };
+    const leads = [
+      field.sample?.after,
+      field.sample?.with,
+      ...(field.cases ?? []).flatMap((entry) => [
+        ...Object.keys(entry.when),
+        ...["after", "with"].map((k) => (entry.sample as Record<string, unknown> | undefined)?.[k] as string | undefined),
+      ]),
+    ];
+    for (const lead of leads) if (lead && lead !== key && fields[lead]) visit(lead, seen);
     done.push(key);
   };
   for (const key of Object.keys(fields)) visit(key, new Set());
@@ -163,29 +204,47 @@ export function typeOrder(model: PackModel): string[] {
   return done;
 }
 
+/**
+ * The i-th record of a type by the sample rules. A value in `given` stands as it is (an app's own choice of status,
+ * set before the rules run), and the rules that follow it, its cases, read it.
+ */
+export function sampleValues(
+  model: PackModel,
+  typeId: string,
+  i: number,
+  today: string,
+  parents: (entity: string) => SampleRecord[],
+  given: Readonly<SampleRecord["values"]> = {},
+): SampleRecord["values"] {
+  const type = model.types[typeId]!;
+  const values: SampleRecord["values"] = {};
+  const positions: Record<string, number> = {};
+  for (const key of fieldOrder(type.fields)) {
+    const value = fieldSample(
+      type.fields[key]!,
+      i,
+      mix(`${model.pack}.${typeId}.${key}`),
+      key === type.title,
+      key,
+      positions,
+      values,
+      today,
+      (e) => (e === typeId ? [] : parents(e)),
+    );
+    values[key] = Object.hasOwn(given, key) ? given[key]! : value;
+  }
+  return values;
+}
+
 /** The pack's sample records for `today`, generated deterministically from the model's sample rules. */
 export function sampleRecords(model: PackModel, today: string): SampleFixture {
   const records: Record<string, SampleRecord[]> = {};
   for (const typeId of typeOrder(model)) {
     const type = model.types[typeId]!;
-    const order = fieldOrder(type.fields);
-    records[typeId] = Array.from({ length: type.count }, (_, i) => {
-      const values: SampleRecord["values"] = {};
-      const positions: Record<string, number> = {};
-      for (const key of order)
-        values[key] = fieldSample(
-          type.fields[key]!,
-          i,
-          mix(`${model.pack}.${typeId}.${key}`),
-          key === type.title,
-          key,
-          positions,
-          values,
-          today,
-          (e) => (e === typeId ? [] : (records[e] ?? [])),
-        );
-      return { id: `${typeId}_${i + 1}`, values };
-    });
+    records[typeId] = Array.from({ length: type.count }, (_, i) => ({
+      id: `${typeId}_${i + 1}`,
+      values: sampleValues(model, typeId, i, today, (e) => records[e] ?? []),
+    }));
   }
   return { today, records };
 }
