@@ -61,6 +61,8 @@ const moneyShowing = [
   "money Split",
   "money Loan",
   "paperwork Receipts",
+  "property Units",
+  "property LeaseRenewal",
 ];
 
 describe("pack models in the app currency", () => {
