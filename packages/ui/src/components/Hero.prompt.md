@@ -4,7 +4,7 @@ Give one important update, decision or measured number.
 
 ## Pick
 
-Use only for one lead statement, decision or measured headline number that adds to the screen title. Skip it if the title, media, list or progress already leads. Not a separate warning (Banner), a supporting sentence (Note), several numbers (Stats) or one sum of money (Amount).
+Use only for one lead statement, decision or measured headline number that adds to the screen title, including an urgent one such as how many items need attention today. Skip it if the title, media, list or progress already leads. Not a separate warning (Banner), a supporting sentence (Note), several numbers (Stats) or one sum of money (Amount).
 
 ## Writer
 
