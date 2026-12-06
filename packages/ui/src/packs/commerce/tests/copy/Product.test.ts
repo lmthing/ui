@@ -27,3 +27,7 @@ describe("Product copy", () => {
     expect(productDetailCopy({ price: 12499.01, qty: 1 }).price).toBe("$12,499.01");
   });
 });
+
+it("prices a product in the app currency (pack models, P1)", () => {
+  expect(productDetailCopy({ price: 30, was: 36, qty: 1 }, "en", "EUR")).toMatchObject({ price: "€30", was: "€36" });
+});

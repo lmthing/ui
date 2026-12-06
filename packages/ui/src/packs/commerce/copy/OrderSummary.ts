@@ -1,4 +1,11 @@
-import { appointmentDate, documentTotals, moneyLine, quantityLine, totalLine } from "../../../catalog";
+import {
+  appointmentDate,
+  documentTotals,
+  moneyLine,
+  quantityLine,
+  totalLine,
+  type AppCurrency,
+} from "../../../catalog";
 import { commerceWordsFor, type CommerceWords } from "../lang";
 
 type Line = { name: string; qty: number; price: number };
@@ -11,7 +18,8 @@ type Receipt = {
   detail?: "full" | "brief" | undefined;
 };
 
-export function receiptLine(line: Line, detail: Receipt["detail"], lang?: string) {
+/** Amounts in the app's currency when the host has one. */
+export function receiptLine(line: Line, detail: Receipt["detail"], lang?: string, currency?: AppCurrency) {
   const words = commerceWordsFor(lang);
   return {
     name: line.name,
@@ -19,12 +27,12 @@ export function receiptLine(line: Line, detail: Receipt["detail"], lang?: string
     price:
       detail === "brief"
         ? undefined
-        : words.cart.unitPrice(moneyLine(line.price, undefined, undefined, lang, "fixed")),
-    extended: moneyLine(documentTotals({ lines: [line] }).total, undefined, undefined, lang, "fixed"),
+        : words.cart.unitPrice(moneyLine(line.price, currency, undefined, lang, "fixed")),
+    extended: moneyLine(documentTotals({ lines: [line] }).total, currency, undefined, lang, "fixed"),
   };
 }
 
-export function receiptCopy({ number, date, mode, place, lines }: Receipt, lang?: string) {
+export function receiptCopy({ number, date, mode, place, lines }: Receipt, lang?: string, currency?: AppCurrency) {
   const words = commerceWordsFor(lang);
   const amount = documentTotals({ lines }).total;
   return {
@@ -32,7 +40,7 @@ export function receiptCopy({ number, date, mode, place, lines }: Receipt, lang?
     date: appointmentDate(date, lang),
     mode: words.orderMode[mode],
     place,
-    total: moneyLine(amount, undefined, undefined, lang, "fixed"),
+    total: moneyLine(amount, currency, undefined, lang, "fixed"),
     amount,
   };
 }

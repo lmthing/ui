@@ -1,6 +1,7 @@
 export { pack } from "./pack";
 export * from "./components";
 export * from "./archetypes";
+export { model } from "./model";
 
 export const example = `{"id":"shop_header","c":"Header","title":"Crumb"}
 {"id":"shop_search","c":"Search","hint":"Find a loaf or pastry"}
