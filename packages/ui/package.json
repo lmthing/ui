@@ -53,6 +53,7 @@
     "trial:shoot": "tsx scripts/trial/shoot-props.ts",
     "trial:promote": "tsx scripts/build/build-entries.ts --cached && tsx scripts/trial/promote-part.ts",
     "trial:look": "tsx scripts/build/build-entries.ts --cached && tsx scripts/trial/look-part.ts",
+    "trial:pick": "pnpm build:catalog && tsx scripts/trial/pick-probe.ts",
     "trial:guide": "tsx scripts/build/build-entries.ts --cached && tsx scripts/trial/writer-guide.ts",
     "purity": "tsx scripts/purity/cli.ts"
   },
