@@ -75,6 +75,21 @@ export function promoteSource(
   out = shape.summary
     ? promoteSummary(out, { ...shape, summary: shape.summary })
     : promoteList(out, target.id, shape).source;
+  // A list whose rows open their record (T5) reads like List: a first example with linked rows, and a read
+  // probe that opens the first row by its address.
+  const rows = shape.summary ? undefined : (example[shape.key] as Record<string, unknown>[] | undefined);
+  const first = rows?.[0];
+  const name = first && Object.values(first).find((value) => typeof value === "string");
+  const read = rows && typeof name === "string";
+  if (read) {
+    const linked = { ...example, [shape.key]: rows.map((row) => ({ ...row, goto: "details" })) };
+    out = replaceOnce(
+      out,
+      /export const examples = \[/u,
+      `export const examples = [\n  ${JSON.stringify(linked)},`,
+      "examples",
+    );
+  }
   const tail = [
     "",
     // Written out, not read from `examples`: the browser catalog drops examples but keeps the fallback.
@@ -83,11 +98,12 @@ export function promoteSource(
     `  return ${JSON.stringify(example)};`,
     "}",
     "",
-    `const { choose, write } = probesFor(${quote(target.id)});`,
+    `const { choose, write${read ? ", read" : ""} } = probesFor(${quote(target.id)});`,
     "export const probes = [",
     `  choose(${quote(texts.words)}),`,
     `  choose(${quote(texts.near.need)}, ${quote(texts.near.expect)}),`,
     `  write(${quote(texts.words)}),`,
+    ...(read ? [`  read(${quote(`Open ${name as string}`)}, { address: "p1/r1", action: "press" }),`] : []),
     "] satisfies Probe[];",
     "",
   ].join("\n");
