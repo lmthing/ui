@@ -1,4 +1,4 @@
-import { compactMoneyLine } from "../../../catalog";
+import { compactMoneyLine, type AppCurrency } from "../../../catalog";
 import { inventoryWordsFor } from "../lang";
 
 type Wish = {
@@ -8,13 +8,14 @@ type Wish = {
 };
 type Detail = "full" | "brief";
 
-export function wishCopy({ price, target, priority }: Wish, detail: Detail, lang?: string) {
+/** Prices in the app's currency when the host has one. */
+export function wishCopy({ price, target, priority }: Wish, detail: Detail, lang?: string, currency?: AppCurrency) {
   const words = inventoryWordsFor(lang).wishlist;
   return {
-    price: price === undefined ? undefined : words.price(compactMoneyLine(price, undefined, lang)),
+    price: price === undefined ? undefined : words.price(compactMoneyLine(price, currency, lang)),
     target:
       detail === "full" && target !== undefined
-        ? words.target(compactMoneyLine(target, undefined, lang))
+        ? words.target(compactMoneyLine(target, currency, lang))
         : undefined,
     priority: priority === 1 ? words.priority[1] : priority === 2 ? words.priority[2] : words.priority[3],
   };

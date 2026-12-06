@@ -1,4 +1,4 @@
-import { appointmentDate, compactMoneyLine, moneyLine, numberLine, pluralForm } from "../../../catalog";
+import { appointmentDate, compactMoneyLine, moneyLine, numberLine, pluralForm, type AppCurrency } from "../../../catalog";
 import { inventoryWordsFor } from "../lang";
 
 type Terms = { start: string; end: string; per: "month" | "week"; due: number };
@@ -47,13 +47,14 @@ export function leaseSchedule(terms: Terms, now = new Date()) {
   } as const;
 }
 
-function leaseMoney(value: number, lang?: string) {
+/** Rent and deposit in the app's currency when the host has one. */
+function leaseMoney(value: number, lang?: string, currency?: AppCurrency) {
   return value < 1e7
-    ? moneyLine(value, undefined, undefined, lang)
-    : compactMoneyLine(value, undefined, lang);
+    ? moneyLine(value, currency, undefined, lang)
+    : compactMoneyLine(value, currency, lang);
 }
 
-export function leaseCopy(input: Lease, lang?: string, now = new Date()) {
+export function leaseCopy(input: Lease, lang?: string, now = new Date(), currency?: AppCurrency) {
   const words = inventoryWordsFor(lang).lease;
   const schedule = leaseSchedule(input, now);
   const full = input.detail === "full";
@@ -63,9 +64,9 @@ export function leaseCopy(input: Lease, lang?: string, now = new Date()) {
     end: words.end(appointmentDate(input.end, lang)),
     remaining: words.remaining(numberLine(schedule.daysLeft, lang), pluralForm(schedule.daysLeft, lang)),
     ratio: schedule.ratio,
-    rent: words.rent(leaseMoney(input.rent, lang), input.per),
+    rent: words.rent(leaseMoney(input.rent, lang, currency), input.per),
     nextDue: schedule.nextDue ? words.nextDue(appointmentDate(schedule.nextDue, lang)) : words.noDue,
-    deposit: full && input.deposit !== undefined ? words.deposit(leaseMoney(input.deposit, lang)) : undefined,
+    deposit: full && input.deposit !== undefined ? words.deposit(leaseMoney(input.deposit, lang, currency)) : undefined,
     renewal: schedule.status ? words.renewal[schedule.status] : undefined,
     renewalTone:
       schedule.status === "soon" || schedule.status === "endsToday" ? ("warn" as const) : ("muted" as const),

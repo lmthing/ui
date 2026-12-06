@@ -260,7 +260,7 @@ export function Listing(input: ListingProps) {
     lang,
     words: { listing: words },
   } = kit.useWords(inventoryWordsFor);
-  const copy = listingCopy({ ...input, detail }, lang);
+  const copy = listingCopy({ ...input, detail }, lang, kit.useAppCurrency());
   return (
     <kit.KitCard padded {...{ density, surface }}>
       {state === "loading" ? (

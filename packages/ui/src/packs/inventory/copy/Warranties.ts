@@ -1,4 +1,4 @@
-import { appointmentDate, moneyLine } from "../../../catalog";
+import { appointmentDate, moneyLine, type AppCurrency } from "../../../catalog";
 import { inventoryWordsFor } from "../lang";
 
 type Purchase = {
@@ -21,7 +21,8 @@ export function warrantyStatus(ends: string, now = new Date()) {
   return daysLeft < 0 ? "ended" : daysLeft <= soonDays ? "soon" : "active";
 }
 
-export function warrantyCopy(purchase: Purchase, detail: Detail, lang?: string, now = new Date()) {
+/** The price in the app's currency when the host has one. */
+export function warrantyCopy(purchase: Purchase, detail: Detail, lang?: string, now = new Date(), currency?: AppCurrency) {
   const words = inventoryWordsFor(lang).warranties;
   const { shop, bought, price, ends } = purchase;
   const full = detail === "full";
@@ -30,7 +31,7 @@ export function warrantyCopy(purchase: Purchase, detail: Detail, lang?: string, 
   return {
     shop,
     bought: full ? words.bought(appointmentDate(bought, lang)) : undefined,
-    price: full && price !== undefined ? moneyLine(price, undefined, undefined, lang) : undefined,
+    price: full && price !== undefined ? moneyLine(price, currency, undefined, lang) : undefined,
     ends: date ? (status === "ended" ? date : words.through(date)) : words.noEnd,
     status: status && words.status[status],
     tone: status === "soon" ? ("warn" as const) : ("muted" as const),

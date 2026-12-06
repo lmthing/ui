@@ -34,3 +34,7 @@ describe("Wishlist copy", () => {
     ]);
   });
 });
+
+it("prices wishes in the app currency (pack models, P1)", () => {
+  expect(String(wishCopy({ price: 30, target: 25, priority: 1 }, "full", "en", "EUR").price)).toContain("€30");
+});
