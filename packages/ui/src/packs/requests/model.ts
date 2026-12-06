@@ -338,7 +338,7 @@ export const model = {
           required: true,
           max: 24,
           names: "person",
-          sample: { pool: ["Sam Morgan", "Nora Hale"] },
+          sample: { pool: ["Sam Morgan", "Nora Hale"], with: "title" },
         },
         date: { kind: "date", label: "Day", required: true, sample: { days: [0, 1] } },
         status: {
