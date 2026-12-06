@@ -7,6 +7,7 @@ import {
   moreLine,
   photo,
   placeholderTitle,
+  pointFields,
   screenId,
   text,
   thingOf,
@@ -248,6 +249,8 @@ export function People({ style, members, more }: PeopleProps) {
   const state = kit.useComponentState();
   const density = kit.useKit().density;
   const railCards = style === "rail" && surface === "card";
+  // An extension at the row point (trial parts T6b) draws each plain row from its contract's props.
+  const Row = kit.usePoint("row");
   return (
     <kit.KitCard
       part="root"
@@ -267,6 +270,10 @@ export function People({ style, members, more }: PeopleProps) {
         </kit.KitAvatarStack>
       ) : style === "rail" ? (
         <MemberRail {...{ members, density }} />
+      ) : Row ? (
+        members.map((member) => (
+          <Row key={member.id} item={member.id} {...pointFields(member, ["name", "role", "photo", "goto"])} />
+        ))
       ) : (
         <MemberRows {...{ members, density }} />
       )}

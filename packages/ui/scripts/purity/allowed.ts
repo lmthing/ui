@@ -1,3 +1,5 @@
+import { pointTables } from "../../src/catalog/points/table";
+
 /**
  * Everything a looks-only part may name. Anything not listed here fails the check.
  * How an allowed import may be used:
@@ -8,6 +10,14 @@
  * A namespace import (`import * as kit`) may only be read as `kit.Name`, and `kit.Name` then follows Name's use.
  */
 export type Use = "call" | "tag" | "value" | { members: readonly string[]; call?: true };
+
+/**
+ * Every component's points (`<name>Points`, trial parts T6b), read from the generated table, so an extension can
+ * take its point's props and no component's points need a line here.
+ */
+const pointValues = Object.fromEntries(
+  pointTables.map(({ component }) => [`${component[0]!.toLowerCase()}${component.slice(1)}Points`, "value"]),
+) as Record<string, "value">;
 
 export const allowedModules = {
   zod: {
@@ -62,8 +72,7 @@ export const allowedModules = {
     leftLine: "call",
     trendWord: "call",
     appointmentDate: "call",
-    listPoints: "value",
-    collectionPoints: "value",
+    ...pointValues,
   },
   kit: {
     KitText: "tag",
@@ -241,6 +250,7 @@ export const allowedAttributes: readonly string[] = [
   "hidden",
   "highlight",
   "icon",
+  "iconAfter",
   "initials",
   "inline",
   "inset",

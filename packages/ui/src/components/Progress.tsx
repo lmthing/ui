@@ -16,6 +16,7 @@ import {
   useComponentState,
   useKit,
   usePartContext,
+  usePoint,
   useWords,
 } from "../kit";
 import {
@@ -26,6 +27,7 @@ import {
   itemVariantProps,
   localeOf,
   numberLine,
+  pointFields,
   screenId,
   text,
   variantProps,
@@ -377,32 +379,49 @@ export function Progress(input: ViewProps) {
 function ProgressMeters({ bars, figures, loading = false }: ViewProps & { loading?: boolean }) {
   const density = useKit().density;
   const { lang } = useWords();
-  return bars.map((bar) => (
-    <KitRow
-      key={bar.id}
-      item={bar.id}
-      label={bar.label}
-      goto={loading ? undefined : bar.goto}
-      inset="none"
-      density={density}
-      {...(loading ? { part: null } : {})}
-    >
-      <KitContent>
-        <KitMeter
-          label={bar.label}
-          amount={amountLine(bar, figures, lang)}
-          exactAmount={amountLine(bar, "exact", lang)}
-          ratio={bar.value / bar.of}
-          tone={bar.value > bar.of ? bar.tone : "accent"}
-          slim={density === "compact"}
-          loading={loading}
-        />
-        <ProgressExceeded goal={bar} align="start" />
-        <ProgressDeadline goal={bar} align="start" />
-        {bar.goto && <ProgressDetails loading={loading} />}
-      </KitContent>
-    </KitRow>
-  ));
+  // An extension at the bar point (trial parts T6b) draws each goal from its contract's props.
+  const Bar = usePoint("bar");
+  return bars.map((bar) =>
+    Bar && !loading ? (
+      <Bar
+        key={bar.id}
+        item={bar.id}
+        label={bar.label}
+        amount={amountLine(bar, figures, lang)}
+        ratio={bar.value / bar.of}
+        tone={bar.value > bar.of ? bar.tone : "accent"}
+        {...pointFields(
+          { over: exceededLine(bar, lang), deadline: deadlineLine(bar, lang), goto: bar.goto },
+          ["over", "deadline", "goto"],
+        )}
+      />
+    ) : (
+      <KitRow
+        key={bar.id}
+        item={bar.id}
+        label={bar.label}
+        goto={loading ? undefined : bar.goto}
+        inset="none"
+        density={density}
+        {...(loading ? { part: null } : {})}
+      >
+        <KitContent>
+          <KitMeter
+            label={bar.label}
+            amount={amountLine(bar, figures, lang)}
+            exactAmount={amountLine(bar, "exact", lang)}
+            ratio={bar.value / bar.of}
+            tone={bar.value > bar.of ? bar.tone : "accent"}
+            slim={density === "compact"}
+            loading={loading}
+          />
+          <ProgressExceeded goal={bar} align="start" />
+          <ProgressDeadline goal={bar} align="start" />
+          {bar.goto && <ProgressDetails loading={loading} />}
+        </KitContent>
+      </KitRow>
+    ),
+  );
 }
 
 function ProgressDetails({ loading }: { loading: boolean }) {

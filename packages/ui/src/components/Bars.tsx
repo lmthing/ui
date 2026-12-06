@@ -11,6 +11,7 @@ import {
   KitText,
   useComponentState,
   useKit,
+  usePoint,
 } from "../kit";
 import { z } from "zod";
 import {
@@ -20,6 +21,7 @@ import {
   icon,
   localeOf,
   placeholderTitle,
+  pointFields,
   text,
   thingOf,
   titleOf,
@@ -241,6 +243,9 @@ export function Bars(input: Props<typeof props, typeof meta>) {
   const density = useKit().density;
   const { lang } = useWords();
   const state = useComponentState();
+  // Extensions at the header and share-legend points (trial parts T6b) draw from their contracts' props.
+  const Header = usePoint("header");
+  const Row = usePoint("row");
   if (state === "loading" || state === "empty") {
     return (
       <KitCard part="root" padded density={density}>
@@ -274,7 +279,13 @@ export function Bars(input: Props<typeof props, typeof meta>) {
   );
   return (
     <KitCard part="root" padded density={density}>
-      {detail === "brief" ? (
+      {Header ? (
+        <Header
+          title={title}
+          {...pointFields({ status: subline }, ["status"])}
+          {...(detail !== "brief" && { total: `${numberLine(total, lang)}${unit ? ` ${unit}` : ""}` })}
+        />
+      ) : detail === "brief" ? (
         heading
       ) : (
         <KitGrid density={density}>
@@ -286,6 +297,22 @@ export function Bars(input: Props<typeof props, typeof meta>) {
         <KitShare
           points={largestFirst(points).map((point) => ({ ...point, press: Boolean(point.goto) }))}
           percentOf={shareOf}
+          entry={
+            Row &&
+            ((point, percent) => (
+              <Row
+                key={point.id}
+                item={point.id}
+                percent={percent}
+                {...pointFields(points.find(({ id }) => id === point.id) ?? point, [
+                  "label",
+                  "value",
+                  "icon",
+                  "goto",
+                ])}
+              />
+            ))
+          }
         />
       ) : (
         <KitBars points={points} {...(active !== undefined ? { highlight: active } : {})} />

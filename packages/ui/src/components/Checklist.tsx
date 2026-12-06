@@ -7,6 +7,7 @@ import {
   numberLine,
   wordsFor,
   placeholderTitle,
+  pointFields,
   text,
   thingOf,
   titleOf,
@@ -28,6 +29,7 @@ import {
   useWords,
   useLiveControls,
   usePartContext,
+  usePoint,
 } from "../kit";
 import { prompt } from "../entry/prompt-Checklist.generated";
 
@@ -151,6 +153,8 @@ export function Checklist(input: ChecklistProps) {
   };
   const count = useSyncExternalStore(controller?.store.subscribe ?? subscribeNone, snapshot, snapshot);
   const { items } = useLiveControls(meta, input) as ChecklistProps;
+  // An extension at the row point (trial parts T6b) draws each task from its contract's props.
+  const Row = usePoint("row");
   const content = (
     <>
       {state === "loading" ? (
@@ -160,9 +164,13 @@ export function Checklist(input: ChecklistProps) {
           {count}
         </KitText>
       )}
-      {items.map((it) => (
-        <ChecklistRow key={it.id} item={it} />
-      ))}
+      {items.map((it) =>
+        Row && state === "filled" ? (
+          <Row key={it.id} item={it.id} {...pointFields(it, ["text", "done", "meta", "mark"])} />
+        ) : (
+          <ChecklistRow key={it.id} item={it} />
+        ),
+      )}
     </>
   );
   return (

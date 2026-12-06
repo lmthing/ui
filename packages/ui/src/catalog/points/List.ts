@@ -1,9 +1,7 @@
 import { z } from "zod";
 import { screenId, text } from "../props";
+import { itemsHost, pointFields, pointItem as item } from "./host";
 import type { PointTable } from "./point";
-
-/** A row's item id as the List view stamps it (`r1`, `r2`, ...): the address segment of the row's parts. */
-const item = z.string().regex(/^r[1-9]\d{0,2}$/u);
 
 /**
  * `List`'s own extension point (trial parts T6): `row` replaces how one row is drawn. Its one event, `press`, is
@@ -37,6 +35,16 @@ export const listPoints = {
         },
         { item: "r2", title: "Basil", meta: "Kitchen", badge: "Watered" },
       ],
+      // A toggle trail too, so a row extension that presses more than its press is caught.
+      host: (sample) =>
+        itemsHost(
+          "rows",
+          sample,
+          { title: sample.title, trail: "toggle", ...pointFields(sample, ["goto"]) },
+          (at) => ({
+            title: `Row ${at + 1}`,
+          }),
+        ),
     },
   },
 } as const satisfies PointTable;

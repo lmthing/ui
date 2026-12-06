@@ -1,7 +1,16 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 import { describe, expect, it } from "vitest";
-import { components, fillsSchema, pageButton, type Fills } from "@lmthing/ui/catalog";
+import {
+  components,
+  extensionPoints,
+  fillsSchema,
+  pageButton,
+  pointApplies,
+  pointComponents,
+  type ComponentName,
+  type Fills,
+} from "@lmthing/ui/catalog";
 import { KitRow, KitText, KitTrail, type PointRegistry } from "@lmthing/ui/kit";
 import { checkPart } from "../../scripts/purity";
 import { renderInstance } from "../render";
@@ -70,19 +79,53 @@ describe("the arrows pager extension draws as paging: arrows", () => {
   });
 });
 
-describe("List with no extension draws exactly as before", () => {
+/** Every catalog component that names points of its own (the collection's host-line points are drawn by lines). */
+const hosts = pointComponents.filter((id): id is ComponentName => id !== "collection");
+const photos = { resolvePhoto: (reference: string) => reference };
+const probe =
+  (answer: (point: string) => boolean): PointRegistry =>
+  (component, point) =>
+    component === "c1" && answer(point) ? () => <KitText role="body">{`probe ${point}`}</KitText> : undefined;
+
+describe("a component with points draws exactly as before with no extension", () => {
   const theme = contractThemes.light;
   const elsewhere: PointRegistry = (component, point) =>
     component === "other" ? () => <KitText role="body">{point}</KitText> : undefined;
-  it.each(components.List.examples.map((example, index) => ({ example, index })))(
-    "example $index, every state",
-    ({ example }) => {
-      for (const state of ["filled", "empty", "loading"] as const) {
-        const today = markup(renderInstance("List", example, state, theme));
-        expect(markup(renderInstance("List", example, state, theme, { points: elsewhere }))).toBe(today);
+  it.each(hosts)("%s: every example, every state", (id) => {
+    const def = components[id];
+    const points = extensionPoints[id]!;
+    def.examples.forEach((example) => {
+      // A point whose styles this example is not drawn in is never asked, even when the host answers it.
+      const outside = probe((point) => !pointApplies(points[point]!, example as Record<string, unknown>));
+      for (const state of def.meta.states) {
+        const today = markup(renderInstance(id, example, state, theme, photos));
+        expect(markup(renderInstance(id, example, state, theme, { ...photos, points: elsewhere }))).toBe(
+          today,
+        );
+        expect(markup(renderInstance(id, example, state, theme, { ...photos, points: outside }))).toBe(today);
       }
-    },
+    });
+  });
+});
+
+describe("a component asks each of its points", () => {
+  const theme = contractThemes.light;
+  const cases = hosts.flatMap((id) =>
+    Object.entries(extensionPoints[id]!).map(([point, found]) => ({ id, point, found })),
   );
+  it.each(cases)("$id $point, drawn in its own scope, for every sample", ({ id, point, found }) => {
+    expect(found.scope).toBe(id);
+    for (const sample of found.samples) {
+      const input = found.host(sample);
+      expect(components[id].props.safeParse(input).success).toBe(true);
+      expect(pointApplies(found, input)).toBe(true);
+      const html = renderInstance(id, input, "filled", theme, {
+        ...photos,
+        points: probe((at) => at === point),
+      });
+      expect(html).toContain(`probe ${point}`);
+    }
+  });
 });
 
 describe("List asks its row point", () => {

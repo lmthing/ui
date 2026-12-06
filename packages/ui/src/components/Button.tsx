@@ -1,4 +1,4 @@
-import { wordsFor } from "../catalog";
+import { iconFollows, wordsFor } from "../catalog";
 import { z } from "zod";
 import {
   probesFor,
@@ -128,6 +128,7 @@ export function Button({ label, kind, emphasis, media, icon, goto }: Props<typeo
     <KitAction
       label={label}
       icon={glyph}
+      iconAfter={iconFollows(glyph)}
       kind={action}
       goto={goto}
       part="root"

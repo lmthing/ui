@@ -6,6 +6,7 @@ import {
   detailOf,
   itemsOf,
   itemVariantProps,
+  pointFields,
   screenId,
   text,
   thingOf,
@@ -33,6 +34,7 @@ import {
   KitTrack,
   useComponentState,
   useKit,
+  usePoint,
   useWords,
 } from "../kit";
 import { TimelineFlow, type TimelineFlowGroup } from "../kit/timeline";
@@ -338,6 +340,9 @@ export function Timeline({ style, items, record, reference, current }: TimelineP
   const hours = style === "hours";
   const { timeline } = useWords().words;
   const recordHistory = style === "record";
+  // Extensions at the row and header points (trial parts T6b) draw from their contracts' props.
+  const Row = usePoint("row");
+  const Header = usePoint("header");
   return (
     <KitCard
       style="inset"
@@ -345,7 +350,13 @@ export function Timeline({ style, items, record, reference, current }: TimelineP
       density={density}
       padded={state !== "empty" && (hours || recordHistory)}
     >
-      {recordHistory && state !== "empty" && <RecordHeader {...{ record, reference, current, density }} />}
+      {recordHistory &&
+        state !== "empty" &&
+        (Header && state === "filled" ? (
+          <Header {...pointFields({ record, reference, current }, ["record", "reference", "current"])} />
+        ) : (
+          <RecordHeader {...{ record, reference, current, density }} />
+        ))}
       {state === "loading" ? (
         <KitSkeleton
           rows={Math.max(1, items.length)}
@@ -381,7 +392,18 @@ export function Timeline({ style, items, record, reference, current }: TimelineP
       ) : recordHistory ? (
         <RecordEvents {...{ items, density }} />
       ) : (
-        items.map((event) => <TimelineEvent key={event.id} {...{ event, density }} />)
+        items.map((event) =>
+          Row ? (
+            <Row
+              key={event.id}
+              item={event.id}
+              {...pointFields(event, ["time", "title", "meta", "status", "tone"])}
+              {...(event.done && { done: true })}
+            />
+          ) : (
+            <TimelineEvent key={event.id} {...{ event, density }} />
+          ),
+        )
       )}
     </KitCard>
   );

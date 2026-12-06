@@ -123,9 +123,12 @@ function Entry({
 export function KitShare({
   points,
   percentOf,
+  entry,
 }: {
   points: readonly SharePoint[];
   percentOf: (value: number, total: number) => string;
+  /** Draws one legend entry in its item's scope instead of the kit's (an extension point, trial parts T6b). */
+  entry?: ((point: SharePoint, percent: string) => ReactNode) | undefined;
 }) {
   const context = usePartContext();
   const total = points.reduce((sum, point) => sum + point.value, 0);
@@ -133,7 +136,11 @@ export function KitShare({
   const actions = points.some((point) => point.press);
   const legend = points.map((point, index) => (
     <PartContext.Provider key={point.id} value={{ ...context, item: point.id }}>
-      <Entry point={point} percent={percentOf(point.value, total)} {...{ index, icons, actions }} />
+      {entry ? (
+        entry(point, percentOf(point.value, total))
+      ) : (
+        <Entry point={point} percent={percentOf(point.value, total)} {...{ index, icons, actions }} />
+      )}
     </PartContext.Provider>
   ));
   return (
