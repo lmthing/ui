@@ -1,5 +1,7 @@
 import type { PackModel } from "../../catalog";
 
+const [maya, sam, ivy] = ["Maya Lopez", "Sam Morgan", "Ivy Chen"] as const;
+
 const stages = [
   { value: "lead", label: "Leads" },
   { value: "contacted", label: "Contacted" },
@@ -55,7 +57,7 @@ export const model = {
           required: true,
           max: 16,
           names: "person",
-          sample: { pool: ["Maya", "Sam", "Ivy"] },
+          sample: { pool: [maya, sam, ivy] },
         },
         tag: {
           kind: "text",
@@ -145,7 +147,7 @@ export const model = {
           required: true,
           max: 20,
           names: "person",
-          sample: { pool: ["Maya Lopez", "Sam Morgan", "Ivy Chen", "Sam Morgan"], with: "text" },
+          sample: { pool: [maya, sam, ivy, sam], with: "text" },
         },
         photo: {
           kind: "photo",
