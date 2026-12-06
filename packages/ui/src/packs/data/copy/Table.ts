@@ -1,4 +1,11 @@
-import { appointmentDate, localeOf, moneyLine, numberLine, pluralForm } from "../../../catalog";
+import {
+  appointmentDate,
+  localeOf,
+  moneyLine,
+  numberLine,
+  pluralForm,
+  type AppCurrency,
+} from "../../../catalog";
 import { dataWordsFor } from "../lang";
 
 type Kind = "text" | "number" | "money" | "date" | "status";
@@ -17,9 +24,10 @@ export function tableChoices(columns: readonly Column[], lang?: string) {
   }));
 }
 
-export function tableCell(cell: Cell, kind: Kind, lang?: string): string {
+/** One cell as shown; money in the app's currency when the host has one. */
+export function tableCell(cell: Cell, kind: Kind, lang?: string, currency?: AppCurrency): string {
   if (typeof cell === "number")
-    return kind === "money" ? moneyLine(cell, undefined, undefined, lang) : numberLine(cell, lang);
+    return kind === "money" ? moneyLine(cell, currency, undefined, lang) : numberLine(cell, lang);
   return kind === "date" ? appointmentDate(cell, lang) : cell;
 }
 
@@ -51,6 +59,7 @@ export function tableSections<T extends Row>(
   group: "none" | "sections",
   sort?: number,
   lang?: string,
+  currency?: AppCurrency,
 ) {
   if (group !== "sections") return [{ label: undefined, rows: tableRows(rows, columns, sort, lang) }];
   const status = columns.findIndex(({ kind }) => kind === "status");
@@ -62,7 +71,7 @@ export function tableSections<T extends Row>(
     groups.get(cell)!.push(row);
   }
   return [...groups].map(([cell, rows]) => ({
-    label: tableCell(cell, columns[index]!.kind, lang),
+    label: tableCell(cell, columns[index]!.kind, lang, currency),
     rows: tableRows(rows, columns, sort, lang),
   }));
 }
@@ -89,7 +98,13 @@ function compensatedTotal(values: readonly number[]) {
   return sum + correction;
 }
 
-export function tableSummary(columns: readonly Column[], rows: readonly Row[], mode: Summary, lang?: string) {
+export function tableSummary(
+  columns: readonly Column[],
+  rows: readonly Row[],
+  mode: Summary,
+  lang?: string,
+  currency?: AppCurrency,
+) {
   const words = dataWordsFor(lang);
   return {
     label: words.tableSummary[mode],
@@ -100,7 +115,7 @@ export function tableSummary(columns: readonly Column[], rows: readonly Row[], m
         rows.map(({ cells }) => cells[index] as number),
         mode === "avg",
       );
-      return Number.isFinite(value) ? tableCell(value, kind, lang) : words.tableUnavailable;
+      return Number.isFinite(value) ? tableCell(value, kind, lang, currency) : words.tableUnavailable;
     }),
   };
 }
@@ -124,18 +139,19 @@ export function tableReading(
     exportable?: boolean | undefined;
   },
   lang?: string,
+  currency?: AppCurrency,
 ): string[] {
   const stamped = rows.map((row, index) => ({ ...row, id: row.id ?? `r${index + 1}` }));
-  const summary = summaryRow && tableSummary(columns, rows, summaryRow, lang);
+  const summary = summaryRow && tableSummary(columns, rows, summaryRow, lang, currency);
   return [
     tableChoices(columns, lang)
       .map(({ label }) => label)
       .join(" · "),
-    ...tableSections(stamped, columns, group, sort, lang).flatMap(({ label, rows }) => [
+    ...tableSections(stamped, columns, group, sort, lang, currency).flatMap(({ label, rows }) => [
       ...(label === undefined ? [] : [label]),
       ...rows.map(
         ({ id, cells }) =>
-          `${id}: ${cells.map((cell, index) => tableCell(cell, columns[index]!.kind, lang)).join(" · ")}`,
+          `${id}: ${cells.map((cell, index) => tableCell(cell, columns[index]!.kind, lang, currency)).join(" · ")}`,
       ),
     ]),
     ...(summary

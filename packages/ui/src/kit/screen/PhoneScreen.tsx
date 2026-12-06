@@ -13,6 +13,7 @@ import { usePhoneController } from "./use-phone-controller";
 import {
   emptyDeviceData,
   type ActStep,
+  type AppCurrency,
   type Definition,
   type DeviceData,
   type ScreenLike,
@@ -80,6 +81,8 @@ export type PhoneScreenProps = {
   screen: ScreenLike;
   theme: ThemeChoice;
   lang?: string | undefined;
+  /** The app's currency (ISO 4217): every price on the screen is drawn and read in it. */
+  currency?: AppCurrency | undefined;
   parts?: PartRegistry | undefined;
   /** The host resolves destinations and history. The Header back control sends `"back"`. */
   onLink?: ((goto: string, address: string) => void) | undefined;
@@ -126,7 +129,17 @@ export type PhoneScreenProps = {
   cue?: number | undefined;
 };
 function freezeNativeTab(
-  { defs, renderers, theme, lang, resolvePhoto, resolveImage, deviceData, screen }: PhoneScreenProps,
+  {
+    defs,
+    renderers,
+    theme,
+    lang,
+    currency,
+    resolvePhoto,
+    resolveImage,
+    deviceData,
+    screen,
+  }: PhoneScreenProps,
   controller: ScreenController,
   scrollTop: number,
 ): NativeTabShot {
@@ -135,6 +148,7 @@ function freezeNativeTab(
     renderers,
     theme,
     lang,
+    currency,
     resolvePhoto,
     resolveImage,
     deviceData,

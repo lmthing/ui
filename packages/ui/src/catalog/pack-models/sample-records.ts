@@ -47,9 +47,15 @@ function numberSample(
   return Math.round((field.sample.min + spread(n, i, salt) * step) * 1000) / 1000;
 }
 
-function dateSample(sample: { days: [number, number] }, base: string, i: number, salt: number) {
+function dateSample(
+  sample: { days: [number, number]; dayStep?: number | undefined },
+  base: string,
+  i: number,
+  salt: number,
+) {
   const [from, to] = sample.days;
-  return shiftDay(base, from + spread(to - from + 1, i, salt));
+  const step = sample.dayStep ?? 1;
+  return shiftDay(base, from + spread(Math.floor((to - from) / step) + 1, i, salt) * step);
 }
 
 /** The i-th pick from n choices: the first n records take every choice once (titles differ); later rounds and
@@ -97,6 +103,8 @@ function fieldSample(
       return pool[i % pool.length]!;
     }
     case "time": {
+      const at = field.sample.with !== undefined ? positions[field.sample.with] : undefined;
+      if (field.sample.at && at !== undefined) return field.sample.at[at % field.sample.at.length]!;
       const slots = clockSlots(field.sample);
       return slots[spread(slots.length, i, salt)]!;
     }
@@ -104,35 +112,37 @@ function fieldSample(
     case "instant": {
       const after = field.sample.after ? values[field.sample.after] : undefined;
       const base = typeof after === "string" ? after.slice(0, 10) : today;
-      const day = dateSample(field.sample, base, i, salt);
+      const at = field.sample.with !== undefined ? positions[field.sample.with] : undefined;
+      const listed = field.sample.values;
+      const day =
+        listed && at !== undefined
+          ? shiftDay(base, listed[at % listed.length]!)
+          : dateSample(field.sample, base, i, salt);
       if (field.kind === "date") return day;
+      if (field.sample.at && at !== undefined)
+        return `${day}T${field.sample.at[at % field.sample.at.length]!}:00Z`;
       const slots = clockSlots(field.sample);
       return `${day}T${slots[spread(slots.length, i, salt >>> 3)]!}:00Z`;
     }
     case "ref": {
       const list = parents(field.entity);
-      return list.length ? list[pick(list.length, i, salt, false)]!.id : null;
+      if (!list.length) return null;
+      const counts = field.sample?.counts ?? [];
+      for (let k = 0, end = 0; k < Math.min(counts.length, list.length); k++)
+        if (i < (end += counts[k]!)) return list[k]!.id;
+      return list[pick(list.length, i, salt, false)]!.id;
     }
   }
 }
 
-/** Fields in an order where a date's `after` field comes first. */
+/** Fields in an order where the fields a sample follows (a date's `after`, a `with`) come first. */
 function fieldOrder(fields: Record<string, ModelField>): string[] {
   const done: string[] = [];
   const visit = (key: string, seen: Set<string>) => {
     if (done.includes(key) || seen.has(key)) return;
     seen.add(key);
-    const field = fields[key]!;
-    const after =
-      ((field.kind === "date" || field.kind === "instant") && field.sample.after) ||
-      ((field.kind === "text" ||
-        field.kind === "photo" ||
-        field.kind === "number" ||
-        field.kind === "integer" ||
-        field.kind === "money") &&
-        "with" in field.sample &&
-        field.sample.with);
-    if (after && fields[after]) visit(after, seen);
+    const sample = (fields[key]! as { sample?: { after?: string; with?: string } }).sample;
+    for (const lead of [sample?.after, sample?.with]) if (lead && fields[lead]) visit(lead, seen);
     done.push(key);
   };
   for (const key of Object.keys(fields)) visit(key, new Set());

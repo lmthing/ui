@@ -17,6 +17,7 @@ import {
   KitProvider,
   KitText,
   PartScope,
+  renderers,
   useDeviceData,
   useKit,
   type ScreenController,
@@ -246,3 +247,28 @@ it.each(["filled", "empty"] as const)(
     controller.dispose();
   },
 );
+
+const textOf = (html: string) => html.replace(/<style[^>]*>[\s\S]*?<\/style>/g, "").replace(/<[^>]*>/g, " ");
+
+it("draws prices in the currency the host gives the phone", () => {
+  const { ProductGrid } = components;
+  const shown = { id: "money", components: [{ ...ProductGrid.examples[0]!, id: "g1", c: "ProductGrid" }] };
+  const draw = (currency?: "EUR") =>
+    textOf(
+      renderToStaticMarkup(
+        <TamaguiProvider config={config} defaultTheme={themeName(theme)}>
+          <PhoneScreen
+            screen={shown}
+            defs={{ ProductGrid }}
+            renderers={renderers}
+            theme={theme}
+            {...(currency ? { currency } : {})}
+          />
+        </TamaguiProvider>,
+      ),
+    );
+  expect(draw()).toContain("$");
+  const html = draw("EUR");
+  expect(html).toContain("€");
+  expect(html).not.toContain("$");
+});

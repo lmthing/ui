@@ -27,10 +27,10 @@ export const meta = {
   states: ["filled"],
   actions: { items: { root: ["select"] }, when: { root: { available: true } } },
   select: { prop: "at", value: "index" },
-  read: (input, state, lang): string[] => {
+  read: (input, state, lang?, _data?, currency?): string[] => {
     if (state !== "filled") return [];
     const { detail, options } = input as z.output<typeof props>;
-    return variantReading(options, detail, lang);
+    return variantReading(options, detail, lang, currency);
   },
 } as const satisfies c.Meta;
 
@@ -164,7 +164,7 @@ function VariantOption({
   const scope = kit.usePartContext();
   const { lang, words } = kit.useWords(commerceWordsFor);
   const { id, label, swatch, available, extra, undertone } = option;
-  const price = variantExtra(extra, detail, lang);
+  const price = variantExtra(extra, detail, lang, kit.useAppCurrency());
   return (
     <kit.PartScope {...scope} item={id}>
       <kit.KitContent density={density} align="center">

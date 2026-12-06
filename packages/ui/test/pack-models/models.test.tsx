@@ -18,11 +18,11 @@ import {
   type PackModel,
 } from "@lmthing/ui/catalog";
 import { addressedElements, renderInstance } from "../render";
+import { modelToday } from "./model-today";
 import { pressableParts } from "./pressable-parts";
 
-/** A fixed today, so the samples (and the report) never move. */
-export const modelToday = "2026-11-21";
 const models = Object.values(packModels) as PackModel[];
+type SessionRow = { capacity?: number; filled?: number; status: string };
 const defs = components as unknown as Record<string, Definition>;
 
 describe.each(models.map((model) => [model.pack, model] as const))("%s model", (pack, model) => {
@@ -47,6 +47,19 @@ describe.each(models.map((model) => [model.pack, model] as const))("%s model", (
   it("builds sample records that obey the sample rules", () => {
     expect(checkRecords(model, fixture)).toEqual([]);
   });
+
+  it.runIf(model.uses.some((use) => use.component === "SlotAgenda"))(
+    "never shows a full class as available, or a class with room as full",
+    () => {
+      const rows = model.uses
+        .filter((use) => use.component === "SlotAgenda")
+        .flatMap((use) => (bindProps(model, fixture, use) as { sessions: SessionRow[] }).sessions);
+      const wrong = rows.filter(({ capacity, filled, status }) =>
+        capacity === undefined || filled === undefined ? false : filled >= capacity !== (status === "full"),
+      );
+      expect(wrong).toEqual([]);
+    },
+  );
 
   it.each(model.uses.map((use, i) => [`${use.component} (${use.roles.join(", ")})`, i] as const))(
     "%s: the input built from the samples parses and draws without its hidden controls",

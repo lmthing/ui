@@ -3,6 +3,7 @@ import {
   moneyLine,
   numberLine,
   pluralForm,
+  type AppCurrency,
   type Currency,
   type StateName,
 } from "../../../catalog";
@@ -31,6 +32,7 @@ export function cartBarLines(
   records: readonly unknown[] | undefined,
   lang: string | undefined,
   words: CommerceWords["cartBar"],
+  appCurrency?: AppCurrency,
 ) {
   const summary = basketSummary(records);
   if (!summary) return;
@@ -38,11 +40,17 @@ export function cartBarLines(
   return {
     label: words.view,
     count: words.count(numberLine(count, lang), pluralForm(count, lang) === "one"),
-    total: moneyLine(total, currency, undefined, lang),
+    // The basket's own currency wins; otherwise the app's.
+    total: moneyLine(total, currency ?? appCurrency, undefined, lang),
   };
 }
 
-export function cartBarReading(state: StateName, records: readonly unknown[] | undefined, lang?: string) {
-  const lines = state === "filled" && cartBarLines(records, lang, commerceWordsFor(lang).cartBar);
+export function cartBarReading(
+  state: StateName,
+  records: readonly unknown[] | undefined,
+  lang?: string,
+  currency?: AppCurrency,
+) {
+  const lines = state === "filled" && cartBarLines(records, lang, commerceWordsFor(lang).cartBar, currency);
   return lines ? [lines.label, lines.count, lines.total] : [];
 }

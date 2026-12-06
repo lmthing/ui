@@ -14,16 +14,27 @@ const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const literal = z.union([z.string(), z.number(), z.boolean()]);
 
 const base = { label: z.string().min(1), required: z.boolean(), gaps: z.int().min(2).optional() };
-/** Dates relative to today (`days: [-30, -1]` is the past month), or to another date field of the record. */
+/** Dates relative to today (`days: [-30, -1]` is the past month), or to another date field of the record; with
+ * `dayStep`, only every dayStep-th day of the range (`dayStep: 365` with `after`: whole years, as a warranty runs);
+ * with `values` and `with`, the day offset at that text field's position (milk keeps days, rice months). */
 const days = z.tuple([z.int(), z.int()]);
-const dateSample = z.strictObject({ days, after: ref.optional() });
-/** Numbers spread over min..max by step; or, with `values`, taken in turn (with `with`, at that text field's position). */
+const dateSample = z.strictObject({
+  days,
+  after: ref.optional(),
+  dayStep: z.int().positive().optional(),
+  values: z.array(z.int()).min(1).optional(),
+  with: ref.optional(),
+});
+/** Numbers spread over min..max by step; or, with `values`, taken in turn (with `with`, at that text field's position;
+ * a `null` leaves an optional field empty there). `above`: when present, the number is above that numeric field of the
+ * same record (a struck "was" price above the price). */
 const range = z.strictObject({
   min: z.number(),
   max: z.number(),
   step: z.number().positive().optional(),
-  values: z.array(z.number()).min(1).optional(),
+  values: z.array(z.number().nullable()).min(1).optional(),
   with: ref.optional(),
+  above: ref.optional(),
 });
 function numeric<K extends "number" | "integer" | "money">(kind: K) {
   return z.strictObject({
@@ -58,12 +69,25 @@ export const modelFieldSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     ...base,
     kind: z.literal("time"),
-    sample: z.strictObject({ from: clock, to: clock, step: z.int().positive() }),
+    /** `at` with `with`: the clock time at that text field's position (a reply comes after its question). */
+    sample: z.strictObject({
+      from: clock,
+      to: clock,
+      step: z.int().positive(),
+      at: z.array(clock).min(1).optional(),
+      with: ref.optional(),
+    }),
   }),
   z.strictObject({
     ...base,
     kind: z.literal("instant"),
-    sample: dateSample.extend({ from: clock, to: clock, step: z.int().positive() }),
+    /** `at` with `with`: the clock time at that text field's position (a morning routine runs in the morning). */
+    sample: dateSample.extend({
+      from: clock,
+      to: clock,
+      step: z.int().positive(),
+      at: z.array(clock).min(1).optional(),
+    }),
   }),
   z.strictObject({
     ...base,
@@ -86,7 +110,11 @@ export const modelFieldSchema = z.discriminatedUnion("kind", [
     ...base,
     kind: z.literal("ref"),
     entity: ref,
-    sample: z.strictObject({ spread: z.literal(true) }).optional(),
+    /** `counts`: how many records point at each parent, in the parents' order (a full class has its bookings);
+     * records past the listed counts spread over the parents as usual. */
+    sample: z
+      .strictObject({ spread: z.literal(true).optional(), counts: z.array(z.int().min(0)).min(1).optional() })
+      .optional(),
   }),
 ]);
 export type ModelField = z.infer<typeof modelFieldSchema>;
