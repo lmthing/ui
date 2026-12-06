@@ -78,6 +78,7 @@
   tier <- request.tier (text)
   openedAt <- request.opened at at
   responseDueAt <- request.respond_by (instant)
+  respondedAt <- request.responded_at (instant)
   resolutionDueAt <- request.resolve_by (instant)
   policy.press -> not drawn: no policy page is bound
 ## WorkOrder: satisfied (staff; shows one order)
