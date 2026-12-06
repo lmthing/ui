@@ -94,7 +94,8 @@ describe("pack models in the app currency", () => {
     for (const [model, component, i] of placements) {
       if (moneyShowing.includes(`${model.pack} ${component}`)) expect(draw(model, i, "EUR")).toContain("€");
     }
-  });
+    // Every placement of every pack is drawn twice here; 27 packs do not fit the default five seconds.
+  }, 60_000);
 });
 
 // Components a model leaves out (CartBar, Table, ...), money a model does not place (a reward balance, a work
