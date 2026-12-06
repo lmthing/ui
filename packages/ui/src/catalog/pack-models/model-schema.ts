@@ -130,9 +130,14 @@ export const modelFieldSchema = z.discriminatedUnion("kind", [
     kind: z.literal("ref"),
     entity: ref,
     /** `counts`: how many records point at each parent, in the parents' order (a full class has its bookings);
-     * records past the listed counts spread over the parents as usual. */
+     * records past the listed counts spread over the parents as usual. `every`: every parent has at least one
+     * record pointing at it (an order has its lines, a recipe its steps). */
     sample: z
-      .strictObject({ spread: z.literal(true).optional(), counts: z.array(z.int().min(0)).min(1).optional() })
+      .strictObject({
+        spread: z.literal(true).optional(),
+        counts: z.array(z.int().min(0)).min(1).optional(),
+        every: z.literal(true).optional(),
+      })
       .optional(),
   }),
 ]);

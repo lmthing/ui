@@ -345,7 +345,7 @@ export const model = {
       title: "text",
       count: 6,
       fields: {
-        order: { kind: "ref", label: "Work order", required: true, entity: "order" },
+        order: { kind: "ref", label: "Work order", required: true, entity: "order", sample: { every: true } },
         text: {
           kind: "text",
           label: "Task",

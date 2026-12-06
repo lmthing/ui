@@ -95,7 +95,7 @@ export const model = {
       title: "name",
       count: 5,
       fields: {
-        recipe: { kind: "ref", label: "Recipe", required: true, entity: "recipe" },
+        recipe: { kind: "ref", label: "Recipe", required: true, entity: "recipe", sample: { every: true } },
         name: {
           kind: "text",
           label: "Ingredient",
@@ -139,7 +139,7 @@ export const model = {
       title: "text",
       count: 4,
       fields: {
-        recipe: { kind: "ref", label: "Recipe", required: true, entity: "recipe" },
+        recipe: { kind: "ref", label: "Recipe", required: true, entity: "recipe", sample: { every: true } },
         text: {
           kind: "text",
           label: "Step",

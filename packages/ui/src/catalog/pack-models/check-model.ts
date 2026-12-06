@@ -210,6 +210,14 @@ export function checkRecords(model: PackModel, fixture: SampleFixture): string[]
       )
         out.push(`${typeId}.${key}: every record has the same time`);
     for (const [key, field] of Object.entries(type.fields)) {
+      if (field.kind !== "ref" || !field.sample?.every) continue;
+      const parents = fixture.records[field.entity] ?? [];
+      if (records.length < parents.length) continue;
+      for (const parent of parents)
+        if (!records.some(({ values }) => values[key] === parent.id))
+          out.push(`${typeId}.${key}: nothing points at ${parent.id}, the rule says every ${field.entity} has one`);
+    }
+    for (const [key, field] of Object.entries(type.fields)) {
       if (field.kind !== "ref" || !field.sample?.counts) continue;
       const parents = fixture.records[field.entity] ?? [];
       field.sample.counts.slice(0, parents.length).forEach((count, k) => {

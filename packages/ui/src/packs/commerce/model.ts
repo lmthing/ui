@@ -242,7 +242,7 @@ export const model = {
           names: "words",
           sample: { pool: ["Line"] },
         },
-        order: { kind: "ref", label: "Order", required: true, entity: "order" },
+        order: { kind: "ref", label: "Order", required: true, entity: "order", sample: { every: true } },
         product: { kind: "ref", label: "Product", required: true, entity: "product" },
         qty: {
           kind: "integer",

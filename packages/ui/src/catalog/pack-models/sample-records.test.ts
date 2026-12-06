@@ -208,3 +208,25 @@ it("reports a record against its state's rule", () => {
     expect.stringContaining("its state leaves it empty"),
   ]);
 });
+
+it("gives every parent one record first when the rule says every", () => {
+  const seat = tinyModel.types.seat!;
+  const model: PackModel = {
+    ...tinyModel,
+    types: {
+      ...tinyModel.types,
+      seat: {
+        ...seat,
+        fields: {
+          ...seat.fields,
+          lesson: { kind: "ref", label: "Lesson", required: true, entity: "lesson", sample: { every: true } },
+        },
+      },
+    },
+  };
+  const fixture = sampleRecords(model, "2026-11-21");
+  expect(fixture.records.seat!.slice(0, 2).map(({ values }) => values.lesson)).toEqual(["lesson_1", "lesson_2"]);
+  expect(checkRecords(model, fixture)).toEqual([]);
+  for (const record of fixture.records.seat!) record.values.lesson = "lesson_1";
+  expect(checkRecords(model, fixture)).toEqual([expect.stringContaining("nothing points at lesson_2")]);
+});

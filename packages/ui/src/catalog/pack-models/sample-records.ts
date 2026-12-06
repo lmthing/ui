@@ -162,6 +162,8 @@ function fieldSample(
       const counts = field.sample?.counts ?? [];
       for (let k = 0, end = 0; k < Math.min(counts.length, all.length); k++)
         if (i < (end += counts[k]!) && fits(all[k]!)) return all[k]!.id;
+      // Every parent first, one record each, then the rest spread.
+      if (field.sample?.every && !counts.length && i < all.length && fits(all[i]!)) return all[i]!.id;
       const list = all.filter(fits).length ? all.filter(fits) : all;
       return list[pick(list.length, i, salt, false)]!.id;
     }
