@@ -1,4 +1,4 @@
-import { pointTables } from "../../src/catalog/points/table";
+import { pointTables } from "../../src/catalog/points";
 
 /**
  * Everything a looks-only part may name. Anything not listed here fails the check.
