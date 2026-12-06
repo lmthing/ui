@@ -18,7 +18,7 @@ The file exports exactly these, in this order, and nothing else at the top level
 2. `export const props = z.strictObject({ ... });` with only the zod members below. Use `text(n)` for every
    shown string (n is the longest it may be). Optional props use `.optional()`.
 3. `export const examples = [ { ... }, { ... } ] satisfies z.input<typeof props>[];` two or three realistic
-   examples that pass `props`. The first is drawn in the app until the person's records fill it.
+   examples that pass `props`, for the first render check (the app always draws the person's own records).
 4. `export function <Id>(props: Props<typeof props, Meta>) { ... }` the view. Destructure in the parameter list.
 
 Import lines, exactly as needed (name every import one by one, no `* as`, no default imports):
