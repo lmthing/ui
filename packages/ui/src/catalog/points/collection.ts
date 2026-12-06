@@ -27,6 +27,7 @@ export const collectionPoints = {
         { direction: "previous", label: "Previous" },
         { direction: "next", label: "Next" },
       ],
+      host: (sample) => ({ label: sample.label, emphasis: "quiet" }),
     },
     empty: {
       scope: "Empty",
@@ -36,6 +37,8 @@ export const collectionPoints = {
         { title: "No plants yet", sub: "Added plants will appear here." },
         { title: "No walks today" },
       ],
+      // The host line's own props are the point's props for the empty state and the heading.
+      host: (sample) => ({ ...sample }),
     },
     heading: {
       scope: "SectionTitle",
@@ -48,6 +51,7 @@ export const collectionPoints = {
         { text: "Needs water", link: { label: "See all", goto: "plants" } },
         { text: "Today's walks" },
       ],
+      host: (sample) => ({ ...sample }),
     },
   },
 } as const satisfies PointTable;

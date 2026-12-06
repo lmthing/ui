@@ -133,28 +133,42 @@ const amount = (value: number, unit: string, lang?: string) => `${c.numberLine(v
 function RollupContent({ rows, unit, total }: RollupProps) {
   const { lang, words } = kit.useWords();
   const active = kit.useComponentState() === "filled";
+  // An extension at the row point (trial parts T6b) draws each filled row from its contract's props.
+  const Row = kit.usePoint("row");
   return (
     <>
       <kit.KitRowGroup>
-        {rows.map((row) => (
-          <kit.KitRow
-            key={row.id}
-            item={row.id}
-            label={row.label}
-            goto={active ? row.goto : undefined}
-            inset="none"
-            trailing={
-              <RollupMeasure
-                part="value"
-                text={amount(row.value, unit, lang)}
-                linked={active && Boolean(row.goto)}
+        {rows.map((row) =>
+          Row && active ? (
+            <Row
+              key={row.id}
+              item={row.id}
+              label={row.label}
+              value={amount(row.value, unit, lang)}
+              {...c.pointFields(row, ["breakdown", "goto"])}
+            />
+          ) : (
+            <kit.KitRow
+              key={row.id}
+              item={row.id}
+              label={row.label}
+              goto={active ? row.goto : undefined}
+              inset="none"
+              trailing={
+                <RollupMeasure
+                  part="value"
+                  text={amount(row.value, unit, lang)}
+                  linked={active && Boolean(row.goto)}
+                />
+              }
+            >
+              <kit.KitLayoutText line={{ text: row.label, part: "label", strong: true }} />
+              <kit.KitLayoutText
+                line={{ text: row.breakdown, part: "detail", role: "meta", tone: "muted" }}
               />
-            }
-          >
-            <kit.KitLayoutText line={{ text: row.label, part: "label", strong: true }} />
-            <kit.KitLayoutText line={{ text: row.breakdown, part: "detail", role: "meta", tone: "muted" }} />
-          </kit.KitRow>
-        ))}
+            </kit.KitRow>
+          ),
+        )}
       </kit.KitRowGroup>
       {total !== undefined && (
         <kit.KitRow
@@ -183,12 +197,17 @@ export function RollupRows(input: RollupProps) {
   const { rollupRows } = kit.useWords().words;
   const density = kit.useKit().density;
   const state = kit.useComponentState();
-  const scope = (
-    <kit.KitContent rhythm="flush">
-      <kit.KitLayoutText line={{ text: input.metric, part: "metric", strong: true }} />
-      <kit.KitLayoutText line={{ text: input.period, part: "period", role: "meta", tone: "muted" }} />
-    </kit.KitContent>
-  );
+  // An extension at the header point (trial parts T6b) draws the metric and period of a filled rollup.
+  const Header = kit.usePoint("header");
+  const scope =
+    Header && state === "filled" ? (
+      <Header metric={input.metric} period={input.period} />
+    ) : (
+      <kit.KitContent rhythm="flush">
+        <kit.KitLayoutText line={{ text: input.metric, part: "metric", strong: true }} />
+        <kit.KitLayoutText line={{ text: input.period, part: "period", role: "meta", tone: "muted" }} />
+      </kit.KitContent>
+    );
   const content = (
     <>
       {scope}

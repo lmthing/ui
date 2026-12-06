@@ -10,6 +10,7 @@ import {
   type Meta,
   type Probe,
   type Props,
+  pointFields,
 } from "../catalog";
 import { z } from "zod";
 import {
@@ -25,6 +26,7 @@ import {
   useComponentState,
   usePartContext,
   useWords,
+  usePoint,
 } from "../kit";
 import { prompt } from "../entry/prompt-Bubbles.generated";
 
@@ -258,6 +260,8 @@ function AttachmentDetails(
 export function Bubbles({ messages, with: person, style }: BubblesProps) {
   const state = useComponentState();
   const { bubbleLabels } = useWords().words;
+  // An extension at the message point (trial parts T6b) draws each message from its contract's props.
+  const Message = usePoint("message");
   if (state === "empty")
     return (
       <KitCard style="inset" part="root">
@@ -270,14 +274,33 @@ export function Bubbles({ messages, with: person, style }: BubblesProps) {
       ({ sender, avatar, time, status, replyTo, attachment, reactions }) =>
         sender || avatar || time || status || replyTo || attachment || reactions,
     );
-  const thread = messages.map((message, index) => (
-    <MessageBubble
-      key={message.id}
-      message={message}
-      previous={messages[index - 1]}
-      group={style === "group"}
-    />
-  ));
+  const thread = messages.map((message, index) =>
+    Message ? (
+      <Message
+        key={message.id}
+        item={message.id}
+        {...pointFields(message, [
+          "from",
+          "text",
+          "sender",
+          "avatar",
+          "time",
+          "status",
+          "replyTo",
+          "attachment",
+          "reactions",
+        ])}
+        grouped={groupedAfter(message, messages[index - 1], style === "group")}
+      />
+    ) : (
+      <MessageBubble
+        key={message.id}
+        message={message}
+        previous={messages[index - 1]}
+        group={style === "group"}
+      />
+    ),
+  );
   return (
     <KitCard style="plain" part="root">
       {(person || style === "broadcast") && (
@@ -309,6 +332,14 @@ export function Bubbles({ messages, with: person, style }: BubblesProps) {
   );
 }
 
+/** Whether a message runs on from the one before: same side (and sender in a group), or it carries its own head. */
+function groupedAfter(message: Message, previous: Message | undefined, group: boolean) {
+  return (
+    Boolean(message.sender || message.replyTo || message.avatar) ||
+    (previous?.from === message.from && (!group || previous?.sender === message.sender))
+  );
+}
+
 function MessageBubble({
   message,
   previous,
@@ -318,9 +349,7 @@ function MessageBubble({
   previous?: Message | undefined;
   group: boolean;
 }) {
-  const grouped =
-    Boolean(message.sender || message.replyTo || message.avatar) ||
-    (previous?.from === message.from && (!group || previous?.sender === message.sender));
+  const grouped = groupedAfter(message, previous, group);
   return (
     <>
       <MessageDetails message={message} />

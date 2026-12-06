@@ -18,6 +18,17 @@ export function pointOf(component: string, point: string): ExtensionPoint | unde
 }
 
 /**
+ * Whether a point applies to a host drawn with these props (trial parts T6b): always, unless the point names the
+ * styles it applies in (`applies`), as a People stack or a Progress ring draws no rows.
+ */
+export function pointApplies(found: ExtensionPoint, props: Readonly<Record<string, unknown>>): boolean {
+  if (!found.applies) return true;
+  const { prop, values, unset } = found.applies;
+  const value = Object.hasOwn(props, prop) ? props[prop] : undefined;
+  return value === undefined ? unset : values.includes(value as string | boolean);
+}
+
+/**
  * What an extension's meta says it fills: the component, the point and the events it sends (a subset of the
  * point's). An extension is a trial part with this field; it is never a component a line can name.
  */

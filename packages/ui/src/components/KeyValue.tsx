@@ -7,6 +7,7 @@ import {
   itemsOf,
   placeholderTitle,
   placeholderValue,
+  pointFields,
   screenId,
   secretRevealKey,
   secretRevealMatches,
@@ -355,22 +356,36 @@ function PairValue({ pair, horizontal, loading }: { pair: Pair; horizontal: bool
   );
 }
 
+/** A pair as the row point's contract gives it to an extension (`keyValuePoints.points.row`). */
+function pairPoint(pair: Pair) {
+  return {
+    item: pair.id,
+    ...pointFields(pair, ["label", "value", "icon", "tone", "mark", "status", "goto"]),
+  };
+}
+
 export function KeyValue({ arrange, pairs, masked = false }: Props<typeof props, typeof meta>) {
   const state = kit.useComponentState();
   const density = kit.useKit().density;
   const grid = arrange === "grid";
   const spacing = grid ? "compact" : density;
   const hasIcons = pairs.some((pair) => pair.icon);
-  const rows = pairs.map((pair) => (
-    <PairRow
-      key={pair.id}
-      pair={pair}
-      horizontal={!grid}
-      density={spacing}
-      loading={state === "loading"}
-      masked={masked}
-    />
-  ));
+  // An extension at the row point (trial parts T6b) draws each unmasked pair from its contract's props.
+  const Row = kit.usePoint("row");
+  const rows = pairs.map((pair) =>
+    Row && !masked && state === "filled" ? (
+      <Row key={pair.id} {...pairPoint(pair)} />
+    ) : (
+      <PairRow
+        key={pair.id}
+        pair={pair}
+        horizontal={!grid}
+        density={spacing}
+        loading={state === "loading"}
+        masked={masked}
+      />
+    ),
+  );
   return (
     <kit.KitCard look="grouped" density={density} part="root" padded={grid && state !== "empty"}>
       {state === "empty" ? (

@@ -104,8 +104,8 @@ async function namedDoor(root: string, folder: string) {
 }
 
 /**
- * `catalog/points/table.ts` (trial parts T6): every `export const <name>Points` in the folder, so a component's
- * points are one new file and no shared table is edited by hand.
+ * `catalog/points/table.ts` (trial parts T6): every `export const <name>Points` in the folder, re-exported and
+ * listed, so a component's points are one new file and no shared table or door is edited by hand.
  */
 async function pointTable(root: string) {
   const folder = join(root, "src", "catalog/points");
@@ -113,7 +113,9 @@ async function pointTable(root: string) {
   if (!entries) return undefined;
   const files = entries
     .map(({ name }) => name)
-    .filter((name) => /^[\w-]+\.ts$/.test(name) && !/\.test\.ts$|^(index|fills|point|table)\.ts$/.test(name))
+    .filter(
+      (name) => /^[\w-]+\.ts$/.test(name) && !/\.test\.ts$|^(index|fills|point|table|host)\.ts$/.test(name),
+    )
     .sort();
   const found = await Promise.all(
     files.map(async (name) => {
@@ -128,6 +130,7 @@ async function pointTable(root: string) {
   return [
     ...tables.map(({ name, file }) => `import { ${name} } from "./${file}";`),
     "",
+    `export { ${tables.map(({ name }) => name).join(", ")} };`,
     `export const pointTables = [${tables.map(({ name }) => name).join(", ")}] as const;`,
   ];
 }

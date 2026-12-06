@@ -81,6 +81,8 @@ const inactiveSurface = {
 type ActionProps = {
   label?: string | undefined;
   icon?: IconName | undefined;
+  /** Draw the icon after the label (a forward arrow follows its word); before it otherwise. */
+  iconAfter?: boolean;
   /** Decorative text mark in the same rail as a labelled action's icon. */
   mark?: string | undefined;
   kind?: ActionKind;
@@ -288,6 +290,7 @@ function ActionLabel({
 function ActionContent({
   label,
   icon,
+  iconAfter = false,
   mark,
   part,
   contentParts,
@@ -295,13 +298,22 @@ function ActionContent({
   loading,
   quiet,
   align,
-}: Pick<ActionProps, "label" | "icon" | "mark" | "part" | "contentParts" | "align"> & {
+}: Pick<ActionProps, "label" | "icon" | "iconAfter" | "mark" | "part" | "contentParts" | "align"> & {
   tone: TextTone & IconTone;
   loading: boolean;
   quiet: boolean;
 }) {
   const labelPart = contentParts ? contentParts.label : `${part}_label`;
   const iconPart = contentParts ? contentParts.icon : `${part}_icon`;
+  const glyph = icon && (
+    <KitIcon
+      name={icon}
+      tone={tone}
+      scale={label ? "sm" : "md"}
+      {...(iconPart ? { part: iconPart } : {})}
+      decorative={loading || part === null || !iconPart}
+    />
+  );
   return (
     <XStack position="relative" alignItems="center" flexShrink={1} minWidth={component.base.none}>
       <XStack
@@ -311,15 +323,7 @@ function ActionContent({
         minWidth={component.base.none}
         {...(loading ? { opacity: component.base.none, "aria-hidden": true } : {})}
       >
-        {icon && (
-          <KitIcon
-            name={icon}
-            tone={tone}
-            scale={label ? "sm" : "md"}
-            {...(iconPart ? { part: iconPart } : {})}
-            decorative={loading || part === null || !iconPart}
-          />
-        )}
+        {!iconAfter && glyph}
         {!icon && mark && <ActionMark mark={mark} tone={tone} />}
         {label && (
           <ActionLabel
@@ -329,6 +333,7 @@ function ActionContent({
             part={loading || part === null ? null : (labelPart ?? null)}
           />
         )}
+        {iconAfter && glyph}
       </XStack>
       {loading && quiet && (
         <XStack
@@ -448,6 +453,7 @@ export function KitAction(props: ActionProps) {
         <ActionContent
           label={pending ?? (copied && label ? (copiedLabel ?? label) : label)}
           icon={pending ? undefined : copied && icon ? "check" : icon}
+          iconAfter={Boolean(props.iconAfter && label)}
           mark={props.mark}
           part={loading ? null : part}
           tone={feedback && kind === "primary" ? "text" : captionTone}

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { filterCount, filterReading, wordsFor } from "../catalog";
+import { filterCount, filterReading, pointFields, wordsFor } from "../catalog";
 import {
   itemsOf,
   clip,
@@ -131,11 +131,17 @@ function FilterPickers({ filters }: Pick<ViewProps, "filters">) {
   const { screen, component } = kit.usePartContext();
   const open = kit.useControlValue<string | undefined>(`${screen}/${component}/${pickerKey}`, undefined);
   const { words } = kit.useWords();
+  // An extension at the filter point (trial parts T6b) draws each filter from its contract's props.
+  const Filter = kit.usePoint("filter");
   return (
     <kit.KitScroll part="filters" label={words.filterList} bounded={open !== undefined}>
-      {filters.map(({ id, label, options, value }) => (
-        <kit.KitOption key={id} item={id} title={label} choices={options} selected={value} />
-      ))}
+      {filters.map(({ id, label, options, value }) =>
+        Filter ? (
+          <Filter key={id} item={id} label={label} options={options} {...pointFields({ value }, ["value"])} />
+        ) : (
+          <kit.KitOption key={id} item={id} title={label} choices={options} selected={value} />
+        ),
+      )}
     </kit.KitScroll>
   );
 }

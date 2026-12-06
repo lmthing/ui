@@ -1010,7 +1010,7 @@ model's guide: the allowed list, each allowed kit tag with its allowed attribute
 types, the lookup and array rules, and one sample part. The phone gives a part only `Kit*` tags and
 `useKit`; the guide tells the model so (the other context hooks pass the check but do not load).
 
-### 4.18 Extension points and contained state (trial parts T6)
+### 4.18 Extension points and contained state (trial parts T6, T6b)
 
 App plan `agents/plans/trial-parts.md`, second wave, T6; spec "Trial parts grow". A component may name extension
 points: typed contracts in `src/catalog/points/` (data, built without React), one file per owner, gathered into
@@ -1026,6 +1026,22 @@ the component's own tests stay unchanged. `test/points/` holds the contract run 
 `src/trial`: the samples parse, draw in light and dark in the host's scope, and make pressable exactly the declared
 events (and nothing else); the purity check runs beside it. `src/trial/ArrowsPager.tsx` is `paging: arrows` built
 by hand as a pager extension and draws byte for byte as it; `src/trial/OpenRow.tsx` is a row extension.
+
+**Every core component with inner pieces (T6b, 2026-12-06).** 25 core components name points, one file each in
+`src/catalog/points/` exporting `<component>Points`; `table.ts` re-exports and lists them, so the catalog door, the
+purity allowed list (`<component>Points` is allowed as a value) and protocol's checks need no edit per component.
+A point may name `applies` (the host styles that draw the piece, read by `pointApplies`): a People stack, a
+Progress ring, Timeline hours, a masked KeyValue, a Bars column chart and a Calendar range never ask, and protocol
+refuses an extension placed on a line in such a style. Each point carries `host(sample)`, the host props that draw
+a sample in place, so the contract builds its host instance from the point. `PointEvent.when` is optional (an
+event offered always, as Checklist's `check`). `test/points/points.test.tsx` checks, for every example in every
+state of every component with points, that the markup with a registry answering only elsewhere (or only for a
+point outside the example's styles) equals today's, and that each component draws each point's samples through
+its extension. One proof extension per kind of point is in `src/trial`: CheckRow (row), FigureTile (tile),
+TotalHeader (header), MeterBar (bar), CardOption (option), PillFilter (filter), ArrowLink (link), PlainMessage
+(message), DotDay (cell), StopLine (stop), CaptionCard (card). `KitShare` takes an `entry` override for the share
+legend; `KitAction` has `iconAfter`, and a Button's forward arrow follows its word (`iconFollows`), so a Next page
+button reads "Next ›".
 
 **Contained state (behaviour tier 2).** One kit hook, `useKitState(initial)` (a boolean or a fixed word), admitted
 by the same rule `trialKitName` the phone scope, the gallery and the allowed list read. Only as

@@ -171,11 +171,13 @@ function PassDetails({ input, layout, revealed }: { input: PassProps; layout: La
   } = kit.useWords();
   const loading = kit.useComponentState() === "loading";
   const { canReveal, scannable } = passControls(input);
+  // An extension at the row point (trial parts T6b) draws each fact from its contract's props.
+  const Fact = kit.usePoint("row");
   return (
     <>
       {PassMember({ input, layout, revealed, loading, canReveal, lang, words })}
       {PassBalance({ input, layout, loading, scannable, lang, words })}
-      {PassFacts(input, layout, loading)}
+      {PassFacts(input, layout, loading, Fact)}
     </>
   );
 }
@@ -286,7 +288,7 @@ function PassBalance({
   );
 }
 
-function PassFacts(input: PassProps, layout: Layout, loading: boolean) {
+function PassFacts(input: PassProps, layout: Layout, loading: boolean, Fact?: kit.PointView) {
   const { facts } = input;
   return (
     input.detail === "full" &&
@@ -305,6 +307,8 @@ function PassFacts(input: PassProps, layout: Layout, loading: boolean) {
                   ["body", fact.value],
                 ]}
               />
+            ) : Fact ? (
+              <Fact key={fact.id} item={fact.id} label={fact.label} value={fact.value} />
             ) : (
               <kit.KitRow item={fact.id} key={fact.id} label={fact.label} inline {...layout}>
                 <kit.KitText part="label" role="label" tone="muted" {...layout}>

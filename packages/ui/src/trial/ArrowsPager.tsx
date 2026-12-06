@@ -24,7 +24,16 @@ export const examples = [
 
 const arrows = { __proto__: null, previous: "chevron_left", next: "chevron_right" } as const;
 
-/** One page button: its word with its direction's arrow, drawn as a quiet page button is (`pageButton`). */
+/** One page button: its word with its direction's arrow (after "Next", before "Previous"), as `pageButton` draws. */
 export function ArrowsPager({ direction, label }: Props<typeof props, Meta>) {
-  return <KitAction label={label} icon={arrows[direction]} kind="quiet" part="root" full={false} />;
+  return (
+    <KitAction
+      label={label}
+      icon={arrows[direction]}
+      iconAfter={direction === "next"}
+      kind="quiet"
+      part="root"
+      full={false}
+    />
+  );
 }

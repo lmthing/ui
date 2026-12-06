@@ -149,11 +149,31 @@ type QueueProps = c.Props<typeof props, typeof meta>;
 export function WorkQueueRow({ rows }: QueueProps) {
   const { workQueue } = kit.useWords().words;
   const density = kit.useKit().density;
+  // An extension at the row point (trial parts T6b) draws each filled row from its contract's props.
+  const Row = kit.usePoint("row");
+  const filled = kit.useComponentState() === "filled";
   const content = (
     <kit.KitRowGroup>
-      {rows.map((row) => (
-        <QueueRow key={row.id} row={row} />
-      ))}
+      {rows.map((row) =>
+        Row && filled ? (
+          <Row
+            key={row.id}
+            item={row.id}
+            {...c.pointFields(row, [
+              "title",
+              "recordRef",
+              "status",
+              "owner",
+              "due",
+              "priority",
+              "action",
+              "goto",
+            ])}
+          />
+        ) : (
+          <QueueRow key={row.id} row={row} />
+        ),
+      )}
     </kit.KitRowGroup>
   );
   return (

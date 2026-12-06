@@ -12,6 +12,7 @@ import {
   KitText,
   useComponentState,
   useKit,
+  usePoint,
 } from "../kit";
 import { z } from "zod";
 import {
@@ -19,6 +20,7 @@ import {
   photo,
   photoOrImage,
   photoVisible,
+  pointFields,
   subjectKinds,
   placeholderTitle,
   screenId,
@@ -205,6 +207,8 @@ export function Gallery({ style, arrange, aspect, photos }: Props<typeof props, 
   const { resolvePhoto } = useKit();
   const state = useComponentState();
   const shape = aspect === "tall" ? "tall" : style === "carousel" || aspect === "wide" ? "wide" : "square";
+  // An extension at the tile point (trial parts T6b) draws each shown photo from its contract's props.
+  const Tile = usePoint("tile");
   if (state === "empty" || state === "error") {
     return (
       <KitCard style="plain" part="root">
@@ -238,6 +242,8 @@ export function Gallery({ style, arrange, aspect, photos }: Props<typeof props, 
           content={entry.caption ? [[shape === "tall" ? "body" : "caption", entry.caption]] : []}
         />
       </KitRow>
+    ) : Tile ? (
+      <Tile key={entry.id} item={entry.id} {...pointFields(entry, ["photo", "caption", "goto"])} />
     ) : (
       <GalleryItem key={entry.id} entry={entry} index={index} shape={shape} />
     ),

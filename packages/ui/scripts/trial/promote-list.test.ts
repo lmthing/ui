@@ -7,19 +7,52 @@ const read = (name: string) => readFile(fileURLToPath(new URL(`./sample/${name}`
 
 describe("promoteList", async () => {
   const strip = await read("PlantStatusStrip.tsx.txt");
-  it("makes each row an addressed item with its own root and declares items", () => {
+  it("makes each row a kit item that owns its root, may open its record, and declares items", () => {
     const { source, itemParts } = promoteList(strip, "PlantStatusStrip", { key: "plants", defaults: {} });
-    expect(itemParts).toEqual(["root", "name", "status"]);
-    expect(source).toContain('parts: ["root"],\n  items: { key: "plants", parts: ["root","name","status"] }');
+    expect(itemParts).toEqual(["root", "plant", "name", "status"]);
     expect(source).toContain(
-      "{plants.map((plant, i) => (\n          <PromotedItem key={`r${i + 1}`} index={i}><KitCard",
+      'parts: ["root"],\n  items: { key: "plants", parts: ["root","plant","name","status"] },\n  actions: { items: { root: ["press"] }, when: { root: { linked: true } } }',
     );
-    expect(source).toMatch(/<KitCard\s+part="root"/u);
-    expect(source).not.toContain('part="plant"');
-    expect(source).toContain("</KitCard></PromotedItem>");
-    expect(source).toContain("import { KitCard, KitStrip, KitText, PartContext, usePartContext }");
-    expect(source.startsWith('import type { ReactNode } from "react";\n')).toBe(true);
-    expect(source).toContain("item: `r${index + 1}`");
+    expect(source).toContain(
+      "{plants.map((plant, i) => (\n          <KitItem key={`r${i + 1}`} item={plant.id} goto={plant.goto} label={plant.name}><KitCard",
+    );
+    expect(source).toMatch(/<KitCard\s+part="plant"/u);
+    expect(source).toContain("</KitCard></KitItem>");
+    expect(source).toContain("import { KitCard, KitStrip, KitText, KitItem }");
+    expect(source).toContain("import { text, type Meta, type Props, screenId }");
+    expect(source).toContain(
+      "z.strictObject({ name: text(40), status: text(24), goto: screenId.optional() }).overwrite((row) => ({ ...row, linked: row.goto !== undefined }))",
+    );
+    expect(source).toContain("{ plants }: Props<typeof props, typeof meta>");
+  });
+  it("addresses a trial's own kit item rows by their stamped id (T5)", () => {
+    const tappable = strip
+      .replace("status: text(24) }", "status: text(24), goto: text(64).optional() }")
+      .replace("import { KitCard, KitStrip, KitText }", "import { KitCard, KitItem, KitStrip, KitText }")
+      .replace(
+        "<KitCard\n            key={`r${i + 1}`}",
+        "<KitItem key={`r${i + 1}`} item={`r${i + 1}`} goto={plant.goto} label={plant.name}><KitCard",
+      )
+      .replace("</KitCard>\n        ))}", "</KitCard></KitItem>\n        ))}");
+    const { source, itemParts } = promoteList(tappable, "PlantStatusStrip", { key: "plants", defaults: {} });
+    expect(source).toContain(
+      "<KitItem key={`r${i + 1}`} item={plant.id} goto={plant.goto} label={plant.name}><KitCard",
+    );
+    expect(source).not.toContain(
+      "<KitItem key={`r${i + 1}`} item={plant.id} goto={plant.goto} label={plant.name}><KitItem",
+    );
+    expect(source).not.toContain("screenId");
+    expect(source).toContain(".overwrite((row) => ({ ...row, linked: row.goto !== undefined }))");
+    expect(itemParts).toEqual(["root", "plant", "name", "status"]);
+  });
+  it("refuses rows drawn from a destructured row", () => {
+    const destructured = strip
+      .replace("plants.map((plant, i) =>", "plants.map(({ name, status }, i) =>")
+      .replaceAll("plant.status", "status")
+      .replaceAll("plant.name", "name");
+    expect(() => promoteList(destructured, "PlantStatusStrip", { key: "plants", defaults: {} })).toThrow(
+      /not drawn from a named row/u,
+    );
   });
   it("gives written props their line's words as defaults", () => {
     const titled = strip
@@ -43,7 +76,7 @@ describe("promoteList", async () => {
       .replaceAll("`r${i + 1}`", '"row"');
     const { source } = promoteList(plain, "PlantStatusStrip", { key: "plants", defaults: {} });
     expect(source).toContain("plants.map((plant, rowIndex) =>");
-    expect(source).toContain('<PromotedItem key={"row"} index={rowIndex}>');
+    expect(source).toContain('<KitItem key={"row"} item={plant.id}');
   });
   it("refuses a part that does not draw its rows with one map", async () => {
     const milestone = await read("Milestone.tsx.txt");

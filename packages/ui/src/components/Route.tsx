@@ -13,8 +13,19 @@ import {
   type Meta,
   type Probe,
   type Props,
+  pointFields,
 } from "../catalog";
-import { KitCard, KitContent, KitGrid, KitMetaLine, KitRouteStop, KitRow, KitText, useWords } from "../kit";
+import {
+  KitCard,
+  KitContent,
+  KitGrid,
+  KitMetaLine,
+  KitRouteStop,
+  KitRow,
+  KitText,
+  usePoint,
+  useWords,
+} from "../kit";
 import { prompt } from "../entry/prompt-Route.generated";
 
 const modes = ["walk", "bike", "car", "transit", "flight"] as const;
@@ -149,12 +160,17 @@ function TripSummary({ mode, duration }: Pick<ViewProps, "mode" | "duration">) {
 export function Route({ stops, distance, detail, mode, duration }: ViewProps) {
   const measure = distance?.match(/^(\d+(?:[.,]\d+)?)(\s+.*)?$/);
   const hasSummary = Boolean(mode || duration);
+  // An extension at the stop point (trial parts T6b) draws each stop's words from its contract's props.
+  const Stop = usePoint("stop");
   return (
     <KitCard style="inset" part="root">
       {hasSummary && <TripSummary {...{ mode, duration }} />}
       {stops.map((stop, index) => {
         const header = index === 0 && distance;
-        const content = (
+        const position = index === 0 ? "start" : index === stops.length - 1 ? "end" : "middle";
+        const content = Stop ? (
+          <Stop item={stop.id} label={stop.label} position={position} {...pointFields(stop, ["meta"])} />
+        ) : (
           <KitContent lineRole="body">
             <KitText role="body" part="label">
               {stop.label}
@@ -167,12 +183,7 @@ export function Route({ stops, distance, detail, mode, duration }: ViewProps) {
           </KitContent>
         );
         const row = (
-          <KitRouteStop
-            key={stop.id}
-            item={stop.id}
-            label={stop.label}
-            position={index === 0 ? "start" : index === stops.length - 1 ? "end" : "middle"}
-          >
+          <KitRouteStop key={stop.id} item={stop.id} label={stop.label} position={position}>
             {header ? (
               <KitGrid columns={2}>
                 {content}

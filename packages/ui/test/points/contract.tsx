@@ -15,23 +15,9 @@ export const contractThemes = {
   dark: { preset: "calm", mode: "dark", accent: "moss" },
 } as const satisfies Record<string, Theme>;
 
-/** The host instance an extension is drawn inside, built so its controller offers what the sample allows. */
+/** The host instance an extension is drawn inside, built by the point so its controller offers what the sample allows. */
 export function hostInput(component: string, point: string, sample: Readonly<Record<string, unknown>>) {
-  if (component === "collection" && point === "pager") return { label: sample.label, emphasis: "quiet" };
-  // The host line's own props are the point's props for the empty state and the heading.
-  if (component === "collection") return sample;
-  if (component === "List" && point === "row") {
-    const index = Number(String(sample.item).slice(1));
-    return {
-      rows: Array.from({ length: index }, (_, at) =>
-        at === index - 1
-          ? // A toggle trail too, so a row extension that presses more than its press is caught.
-            { title: sample.title, trail: "toggle", ...(sample.goto ? { goto: sample.goto } : {}) }
-          : { title: `Row ${at + 1}` },
-      ),
-    };
-  }
-  return { rows: [{ title: "Fern" }] };
+  return pointOf(component, point)!.host(sample);
 }
 
 /** Every addressed element a person could press: a button or link role that is not marked disabled. */
@@ -76,8 +62,9 @@ export function checkContract(extension: PointExtension): ContractFinding[] {
     const expected = new Map<string, string>();
     for (const name of events) {
       const event = found.events[name]!;
-      const value = sample[event.when.prop];
-      const met = event.when.equals === undefined ? value !== undefined : value === event.when.equals;
+      const value = event.when && sample[event.when.prop];
+      const met =
+        !event.when || (event.when.equals === undefined ? value !== undefined : value === event.when.equals);
       const at = `home/c1/${event.item ? `${String(sample.item)}/` : ""}${event.part}`;
       if (met) expected.set(at, name);
     }

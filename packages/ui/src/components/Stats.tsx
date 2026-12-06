@@ -4,6 +4,7 @@ import {
   clip,
   itemsOf,
   placeholderTitles,
+  pointFields,
   text,
   thingOf,
   type FallbackInput,
@@ -28,6 +29,7 @@ import {
   useWords,
   PartScope,
   usePartContext,
+  usePoint,
 } from "../kit";
 import { prompt } from "../entry/prompt-Stats.generated";
 
@@ -278,6 +280,8 @@ export function Stats({ arrange, period, tiles }: Props<typeof props, typeof met
   const layout = tiles.length <= 1 ? "rows" : arrange;
   const empty = state === "empty" || (!tiles.length && state !== "loading");
   const padded = Boolean(period) || (!empty && grid);
+  // An extension at the tile point (trial parts T6b) draws each tile from its contract's props.
+  const Tile = usePoint("tile");
   return (
     <KitCard style="inset" part="root" padded={padded} density={density}>
       {period && (
@@ -300,6 +304,12 @@ export function Stats({ arrange, period, tiles }: Props<typeof props, typeof met
           {tiles.map((tile) =>
             state === "loading" ? (
               <TileLoading key={tile.id} {...{ tile, density }} />
+            ) : Tile ? (
+              <Tile
+                key={tile.id}
+                item={tile.id}
+                {...pointFields(tile, ["label", "value", "unit", "trend"])}
+              />
             ) : (
               <TileRow key={tile.id} {...{ tile, grid, density, padded }} />
             ),

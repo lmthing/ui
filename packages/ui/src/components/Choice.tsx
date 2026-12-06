@@ -5,6 +5,7 @@ import {
   icon,
   itemsOf,
   placeholderTitle,
+  pointFields,
   text,
   thingOf,
   titleOf,
@@ -14,7 +15,7 @@ import {
   type Props,
   variantProps,
 } from "../catalog";
-import { KitCard, KitOption, KitSkeleton, KitText, useComponentState } from "../kit";
+import { KitCard, KitOption, KitSkeleton, KitText, useComponentState, usePoint } from "../kit";
 import { prompt } from "../entry/prompt-Choice.generated";
 
 export const meta = {
@@ -152,6 +153,8 @@ export function Choice({ detail, question, options, multi }: Props<typeof props,
   const state = useComponentState();
   const look = "cards";
   const shown = detail === "brief" ? options.map((option) => ({ ...option, sub: undefined })) : options;
+  // An extension at the option point (trial parts T6b) draws each option from its contract's props.
+  const Option = usePoint("option");
   if (state === "loading") {
     return (
       <KitCard style="plain" padded inset="none">
@@ -166,21 +169,31 @@ export function Choice({ detail, question, options, multi }: Props<typeof props,
           {question}
         </KitText>
       )}
-      {shown.map((option) => (
-        <KitOption
-          key={option.id}
-          item={option.id}
-          title={option.title}
-          sub={option.sub}
-          icon={option.icon}
-          value={option.value}
-          badge={option.badge}
-          on={option.on === true}
-          multi={multi}
-          look={look}
-          reserveIcon={options.some((entry) => entry.icon !== undefined)}
-        />
-      ))}
+      {shown.map((option) =>
+        Option ? (
+          <Option
+            key={option.id}
+            item={option.id}
+            {...pointFields(option, ["title", "sub", "icon", "value", "badge"])}
+            on={option.on === true}
+            mode={multi ? "multi" : "single"}
+          />
+        ) : (
+          <KitOption
+            key={option.id}
+            item={option.id}
+            title={option.title}
+            sub={option.sub}
+            icon={option.icon}
+            value={option.value}
+            badge={option.badge}
+            on={option.on === true}
+            multi={multi}
+            look={look}
+            reserveIcon={options.some((entry) => entry.icon !== undefined)}
+          />
+        ),
+      )}
     </KitCard>
   );
 }

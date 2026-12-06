@@ -14,6 +14,7 @@ import {
   type Probe,
   type Props,
   variantProps,
+  pointFields,
 } from "../catalog";
 import * as kit from "../kit";
 import { prompt } from "../entry/prompt-MapPins.generated";
@@ -156,6 +157,8 @@ export function MapPins(input: Props<typeof props, typeof meta>) {
   const density = kit.useKit().density;
   const state = kit.useComponentState();
   const inset = selected !== undefined || pins.some((pin) => pin.mark !== "none") ? "md" : "none";
+  // An extension at the row point (trial parts T6b) draws each place under the map from its contract's props.
+  const Row = kit.usePoint("row");
   return (
     <kit.KitCard style="inset" part="root" padded density={density}>
       <PinMap {...input} />
@@ -169,43 +172,53 @@ export function MapPins(input: Props<typeof props, typeof meta>) {
           density={density}
         />
       ) : (
-        pins.map((pin, index) => (
-          <kit.KitRow
-            key={pin.id}
-            item={pin.id}
-            label={pin.label}
-            goto={pin.goto}
-            mark={pin.mark}
-            selected={selected === index}
-            density={density}
-            inset={inset}
-            lineRole="body"
-            leadingAlign="line"
-            trailing={
-              pin.goto && trail === "chevron" ? <kit.KitIcon name="chevron_right" decorative /> : undefined
-            }
-            leading={
-              <kit.KitText
-                role="number"
-                numberScale="compact"
-                tone={pin.tone === "neutral" ? "text" : pin.tone}
-                tabular
-                part={null}
-              >
-                {index + 1}
-              </kit.KitText>
-            }
-          >
-            <kit.KitText
-              role="body"
-              part="label"
+        pins.map((pin, index) =>
+          Row ? (
+            <Row
+              key={pin.id}
+              item={pin.id}
+              number={index + 1}
+              {...pointFields(pin, ["label", "tone", "mark", "goto"])}
+              {...(selected === index && { selected: true })}
+            />
+          ) : (
+            <kit.KitRow
+              key={pin.id}
+              item={pin.id}
+              label={pin.label}
+              goto={pin.goto}
+              mark={pin.mark}
+              selected={selected === index}
               density={density}
-              tone={pin.tone === "neutral" ? "text" : pin.tone}
+              inset={inset}
+              lineRole="body"
+              leadingAlign="line"
+              trailing={
+                pin.goto && trail === "chevron" ? <kit.KitIcon name="chevron_right" decorative /> : undefined
+              }
+              leading={
+                <kit.KitText
+                  role="number"
+                  numberScale="compact"
+                  tone={pin.tone === "neutral" ? "text" : pin.tone}
+                  tabular
+                  part={null}
+                >
+                  {index + 1}
+                </kit.KitText>
+              }
             >
-              {pin.label}
-            </kit.KitText>
-          </kit.KitRow>
-        ))
+              <kit.KitText
+                role="body"
+                part="label"
+                density={density}
+                tone={pin.tone === "neutral" ? "text" : pin.tone}
+              >
+                {pin.label}
+              </kit.KitText>
+            </kit.KitRow>
+          ),
+        )
       )}
     </kit.KitCard>
   );

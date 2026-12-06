@@ -13,6 +13,8 @@ describe("survey of today's core components", () => {
     expect(rows.length).toBeGreaterThanOrEqual(45);
     // T4: the kit hooks the phone never gives a trial part (`useWords`, `useComponentState`, `usePartContext`,
     // `useVariant`) left the allowed list, so the core components that read them no longer pass as trial parts.
-    expect(passed).toEqual(["Actions.tsx", "Canvas.tsx", "Note.tsx", "SectionTitle.tsx", "Streak.tsx"]);
+    // T6b: Actions now asks the point registry for its tile point (`usePoint`), which a trial part may not, so a
+    // component that hosts extensions is no longer a looks-only part.
+    expect(passed).toEqual(["Canvas.tsx", "Note.tsx", "SectionTitle.tsx", "Streak.tsx"]);
   }, 60_000);
 });

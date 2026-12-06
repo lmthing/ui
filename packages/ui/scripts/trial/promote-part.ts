@@ -38,6 +38,7 @@ const textsSchema = z.strictObject({
 const shapeSchema = z.object({
   key: z.string().regex(/^[a-z][A-Za-z0-9_]*$/u),
   defaults: z.record(z.string().regex(/^[a-z][A-Za-z0-9_]*$/u), z.json()),
+  summary: z.enum(["count", "total", "status"]).optional(),
 });
 
 /** The view and contract test every promoted component starts with (the pack's own test folder). */

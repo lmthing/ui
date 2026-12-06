@@ -311,8 +311,26 @@ function FileMetadata({
   );
 }
 
+/** A file as the row point's contract gives it to an extension (`fileListPoints.points.row`): never its reference. */
+function filePoint(row: File, removable: boolean, showPages: boolean, lang?: string) {
+  const { format, size, pages, status } = fileCopy(row, showPages, lang);
+  return {
+    item: row.id,
+    name: row.name,
+    format,
+    size,
+    status: row.status,
+    statusText: status,
+    ...c.pointFields({ pages, goto: row.goto }, ["pages", "goto"]),
+    ...(removable && { removable: true }),
+  };
+}
+
 export function FileList(input: FileListProps) {
   const state = kit.useComponentState();
+  // An extension at the row point (trial parts T6b) draws each file from its contract's props.
+  const Row = kit.usePoint("row");
+  const { lang } = kit.useWords();
   const {
     words: { fileList: words },
   } = kit.useWords();
@@ -333,16 +351,20 @@ export function FileList(input: FileListProps) {
         />
       ) : (
         <kit.KitGrid arrange="rows" list listRowGap={cards ? "cards" : "group"} density={density}>
-          {input.files.map((row) => (
-            <FileRow
-              key={row.id}
-              row={row}
-              density={density}
-              cards={cards}
-              removable={input.removable}
-              showPages={input.detail === "full"}
-            />
-          ))}
+          {input.files.map((row) =>
+            Row && state === "filled" ? (
+              <Row key={row.id} {...filePoint(row, input.removable, input.detail === "full", lang)} />
+            ) : (
+              <FileRow
+                key={row.id}
+                row={row}
+                density={density}
+                cards={cards}
+                removable={input.removable}
+                showPages={input.detail === "full"}
+              />
+            ),
+          )}
         </kit.KitGrid>
       )}
     </kit.KitCard>
