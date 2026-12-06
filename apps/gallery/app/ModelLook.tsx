@@ -29,12 +29,14 @@ function Frame({
   mode,
   frame,
   width,
+  now,
 }: {
   def: Definition;
   input: Record<string, unknown>;
   mode: "light" | "dark";
   frame: string;
   width: number;
+  now: number;
 }) {
   const theme: ThemeChoice = { preset: "calm", mode, density: "comfortable", accent: accents[0]!.id };
   const View = kit.renderers[def.meta.id as keyof typeof kit.renderers] as View;
@@ -47,10 +49,11 @@ function Frame({
           components: [{ ...input, id: previewComponent, c: def.meta.id, state: "filled" }],
         },
         defs: { [def.meta.id]: def },
+        ...(def.meta.id === "RequestQueue" ? { deviceData: { requestQueue: [{ now }] } } : {}),
         currency: "EUR",
         interactive: false,
       }),
-    [def, frame, input],
+    [def, frame, input, now],
   );
   return (
     <YStack gap={space.xs}>
@@ -96,7 +99,8 @@ export function ModelLook({
 }) {
   const model = (packModels as Record<string, PackModel>)[pack];
   if (!model) return <Text data-model-error="pack">No model for {pack}.</Text>;
-  const fixture = sampleRecords(model, new Date().toISOString().slice(0, 10));
+  const now = Date.now();
+  const fixture = sampleRecords(model, new Date(now).toISOString().slice(0, 10));
   const [from, to] = (uses ?? `0-${model.uses.length - 1}`).split("-").map(Number);
   return (
     <TamaguiProvider config={config} defaultTheme="kit_calm_light_moss">
@@ -122,6 +126,7 @@ export function ModelLook({
                     mode={mode}
                     frame={frame}
                     width={width}
+                    now={now}
                   />
                 );
               })}

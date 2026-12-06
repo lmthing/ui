@@ -90,7 +90,7 @@ export const model = {
           required: true,
           min: 0,
           max: 999,
-          sample: { min: 2, max: 40, step: 2 },
+          sample: { min: 2, max: 24, values: [16, 24, 3, 8, 12, 2], with: "name" },
         },
         photo: {
           kind: "photo",

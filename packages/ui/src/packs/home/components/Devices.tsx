@@ -241,7 +241,7 @@ export function Devices({ entries, focus, style, rooms, group }: DevicePanel) {
   const roomOrder = new Set([...(focused ? [focused.roomIndex] : []), ...rooms.keys()]);
   return (
     <kit.KitCard style="plain" part="root" padded inset="none">
-      <DeviceText role="label" part={null} tone="muted" children={panel.preview} />
+      <DeviceText role="label" part={null} tone="muted" children={panel.heading} />
       {(state === "error" || state === "success") && (
         <KitText role="body" part={null} tone={state === "error" ? "bad" : "good"} children={panel[state]} />
       )}

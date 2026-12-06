@@ -27,6 +27,7 @@ export const words = {
     cooling: (value: string) => `Cooling set point: ${value}`,
   },
   devicePanel: {
+    heading: "Devices",
     preview: "Devices (preview)",
     success: "Command acknowledged",
     error: "Device offline or command failed",
