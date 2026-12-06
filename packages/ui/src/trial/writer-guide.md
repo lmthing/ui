@@ -54,6 +54,12 @@ read (`<KitText>` children or a `<KitTrail value>`); a `label` attribute alone i
 An `id` or `item` the kit asks for (a `KitBars` point, a `KitTile`) is `r1`, `r2`, ... in order (`` `r${i + 1}` ``);
 any other id fails the render with "Invalid address segments".
 
+**Rows a person can tap.** When each row of a list stands for one record (a plant, a walk), let a tap open it:
+give the row an optional `goto: text(64).optional()` cell and draw each row inside
+`<KitItem item={`r${i + 1}`} goto={row.goto} label={row.name}>` (`label` is the row's own name text). Never set
+`goto` yourself and never bind it: the app sets it only when the screen's rows open a record, and the kit does the
+press. Only one list in a part may do this. A split by status or a count has no rows to tap.
+
 ## What the kit can and cannot draw
 
 It draws: words and numbers (`KitText`, `KitFigure`, `KitHeader`), icons (`KitIcon`: a thermometer, a pie chart
@@ -126,6 +132,7 @@ not allowed. Colours, sizes and fonts come only from the kit's roles and tones: 
 - `<KitPhoto>` photo?: PhotoInput | undefined; shape?: "square" | "wide" | "tall" | "thumb" | "avatar" | "round" | "panorama"; aspect?: "auto" | "square" | "wide" | "tall"; part?: string | null; label?: string; initials?: string | undefined; monogram?: string; decorative?: boolean; ring?: "muted" | "accent" | "none"; loading?: boolean; error?: ReactNode; caption?: ReactNode
 - `<KitCard>` children: ReactNode; style?: CardStyle; part?: string; look?: "surface" | "tinted" | "outlined" | "grouped"; surface?: SurfaceFinish; density?: ThemeDensity; align?: "start" | "center"; tone?: "good" | "warn" | "bad" | "neutral"; clip?: boolean; goto?: string | undefined; label?: string; padded?: boolean; inset?: "none" | "md"; swatch?: "black" | "white" | "grey" | "navy" | "blue" | "green" | "olive" | "red" | "pink" | "purple" | "yellow" | "orange" | "brown" | "beige"
 - `<KitRow>` emphasis?: "quiet" | "normal" | "hero" | undefined; density?: ThemeDensity | undefined; label: string; inset?: "none" | "md"; surface?: SurfaceFinish | undefined; children: ReactNode; leading?: ReactNode; trailing?: ReactNode; goto?: string | undefined; lineRole?: "number" | "display" | "heading" | "title" | "body" | "label" | "caption"; role?: "text" | "group" | "button"; expanded?: boolean; selected?: boolean; mark?: "muted" | "none" | "highlight" | "new" | undefined; leadingAlign?: "start" | "line" | "row"; centerContent?: boolean; leadingWidth?: "avatar" | undefined; inline?: boolean; fitContent?: boolean; part?: string | null; item?: string; tone?: TextTone | "neutral" | undefined
+- `<KitItem>` item: string; goto?: string | undefined; label: string; children: ReactNode
 - `<KitBlock>` label: string; children: ReactNode; leading?: ReactNode; trailing?: ReactNode; goto?: string | undefined; lineRole?: "number" | "display" | "heading" | "title" | "body"; tone?: "good" | "warn" | "bad" | "neutral"; surface?: SurfaceFinish; leadingAlign?: "line" | "row"; centerContent?: boolean; inset?: "none" | "md"; density?: ThemeDensity | undefined; emphasis?: "quiet" | "normal" | "hero" | undefined
 - `<KitContent>` lead?: ReactNode; lineRole?: "heading" | "title" | "body"; leadingAlign?: "line" | "row"; inset?: "none" | "md"; group?: "content" | "response"; rhythm?: "close" | "flush"; align?: "start" | "center"; children: ReactNode; density?: ThemeDensity | undefined; emphasis?: "quiet" | "normal" | "hero" | undefined
 - `<KitGrid>` columns?: 3 | 2; fitLast?: boolean; keyColumn?: boolean; density?: ThemeDensity | undefined; list?: boolean; divided?: boolean; listRowGap?: "cards" | "group" | undefined; group?: "none" | "sections" | "dates"; groups?: readonly { id: string; heading: string; children: ReactNode; }[]; children: ReactNode; arrange?: "rows" | "grid" | "strip"; overflow?: "all" | "page" | undefined

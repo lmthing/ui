@@ -54,6 +54,12 @@ read (`<KitText>` children or a `<KitTrail value>`); a `label` attribute alone i
 An `id` or `item` the kit asks for (a `KitBars` point, a `KitTile`) is `r1`, `r2`, ... in order (`` `r${i + 1}` ``);
 any other id fails the render with "Invalid address segments".
 
+**Rows a person can tap.** When each row of a list stands for one record (a plant, a walk), let a tap open it:
+give the row an optional `goto: text(64).optional()` cell and draw each row inside
+`<KitItem item={`r${i + 1}`} goto={row.goto} label={row.name}>` (`label` is the row's own name text). Never set
+`goto` yourself and never bind it: the app sets it only when the screen's rows open a record, and the kit does the
+press. Only one list in a part may do this. A split by status or a count has no rows to tap.
+
 ## What the kit can and cannot draw
 
 It draws: words and numbers (`KitText`, `KitFigure`, `KitHeader`), icons (`KitIcon`: a thermometer, a pie chart

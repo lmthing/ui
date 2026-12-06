@@ -1,4 +1,5 @@
 import { promoteList, type ListShape } from "./promote-list";
+import { promoteSummary } from "./promote-summary";
 
 /** Where a promoted part goes: a domain pack, or the core when every app needs it (trial parts plan, decision 8). */
 export type PromoteTarget = { id: string; pack: string | "core" };
@@ -32,7 +33,8 @@ function replaceOnce(source: string, find: RegExp, replace: string, what: string
  * under the catalog id, with purpose, pick and write hints from its generated prompt module, a fallback (its
  * first example's values, written out) and probes (the person's words chosen and written, and the near miss). The trial's own text
  * shape is fixed by the trial template and the purity check, so these edits are exact or fail. The list shape the
- * slow lane read off the trial's line makes it a catalog list (`promote-list.ts`), so screen writers can be offered it.
+ * slow lane read off the trial's line makes it a catalog list (`promote-list.ts`) or summary (`promote-summary.ts`),
+ * so screen writers can be offered it.
  */
 export function promoteSource(
   source: string,
@@ -70,7 +72,9 @@ export function promoteSource(
     `export function ${target.id}(`,
     "view",
   );
-  out = promoteList(out, target.id, shape).source;
+  out = shape.summary
+    ? promoteSummary(out, { ...shape, summary: shape.summary })
+    : promoteList(out, target.id, shape).source;
   const tail = [
     "",
     // Written out, not read from `examples`: the browser catalog drops examples but keeps the fallback.

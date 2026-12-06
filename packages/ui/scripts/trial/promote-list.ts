@@ -3,13 +3,18 @@ import ts from "typescript";
 /**
  * What the slow lane read off the trial's placed line (trial parts T4): the one prop bound to a list of records,
  * which becomes `meta.items.key`, and the fixed words the line wrote, which become defaults so every other prop
- * is optional (a screen writer offers a pack component only through a record-bound collection slot).
+ * is optional (a screen writer offers a pack component only through a record-bound collection slot). T5: or the
+ * one prop bound to a count, a total or a split by status (`summary`), which becomes `meta.summary`.
  */
-export type ListShape = { key: string; defaults: Record<string, unknown> };
+export type ListShape = {
+  key: string;
+  defaults: Record<string, unknown>;
+  summary?: "count" | "total" | "status" | undefined;
+};
 
-type Edit = { start: number; end: number; text: string };
+export type Edit = { start: number; end: number; text: string };
 
-function apply(source: string, edits: Edit[]) {
+export function apply(source: string, edits: Edit[]) {
   let out = source;
   for (const edit of [...edits].sort((a, b) => b.start - a.start))
     out = out.slice(0, edit.start) + edit.text + out.slice(edit.end);
@@ -71,7 +76,7 @@ function listMap(view: ts.FunctionDeclaration, key: string) {
   return maps;
 }
 
-function objectProperty(object: ts.ObjectLiteralExpression, name: string) {
+export function objectProperty(object: ts.ObjectLiteralExpression, name: string) {
   return object.properties.find(
     (property): property is ts.PropertyAssignment =>
       ts.isPropertyAssignment(property) && property.name.getText() === name,
@@ -79,7 +84,7 @@ function objectProperty(object: ts.ObjectLiteralExpression, name: string) {
 }
 
 /** The `meta` object literal (`export const meta = {...} as const satisfies ...`). */
-function metaObject(file: ts.SourceFile) {
+export function metaObject(file: ts.SourceFile) {
   for (const statement of file.statements) {
     if (!ts.isVariableStatement(statement)) continue;
     for (const declaration of statement.declarationList.declarations) {
@@ -92,7 +97,56 @@ function metaObject(file: ts.SourceFile) {
   return fail("it has no meta object.");
 }
 
-function propsStatement(file: ts.SourceFile) {
+/** The `z.strictObject({...})` (or `z.object`) call that shapes one row of the list prop. */
+function rowObject(statement: ts.VariableStatement, key: string) {
+  let found: ts.CallExpression | undefined;
+  const visit = (node: ts.Node) => {
+    if (found) return;
+    if (ts.isPropertyAssignment(node) && node.name.getText() === key) {
+      const inner = (child: ts.Node) => {
+        if (
+          !found &&
+          ts.isCallExpression(child) &&
+          ts.isPropertyAccessExpression(child.expression) &&
+          ["strictObject", "object"].includes(child.expression.name.text) &&
+          child.arguments[0] &&
+          ts.isObjectLiteralExpression(child.arguments[0])
+        )
+          found = child;
+        ts.forEachChild(child, inner);
+      };
+      inner(node.initializer);
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(statement);
+  return found ?? fail(`its list ${key} has no row object.`);
+}
+
+/** The edits that give every prop the line wrote its words as a default, so only `bound` is required. */
+export function defaultEdits(
+  statement: ts.VariableStatement,
+  values: Record<string, unknown>,
+  bound: string,
+): Edit[] {
+  const defaults = Object.entries(values);
+  if (!defaults.length) return [];
+  const declaration = statement.declarationList.declarations[0]!;
+  const extend = defaults
+    .map(([prop, value]) => `${prop}: trialProps.shape.${prop}.default(${JSON.stringify(value)})`)
+    .join(", ");
+  return [
+    { start: statement.getStart(), end: declaration.name.getEnd(), text: "const trialProps" },
+    {
+      start: statement.getEnd(),
+      end: statement.getEnd(),
+      text: `\n\n/** Words the trial's line wrote, as defaults: only ${bound} is required of a screen writer. */\nexport const props = trialProps.extend({ ${extend} });`,
+    },
+  ];
+}
+
+export function propsStatement(file: ts.SourceFile) {
   const found = file.statements.find(
     (statement): statement is ts.VariableStatement =>
       ts.isVariableStatement(statement) &&
@@ -124,6 +178,34 @@ export function promoteList(source: string, viewName: string, shape: ListShape) 
   if (!row) fail(`each row of ${shape.key} is not one element.`);
   const opening = ts.isJsxElement(row) ? row.openingElement : row;
   const edits: Edit[] = [];
+  const [rowParam] = callback.parameters;
+  if (!rowParam || !ts.isIdentifier(rowParam.name))
+    fail(`the rows of ${shape.key} are not drawn from a named row.`);
+  const rowName = rowParam.name.text;
+
+  // T5: a row may open its record. It gets an optional `goto` cell (the host sets it when a row intent maps) and
+  // a derived `linked` flag the press rule reads, as Gallery's rows do.
+  const statement = propsStatement(file);
+  const rowCall = rowObject(statement, shape.key);
+  const cells = rowCall.arguments[0] as ts.ObjectLiteralExpression;
+  const textCell = cells.properties.find(
+    (property): property is ts.PropertyAssignment =>
+      ts.isPropertyAssignment(property) && /^text\(/u.test(property.initializer.getText()),
+  );
+  if (!textCell) fail(`its rows have no text cell a screen reader could say.`);
+  if (!cells.properties.some((property) => property.name?.getText() === "goto")) {
+    const last = cells.properties[cells.properties.length - 1];
+    edits.push(
+      last
+        ? { start: last.getEnd(), end: last.getEnd(), text: ", goto: screenId.optional()" }
+        : { start: cells.getStart() + 1, end: cells.getStart() + 1, text: " goto: screenId.optional() " },
+    );
+  }
+  edits.push({
+    start: rowCall.getEnd(),
+    end: rowCall.getEnd(),
+    text: ".overwrite((row) => ({ ...row, linked: row.goto !== undefined }))",
+  });
 
   // The row's index names its item; add one when the callback takes only the row.
   const [first, second] = callback.parameters;
@@ -139,25 +221,23 @@ export function promoteList(source: string, viewName: string, shape: ListShape) 
     });
   }
 
-  // The row element is the item's root; its key moves to the item around it.
+  // The kit's item around the row owns the item's root (its address and press); the row's key moves to it.
+  if (opening.tagName.getText() === "KitItem") fail("its rows are already kit items.");
   const attributes = opening.attributes.properties.filter(ts.isJsxAttribute);
   const key = attributes.find((attribute) => attribute.name.getText() === "key");
-  const part = attributes.find((attribute) => attribute.name.getText() === "part");
   if (key) edits.push({ start: key.getFullStart(), end: key.getEnd(), text: "" });
-  if (part) edits.push({ start: part.getStart(), end: part.getEnd(), text: 'part="root"' });
-  else edits.push({ start: opening.tagName.getEnd(), end: opening.tagName.getEnd(), text: ' part="root"' });
   const keyText = key?.initializer ? key.initializer.getText() : `{${index}}`;
+  const label = `${rowName}.${textCell.name.getText()}`;
   edits.push({
     start: row.getStart(),
     end: row.getStart(),
-    text: `<PromotedItem key=${keyText} index={${index}}>`,
+    text: `<KitItem key=${keyText} item={${rowName}.id} goto={${rowName}.goto} label={${label}}>`,
   });
-  edits.push({ start: row.getEnd(), end: row.getEnd(), text: "</PromotedItem>" });
+  edits.push({ start: row.getEnd(), end: row.getEnd(), text: "</KitItem>" });
 
-  // The row's own part comes first in source order; it is the item's root now.
+  // Every part drawn inside a row is an item part, after the item's root.
   const rowParts = partsIn(row);
-  const own = part?.initializer && ts.isStringLiteral(part.initializer) ? 1 : 0;
-  const itemParts = [...new Set(["root", ...rowParts.slice(own)])];
+  const itemParts = [...new Set(["root", ...rowParts])];
   const outside = new Set(partsIn(view).filter((name) => !rowParts.includes(name)));
 
   // meta: parts drawn outside the rows stay component parts; `items` lists the row's parts.
@@ -172,49 +252,30 @@ export function promoteList(source: string, viewName: string, shape: ListShape) 
   edits.push({
     start: parts.getStart(),
     end: parts.getEnd(),
-    text: `parts: ${JSON.stringify(kept)},\n  items: { key: ${JSON.stringify(shape.key)}, parts: ${JSON.stringify(itemParts)} }`,
+    text: `parts: ${JSON.stringify(kept)},\n  items: { key: ${JSON.stringify(shape.key)}, parts: ${JSON.stringify(itemParts)} },\n  actions: { items: { root: ["press"] }, when: { root: { linked: true } } }`,
   });
+
+  // The view reads each row's stamped id: type its props with this meta (rows of `items.key` carry `id`).
+  const typed = view.parameters[0]?.type;
+  if (!typed || typed.getText() !== "Props<typeof props, Meta>")
+    fail("its view is not typed Props<typeof props, Meta>.");
+  edits.push({ start: typed.getStart(), end: typed.getEnd(), text: "Props<typeof props, typeof meta>" });
 
   // props: the trial's own schema, with the line's words as defaults.
-  const statement = propsStatement(file);
-  const defaults = Object.entries(shape.defaults);
-  if (defaults.length) {
-    const declaration = statement.declarationList.declarations[0]!;
-    edits.push({
-      start: statement.getStart(),
-      end: declaration.name.getEnd(),
-      text: "const trialProps",
-    });
-    const extend = defaults
-      .map(([prop, value]) => `${prop}: trialProps.shape.${prop}.default(${JSON.stringify(value)})`)
-      .join(", ");
-    edits.push({
-      start: statement.getEnd(),
-      end: statement.getEnd(),
-      text: `\n\n/** Words the trial's line wrote, as defaults: only the list is required of a screen writer. */\nexport const props = trialProps.extend({ ${extend} });`,
-    });
-  }
+  edits.push(...defaultEdits(statement, shape.defaults, "the list"));
 
-  // One addressed item per row (the kit's part scope), defined once after the view.
-  edits.push({
-    start: view.getEnd(),
-    end: view.getEnd(),
-    text: [
-      "",
-      "",
-      "/** One row of the list as an addressed item, `r1`, `r2`, ... (promoted from a trial part). */",
-      "function PromotedItem({ index, children }: { index: number; children: ReactNode }) {",
-      "  const context = usePartContext();",
-      "  return <PartContext.Provider value={{ ...context, item: `r${index + 1}` }}>{children}</PartContext.Provider>;",
-      "}",
-    ].join("\n"),
-  });
+  // Each row is the kit's addressed item (its stamped id); the kit wires the press when the host links the row.
   let out = apply(source, edits);
-  out = out.replace(
-    /import \{([^}]*)\} from "((?:\.\.\/)+kit)";/u,
-    (_, names: string, from: string) =>
-      `import {${names.trimEnd()}, PartContext, usePartContext } from "${from}";`,
+  out = out.replace(/import \{([^}]*)\} from "((?:\.\.\/)+kit)";/u, (whole, names: string, from: string) =>
+    names.includes("KitItem") ? whole : `import {${names.trimEnd()}, KitItem } from "${from}";`,
   );
-  if (!out.includes("PartContext, usePartContext")) fail("it does not import the kit.");
-  return { source: `import type { ReactNode } from "react";\n${out}`, itemParts };
+  if (!/import \{[^}]*KitItem[^}]*\} from "(?:\.\.\/)+kit";/u.test(out)) fail("it does not import the kit.");
+  out = out.replace(
+    /import \{([^}]*)\} from "((?:\.\.\/)+catalog)";/u,
+    (whole, names: string, from: string) =>
+      /\bscreenId\b/u.test(names) ? whole : `import {${names.trimEnd()}, screenId } from "${from}";`,
+  );
+  if (!/import \{[^}]*screenId[^}]*\} from "(?:\.\.\/)+catalog";/u.test(out))
+    fail("it does not import the catalog.");
+  return { source: out, itemParts };
 }
