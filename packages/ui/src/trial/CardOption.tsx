@@ -8,7 +8,7 @@ import { KitAction, KitRow } from "../kit";
  */
 export const meta = {
   id: "CardOption",
-  group: "input",
+  group: "content",
   region: "body",
   weight: 2,
   tier: "phone",

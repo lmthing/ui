@@ -8,7 +8,7 @@ import { KitAction, KitContent, KitGrid, KitRow, KitText } from "../kit";
  */
 export const meta = {
   id: "PillFilter",
-  group: "input",
+  group: "content",
   region: "body",
   weight: 1,
   tier: "phone",

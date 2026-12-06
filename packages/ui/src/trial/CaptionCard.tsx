@@ -10,7 +10,7 @@ export const meta = {
   weight: 2,
   tier: "phone",
   realPath: "One record of a stack being sorted on the device.",
-  parts: ["title", "photo"],
+  parts: ["root", "title", "photo"],
   states: ["filled"],
   fills: { component: "SwipeStack", point: "card", events: [] },
 } as const satisfies Omit<Meta, "purpose" | "pick"> & { fills: object };

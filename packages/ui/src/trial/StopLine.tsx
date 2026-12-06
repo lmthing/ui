@@ -10,7 +10,7 @@ export const meta = {
   weight: 1,
   tier: "phone",
   realPath: "One stop of a route saved on the device.",
-  parts: ["label"],
+  parts: ["root", "label"],
   states: ["filled"],
   fills: { component: "Route", point: "stop", events: [] },
 } as const satisfies Omit<Meta, "purpose" | "pick"> & { fills: object };

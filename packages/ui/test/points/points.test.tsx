@@ -6,6 +6,7 @@ import {
   extensionPoints,
   fillsSchema,
   pageButton,
+  trialMetaSchema,
   pointApplies,
   pointComponents,
   type ComponentName,
@@ -29,6 +30,7 @@ const extensions = Object.entries(modules).flatMap(([path, module]) => {
   return [
     {
       id: module.meta.id,
+      meta: module.meta,
       fills: fillsSchema.parse(fills),
       view: view as PointExtension["view"],
       source: readFileSync(`${src}${file}`, "utf8"),
@@ -49,6 +51,10 @@ describe("extension contracts", () => {
   it.each(extensions)("$id keeps its point's contract", (extension) =>
     expect(checkContract(extension)).toEqual([]),
   );
+  it.each(extensions)("$id is a trial part's meta, as trial:build reads it", ({ meta }) => {
+    const prompt = { purpose: "Draw it.", pick: "A person asks for it." };
+    expect(trialMetaSchema.safeParse({ ...meta, ...prompt }).error?.issues ?? []).toEqual([]);
+  });
   it.each(extensions)("$id passes the purity check", ({ file, source, prompt }) =>
     expect(checkPart({ file, source, prompt })).toEqual([]),
   );

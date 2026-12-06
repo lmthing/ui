@@ -8,7 +8,7 @@ export const meta = {
   group: "content",
   region: "body",
   weight: 1,
-  tier: "people",
+  tier: "phone",
   realPath: "One message exchanged through a shared messaging service.",
   parts: ["root", "time"],
   states: ["filled"],

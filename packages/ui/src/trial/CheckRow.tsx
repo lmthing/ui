@@ -8,7 +8,7 @@ import { KitAction, KitContent, KitRow, KitText } from "../kit";
  */
 export const meta = {
   id: "CheckRow",
-  group: "input",
+  group: "content",
   region: "body",
   weight: 2,
   tier: "phone",

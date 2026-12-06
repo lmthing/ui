@@ -8,7 +8,7 @@ import { KitAction, KitRow } from "../kit";
  */
 export const meta = {
   id: "DotDay",
-  group: "input",
+  group: "content",
   region: "body",
   weight: 1,
   tier: "phone",
