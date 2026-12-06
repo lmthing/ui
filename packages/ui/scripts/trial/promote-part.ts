@@ -115,12 +115,13 @@ export async function promotePart(
   const prompt = await readFile(trialFile.replace(/\.tsx$/u, ".prompt.md"), "utf8");
   const file = join(src, componentPath(target));
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, promoteSource(source, trialId, target, texts));
+
   await writeFile(file.replace(/\.tsx$/u, ".prompt.md"), promotePrompt(prompt, texts));
   const example = (
     (await partData(trialFile, source)).examples as Record<string, unknown>[] | undefined
   )?.[0];
   if (!example) throw new Error(`${trialFile} has no first example.`);
+  await writeFile(file, promoteSource(source, trialId, target, texts, example));
   const tests =
     target.pack === "core"
       ? join(pkg, "test/components")

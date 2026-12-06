@@ -28,10 +28,16 @@ function replaceOnce(source: string, find: RegExp, replace: string, what: string
 /**
  * The trial source as an ordinary catalog component (ui plan 4.2): the same meta, props, examples and view
  * under the catalog id, with purpose, pick and write hints from its generated prompt module, a fallback (its
- * first example) and probes (the person's words chosen and written, and the near miss). The trial's own text
+ * first example's values, written out) and probes (the person's words chosen and written, and the near miss). The trial's own text
  * shape is fixed by the trial template and the purity check, so these edits are exact or fail.
  */
-export function promoteSource(source: string, trialId: string, target: PromoteTarget, texts: PromoteTexts) {
+export function promoteSource(
+  source: string,
+  trialId: string,
+  target: PromoteTarget,
+  texts: PromoteTexts,
+  example: Record<string, unknown>,
+) {
   const prefix = srcPrefix(target.pack);
   let out = source
     .replace(/from "\.\.\/catalog"/gu, `from "${prefix}/catalog"`)
@@ -62,9 +68,10 @@ export function promoteSource(source: string, trialId: string, target: PromoteTa
   );
   const tail = [
     "",
-    "/** A neutral first draw for an empty cast: the first example (promoted from a trial part). */",
+    // Written out, not read from `examples`: the browser catalog drops examples but keeps the fallback.
+    "/** A first draw for an empty cast: the first example's values (promoted from a trial part). */",
     "export function fallback(_input: FallbackInput): z.input<typeof props> {",
-    "  return structuredClone(examples[0]!);",
+    `  return ${JSON.stringify(example)};`,
     "}",
     "",
     `const { choose, write } = probesFor(${quote(target.id)});`,

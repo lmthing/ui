@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { fileURLToPath, URL } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   componentPath,
@@ -18,9 +19,12 @@ const texts = {
 };
 
 describe("promoteSource", async () => {
-  const sample = await readFile(new URL("./sample/Milestone.tsx.txt", import.meta.url), "utf8");
+  const sample = await readFile(
+    fileURLToPath(new URL("./sample/Milestone.tsx.txt", import.meta.url)),
+    "utf8",
+  );
   it("turns the trial sample into a pack component", () => {
-    const out = promoteSource(sample, "Milestone", { id: "Reached", pack: "home" }, texts);
+    const out = promoteSource(sample, "Milestone", { id: "Reached", pack: "home" }, texts, { value: "1" });
     expect(out).toContain('from "../../../catalog"');
     expect(out).toContain('from "../../../kit"');
     expect(out).toContain('import { prompt } from "../../../entry/prompt-Reached.generated";');
@@ -30,17 +34,17 @@ describe("promoteSource", async () => {
     expect(out).not.toContain("export function Milestone(");
     expect(out).toContain('choose("Show the steps of setting up", "Steps")');
     expect(out).toContain('write("Show my milestones")');
-    expect(out).toContain("export function fallback(");
+    expect(out).toContain('return {"value":"1"};');
   });
   it("keeps core paths and leaves status out in the core", () => {
-    const out = promoteSource(sample, "Milestone", { id: "Reached", pack: "core" }, texts);
+    const out = promoteSource(sample, "Milestone", { id: "Reached", pack: "core" }, texts, { value: "1" });
     expect(out).toContain('from "../catalog"');
     expect(out).not.toContain('status: "ready"');
     expect(componentPath({ id: "Reached", pack: "core" })).toBe("components/Reached.tsx");
   });
   it("fails on a source that is not the trial shape", () => {
     expect(() =>
-      promoteSource("export const x = 1;", "Milestone", { id: "Reached", pack: "home" }, texts),
+      promoteSource("export const x = 1;", "Milestone", { id: "Reached", pack: "home" }, texts, {}),
     ).toThrow(/catalog import/u);
   });
 });
