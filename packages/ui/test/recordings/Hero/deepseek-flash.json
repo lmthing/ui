@@ -2217,6 +2217,168 @@
       "{\"c\":\"Hero\",\"emphasis\":null,\"detail\":null,\"media\":\"cover\",\"tone\":null,\"style\":null,\"title\":\"Morning walk\",\"sub\":\"Clover and Pip at 09:00\",\"photo\":\"lib:dogs\"}"
     ]
   },
+  "Hero%2Fwrite%2FMake%20Morning%20walk%20the%20lead%20statement%2C%20with%20the%20subtitle%20Clover%20and%20Pip%20at%2009%3A00%20and%20a%20wide%20supporting%20photo%20of%20lib%3Adogs./5be504616fde29f5/ea937c84b895283f": {
+    "prompt": "You write one UI component of a phone app as a single JSON line.\nUse only the listed props. Respect every limit (≤N is a maximum length, [a..b] an item count).\nUse null for an optional prop (name?) when you have nothing for it: never write an empty string.\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\nHero: Give one important update, decision or measured number.\nprops: { emphasis?: normal|quiet=\"normal\", detail?: full|brief=\"full\", media?: none|cover=\"none\", tone?: neutral|good|warn|bad=\"neutral\", style?: number, title: text≤40, sub?: text≤80, photo?: photo lib:<tag>|local:<n> or { kind: hero|cover|onboarding, subject: text≤80 } }\nRule: Use style number when the title is a headline number. Include its meaning in sub. Leave emphasis and tone null unless explicitly requested.\nRule: Do not repeat the host-drawn screen title, the first list row or a progress value as the Hero.\nRule: Put visible subtitles in sub and keep detail null. Only an explicit request to hide the subtitle sets detail to \"brief\"; keep the subtitle in sub.\nRule: If a photo reference is supplied, copy it verbatim as the `photo` string and set `media` to `cover` (e.g. `{\"media\":\"cover\",\"photo\":\"lib:plants\"}`). Never replace a supplied reference with an image slot, even for the main image. With no reference, use a `hero`, `cover` or `onboarding` slot in `photo` with `media: \"cover\"` only when a new main image is needed. Use `onboarding` only for a first-use scene. Give a slot a short plain noun phrase for `subject`, without style, camera, palette or layout words. Otherwise leave `photo` null.\nexample: {\"c\":\"Hero\",\"title\":\"Check the ferns first\",\"sub\":\"Water only if the topsoil is dry\",\"photo\":\"lib:plants\"}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\nBrief: Make Morning walk the lead statement, with the subtitle Clover and Pip at 09:00 and a wide supporting photo of lib:dogs.",
+    "format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "writer_line",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "c": {
+              "type": "string",
+              "const": "Hero",
+              "enum": [
+                "Hero"
+              ]
+            },
+            "emphasis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "normal",
+                    "quiet"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "detail": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "brief"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "media": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "cover"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tone": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "neutral",
+                    "good",
+                    "warn",
+                    "bad"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "style": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "number"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "sub": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "photo": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(lib:[a-z][a-z0-9_]*|local:[1-9][0-9]*)$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "hero",
+                        "cover",
+                        "onboarding"
+                      ]
+                    },
+                    "subject": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 80
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "subject"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "c",
+            "emphasis",
+            "detail",
+            "media",
+            "tone",
+            "style",
+            "title",
+            "sub",
+            "photo"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply": "{\"c\":\"Hero\",\"emphasis\":null,\"detail\":null,\"media\":\"cover\",\"tone\":null,\"style\":null,\"title\":\"Morning walk\",\"sub\":\"Clover and Pip at 09:00\",\"photo\":\"lib:dogs\"}",
+    "replies": [
+      "{\"c\":\"Hero\",\"emphasis\":null,\"detail\":null,\"media\":\"cover\",\"tone\":null,\"style\":null,\"title\":\"Morning walk\",\"sub\":\"Clover and Pip at 09:00\",\"photo\":\"lib:dogs\"}",
+      "{\"c\":\"Hero\",\"emphasis\":null,\"detail\":null,\"media\":\"cover\",\"tone\":null,\"style\":null,\"title\":\"Morning walk\",\"sub\":\"Clover and Pip at 09:00\",\"photo\":\"lib:dogs\"}",
+      "{\"c\":\"Hero\",\"emphasis\":null,\"detail\":null,\"media\":\"cover\",\"tone\":null,\"style\":null,\"title\":\"Morning walk\",\"sub\":\"Clover and Pip at 09:00\",\"photo\":\"lib:dogs\"}"
+    ]
+  },
   "Hero%2Fwrite%2FMake%20Morning%20walk%20the%20lead%20statement%2C%20with%20the%20subtitle%20Clover%20and%20Pip%20at%2009%3A00%20and%20a%20wide%20supporting%20photo%20of%20lib%3Adogs./83c9e5f4d03b1c1c/e6d3b5a28d69313b": {
     "prompt": "You write one UI component of a phone app as a single JSON line.\nUse only the listed props. Respect every limit (≤N is a maximum length, [a..b] an item count).\nUse null for an optional prop (name?) when you have nothing for it: never write an empty string.\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\nHero: Give one important update, decision or measured number.\nprops: { emphasis?: normal|quiet=\"normal\", detail?: full|brief=\"full\", media?: none|cover=\"none\", tone?: neutral|good|warn|bad=\"neutral\", style?: number, title: text≤40, sub?: text≤80, photo?: photo lib:<tag>|local:<n> }\nRule: Use style number when the title is a headline number. Include its meaning in sub. For a requested wide photo, set media to cover and use the supplied photo reference. Leave emphasis and tone null unless explicitly requested.\nRule: Keep the page name in Header. Do not repeat it, the first list row or a progress value as the Hero.\nRule: Put visible subtitles in sub and keep detail null. Only an explicit request to hide the subtitle sets detail to \"brief\"; keep the subtitle in sub.\nexample: {\"c\":\"Hero\",\"title\":\"Check the ferns first\",\"sub\":\"Water only if the topsoil is dry\",\"photo\":\"lib:plants\"}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\nBrief: Make Morning walk the lead statement, with the subtitle Clover and Pip at 09:00 and a wide supporting photo of lib:dogs.",
     "format": {
@@ -2689,6 +2851,168 @@
       "{\"c\":\"Hero\",\"density\":null,\"emphasis\":null,\"align\":null,\"detail\":null,\"media\":null,\"tone\":\"warn\",\"style\":null,\"title\":\"2\",\"sub\":\"plants need water\",\"photo\":null}",
       "{\"c\":\"Hero\",\"density\":null,\"emphasis\":null,\"align\":null,\"detail\":null,\"media\":\"cover\",\"tone\":\"warn\",\"style\":\"number\",\"title\":\"2\",\"sub\":\"Plants need water\",\"photo\":\"local:1\"}",
       "{\"c\":\"Hero\",\"density\":null,\"emphasis\":null,\"align\":null,\"detail\":null,\"media\":null,\"tone\":\"warn\",\"style\":\"number\",\"title\":\"2\",\"sub\":\"plants need water\",\"photo\":null}"
+    ]
+  },
+  "Hero%2Fwrite%2FMake%20the%20main%20number%20two%2C%20with%20plants%20need%20water%20underneath%20and%20a%20warning%20tone/238c8d38da6771b8/5a927dded65dc360": {
+    "prompt": "You write one UI component of a phone app as a single JSON line.\nUse only the listed props. Respect every limit (≤N is a maximum length, [a..b] an item count).\nUse null for an optional prop (name?) when you have nothing for it: never write an empty string.\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\nHero: Give one important update, decision or measured number.\nprops: { emphasis?: normal|quiet=\"normal\", detail?: full|brief=\"full\", media?: none|cover=\"none\", tone?: neutral|good|warn|bad=\"neutral\", style?: number, title: text≤40, sub?: text≤80, photo?: photo lib:<tag>|local:<n> or { kind: hero|cover|onboarding, subject: text≤80 } }\nRule: Use style number when the title is a headline number. Include its meaning in sub. Leave emphasis and tone null unless explicitly requested.\nRule: Do not repeat the host-drawn screen title, the first list row or a progress value as the Hero.\nRule: Put visible subtitles in sub and keep detail null. Only an explicit request to hide the subtitle sets detail to \"brief\"; keep the subtitle in sub.\nRule: If a photo reference is supplied, copy it verbatim as the `photo` string and set `media` to `cover` (e.g. `{\"media\":\"cover\",\"photo\":\"lib:plants\"}`). Never replace a supplied reference with an image slot, even for the main image. With no reference, use a `hero`, `cover` or `onboarding` slot in `photo` with `media: \"cover\"` only when a new main image is needed. Use `onboarding` only for a first-use scene. Give a slot a short plain noun phrase for `subject`, without style, camera, palette or layout words. Otherwise leave `photo` null.\nexample: {\"c\":\"Hero\",\"title\":\"Check the ferns first\",\"sub\":\"Water only if the topsoil is dry\",\"photo\":\"lib:plants\"}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\nBrief: Make the main number two, with plants need water underneath and a warning tone",
+    "format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "writer_line",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "c": {
+              "type": "string",
+              "const": "Hero",
+              "enum": [
+                "Hero"
+              ]
+            },
+            "emphasis": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "normal",
+                    "quiet"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "detail": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "brief"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "media": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "cover"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tone": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "neutral",
+                    "good",
+                    "warn",
+                    "bad"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "style": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "number"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "sub": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "photo": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(lib:[a-z][a-z0-9_]*|local:[1-9][0-9]*)$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "hero",
+                        "cover",
+                        "onboarding"
+                      ]
+                    },
+                    "subject": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 80
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "subject"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "c",
+            "emphasis",
+            "detail",
+            "media",
+            "tone",
+            "style",
+            "title",
+            "sub",
+            "photo"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply": "{\"c\":\"Hero\",\"emphasis\":null,\"detail\":null,\"media\":null,\"tone\":\"warn\",\"style\":null,\"title\":\"2\",\"sub\":\"plants need water\",\"photo\":null}",
+    "replies": [
+      "{\"c\":\"Hero\",\"emphasis\":null,\"detail\":null,\"media\":null,\"tone\":\"warn\",\"style\":null,\"title\":\"2\",\"sub\":\"plants need water\",\"photo\":null}",
+      "{\"c\":\"Hero\",\"emphasis\":null,\"detail\":null,\"media\":\"cover\",\"tone\":\"warn\",\"style\":null,\"title\":\"2\",\"sub\":\"plants need water\",\"photo\":{\"kind\":\"hero\",\"subject\":\"plants\"}}",
+      "{\"c\":\"Hero\",\"emphasis\":null,\"detail\":null,\"media\":null,\"tone\":\"warn\",\"style\":null,\"title\":\"2\",\"sub\":\"plants need water\",\"photo\":null}"
     ]
   },
   "Hero%2Fwrite%2FMake%20the%20main%20number%20two%2C%20with%20plants%20need%20water%20underneath%20and%20a%20warning%20tone/2627864c6b9653c6/d49e86e222d0334e": {
