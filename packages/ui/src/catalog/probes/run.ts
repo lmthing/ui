@@ -120,12 +120,13 @@ async function sampled(
 export async function runProbes(options: {
   defs: readonly Definition[];
   callModel: ProbeCall;
+  /** Component ids to run. Absent runs every definition; an empty list runs none. */
   only?: readonly string[];
   /** Calls per probe; a probe passes when a majority of its samples pass (2 of 3). */
   samples?: number;
 }): Promise<ProbeResult[]> {
   const { defs, callModel, only, samples = 1 } = options;
-  const selected = defs.filter((def) => !only?.length || only.includes(def.meta.id));
+  const selected = only ? defs.filter((def) => only.includes(def.meta.id)) : defs;
   const results: ProbeResult[] = [];
   for (const def of selected) {
     for (const probe of def.probes) results.push(await sampled(def, probe, defs, callModel, samples));

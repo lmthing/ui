@@ -116,3 +116,14 @@ it("uses the same example host snapshot for setup and the read probe", async () 
     "Could not set up TeamPicker read fixture: not_actionable",
   );
 });
+
+it("runs every definition without a selection and none for an empty one", async () => {
+  const def = {
+    ...components.List,
+    probes: [{ kind: "choose" as const, need: "Things to browse", expect: "List" }],
+  };
+  const callModel = vi.fn(async () => "List");
+  expect(await runProbes({ defs: [def], callModel })).toHaveLength(1);
+  expect(await runProbes({ defs: [def], callModel, only: [] })).toEqual([]);
+  expect(callModel).toHaveBeenCalledTimes(1);
+});
