@@ -154,6 +154,24 @@ it("names the missing root door when a third pack is scaffolded", async () => {
   await expect(generateEntries(root)).rejects.toThrow(`Missing pack door: ${door}`);
 });
 
+it("generates the model re-export without replacing existing pack exports", async () => {
+  const root = await mkdtemp(resolve(".entries-scale-test-"));
+  roots.push(root);
+  await put(root, "catalog/index.ts", `export * from ${JSON.stringify(resolve("src/catalog/index.ts"))};`);
+  await scaffold(root, "customers");
+  await put(root, "packs/customers/model.ts", 'export const model = { pack: "customers" };');
+  await generateEntries(root);
+  const catalog = await loadEntry(root, "catalog");
+  expect(catalog.packModels).toEqual({ customers: { pack: "customers" } });
+  expect(catalog.packExamples.customers).toBe(
+    await readFile(join(root, "src/packs/customers/example.jsonl"), "utf8"),
+  );
+  const door = join(root, "src/packs/customers/index.ts");
+  const generated = await readFile(door, "utf8");
+  await generateEntries(root);
+  expect(await readFile(door, "utf8")).toBe(generated);
+});
+
 it("exposes authored compose probes by pack through a named door re-export", async () => {
   const root = await mkdtemp(resolve(".entries-scale-test-"));
   roots.push(root);
