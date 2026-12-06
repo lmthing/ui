@@ -32,7 +32,11 @@ export function receiptLine(line: Line, detail: Receipt["detail"], lang?: string
   };
 }
 
-export function receiptCopy({ number, date, mode, place, lines }: Receipt, lang?: string, currency?: AppCurrency) {
+export function receiptCopy(
+  { number, date, mode, place, lines }: Receipt,
+  lang?: string,
+  currency?: AppCurrency,
+) {
   const words = commerceWordsFor(lang);
   const amount = documentTotals({ lines }).total;
   return {

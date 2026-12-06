@@ -20,7 +20,11 @@ export function productStoreLines({ aisle, storeName, storeStock }: Store, lang?
 }
 
 /** Prices in the app's currency when the host has one. */
-export function productDetailCopy({ price, was, stock }: ProductDetail, lang?: string, currency?: AppCurrency) {
+export function productDetailCopy(
+  { price, was, stock }: ProductDetail,
+  lang?: string,
+  currency?: AppCurrency,
+) {
   const { product: words } = commerceWordsFor(lang);
   return {
     price: moneyLine(price, currency, undefined, lang),

@@ -35,5 +35,8 @@ it("labels booking states and actions", () => {
 });
 
 it("prices an appointment in the app currency (pack models, P1)", () => {
-  expect(appointmentDetails({ minutes: 60, price: 21 }, "en", "EUR")).toContainEqual({ part: "price", text: "€21" });
+  expect(appointmentDetails({ minutes: 60, price: 21 }, "en", "EUR")).toContainEqual({
+    part: "price",
+    text: "€21",
+  });
 });

@@ -22,7 +22,13 @@ export function warrantyStatus(ends: string, now = new Date()) {
 }
 
 /** The price in the app's currency when the host has one. */
-export function warrantyCopy(purchase: Purchase, detail: Detail, lang?: string, now = new Date(), currency?: AppCurrency) {
+export function warrantyCopy(
+  purchase: Purchase,
+  detail: Detail,
+  lang?: string,
+  now = new Date(),
+  currency?: AppCurrency,
+) {
   const words = inventoryWordsFor(lang).warranties;
   const { shop, bought, price, ends } = purchase;
   const full = detail === "full";

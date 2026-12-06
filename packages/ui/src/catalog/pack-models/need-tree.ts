@@ -10,7 +10,14 @@ import { majorMoneySlots } from "../registry";
  */
 export type NeedNode =
   | ({ node: "scalar" } & FieldNeed)
-  | { node: "rows"; name: string; required: boolean; min: number; max: number; cells: Record<string, NeedNode> }
+  | {
+      node: "rows";
+      name: string;
+      required: boolean;
+      min: number;
+      max: number;
+      cells: Record<string, NeedNode>;
+    }
   | { node: "list"; name: string; required: boolean; min: number; max: number; item: FieldNeed }
   | { node: "object"; name: string; required: boolean; fields: Record<string, NeedNode> };
 
@@ -29,7 +36,13 @@ function arrayBounds(schema: z.ZodArray) {
   };
 }
 
-function needNode(name: string, schema: z.ZodType, path: string, money: ReadonlySet<string>, skip: Set<string>): NeedNode {
+function needNode(
+  name: string,
+  schema: z.ZodType,
+  path: string,
+  money: ReadonlySet<string>,
+  skip: Set<string>,
+): NeedNode {
   const raw = unwrap(schema);
   const required = !schema.safeParse(undefined).success;
   if (raw instanceof z.ZodArray) {
@@ -71,7 +84,10 @@ function clockOrDay(need: FieldNeed, raw: z.ZodType): FieldNeed {
 /** Every data input of a component (variant axes left out: they are looks), as a tree. */
 export function needTree(def: Definition): Record<string, NeedNode> {
   const shape = (def.props as unknown as { shape?: Record<string, z.ZodType> }).shape ?? {};
-  const skip = new Set([...Object.keys(def.meta.variants ?? {}), ...Object.keys(def.meta.items?.variants ?? {})]);
+  const skip = new Set([
+    ...Object.keys(def.meta.variants ?? {}),
+    ...Object.keys(def.meta.items?.variants ?? {}),
+  ]);
   const money = new Set(majorMoneySlots[def.meta.id] ?? []);
   return Object.fromEntries(
     Object.entries(shape)

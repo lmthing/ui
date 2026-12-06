@@ -49,7 +49,11 @@ export const modelFieldSchema = z.discriminatedUnion("kind", [
   numeric("number"),
   numeric("integer"),
   numeric("money"),
-  z.strictObject({ ...base, kind: z.literal("boolean"), sample: z.strictObject({ pool: z.array(z.boolean()).min(1) }) }),
+  z.strictObject({
+    ...base,
+    kind: z.literal("boolean"),
+    sample: z.strictObject({ pool: z.array(z.boolean()).min(1) }),
+  }),
   z.strictObject({ ...base, kind: z.literal("date"), sample: dateSample }),
   z.strictObject({
     ...base,
@@ -64,7 +68,10 @@ export const modelFieldSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     ...base,
     kind: z.literal("photo"),
-    sample: z.strictObject({ pool: z.array(z.string().regex(/^lib:[a-z][a-z0-9_]*$/)).min(1), with: ref.optional() }),
+    sample: z.strictObject({
+      pool: z.array(z.string().regex(/^lib:[a-z][a-z0-9_]*$/)).min(1),
+      with: ref.optional(),
+    }),
   }),
   z.strictObject({
     ...base,
@@ -137,7 +144,13 @@ export type Rows = {
   order?: string | undefined;
   cells: Record<string, Source>;
 };
-export type Group = { group: string; key: string; into: string; keyAs?: "value" | "word" | undefined; of: Rows };
+export type Group = {
+  group: string;
+  key: string;
+  into: string;
+  keyAs?: "value" | "word" | undefined;
+  of: Rows;
+};
 /** One row per value of an enum field, of the type in scope or of `on`. */
 export type Each = { each: string; on?: string | undefined; cells: Record<string, Source> };
 

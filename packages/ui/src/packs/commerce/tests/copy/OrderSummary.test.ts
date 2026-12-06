@@ -65,5 +65,7 @@ describe("receipt copy", () => {
 it("totals an order in the app currency (pack models, P1)", () => {
   const line = { name: "Oat mug", qty: 2, price: 8 };
   expect(receiptLine(line, "full", "en", "EUR").extended).toContain("€");
-  expect(receiptCopy({ number: "1042", date: "2026-11-21", mode: "pickup", lines: [line] }, "en", "EUR").total).toContain("€");
+  expect(
+    receiptCopy({ number: "1042", date: "2026-11-21", mode: "pickup", lines: [line] }, "en", "EUR").total,
+  ).toContain("€");
 });

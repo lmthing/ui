@@ -6,7 +6,7 @@ Folders (exactly these, 27 packs): commerce booking customers data social media 
 
 What each pack holds and why: `docs/catalog/packs/README.md` (`content` is renamed `media`).
 
-Each pack holds: `index.ts`, `pack.ts`, `example.jsonl`, `components/`, `archetypes/` (at least 2 data files), and `tests/`.
+Each pack holds: `index.ts`, `pack.ts`, `example.jsonl`, `components/`, `archetypes/` (at least 2 data files), and `tests/`; a pack with a data model adds `model.ts` (plan: Pack models).
 
 Rules:
 

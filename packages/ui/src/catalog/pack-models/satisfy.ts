@@ -6,8 +6,20 @@ import { lookAxes, needTree, type NeedNode } from "./need-tree";
 import { sourceInfo, type EnumScope, type SourceInfo } from "./source-info";
 
 /** How one placement of a component is satisfied from the pack's model, or why it is not. */
-export type UseReport = { component: string; roles: string[]; shows: string; type: string; lines: string[]; problems: string[] };
-export type ModelReport = { pack: string; uses: UseReport[]; problems: string[]; jobs: Record<string, string[]> };
+export type UseReport = {
+  component: string;
+  roles: string[];
+  shows: string;
+  type: string;
+  lines: string[];
+  problems: string[];
+};
+export type ModelReport = {
+  pack: string;
+  uses: UseReport[];
+  problems: string[];
+  jobs: Record<string, string[]>;
+};
 
 const accepts: Record<FieldNeed["kind"], readonly SourceInfo["kind"][]> = {
   text: ["text", "words"],
@@ -34,11 +46,15 @@ export function misfits(need: FieldNeed, info: SourceInfo): string[] {
   if (need.kind === "text" && need.max !== undefined && (info.maxLength ?? 0) > need.max)
     out.push(`samples up to ${info.maxLength} characters, the input takes ${need.max}`);
   if (["integer", "number", "money"].includes(need.kind)) {
-    if (need.min !== undefined && (info.min === undefined || info.min < need.min)) out.push(`may go below ${need.min}`);
-    if (need.max !== undefined && (info.max === undefined || info.max > need.max)) out.push(`may go above ${need.max}`);
+    if (need.min !== undefined && (info.min === undefined || info.min < need.min))
+      out.push(`may go below ${need.min}`);
+    if (need.max !== undefined && (info.max === undefined || info.max > need.max))
+      out.push(`may go above ${need.max}`);
   }
   if (need.kind === "enum" && info.values?.some((value) => !need.values?.includes(value)))
-    out.push(`values ${info.values.filter((v) => !need.values?.includes(v)).join(", ")} are not among ${need.values?.join(", ")}`);
+    out.push(
+      `values ${info.values.filter((v) => !need.values?.includes(v)).join(", ")} are not among ${need.values?.join(", ")}`,
+    );
   if (need.subject === "person" && info.names !== "person") out.push("names a person, the field does not");
   if (thingNames.has(need.name) && info.names === "person") out.push("names a thing, the field holds people");
   if (info.fixed && !["enum", "boolean"].includes(need.kind)) out.push("a fact may not be fixed");
@@ -48,15 +64,24 @@ export function misfits(need: FieldNeed, info: SourceInfo): string[] {
 type Walk = { model: PackModel; lines: string[]; problems: string[]; types: Set<string> };
 type Where = Readonly<Record<string, readonly string[]>> | undefined;
 
-function checkRows(walk: Walk, need: Extract<NeedNode, { node: "rows" }>, rows: Rows, type: string, at: string) {
+function checkRows(
+  walk: Walk,
+  need: Extract<NeedNode, { node: "rows" }>,
+  rows: Rows,
+  type: string,
+  at: string,
+) {
   const target = walk.model.types[rows.rows];
   if (!target) return walk.problems.push(`${at}: no type ${rows.rows}`);
   walk.types.add(rows.rows);
   if (rows.via) {
     const via = target.fields[rows.via];
-    if (via?.kind !== "ref" || via.entity !== type) walk.problems.push(`${at}: ${rows.rows}.${rows.via} does not point at ${type}`);
+    if (via?.kind !== "ref" || via.entity !== type)
+      walk.problems.push(`${at}: ${rows.rows}.${rows.via} does not point at ${type}`);
   }
-  walk.lines.push(`${at} <- ${target.plural}${rows.via ? ` of the ${walk.model.types[type]?.name ?? type}` : ""}`);
+  walk.lines.push(
+    `${at} <- ${target.plural}${rows.via ? ` of the ${walk.model.types[type]?.name ?? type}` : ""}`,
+  );
   checkCells(walk, need.cells, rows.cells, rows.rows, `${at}[]`, undefined, rows.where);
 }
 
@@ -71,7 +96,8 @@ function checkCells(
 ) {
   for (const key of Object.keys(sources))
     if (!Object.hasOwn(needs, key)) walk.problems.push(`${at}.${key}: the component has no such input`);
-  for (const [key, need] of Object.entries(needs)) checkNode(walk, need, sources[key], type, `${at}.${key}`, each, where);
+  for (const [key, need] of Object.entries(needs))
+    checkNode(walk, need, sources[key], type, `${at}.${key}`, each, where);
 }
 
 function checkNode(
@@ -101,8 +127,12 @@ function checkNode(
     if (typeof info === "string") return walk.problems.push(`${name}: ${info}`);
     const item = need.item;
     const fits =
-      (item.kind === "enum" && info.kind === "list-enum" && info.values?.every((v) => item.values?.includes(v))) ||
-      ((item.kind === "text" || item.kind === "id") && info.kind === "list-text" && (info.maxLength ?? 0) <= (item.max ?? Infinity)) ||
+      (item.kind === "enum" &&
+        info.kind === "list-enum" &&
+        info.values?.every((v) => item.values?.includes(v))) ||
+      ((item.kind === "text" || item.kind === "id") &&
+        info.kind === "list-text" &&
+        (info.maxLength ?? 0) <= (item.max ?? Infinity)) ||
       (item.kind === "photo" && info.kind === "list-photo");
     if (!fits) walk.problems.push(`${name} <- ${info.says}: needs a list of ${item.kind}`);
     else walk.lines.push(`${name} <- ${info.says}`);
@@ -123,7 +153,9 @@ function checkNode(
     const key = need.cells[source.key];
     const into = need.cells[source.into];
     if (!key || key.node !== "scalar" || !into || into.node !== "rows")
-      return walk.problems.push(`${name}: groups need a key input ${source.key} and a rows input ${source.into}`);
+      return walk.problems.push(
+        `${name}: groups need a key input ${source.key} and a rows input ${source.into}`,
+      );
     const keySource: Source = source.keyAs === "word" ? { label: source.group } : source.group;
     walk.lines.push(`${name} <- ${source.of.rows} grouped by ${source.group}`);
     checkNode(walk, key, keySource, source.of.rows, `${name}[].${source.key}`, undefined);
@@ -174,7 +206,9 @@ function checkActions(walk: Walk, def: Definition, use: ComponentUse) {
         continue;
       }
       if (!use.roles.includes(job.role))
-        walk.problems.push(`action ${key}: ${job.name} is a ${job.role}'s job, shown to ${use.roles.join(", ")}`);
+        walk.problems.push(
+          `action ${key}: ${job.name} is a ${job.role}'s job, shown to ${use.roles.join(", ")}`,
+        );
       if (!reaches(walk.model, job.on, walk.types))
         walk.problems.push(`action ${key}: ${job.name} acts on ${job.on}, which nothing shown here leads to`);
       walk.lines.push(`${key} -> ${"job" in action ? "job" : "input of"} ${id} (${job.name}, ${job.role})`);
@@ -194,16 +228,30 @@ export function checkUse(model: PackModel, def: Definition, use: ComponentUse): 
   // A list placement fills one of the component's lists with the type's own records (grouped or not).
   const listsType = (source: Source) =>
     typeof source === "object" &&
-    (("rows" in source && source.rows === use.type && !source.via) || ("group" in source && source.of.rows === use.type));
-  if (use.shows === "list" && !Object.entries(use.props).some(([name, source]) => tree[name]?.node === "rows" && listsType(source)))
-    walk.problems.push(`a list of ${use.type} must fill one of the component's lists with ${use.type} records`);
+    (("rows" in source && source.rows === use.type && !source.via) ||
+      ("group" in source && source.of.rows === use.type));
+  if (
+    use.shows === "list" &&
+    !Object.entries(use.props).some(([name, source]) => tree[name]?.node === "rows" && listsType(source))
+  )
+    walk.problems.push(
+      `a list of ${use.type} must fill one of the component's lists with ${use.type} records`,
+    );
   for (const [name, source] of Object.entries(use.props))
     if (looks.has(name)) {
-      if (typeof source !== "object" || !("fixed" in source)) walk.problems.push(`${name}: a look is fixed, never read`);
+      if (typeof source !== "object" || !("fixed" in source))
+        walk.problems.push(`${name}: a look is fixed, never read`);
       else walk.lines.push(`${name} = ${JSON.stringify(source.fixed)} (look)`);
     }
   const sources = Object.fromEntries(Object.entries(use.props).filter(([name]) => !looks.has(name)));
   checkCells(walk, tree, sources, use.type, "", undefined, use.shows === "one" ? use.where : undefined);
   checkActions(walk, def, use);
-  return { component: use.component, roles: use.roles, shows: use.shows, type: use.type, lines: walk.lines, problems: walk.problems };
+  return {
+    component: use.component,
+    roles: use.roles,
+    shows: use.shows,
+    type: use.type,
+    lines: walk.lines,
+    problems: walk.problems,
+  };
 }

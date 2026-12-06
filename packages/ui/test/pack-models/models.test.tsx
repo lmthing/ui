@@ -37,7 +37,11 @@ describe.each(models.map((model) => [model.pack, model] as const))("%s model", (
 
   it("satisfies every placed component and job", () => {
     expect(report.problems).toEqual([]);
-    expect(report.uses.filter((use) => use.problems.length).map(({ component, problems }) => ({ component, problems }))).toEqual([]);
+    expect(
+      report.uses
+        .filter((use) => use.problems.length)
+        .map(({ component, problems }) => ({ component, problems })),
+    ).toEqual([]);
   });
 
   it("builds sample records that obey the sample rules", () => {
@@ -56,7 +60,12 @@ describe.each(models.map((model) => [model.pack, model] as const))("%s model", (
         .filter(([, action]) => "hidden" in action)
         .map(([key]) => key.split(".")[0]!);
       for (const mode of ["light", "dark"] as const) {
-        const html = renderInstance(use.component as ComponentName, input, "filled", { preset: "calm", accent: "moss", mode, density: "comfortable" });
+        const html = renderInstance(use.component as ComponentName, input, "filled", {
+          preset: "calm",
+          accent: "moss",
+          mode,
+          density: "comfortable",
+        });
         const drawn = pressableParts(addressedElements(html));
         expect(hidden.filter((part) => drawn.has(part))).toEqual([]);
       }

@@ -37,7 +37,11 @@ export function clockSlots(sample: { from: string; to: string; step: number }): 
   return out;
 }
 
-function numberSample(field: Extract<ModelField, { kind: "number" | "integer" | "money" }>, i: number, salt: number) {
+function numberSample(
+  field: Extract<ModelField, { kind: "number" | "integer" | "money" }>,
+  i: number,
+  salt: number,
+) {
   const step = field.sample.step ?? 1;
   const n = Math.floor((field.sample.max - field.sample.min) / step + 1e-9) + 1;
   return Math.round((field.sample.min + spread(n, i, salt) * step) * 1000) / 1000;
@@ -121,7 +125,11 @@ function fieldOrder(fields: Record<string, ModelField>): string[] {
     const field = fields[key]!;
     const after =
       ((field.kind === "date" || field.kind === "instant") && field.sample.after) ||
-      ((field.kind === "text" || field.kind === "photo" || field.kind === "number" || field.kind === "integer" || field.kind === "money") &&
+      ((field.kind === "text" ||
+        field.kind === "photo" ||
+        field.kind === "number" ||
+        field.kind === "integer" ||
+        field.kind === "money") &&
         "with" in field.sample &&
         field.sample.with);
     if (after && fields[after]) visit(after, seen);
@@ -155,8 +163,16 @@ export function sampleRecords(model: PackModel, today: string): SampleFixture {
       const values: SampleRecord["values"] = {};
       const positions: Record<string, number> = {};
       for (const key of order)
-        values[key] = fieldSample(type.fields[key]!, i, mix(`${model.pack}.${typeId}.${key}`), key === type.title, key, positions, values, today, (e) =>
-          e === typeId ? [] : (records[e] ?? []),
+        values[key] = fieldSample(
+          type.fields[key]!,
+          i,
+          mix(`${model.pack}.${typeId}.${key}`),
+          key === type.title,
+          key,
+          positions,
+          values,
+          today,
+          (e) => (e === typeId ? [] : (records[e] ?? [])),
         );
       return { id: `${typeId}_${i + 1}`, values };
     });

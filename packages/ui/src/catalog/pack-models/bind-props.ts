@@ -1,7 +1,11 @@
 import type { ComponentUse, ModelField, PackModel, Rows, Source } from "./model-schema";
 import { shiftDay, type SampleFixture, type SampleRecord } from "./sample-records";
 
-type Scope = { type: string; record?: SampleRecord | undefined; enum?: { field: Extract<ModelField, { kind: "enum" }>; value: string } | undefined };
+type Scope = {
+  type: string;
+  record?: SampleRecord | undefined;
+  enum?: { field: Extract<ModelField, { kind: "enum" }>; value: string } | undefined;
+};
 type Value = string | number | boolean | null | undefined | Value[] | { [key: string]: Value };
 
 /** The field a dotted path names from a type, following refs: `class.capacity` from a booking. */
@@ -33,7 +37,8 @@ function read(model: PackModel, fixture: SampleFixture, scope: Scope, path: stri
     const field = model.types[type]?.fields[key];
     const value = record.values[key];
     if (!field || value === null || value === undefined) return undefined;
-    if (i === keys.length - 1) return field.kind === "money" && typeof value === "number" ? value / 100 : value;
+    if (i === keys.length - 1)
+      return field.kind === "money" && typeof value === "number" ? value / 100 : value;
     if (field.kind !== "ref") return undefined;
     type = field.entity;
     record = fixture.records[type]?.find(({ id }) => id === value);
@@ -56,7 +61,8 @@ function rowsOf(model: PackModel, fixture: SampleFixture, scope: Scope, source: 
       matches(record, source.where) &&
       (!source.via || record.values[source.via] === scope.record?.id) &&
       (!source.day ||
-        String(record.values[source.day.field] ?? "").slice(0, 10) === shiftDay(fixture.today, source.day.today)),
+        String(record.values[source.day.field] ?? "").slice(0, 10) ===
+          shiftDay(fixture.today, source.day.today)),
   );
   const order = source.order;
   return order
@@ -108,7 +114,8 @@ export function evaluate(model: PackModel, fixture: SampleFixture, scope: Scope,
     return field?.values.map((entry) => ("values" in source ? entry.value : entry.label));
   }
   if ("fixed" in source) return source.fixed;
-  if ("word" in source) return scope.enum?.field.values.find(({ value }) => value === scope.enum?.value)?.label;
+  if ("word" in source)
+    return scope.enum?.field.values.find(({ value }) => value === scope.enum?.value)?.label;
   if ("value" in source) return scope.enum?.value;
   if ("tally" in source) {
     const order = scope.enum?.field.values.map(({ value }) => value) ?? [];
@@ -156,5 +163,8 @@ export function shownRecord(fixture: SampleFixture, use: ComponentUse, index = 0
 /** A placement's component input, built from the sample records alone (no model call, no invented value). */
 export function bindProps(model: PackModel, fixture: SampleFixture, use: ComponentUse, index = 0) {
   const record = use.shows === "one" ? shownRecord(fixture, use, index) : undefined;
-  return cellsOf(model, fixture, { type: use.type, ...(record && { record }) }, use.props) as Record<string, unknown>;
+  return cellsOf(model, fixture, { type: use.type, ...(record && { record }) }, use.props) as Record<
+    string,
+    unknown
+  >;
 }

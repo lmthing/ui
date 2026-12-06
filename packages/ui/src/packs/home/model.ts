@@ -9,7 +9,9 @@ const family = ["Sam", "Mia", "Alex", "Jo"];
 /** Home's data model (lmthing decisions 36 and 37): a household's plans, care, chores, devices and rewards. */
 export const model = {
   pack: "home",
-  roles: { member: { name: "Household member", purpose: "Keeps the home running: plans, chores, care and devices." } },
+  roles: {
+    member: { name: "Household member", purpose: "Keeps the home running: plans, chores, care and devices." },
+  },
   types: {
     event: {
       name: "Plan",
@@ -17,10 +19,38 @@ export const model = {
       title: "title",
       count: 6,
       fields: {
-        title: { kind: "text", label: "What", required: true, max: 32, names: "event", sample: { pool: ["Visit the garden centre", "Dentist for Mia", "Clover's park walk", "Bins out", "Swimming lesson", "Dinner with Jo's parents"] } },
+        title: {
+          kind: "text",
+          label: "What",
+          required: true,
+          max: 32,
+          names: "event",
+          sample: {
+            pool: [
+              "Visit the garden centre",
+              "Dentist for Mia",
+              "Clover's park walk",
+              "Bins out",
+              "Swimming lesson",
+              "Dinner with Jo's parents",
+            ],
+          },
+        },
         date: { kind: "date", label: "Day", required: true, sample: { days: [0, 3] } },
-        time: { kind: "time", label: "Time", required: true, sample: { from: "08:00", to: "19:00", step: 30 } },
-        who: { kind: "text", label: "Who", required: true, max: 12, names: "person", sample: { pool: family } },
+        time: {
+          kind: "time",
+          label: "Time",
+          required: true,
+          sample: { from: "08:00", to: "19:00", step: 30 },
+        },
+        who: {
+          kind: "text",
+          label: "Who",
+          required: true,
+          max: 12,
+          names: "person",
+          sample: { pool: family },
+        },
       },
     },
     feed: {
@@ -29,7 +59,14 @@ export const model = {
       title: "note",
       count: 5,
       fields: {
-        note: { kind: "text", label: "Note", required: true, max: 20, names: "words", sample: { pool: ["Morning feed", "Nappy", "Nap", "Bottle", "Late feed"] } },
+        note: {
+          kind: "text",
+          label: "Note",
+          required: true,
+          max: 20,
+          names: "words",
+          sample: { pool: ["Morning feed", "Nappy", "Nap", "Bottle", "Late feed"] },
+        },
         kind: {
           kind: "enum",
           label: "Kind",
@@ -45,8 +82,22 @@ export const model = {
           sample: { pool: ["feed_left", "nappy", "sleep", "bottle", "feed_right"] },
         },
         date: { kind: "date", label: "Day", required: true, sample: { days: [0, 0] } },
-        time: { kind: "time", label: "Time", required: true, sample: { from: "06:00", to: "20:00", step: 15 } },
-        minutes: { kind: "integer", label: "Minutes", required: false, min: 1, max: 240, unit: "min", gaps: 2, sample: { min: 10, max: 40, step: 5 } },
+        time: {
+          kind: "time",
+          label: "Time",
+          required: true,
+          sample: { from: "06:00", to: "20:00", step: 15 },
+        },
+        minutes: {
+          kind: "integer",
+          label: "Minutes",
+          required: false,
+          min: 1,
+          max: 240,
+          unit: "min",
+          gaps: 2,
+          sample: { min: 10, max: 40, step: 5 },
+        },
       },
     },
     camera: {
@@ -55,7 +106,14 @@ export const model = {
       title: "room",
       count: 2,
       fields: {
-        room: { kind: "text", label: "Room", required: true, max: 20, names: "place", sample: { pool: ["Front door", "Garden"] } },
+        room: {
+          kind: "text",
+          label: "Room",
+          required: true,
+          max: 20,
+          names: "place",
+          sample: { pool: ["Front door", "Garden"] },
+        },
         mode: {
           kind: "enum",
           label: "Mode",
@@ -77,7 +135,14 @@ export const model = {
       title: "label",
       count: 6,
       fields: {
-        label: { kind: "text", label: "What", required: true, max: 20, names: "words", sample: { pool: ["Movement", "Someone at the door", "Doorbell", "A noise"] } },
+        label: {
+          kind: "text",
+          label: "What",
+          required: true,
+          max: 20,
+          names: "words",
+          sample: { pool: ["Movement", "Someone at the door", "Doorbell", "A noise"] },
+        },
         camera: { kind: "ref", label: "Camera", required: true, entity: "camera" },
         kind: {
           kind: "enum",
@@ -91,7 +156,12 @@ export const model = {
           ],
           final: [],
         },
-        at: { kind: "instant", label: "When", required: true, sample: { days: [-1, 0], from: "06:00", to: "11:00", step: 7 } },
+        at: {
+          kind: "instant",
+          label: "When",
+          required: true,
+          sample: { days: [-1, 0], from: "06:00", to: "11:00", step: 7 },
+        },
       },
     },
     care: {
@@ -100,8 +170,22 @@ export const model = {
       title: "title",
       count: 4,
       fields: {
-        title: { kind: "text", label: "Task", required: true, max: 24, names: "thing", sample: { pool: ["Water the fern", "Feed Clover", "Check the tyres", "Descale the kettle"] } },
-        for: { kind: "text", label: "For", required: false, max: 16, names: "thing", sample: { pool: ["Fern", "Clover", "The car", "Kitchen"], with: "title" } },
+        title: {
+          kind: "text",
+          label: "Task",
+          required: true,
+          max: 24,
+          names: "thing",
+          sample: { pool: ["Water the fern", "Feed Clover", "Check the tyres", "Descale the kettle"] },
+        },
+        for: {
+          kind: "text",
+          label: "For",
+          required: false,
+          max: 16,
+          names: "thing",
+          sample: { pool: ["Fern", "Clover", "The car", "Kitchen"], with: "title" },
+        },
         category: {
           kind: "enum",
           label: "Kind",
@@ -114,8 +198,22 @@ export const model = {
           ],
           final: [],
         },
-        repeat: { kind: "enum", label: "Repeats", required: true, values: repeats, final: [], sample: { pool: ["weekly", "daily", "monthly", "monthly"] } },
-        every: { kind: "integer", label: "Every", required: true, min: 1, max: 12, sample: { min: 1, max: 2 } },
+        repeat: {
+          kind: "enum",
+          label: "Repeats",
+          required: true,
+          values: repeats,
+          final: [],
+          sample: { pool: ["weekly", "daily", "monthly", "monthly"] },
+        },
+        every: {
+          kind: "integer",
+          label: "Every",
+          required: true,
+          min: 1,
+          max: 12,
+          sample: { min: 1, max: 2 },
+        },
         last: { kind: "date", label: "Last done", required: true, sample: { days: [-6, -1] } },
       },
     },
@@ -125,12 +223,55 @@ export const model = {
       title: "title",
       count: 5,
       fields: {
-        title: { kind: "text", label: "Chore", required: true, max: 28, names: "thing", sample: { pool: ["Empty the dishwasher", "Hoover the stairs", "Take the bins out", "Feed the cat", "Water the plants"] } },
-        who: { kind: "text", label: "Who", required: true, max: 16, names: "person", sample: { pool: family } },
-        repeat: { kind: "enum", label: "Repeats", required: true, values: repeats, final: [], sample: { pool: ["daily", "weekly", "weekly", "daily", "weekdays"] } },
-        every: { kind: "integer", label: "Every", required: true, min: 1, max: 12, sample: { min: 1, max: 1 } },
+        title: {
+          kind: "text",
+          label: "Chore",
+          required: true,
+          max: 28,
+          names: "thing",
+          sample: {
+            pool: [
+              "Empty the dishwasher",
+              "Hoover the stairs",
+              "Take the bins out",
+              "Feed the cat",
+              "Water the plants",
+            ],
+          },
+        },
+        who: {
+          kind: "text",
+          label: "Who",
+          required: true,
+          max: 16,
+          names: "person",
+          sample: { pool: family },
+        },
+        repeat: {
+          kind: "enum",
+          label: "Repeats",
+          required: true,
+          values: repeats,
+          final: [],
+          sample: { pool: ["daily", "weekly", "weekly", "daily", "weekdays"] },
+        },
+        every: {
+          kind: "integer",
+          label: "Every",
+          required: true,
+          min: 1,
+          max: 12,
+          sample: { min: 1, max: 1 },
+        },
         last: { kind: "date", label: "Last done", required: true, sample: { days: [-3, -1] } },
-        points: { kind: "integer", label: "Points", required: true, min: 0, max: 100, sample: { min: 1, max: 5 } },
+        points: {
+          kind: "integer",
+          label: "Points",
+          required: true,
+          min: 0,
+          max: 100,
+          sample: { min: 1, max: 5 },
+        },
       },
     },
     device: {
@@ -139,13 +280,33 @@ export const model = {
       title: "name",
       count: 6,
       fields: {
-        name: { kind: "text", label: "Name", required: true, max: 16, names: "thing", sample: { pool: ["Ceiling light", "Lamp", "Front door", "Kettle plug", "Fan", "Back door"] } },
-        room: { kind: "text", label: "Room", required: true, max: 16, names: "place", sample: { pool: ["Living room", "Living room", "Hall", "Kitchen", "Living room", "Kitchen"], with: "name" } },
+        name: {
+          kind: "text",
+          label: "Name",
+          required: true,
+          max: 16,
+          names: "thing",
+          sample: { pool: ["Ceiling light", "Lamp", "Front door", "Kettle plug", "Fan", "Back door"] },
+        },
+        room: {
+          kind: "text",
+          label: "Room",
+          required: true,
+          max: 16,
+          names: "place",
+          sample: {
+            pool: ["Living room", "Living room", "Hall", "Kitchen", "Living room", "Kitchen"],
+            with: "name",
+          },
+        },
         kind: {
           kind: "enum",
           label: "Kind",
           required: true,
-          values: ["light", "heat", "plug", "lock", "fan", "blind", "sensor"].map((value) => ({ value, label: value })),
+          values: ["light", "heat", "plug", "lock", "fan", "blind", "sensor"].map((value) => ({
+            value,
+            label: value,
+          })),
           final: [],
           sample: { pool: ["light", "light", "lock", "plug", "fan", "lock"] },
         },
@@ -158,8 +319,22 @@ export const model = {
       title: "name",
       count: 2,
       fields: {
-        name: { kind: "text", label: "Name", required: true, max: 16, names: "person", sample: { pool: ["Mia", "Theo"] } },
-        points: { kind: "integer", label: "Points", required: true, min: 0, max: 500, sample: { min: 12, max: 40, step: 7 } },
+        name: {
+          kind: "text",
+          label: "Name",
+          required: true,
+          max: 16,
+          names: "person",
+          sample: { pool: ["Mia", "Theo"] },
+        },
+        points: {
+          kind: "integer",
+          label: "Points",
+          required: true,
+          min: 0,
+          max: 500,
+          sample: { min: 12, max: 40, step: 7 },
+        },
       },
     },
     prize: {
@@ -168,8 +343,22 @@ export const model = {
       title: "title",
       count: 3,
       fields: {
-        title: { kind: "text", label: "Prize", required: true, max: 24, names: "thing", sample: { pool: ["Film night pick", "Extra screen time", "Trip to the pool"] } },
-        cost: { kind: "integer", label: "Cost", required: true, min: 1, max: 500, sample: { min: 10, max: 50, step: 20 } },
+        title: {
+          kind: "text",
+          label: "Prize",
+          required: true,
+          max: 24,
+          names: "thing",
+          sample: { pool: ["Film night pick", "Extra screen time", "Trip to the pool"] },
+        },
+        cost: {
+          kind: "integer",
+          label: "Cost",
+          required: true,
+          min: 1,
+          max: 500,
+          sample: { min: 10, max: 50, step: 20 },
+        },
       },
     },
     routine: {
@@ -178,7 +367,14 @@ export const model = {
       title: "name",
       count: 3,
       fields: {
-        name: { kind: "text", label: "Name", required: true, max: 28, names: "event", sample: { pool: ["Good morning", "Leaving home", "Lights out"] } },
+        name: {
+          kind: "text",
+          label: "Name",
+          required: true,
+          max: 28,
+          names: "event",
+          sample: { pool: ["Good morning", "Leaving home", "Lights out"] },
+        },
         trigger: {
           kind: "enum",
           label: "Starts on",
@@ -192,10 +388,32 @@ export const model = {
           final: [],
           sample: { pool: ["schedule", "arrival", "sunrise_sunset"] },
         },
-        when: { kind: "text", label: "When", required: true, max: 36, names: "words", sample: { pool: ["Weekdays at 07:00", "When the last person leaves", "At sunset"], with: "name" } },
-        does: { kind: "text", label: "Does", required: true, max: 48, names: "words", sample: { pool: ["Lights on, heating to 20°", "Lights off, doors locked", "Hall lamp on"], with: "name" } },
+        when: {
+          kind: "text",
+          label: "When",
+          required: true,
+          max: 36,
+          names: "words",
+          sample: { pool: ["Weekdays at 07:00", "When the last person leaves", "At sunset"], with: "name" },
+        },
+        does: {
+          kind: "text",
+          label: "Does",
+          required: true,
+          max: 48,
+          names: "words",
+          sample: {
+            pool: ["Lights on, heating to 20°", "Lights off, doors locked", "Hall lamp on"],
+            with: "name",
+          },
+        },
         enabled: { kind: "boolean", label: "On", required: true, sample: { pool: [true, true, false] } },
-        last: { kind: "instant", label: "Last ran", required: true, sample: { days: [-2, -1], from: "06:00", to: "22:00", step: 30 } },
+        last: {
+          kind: "instant",
+          label: "Last ran",
+          required: true,
+          sample: { days: [-2, -1], from: "06:00", to: "22:00", step: 30 },
+        },
       },
     },
     rota: {
@@ -204,8 +422,22 @@ export const model = {
       title: "title",
       count: 2,
       fields: {
-        title: { kind: "text", label: "Job", required: true, max: 24, names: "thing", sample: { pool: ["Walk Clover", "Cook dinner"] } },
-        turn: { kind: "integer", label: "Whose turn", required: true, min: 0, max: 5, sample: { min: 0, max: 1 } },
+        title: {
+          kind: "text",
+          label: "Job",
+          required: true,
+          max: 24,
+          names: "thing",
+          sample: { pool: ["Walk Clover", "Cook dinner"] },
+        },
+        turn: {
+          kind: "integer",
+          label: "Whose turn",
+          required: true,
+          min: 0,
+          max: 5,
+          sample: { min: 0, max: 1 },
+        },
       },
     },
     member: {
@@ -214,21 +446,58 @@ export const model = {
       title: "name",
       count: 6,
       fields: {
-        name: { kind: "text", label: "Name", required: true, max: 16, names: "person", sample: { pool: ["Sam", "Mia", "Alex", "Jo", "Theo", "Ana"] } },
+        name: {
+          kind: "text",
+          label: "Name",
+          required: true,
+          max: 16,
+          names: "person",
+          sample: { pool: ["Sam", "Mia", "Alex", "Jo", "Theo", "Ana"] },
+        },
         rota: { kind: "ref", label: "Rota", required: true, entity: "rota" },
       },
     },
   },
   jobs: {
-    add_plan: { name: "Add a plan", role: "member", op: "create", on: "event", sets: ["title", "date", "time", "who"] },
+    add_plan: {
+      name: "Add a plan",
+      role: "member",
+      op: "create",
+      on: "event",
+      sets: ["title", "date", "time", "who"],
+    },
     log_feed: { name: "Start", role: "member", op: "create", on: "feed", sets: ["kind"] },
     end_feed: { name: "Stop", role: "member", op: "update", on: "feed", sets: ["minutes"] },
-    set_camera_mode: { name: "Set the camera mode", role: "member", op: "update", on: "camera", sets: ["mode"] },
-    care_done: { name: "Done", role: "member", op: "update", on: "care", repeats: { interval: "every", last: "last", unit: "days" } },
-    chore_done: { name: "Done", role: "member", op: "update", on: "chore", repeats: { interval: "every", last: "last", unit: "days" } },
+    set_camera_mode: {
+      name: "Set the camera mode",
+      role: "member",
+      op: "update",
+      on: "camera",
+      sets: ["mode"],
+    },
+    care_done: {
+      name: "Done",
+      role: "member",
+      op: "update",
+      on: "care",
+      repeats: { interval: "every", last: "last", unit: "days" },
+    },
+    chore_done: {
+      name: "Done",
+      role: "member",
+      op: "update",
+      on: "chore",
+      repeats: { interval: "every", last: "last", unit: "days" },
+    },
     switch_device: { name: "Switch", role: "member", op: "update", on: "device", sets: ["on"] },
     claim_prize: { name: "Claim", role: "member", op: "update", on: "kid", sets: ["points"] },
-    switch_routine: { name: "Turn on or off", role: "member", op: "update", on: "routine", sets: ["enabled"] },
+    switch_routine: {
+      name: "Turn on or off",
+      role: "member",
+      op: "update",
+      on: "routine",
+      sets: ["enabled"],
+    },
     run_routine: { name: "Run now", role: "member", op: "update", on: "routine", sets: ["last"] },
     next_turn: { name: "Next", role: "member", op: "update", on: "rota", sets: ["turn"] },
     skip_turn: { name: "Skip", role: "member", op: "update", on: "rota", sets: ["turn"] },
@@ -241,7 +510,12 @@ export const model = {
       type: "event",
       props: {
         goto: { goto: "plan" },
-        days: { group: "date", key: "date", into: "events", of: { rows: "event", order: "time", cells: { time: "time", title: "title", who: { one: "who" } } } },
+        days: {
+          group: "date",
+          key: "date",
+          into: "events",
+          of: { rows: "event", order: "time", cells: { time: "time", title: "title", who: { one: "who" } } },
+        },
       },
       actions: { "root.press": { open: true }, "add.press": { job: "add_plan" } },
     },
@@ -250,8 +524,19 @@ export const model = {
       roles: ["member"],
       shows: "list",
       type: "feed",
-      props: { log: { rows: "feed", day: { field: "date", today: 0 }, order: "time", cells: { kind: "kind", time: "time", minutes: "minutes" } } },
-      actions: { "root.start": { job: "log_feed" }, "root.stop": { job: "end_feed" }, "root.press": { open: true } },
+      props: {
+        log: {
+          rows: "feed",
+          day: { field: "date", today: 0 },
+          order: "time",
+          cells: { kind: "kind", time: "time", minutes: "minutes" },
+        },
+      },
+      actions: {
+        "root.start": { job: "log_feed" },
+        "root.stop": { job: "end_feed" },
+        "root.press": { open: true },
+      },
     },
     {
       component: "CameraFeed",
@@ -263,7 +548,12 @@ export const model = {
         room: "room",
         mode: "mode",
         style: { fixed: "live", why: "the camera's own screen, with its mode" },
-        events: { rows: "motion", via: "camera", order: "at", cells: { id: { id: true }, kind: "kind", at: "at" } },
+        events: {
+          rows: "motion",
+          via: "camera",
+          order: "at",
+          cells: { id: { id: true }, kind: "kind", at: "at" },
+        },
       },
       actions: {
         "mode.select": { job: "set_camera_mode" },
@@ -303,7 +593,15 @@ export const model = {
       props: {
         chores: {
           rows: "chore",
-          cells: { title: "title", who: "who", repeat: "repeat", every: "every", last: "last", points: "points", goto: { goto: "chore" } },
+          cells: {
+            title: "title",
+            who: "who",
+            repeat: "repeat",
+            every: "every",
+            last: "last",
+            points: "points",
+            goto: { goto: "chore" },
+          },
         },
       },
       actions: { "done.check": { job: "chore_done" }, "root.press": { open: true } },
@@ -318,7 +616,10 @@ export const model = {
           group: "room",
           key: "label",
           into: "devices",
-          of: { rows: "device", cells: { key: { id: true }, name: "name", kind: "kind", on: "on", goto: { goto: "device" } } },
+          of: {
+            rows: "device",
+            cells: { key: { id: true }, name: "name", kind: "kind", on: "on", goto: { goto: "device" } },
+          },
         },
       },
       actions: {
@@ -340,7 +641,14 @@ export const model = {
       type: "kid",
       props: {
         kids: { rows: "kid", cells: { name: "name", points: "points", goto: { goto: "kid" } } },
-        prizes: { rows: "prize", cells: { title: "title", cost: "cost", icon: { fixed: "gift", why: "one decoration for every prize" } } },
+        prizes: {
+          rows: "prize",
+          cells: {
+            title: "title",
+            cost: "cost",
+            icon: { fixed: "gift", why: "one decoration for every prize" },
+          },
+        },
       },
       actions: { "root.press": { open: true }, "claim.press": { job: "claim_prize" } },
     },
@@ -364,7 +672,11 @@ export const model = {
           },
         },
       },
-      actions: { "root.press": { open: true }, "enabled.toggle": { job: "switch_routine" }, "run.press": { job: "run_routine" } },
+      actions: {
+        "root.press": { open: true },
+        "enabled.toggle": { job: "switch_routine" },
+        "run.press": { job: "run_routine" },
+      },
     },
     {
       component: "Turns",

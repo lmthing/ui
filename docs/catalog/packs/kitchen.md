@@ -147,3 +147,10 @@ tomorrow. Signature: `check_burst` on the grocery list.
 
 - **Importing a recipe from a link?** Default: out of scope for the pack; a host feature that fills the
   components.
+
+## Data model
+
+`packages/ui/src/packs/kitchen/model.ts` is this pack's data model (lmthing decisions 36 and 37): a recipe with ingredients, steps and nutrients, food eaten, the shopping list, the meal plan, timers and the pantry. Every placed
+component is proved satisfiable from it with no model call (`test/pack-models`, report in
+`test/pack-models/reports/kitchen.txt`); left-out components carry their reason in the model's `leaves`. See the ui
+plan, "Pack models".

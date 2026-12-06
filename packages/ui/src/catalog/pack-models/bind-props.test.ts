@@ -16,7 +16,11 @@ it("builds an input from records alone: refs, money in major units, child rows, 
       price: "price",
       at: { join: ["date", "time"] },
       seats: { count: "seat", via: "lesson" },
-      people: { rows: "seat", via: "lesson", cells: { name: "who", state: { label: "state" }, lesson: "lesson.name" } },
+      people: {
+        rows: "seat",
+        via: "lesson",
+        cells: { name: "who", state: { label: "state" }, lesson: "lesson.name" },
+      },
     },
     actions: {},
   });

@@ -220,3 +220,10 @@ The first showcase uses labelled sample participants.
   Business-hour SLA policies and live technician location wait for misses and explicit host services.
 - **Bookings, billing and stock?** Default: optional `booking`, `customers` or `inventory` combinations.
   Time/parts are records only; the host must explicitly connect a loaded pack for any booking, bill or stock change.
+
+## Data model
+
+`packages/ui/src/packs/requests/model.ts` is this pack's data model (lmthing decisions 36 and 37): requests, their thread, checks, work orders with tasks and parts, saved replies; requester and staff roles. Every placed
+component is proved satisfiable from it with no model call (`test/pack-models`, report in
+`test/pack-models/reports/requests.txt`); left-out components carry their reason in the model's `leaves`. See the ui
+plan, "Pack models".

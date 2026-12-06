@@ -1,4 +1,11 @@
-import { appointmentDate, compactMoneyLine, moneyLine, numberLine, pluralForm, type AppCurrency } from "../../../catalog";
+import {
+  appointmentDate,
+  compactMoneyLine,
+  moneyLine,
+  numberLine,
+  pluralForm,
+  type AppCurrency,
+} from "../../../catalog";
 import { inventoryWordsFor } from "../lang";
 
 type Terms = { start: string; end: string; per: "month" | "week"; due: number };
@@ -49,9 +56,7 @@ export function leaseSchedule(terms: Terms, now = new Date()) {
 
 /** Rent and deposit in the app's currency when the host has one. */
 function leaseMoney(value: number, lang?: string, currency?: AppCurrency) {
-  return value < 1e7
-    ? moneyLine(value, currency, undefined, lang)
-    : compactMoneyLine(value, currency, lang);
+  return value < 1e7 ? moneyLine(value, currency, undefined, lang) : compactMoneyLine(value, currency, lang);
 }
 
 export function leaseCopy(input: Lease, lang?: string, now = new Date(), currency?: AppCurrency) {
@@ -66,7 +71,10 @@ export function leaseCopy(input: Lease, lang?: string, now = new Date(), currenc
     ratio: schedule.ratio,
     rent: words.rent(leaseMoney(input.rent, lang, currency), input.per),
     nextDue: schedule.nextDue ? words.nextDue(appointmentDate(schedule.nextDue, lang)) : words.noDue,
-    deposit: full && input.deposit !== undefined ? words.deposit(leaseMoney(input.deposit, lang, currency)) : undefined,
+    deposit:
+      full && input.deposit !== undefined
+        ? words.deposit(leaseMoney(input.deposit, lang, currency))
+        : undefined,
     renewal: schedule.status ? words.renewal[schedule.status] : undefined,
     renewalTone:
       schedule.status === "soon" || schedule.status === "endsToday" ? ("warn" as const) : ("muted" as const),

@@ -1587,6 +1587,26 @@ lmthing Phase 0; one developer doing both adds that time. These are not current 
 `majorMoneySlots`), declared actions, and why a host cannot fill it (`blocked`). It is the one source the harness
 reads; a component whose needs cannot be derived is listed by the test, never hand-declared in the harness.
 
+### Pack models (lmthing recognisable apps, decisions 36 and 37; P1)
+
+A domain pack declares its data model as data, `src/packs/<pack>/model.ts` exporting `model` through the pack door,
+gathered by the entry generator into `packModels` in the `catalog` entry (no React). Shape (`catalog/pack-models`):
+`roles`; `types` of fields in the app graph's kinds (`text`, `number`, `integer`, `money` in minor units, `boolean`,
+`date`, `time`, `instant`, `photo`, `enum` with `values`/labels and `final`, `ref` to another type), each field with
+its sample rule (text pools naming what fits the type, `with` to keep one record's facts together; ranges; days
+relative to today or after another date; clock ranges); `jobs` (role, `create`/`update`/`delete` on a type, the
+status change or fields set, a repeat); `uses`, where each component is placed (roles, a list of a type or one
+record), every input bound to a record source (a field path through refs, an enum's word, mapped or index, a count,
+child rows, a grouping, one row per choice, the day shown; constants only for looks) and every declared action
+mapped to a job, an input of a job, opening the record, looks only, or a control not drawn; and `leaves`, the pack's
+components it does not place, each with why. `sampleRecords(model, today)` builds deterministic records;
+`bindProps` builds a placement's input from them alone; `checkModel` proves each placement statically (extending
+`catalog/needs` to nested inputs). `test/pack-models` runs the proof for every pack with a model, checks the samples
+against their rules, parses each built input and renders it in calm light and dark, failing when a control said
+to be hidden is drawn; it writes `test/pack-models/reports/<pack>.txt`. The gallery draws a model at
+`?model=<pack>` (`pnpm shoot --model <pack>`). A pack component's currency follows the host's (`useAppCurrency`).
+Seven packs first: booking, home, commerce, requests, inventory, data, kitchen.
+
 ## 14. Open questions, with the default to build
 
 - [ ] **Licence:** stay private/unlicensed until a second consumer, or choose a permissive licence.

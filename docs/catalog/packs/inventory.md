@@ -172,3 +172,10 @@ renewal is in 40 days; a tenant's leaking-tap `Request` moves from new to booked
 ## Open questions
 
 - **Insurance export?** Default: out of scope; a host feature that exports `Things` with values and receipts.
+
+## Data model
+
+`packages/ui/src/packs/inventory/model.ts` is this pack's data model (lmthing decisions 36 and 37): things, loans, repairs and their updates, warranties, wishes, places to let and leases; owner and renter roles. Storage is left out. Every placed
+component is proved satisfiable from it with no model call (`test/pack-models`, report in
+`test/pack-models/reports/inventory.txt`); left-out components carry their reason in the model's `leaves`. See the ui
+plan, "Pack models".

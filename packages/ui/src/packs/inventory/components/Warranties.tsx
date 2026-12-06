@@ -147,7 +147,13 @@ function WarrantyRow({ row, density, surface, detail, today }: WarrantyRowProps)
     lang,
     words: { warranties: words },
   } = kit.useWords(inventoryWordsFor);
-  const { shop, bought, price, ends, status, tone } = warrantyCopy(row, detail, lang, today, kit.useAppCurrency());
+  const { shop, bought, price, ends, status, tone } = warrantyCopy(
+    row,
+    detail,
+    lang,
+    today,
+    kit.useAppCurrency(),
+  );
   const leading = row.receipt && (
     <kit.KitPhoto part="receipt" photo={row.receipt} label={words.receiptFor(row.thing)} />
   );

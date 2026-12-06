@@ -10,7 +10,9 @@ const stages = [
 /** Data's data model (lmthing decisions 36 and 37): work items on a board, a sales pipeline, a change log, saved views. */
 export const model = {
   pack: "data",
-  roles: { member: { name: "Team member", purpose: "Works the board and the pipeline, reads what changed." } },
+  roles: {
+    member: { name: "Team member", purpose: "Works the board and the pipeline, reads what changed." },
+  },
   types: {
     card: {
       name: "Work item",
@@ -18,7 +20,23 @@ export const model = {
       title: "title",
       count: 6,
       fields: {
-        title: { kind: "text", label: "Title", required: true, max: 32, names: "thing", sample: { pool: ["Update the price list", "Call back Hughes & Co", "Fix the booking form", "Photos for the new range", "Quarterly VAT return", "Plan the spring sale"] } },
+        title: {
+          kind: "text",
+          label: "Title",
+          required: true,
+          max: 32,
+          names: "thing",
+          sample: {
+            pool: [
+              "Update the price list",
+              "Call back Hughes & Co",
+              "Fix the booking form",
+              "Photos for the new range",
+              "Quarterly VAT return",
+              "Plan the spring sale",
+            ],
+          },
+        },
         status: {
           kind: "enum",
           label: "Stage",
@@ -31,8 +49,22 @@ export const model = {
           final: [],
           sample: { pool: ["todo", "doing", "done", "todo", "doing", "todo"] },
         },
-        who: { kind: "text", label: "Owner", required: true, max: 16, names: "person", sample: { pool: ["Maya", "Sam", "Ivy"] } },
-        tag: { kind: "text", label: "Tag", required: true, max: 12, names: "words", sample: { pool: ["Sales", "Web", "Admin"] } },
+        who: {
+          kind: "text",
+          label: "Owner",
+          required: true,
+          max: 16,
+          names: "person",
+          sample: { pool: ["Maya", "Sam", "Ivy"] },
+        },
+        tag: {
+          kind: "text",
+          label: "Tag",
+          required: true,
+          max: 12,
+          names: "words",
+          sample: { pool: ["Sales", "Web", "Admin"] },
+        },
       },
     },
     deal: {
@@ -41,8 +73,48 @@ export const model = {
       title: "name",
       count: 10,
       fields: {
-        name: { kind: "text", label: "Client", required: true, max: 28, names: "thing", sample: { pool: ["Hughes & Co", "Park Cafe", "North Gym", "Bell Dental", "Oak Studio", "River Books", "Lane Bakery", "Fern Florist", "Kite Lab", "Moss Yoga"] } },
-        stage: { kind: "enum", label: "Stage", required: true, values: stages, final: ["won"], sample: { pool: ["lead", "lead", "contacted", "lead", "proposal", "contacted", "won", "lead", "contacted", "lead"] } },
+        name: {
+          kind: "text",
+          label: "Client",
+          required: true,
+          max: 28,
+          names: "thing",
+          sample: {
+            pool: [
+              "Hughes & Co",
+              "Park Cafe",
+              "North Gym",
+              "Bell Dental",
+              "Oak Studio",
+              "River Books",
+              "Lane Bakery",
+              "Fern Florist",
+              "Kite Lab",
+              "Moss Yoga",
+            ],
+          },
+        },
+        stage: {
+          kind: "enum",
+          label: "Stage",
+          required: true,
+          values: stages,
+          final: ["won"],
+          sample: {
+            pool: [
+              "lead",
+              "lead",
+              "contacted",
+              "lead",
+              "proposal",
+              "contacted",
+              "won",
+              "lead",
+              "contacted",
+              "lead",
+            ],
+          },
+        },
       },
     },
     report: {
@@ -50,7 +122,16 @@ export const model = {
       plural: "Reports",
       title: "title",
       count: 1,
-      fields: { title: { kind: "text", label: "Title", required: true, max: 32, names: "words", sample: { pool: ["Sales pipeline"] } } },
+      fields: {
+        title: {
+          kind: "text",
+          label: "Title",
+          required: true,
+          max: 32,
+          names: "words",
+          sample: { pool: ["Sales pipeline"] },
+        },
+      },
     },
     change: {
       name: "Change",
@@ -58,10 +139,46 @@ export const model = {
       title: "text",
       count: 4,
       fields: {
-        who: { kind: "text", label: "Who", required: true, max: 20, names: "person", sample: { pool: ["Maya Lopez", "Sam Morgan", "Ivy Chen", "Sam Morgan"], with: "text" } },
-        photo: { kind: "photo", label: "Photo", required: true, sample: { pool: ["lib:people_maya", "lib:people_sam", "lib:people_anna", "lib:people_sam"], with: "text" } },
-        text: { kind: "text", label: "What", required: true, max: 80, names: "words", sample: { pool: ["Moved Fix the booking form to Doing", "Added Plan the spring sale", "Marked Quarterly VAT return done", "Renamed Photos for the new range"] } },
-        time: { kind: "text", label: "When", required: true, max: 12, names: "words", sample: { pool: ["09:10", "10:45", "13:20", "16:05"], with: "text" } },
+        who: {
+          kind: "text",
+          label: "Who",
+          required: true,
+          max: 20,
+          names: "person",
+          sample: { pool: ["Maya Lopez", "Sam Morgan", "Ivy Chen", "Sam Morgan"], with: "text" },
+        },
+        photo: {
+          kind: "photo",
+          label: "Photo",
+          required: true,
+          sample: {
+            pool: ["lib:people_maya", "lib:people_sam", "lib:people_anna", "lib:people_sam"],
+            with: "text",
+          },
+        },
+        text: {
+          kind: "text",
+          label: "What",
+          required: true,
+          max: 80,
+          names: "words",
+          sample: {
+            pool: [
+              "Moved Fix the booking form to Doing",
+              "Added Plan the spring sale",
+              "Marked Quarterly VAT return done",
+              "Renamed Photos for the new range",
+            ],
+          },
+        },
+        time: {
+          kind: "text",
+          label: "When",
+          required: true,
+          max: 12,
+          names: "words",
+          sample: { pool: ["09:10", "10:45", "13:20", "16:05"], with: "text" },
+        },
         kind: {
           kind: "enum",
           label: "Kind",
@@ -82,8 +199,25 @@ export const model = {
       title: "label",
       count: 3,
       fields: {
-        label: { kind: "text", label: "Name", required: true, max: 20, names: "words", sample: { pool: ["My open items", "This week", "Done in May"] } },
-        summary: { kind: "text", label: "Shows", required: true, max: 36, names: "words", sample: { pool: ["Owner is me, not done", "Due in the next 7 days", "Done, May only"], with: "label" } },
+        label: {
+          kind: "text",
+          label: "Name",
+          required: true,
+          max: 20,
+          names: "words",
+          sample: { pool: ["My open items", "This week", "Done in May"] },
+        },
+        summary: {
+          kind: "text",
+          label: "Shows",
+          required: true,
+          max: 36,
+          names: "words",
+          sample: {
+            pool: ["Owner is me, not done", "Due in the next 7 days", "Done, May only"],
+            with: "label",
+          },
+        },
         layout: {
           kind: "enum",
           label: "Layout",
@@ -111,7 +245,16 @@ export const model = {
       type: "card",
       props: {
         columns: { each: "status", cells: { label: { word: true } } },
-        cards: { rows: "card", cells: { title: "title", column: { index: "status" }, tag: "tag", who: "who", goto: { goto: "card" } } },
+        cards: {
+          rows: "card",
+          cells: {
+            title: "title",
+            column: { index: "status" },
+            tag: "tag",
+            who: "who",
+            goto: { goto: "card" },
+          },
+        },
       },
       actions: { "root.press": { open: true }, "root.move": { job: "move_card" } },
     },
@@ -120,7 +263,14 @@ export const model = {
       roles: ["member"],
       shows: "one",
       type: "report",
-      props: { title: "title", stages: { each: "stage", on: "deal", cells: { label: { word: true }, count: { tally: "deal", field: "stage", reached: true } } } },
+      props: {
+        title: "title",
+        stages: {
+          each: "stage",
+          on: "deal",
+          cells: { label: { word: true }, count: { tally: "deal", field: "stage", reached: true } },
+        },
+      },
       actions: { "root.press": { hidden: "stages link nowhere" } },
     },
     {
@@ -128,7 +278,20 @@ export const model = {
       roles: ["member"],
       shows: "list",
       type: "change",
-      props: { entries: { rows: "change", order: "time", cells: { who: "who", photo: "photo", text: "text", time: "time", kind: "kind", goto: { goto: "change" } } } },
+      props: {
+        entries: {
+          rows: "change",
+          order: "time",
+          cells: {
+            who: "who",
+            photo: "photo",
+            text: "text",
+            time: "time",
+            kind: "kind",
+            goto: { goto: "change" },
+          },
+        },
+      },
       actions: { "kind.select": { local: "filters the log by kind" }, "root.press": { open: true } },
     },
     {
@@ -138,15 +301,25 @@ export const model = {
       type: "view",
       props: {
         style: { fixed: "list", why: "a list, where a view can be removed" },
-        views: { rows: "view", cells: { id: { id: true }, label: "label", summary: "summary", layout: "layout" } },
+        views: {
+          rows: "view",
+          cells: { id: { id: true }, label: "label", summary: "summary", layout: "layout" },
+        },
       },
-      actions: { "save.press": { job: "save_view" }, "root.select": { local: "applies the view" }, "remove.press": { job: "delete_view" } },
+      actions: {
+        "save.press": { job: "save_view" },
+        "root.select": { local: "applies the view" },
+        "remove.press": { job: "delete_view" },
+      },
     },
   ],
   leaves: {
-    BulkActions: "its rows are commands (archive, delete), not records; a command list is a screen's own controls",
-    Heatmap: "a matrix of counts per weekday and week or hour is an aggregate over time the model has no source for",
+    BulkActions:
+      "its rows are commands (archive, delete), not records; a command list is a screen's own controls",
+    Heatmap:
+      "a matrix of counts per weekday and week or hour is an aggregate over time the model has no source for",
     LineChart: "series of values per label are an aggregate over time the model has no source for",
-    Table: "each row's cells are a positional list of mixed values under declared columns, and it runs on host commands; the model binds named fields",
+    Table:
+      "each row's cells are a positional list of mixed values under declared columns, and it runs on host commands; the model binds named fields",
   },
 } satisfies PackModel;

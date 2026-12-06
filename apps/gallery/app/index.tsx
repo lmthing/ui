@@ -24,7 +24,8 @@ const width = Number(query.get("w")) || 0;
 const mode = query.get("mode");
 
 export function Gallery() {
-  if (query.has("model")) return (
+  if (query.has("model"))
+    return (
       <ModelLook
         pack={query.get("model")!}
         width={width || component.Gallery.flowWidth}

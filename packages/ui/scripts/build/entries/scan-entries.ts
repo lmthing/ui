@@ -138,7 +138,15 @@ async function packEntry(folder: string, id: PackId) {
   const model = files.includes(join(folder, "model.ts"));
   if (model && !exportedNames("model.ts", await readFile(join(folder, "model.ts"), "utf8")).includes("model"))
     throw new Error(`${folder}/model.ts is missing export: model`);
-  return { id, meta, archetypes: archetypes.flat(), overrides: Boolean(override), composeProbes, example, model };
+  return {
+    id,
+    meta,
+    archetypes: archetypes.flat(),
+    overrides: Boolean(override),
+    composeProbes,
+    example,
+    model,
+  };
 }
 
 export async function scanEntries(root: string) {

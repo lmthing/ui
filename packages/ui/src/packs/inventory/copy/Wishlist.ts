@@ -9,7 +9,12 @@ type Wish = {
 type Detail = "full" | "brief";
 
 /** Prices in the app's currency when the host has one. */
-export function wishCopy({ price, target, priority }: Wish, detail: Detail, lang?: string, currency?: AppCurrency) {
+export function wishCopy(
+  { price, target, priority }: Wish,
+  detail: Detail,
+  lang?: string,
+  currency?: AppCurrency,
+) {
   const words = inventoryWordsFor(lang).wishlist;
   return {
     price: price === undefined ? undefined : words.price(compactMoneyLine(price, currency, lang)),
