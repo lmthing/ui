@@ -49,6 +49,8 @@
     "gallery:static": "pnpm build:catalog && tsx scripts/build/build-themes.ts && tsx scripts/look/static-gallery/run.ts",
     "rules": "tsx scripts/rules/run.ts",
     "trial:build": "tsx scripts/trial/build-part.ts",
+    "trial:check": "tsx scripts/trial/check-part.ts",
+    "trial:guide": "tsx scripts/build/build-entries.ts --cached && tsx scripts/trial/writer-guide.ts",
     "purity": "tsx scripts/purity/cli.ts"
   },
   "dependencies": {

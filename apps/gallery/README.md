@@ -10,6 +10,7 @@ A web-first gallery using kit tokens and Tamagui.
 - `?c=List&w=390&mode=light`: phone-screen frames used by `pnpm look`.
 - `?controls=form`: interactive control fixtures (also choice, chat, lists, etc.).
 - `?runtime=1`: runtime composition fixture.
+- `?trial=1&w=390`: one built trial part handed in by `pnpm trial:check` (calm light and dark, every example).
 - `?motion=ring_fill`: one signature-motion preview.
 
 The original `preview_*` test ids and `data-look-frame` markers remain stable.

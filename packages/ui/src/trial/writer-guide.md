@@ -1,0 +1,203 @@
+# How a trial part is written
+
+A trial part is one file `src/trial/<Id>.tsx` and its prompt file `src/trial/<Id>.prompt.md`. It is looks only:
+values in, kit pieces and theme tokens out. A code check reads the source and fails anything not listed here.
+It is then type checked (strict TypeScript, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`), built
+and drawn once in a phone frame. Write it so it passes all four the first time.
+
+## The file
+
+The file exports exactly these, in this order, and nothing else at the top level except `import` lines and
+`const` values or `function` declarations the view uses:
+
+1. `export const meta = { ... } as const satisfies Omit<Meta, "purpose" | "pick">;` with `id` equal to the file
+   name, `group` one of `structure content data signature`, `region: "body"`, `weight` 1, 2 or 3, `tier: "phone"`,
+   `realPath` (one line: where the values come from on the phone), `parts` (part names in snake_case, the first is
+   `root`, each one used once as `part="..."` on a kit tag), `states: ["filled"]`. Nothing else: no actions,
+   clocks, media, variants or controls.
+2. `export const props = z.strictObject({ ... });` with only the zod members below. Use `text(n)` for every
+   shown string (n is the longest it may be). Optional props use `.optional()`.
+3. `export const examples = [ { ... }, { ... } ] satisfies z.input<typeof props>[];` two or three realistic
+   examples that pass `props`. The first is drawn in the app until the person's records fill it.
+4. `export function <Id>(props: Props<typeof props, Meta>) { ... }` the view. Destructure in the parameter list.
+
+Import lines, exactly as needed (name every import one by one, no `* as`, no default imports):
+
+```ts
+import { z } from "zod";
+import { text, type Meta, type Props } from "../catalog";
+import { KitCard, KitText } from "../kit";
+```
+
+## The prompt file
+
+```md
+## Purpose
+
+One line: what the part shows.
+
+## Pick
+
+One line: when a screen should use it, and which existing component to use instead when that fits better.
+
+## Writer
+
+- One line per hint for whoever fills its props.
+```
+
+No links, no code, no HTML in the prompt file.
+
+## Allowed imports
+
+- `zod`: `z.strictObject`, `z.object`, `z.string`, `z.number`, `z.int`, `z.boolean`, `z.enum`, `z.literal`, `z.array`, `z.union`, `z.iso`.
+- `../catalog`: `text(...)`, `icon`, `screenId`, `photo`, `isoDate`, `clock`, `variantProps(...)`, `itemVariantProps(...)`, `probesFor(...)`, `thingOf(...)`, `titleOf(...)`, `detailOf(...)`, `itemsOf(...)`, `placeholderTitle(...)`, `clip(...)`, `numberLine(...)`, `searchLine(...)`, `localeOf(...)`, `wordsFor(...)`, `placeholderValue`, `subjectKinds`, `photoOrImage(...)`, `imageSlotFor(...)`, `photoVisible(...)`, `emptyLine(...)`, `moreLine(...)`, `totalLine(...)`, `goalLine(...)`, `stepLine(...)`, `streakLine(...)`, `clockLine(...)`, `leftLine(...)`, `trendWord(...)`, `appointmentDate(...)`; types `Meta` and `Props` (`import { type Meta, type Props }`).
+- `../kit`: the tags below, and `useKit`.
+- `react`: types only (`import type { ReactNode } from "react"`). The JSX runtime is implicit.
+
+The view may call only `useKit()` from the kit, and only as `useKit().density`, `useKit().motion`, `useKit().lang`, `useKit().style` (for example
+`const { density } = useKit();`). The other kit hooks are not given to a trial part by the phone: do not use them.
+
+## Allowed globals
+
+- `undefined`
+- `NaN`
+- `Infinity`
+- `String(...)`
+- `Number(...)`, `Number.isFinite`, `Number.isInteger`, `Number.isNaN`, `Number.parseFloat`, `Number.parseInt`
+- `Boolean(...)`
+- `Math.min`, `Math.max`, `Math.round`, `Math.floor`, `Math.ceil`, `Math.abs`, `Math.sign`, `Math.trunc`, `Math.pow`, `Math.sqrt`, `Math.hypot`, `Math.log10`, `Math.PI`
+- `Object.keys`, `Object.hasOwn`
+- `Array.isArray`, `Array.from`, `Array.of`
+- `JSON.stringify`
+- `Date.UTC`, `Date.now`, `Date.parse`
+
+`new` only for: `Date`, `Set`, `Map`, `Intl.NumberFormat`, `Intl.DateTimeFormat`.
+
+## Kit tags and the attributes each takes
+
+Only these tags, only these attributes, only fixed values or values from props. Never pass a function, a ref, a
+spread (`{...x}`) or a style object. `style` takes one fixed word. `photo` and `goto` take a value straight from
+props or a fixed word, never a built string. Raw elements (`div`, `span`, `img`) and React Native elements are
+not allowed. Colours, sizes and fonts come only from the kit's roles and tones: no hex colours, no pixel numbers.
+
+- `<KitText>` children: ReactNode; role?: "number" | "display" | "heading" | "title" | "body" | "label" | "caption"; tone?: TextTone; align?: "start" | "center" | "end"; part?: string | null; lines?: number; tabular?: boolean; numberScale?: "display" | "compact"; strike?: boolean; breakLongWords?: boolean; live?: "polite"; announce?: "status" | "alert"; goto?: string | undefined; item?: string | undefined; emphasis?: "emphasis" | "quiet" | "normal" | "hero" | "strong" | undefined; density?: ThemeDensity | undefined
+- `<KitIcon>` name?: IconName | undefined; part?: string; tone?: IconTone; scale?: "sm" | "md" | "lg"; decorative?: boolean; hidden?: boolean; loading?: boolean
+- `<KitPhoto>` photo?: PhotoInput | undefined; shape?: "square" | "wide" | "tall" | "thumb" | "avatar" | "round" | "panorama"; aspect?: "auto" | "square" | "wide" | "tall"; part?: string | null; label?: string; initials?: string | undefined; monogram?: string; decorative?: boolean; ring?: "muted" | "accent" | "none"; loading?: boolean; error?: ReactNode; caption?: ReactNode
+- `<KitCard>` children: ReactNode; style?: CardStyle; part?: string; look?: "surface" | "tinted" | "outlined" | "grouped"; surface?: SurfaceFinish; density?: ThemeDensity; align?: "start" | "center"; tone?: "good" | "warn" | "bad" | "neutral"; clip?: boolean; goto?: string | undefined; label?: string; padded?: boolean; inset?: "none" | "md"; swatch?: "black" | "white" | "grey" | "navy" | "blue" | "green" | "olive" | "red" | "pink" | "purple" | "yellow" | "orange" | "brown" | "beige"
+- `<KitRow>` emphasis?: "quiet" | "normal" | "hero" | undefined; density?: ThemeDensity | undefined; label: string; inset?: "none" | "md"; surface?: SurfaceFinish | undefined; children: ReactNode; leading?: ReactNode; trailing?: ReactNode; goto?: string | undefined; lineRole?: "number" | "display" | "heading" | "title" | "body" | "label" | "caption"; role?: "text" | "group" | "button"; expanded?: boolean; selected?: boolean; mark?: "muted" | "none" | "highlight" | "new" | undefined; leadingAlign?: "start" | "line" | "row"; centerContent?: boolean; leadingWidth?: "avatar" | undefined; inline?: boolean; fitContent?: boolean; part?: string | null; item?: string; tone?: TextTone | "neutral" | undefined
+- `<KitBlock>` label: string; children: ReactNode; leading?: ReactNode; trailing?: ReactNode; goto?: string | undefined; lineRole?: "number" | "display" | "heading" | "title" | "body"; tone?: "good" | "warn" | "bad" | "neutral"; surface?: SurfaceFinish; leadingAlign?: "line" | "row"; centerContent?: boolean; inset?: "none" | "md"; density?: ThemeDensity | undefined; emphasis?: "quiet" | "normal" | "hero" | undefined
+- `<KitContent>` lead?: ReactNode; lineRole?: "heading" | "title" | "body"; leadingAlign?: "line" | "row"; inset?: "none" | "md"; group?: "content" | "response"; rhythm?: "close" | "flush"; align?: "start" | "center"; children: ReactNode; density?: ThemeDensity | undefined; emphasis?: "quiet" | "normal" | "hero" | undefined
+- `<KitGrid>` columns?: 3 | 2; fitLast?: boolean; keyColumn?: boolean; density?: ThemeDensity | undefined; list?: boolean; divided?: boolean; listRowGap?: "cards" | "group" | undefined; group?: "none" | "sections" | "dates"; groups?: readonly { id: string; heading: string; children: ReactNode; }[]; children: ReactNode; arrange?: "rows" | "grid" | "strip"; overflow?: "all" | "page" | undefined
+- `<KitStrip>` children: ReactNode; pages?: boolean; fullPages?: boolean; overflow?: "all" | "page" | undefined; density?: ThemeDensity | undefined; list?: boolean
+- `<KitTile>` item: string; icon: IconName; label: string; badgeTone?: "muted" | "accent"; goto?: string | undefined; disabled?: boolean; action?: "start" | "toggle" | "press" | "stop"; layout?: "row" | "stack"; density?: ThemeDensity | undefined
+- `<KitEmpty>` icon?: IconName; artwork?: ReactNode; part?: string | null; title?: string; sub?: string; fill?: boolean; tone?: "accent" | "good" | "bad" | "neutral"; decorativeIcon?: boolean; prominence?: "heading" | "body"; density?: ThemeDensity | undefined; announce?: "status" | "alert"; layout?: "inline" | "stacked"
+- `<KitSkeleton>` rows?: number; lead?: "none" | "dot" | "box" | "time"; title?: string; share?: boolean; points?: { value: number; }[]; ring?: "md" | "lg"; inset?: "none" | "md" | "card"; aspect?: "auto" | "square" | "wide" | "tall" | "none" | "avatar"; contentGap?: "sm" | "xs"; lines?: SkeletonLine[] | undefined; content?: ["number" | "display" | "heading" | "title" | "body" | "label" | "caption", string | undefined, ("start" | "center" | "end")?, ("display" | "compact")?][]; kind?: "quiet" | "primary" | "secondary" | "danger"; label?: string | undefined; full?: boolean; items?: SkeletonItem[]; question?: string | undefined; look?: "cards" | "list"; playback?: boolean; centered?: boolean; split?: boolean; density?: ThemeDensity | undefined; emphasis?: "quiet" | "normal" | "hero" | undefined; shape?: "rows" | "pairs" | "headline" | "media" | "ring" | "trend" | "bars" | "figure" | "options" | "control"; rowAlign?: "center"
+- `<KitState>` children?: ReactNode; loading?: ReactNode; retain?: boolean; message?: string | undefined; part?: string | null; icon?: IconName | undefined; density?: ThemeDensity | undefined
+- `<KitTrail>` kind: "none" | "check" | "chevron" | "value" | "badge" | "toggle"; label?: string; value?: string | undefined; part?: string | null; disabled?: boolean; tone?: TextTone | undefined; density?: ThemeDensity | undefined; inline?: boolean | "end" | undefined
+- `<KitHeader>` title: LayoutLine; meta?: LayoutLine | readonly LayoutLine[]; align?: "start" | "center"; density?: ThemeDensity | undefined
+- `<KitLayoutText>` line: LayoutLine; density?: ThemeDensity | undefined; align?: "start" | "center" | "end"
+- `<KitMetaLine>` title: LayoutLine; meta?: LayoutLine | readonly LayoutLine[]; align?: "start" | "center"; density?: ThemeDensity | undefined
+- `<KitFigure>` caption?: ReactNode; density?: ThemeDensity | undefined; align?: "start" | "center" | "end"; media?: ReactNode; value?: LayoutLine
+- `<KitRowGroup>` children: ReactNode; density?: ThemeDensity | undefined; leadingWidth?: "avatar" | undefined; separators?: boolean; separatorInset?: "md"; spacing?: "rows" | "groups"
+- `<KitActionFooter>` children?: ReactNode; density?: ThemeDensity | undefined; align?: "start" | "end"
+- `<KitAction>` label?: string | undefined; icon?: IconName | undefined; mark?: string | undefined; kind?: ActionKind; tone?: "accent" | "bad" | "neutral"; align?: "start"; goto?: string | undefined; part?: string | null; contentParts?: { label?: string; icon?: string; }; a11y?: string; full?: boolean; action?: "start" | "check" | "toggle" | "send" | "play" | "pause" | "type" | "press" | "stop" | "select" | "set" | "increment" | "decrement" | "dismiss" | "seek" | "move" | "scan" | "copy"; value?: string | number | boolean; disabled?: boolean; copiedLabel?: string; pendingLabel?: string
+- `<KitMeter>` label: string; amount: string; exactAmount?: string; ratio: number; tone?: "accent" | "good" | "warn" | "bad"; slim?: boolean; addressed?: boolean; loading?: boolean
+- `<KitBars>` points?: (BarValue & { id: string; })[]; highlight?: number
+- `<KitRing>` value: number; of: number; scale?: "md" | "lg"; part?: string; children?: ReactNode
+- `<KitSpark>` points: number[]; tone?: "accent" | "good" | "warn" | "bad"; part?: string
+- `<KitWeekStrip>` days: readonly boolean[]; part?: string
+- `<KitStepsTrack>` style: "dots" | "bar" | "numbered" | "segmented"; count: number; at: number; part?: string
+- `<KitRouteStop>` item: string; label: string; position: Position; children: ReactNode; goto?: string | undefined; mark?: "check" | "dot" | "route" | undefined
+- `<KitBubble>` item: string; from: "me" | "them"; text: string; grouped?: boolean
+- `<KitActionDivider>` label: string; part: string
+
+Types the tags use:
+
+- `ActionKind` = "quiet" | "primary" | "secondary" | "danger"
+- `CardStyle` = "plain" | "inset" | "cards"
+- `IconName` = "alert" | "square" | "key" | "check" | "dot" | "leaf" | "drop" | "dog" | "cat" | "calendar" | "calendar_days" | "clock" | "chevron_right" | "plus" | "minus" | "close" | "menu" | "search" | "settings" | "bell" | "bell_off" | "heart" | "star" | "bookmark" | "share" | "send" | "message" | "mail" | "phone" | "camera" | "image" | "video" | "mic" | "music" | "play" | "pause" | "undo" | "timer" | "alarm_clock" | "sun" | "moon" | "cloud" | "cloud_rain" | "thermometer" | "wind" | "flame" | "zap" | "battery" | "wifi" | "pin" | "map" | "navigation" | "compass" | "home" | "building" | "store" | "shopping_cart" | "shopping_bag" | "tag" | "gift" | "credit_card" | "wallet" | "banknote" | "piggy_bank" | "receipt" | "trending_up" | "trending_down" | "bar_chart" | "pie_chart" | "activity" | "target" | "trophy" | "medal" | "award" | "flag" | "user" | "users" | "user_plus" | "baby" | "smile" | "dumbbell" | "bike" | "footprints" | "heart_pulse" | "pill" | "stethoscope" | "apple" | "coffee" | "utensils" | "wine" | "pizza" | "carrot" | "sprout" | "flower" | "tree" | "mountain" | "waves" | "car" | "bus" | "plane" | "train" | "briefcase" | "graduation_cap" | "book_open" | "book" | "pencil" | "file_text" | "clipboard" | "clipboard_list" | "checklist" | "lock" | "unlock" | "shield" | "eye" | "link" | "paperclip" | "download" | "upload" | "trash" | "edit" | "filter" | "sliders" | "info" | "help" | "sparkles" | "lightbulb" | "palette" | "scissors" | "wrench" | "hammer" | "package" | "truck" | "recycle" | "globe" | "languages" | "gamepad" | "ticket" | "paw" | "shirt" | "bed" | "bath" | "sofa" | "lamp" | "chevron_left" | "arrow_left" | "more" | "external_link" | "quote" | "circle_check"
+- `IconTone` = "text" | "muted" | "accent" | "onAccent" | "good" | "warn" | "bad"
+- `LayoutLine` = { text?: string | undefined; part?: string | null; role?: "title" | "body" | "caption" | "figure" | "meta"; tone?: TextTone; lines?: number; strong?: boolean; breakLongWords?: boolean; compact?: boolean; tabular?: boolean; }
+- `Position` = "start" | "end" | "middle"
+- `SurfaceFinish` = "plain" | "tinted" | "outlined" | "card"
+- `TextTone` = "text" | "muted" | "accent" | "onAccent" | "good" | "warn" | "bad"
+- `ThemeDensity` = "compact" | "comfortable"
+
+## Rules the check enforces
+
+- No state, effects, refs, context, timers, network, storage, `window`, `document`, `globalThis`, `eval`,
+  `Function`, dynamic `import()`, `require`, classes, `this`, `async`, generators, getters or setters.
+- No top-level `let`, no top-level calls except `z.strictObject(...)`, `text(...)` and other listed helpers
+  inside the exported `props`.
+- Never read or write these names, in any form (`a.b`, `a["b"]`, destructuring, object keys): `constructor`, `prototype`, `__proto__`, `__defineGetter__`, `__defineSetter__`, `__lookupGetter__`, `__lookupSetter__`, `caller`, `callee`, `arguments`, and
+  no name that starts with `_` or `$`.
+- A lookup by a key known only at run time must use a `Map` (`new Map([["low", "warn"]]).get(level)`) or a
+  null-prototype table (`const tones = { __proto__: null, low: "warn", high: "good" } as const;` then
+  `tones[level]`). An ordinary object or array may not be indexed with a run-time key.
+- Read arrays with `.at(i)` or a fixed number (`items[0]`), never `items[i]`.
+- Change only values made in the same function (`const rows = [...items]; rows.sort(...)` is fine; `items.sort()`
+  is not). Mutating methods: `push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill`, `copyWithin`, `set`, `add`, `delete`, `clear`, `compile`.
+- Event handlers are not allowed: a trial part shows values, it does not do anything when tapped.
+- Strings shown to a person come from props, or are short fixed words.
+
+## A complete part that passes
+
+`src/trial/Milestone.tsx`:
+
+```tsx
+import { z } from "zod";
+import { text, type Meta, type Props } from "../catalog";
+import { KitCard, KitText } from "../kit";
+
+export const meta = {
+  id: "Milestone",
+  group: "content",
+  region: "body",
+  weight: 2,
+  tier: "phone",
+  realPath: "A reached goal on one thing in the on-device database.",
+  parts: ["root", "value", "title", "caption"],
+  states: ["filled"],
+} as const satisfies Omit<Meta, "purpose" | "pick">;
+
+export const props = z.strictObject({ value: text(12), title: text(40), caption: text(80).optional() });
+
+export const examples = [
+  { value: "30 days", title: "Yoga every morning", caption: "Your longest run so far" },
+  { value: "12", title: "Plants watered this week" },
+] satisfies z.input<typeof props>[];
+
+export function Milestone({ value, title, caption }: Props<typeof props, Meta>) {
+  return (
+    <KitCard surface="tinted" tone="good" part="root" padded align="center" label={title}>
+      <KitText role="display" tone="accent" part="value" align="center">
+        {value}
+      </KitText>
+      <KitText role="title" part="title" align="center">
+        {title}
+      </KitText>
+      {caption && (
+        <KitText role="body" tone="muted" part="caption" align="center">
+          {caption}
+        </KitText>
+      )}
+    </KitCard>
+  );
+}
+```
+
+`src/trial/Milestone.prompt.md`:
+
+```md
+## Purpose
+
+Celebrate one reached milestone: a big value, what it counts and an optional line of praise.
+
+## Pick
+
+A goal the person reached, shown proudly on its own (a streak length, a count passed). A running count with history uses Streak.
+
+## Writer
+
+- Write value as the short reached figure with its unit, for example "30 days"; title says what it counts.
+```

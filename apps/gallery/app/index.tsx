@@ -7,6 +7,7 @@ import { Controls } from "./Controls";
 import { MotionPreview } from "./Motion";
 import { MotionLab } from "./MotionLab";
 import { ThemeReference } from "./ThemeReference";
+import { TrialLook } from "./TrialLook";
 import { ArtStyles } from "./ArtStyles";
 import { NavigationShell } from "./NavigationShell";
 import { ScreenShellGallery } from "./ScreenShellGallery";
@@ -22,6 +23,7 @@ const width = Number(query.get("w")) || 0;
 const mode = query.get("mode");
 
 export function Gallery() {
+  if (query.has("trial")) return <TrialLook width={width || component.Gallery.flowWidth} />;
   if (only === "KitDrawer")
     return (
       <DrawerGallery

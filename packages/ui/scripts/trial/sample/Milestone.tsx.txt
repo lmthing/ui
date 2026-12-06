@@ -1,0 +1,39 @@
+import { z } from "zod";
+import { text, type Meta, type Props } from "../catalog";
+import { KitCard, KitText } from "../kit";
+
+export const meta = {
+  id: "Milestone",
+  group: "content",
+  region: "body",
+  weight: 2,
+  tier: "phone",
+  realPath: "A reached goal on one thing in the on-device database.",
+  parts: ["root", "value", "title", "caption"],
+  states: ["filled"],
+} as const satisfies Omit<Meta, "purpose" | "pick">;
+
+export const props = z.strictObject({ value: text(12), title: text(40), caption: text(80).optional() });
+
+export const examples = [
+  { value: "30 days", title: "Yoga every morning", caption: "Your longest run so far" },
+  { value: "12", title: "Plants watered this week" },
+] satisfies z.input<typeof props>[];
+
+export function Milestone({ value, title, caption }: Props<typeof props, Meta>) {
+  return (
+    <KitCard surface="tinted" tone="good" part="root" padded align="center" label={title}>
+      <KitText role="display" tone="accent" part="value" align="center">
+        {value}
+      </KitText>
+      <KitText role="title" part="title" align="center">
+        {title}
+      </KitText>
+      {caption && (
+        <KitText role="body" tone="muted" part="caption" align="center">
+          {caption}
+        </KitText>
+      )}
+    </KitCard>
+  );
+}
