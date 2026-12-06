@@ -181,3 +181,10 @@ Signature: `bars_grow`.
 ## Open questions
 
 - **Editing cells in place?** Default: no; a row opens its detail screen with `Field`s.
+
+## Data model
+
+`packages/ui/src/packs/data/model.ts` is this pack's data model (lmthing decisions 36 and 37): work items, deals, a report, a change log and saved views. BulkActions, Heatmap, LineChart and Table are left out. Every placed
+component is proved satisfiable from it with no model call (`test/pack-models`, report in
+`test/pack-models/reports/data.txt`); left-out components carry their reason in the model's `leaves`. See the ui
+plan, "Pack models".

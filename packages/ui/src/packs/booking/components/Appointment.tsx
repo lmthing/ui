@@ -8,6 +8,7 @@ import {
   KitMetaLine,
   KitState,
   KitTrail,
+  useAppCurrency,
   useComponentState,
   useKit,
   useWords,
@@ -190,7 +191,8 @@ function AppointmentDetails({
   density: ThemeDensity;
   lang: string;
 }) {
-  const details = appointmentDetails(input, lang);
+  const currency = useAppCurrency();
+  const details = appointmentDetails(input, lang, currency);
   const isAmount = ({ part }: { part: string }) => part === "minutes" || part === "price";
   const meta = details.filter((detail) => !isAmount(detail) && detail.part !== "policy");
   return (

@@ -116,7 +116,7 @@ type LineProps = Pick<OrderSummaryProps, "detail"> & { density: c.ThemeDensity }
 
 function ReceiptRow({ line, density, detail, loading }: LineProps) {
   const { lang, words } = kit.useWords(commerceWordsFor);
-  const { name, qty, price, extended } = receiptLine(line, detail, lang);
+  const { name, qty, price, extended } = receiptLine(line, detail, lang, kit.useAppCurrency());
   const summary = price ? `${qty}${words.receiptSeparator}${price}` : qty;
   const amount = loading ? (
     <kit.KitSkeleton
@@ -274,7 +274,7 @@ export function OrderSummary(input: OrderSummaryProps) {
   const surface = "card";
   const detail = kit.useVariant("detail", meta.variants.detail, input.detail);
   const loading = kit.useComponentState() === "loading";
-  const copy = receiptCopy(input, lang);
+  const copy = receiptCopy(input, lang, kit.useAppCurrency());
   return (
     <kit.KitCard padded part="root" {...{ density, surface }}>
       <ReceiptHeading {...{ copy, loading, density }} />

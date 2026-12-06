@@ -5,6 +5,7 @@ import {
   moneyLine,
   numberLine,
   pluralForm,
+  type AppCurrency,
 } from "../../../catalog";
 import { inventoryWordsFor } from "../lang";
 
@@ -31,13 +32,14 @@ function areaLine(area: number, lang?: string) {
   }).format(area);
 }
 
-export function listingCopy(input: ListingRecord, lang?: string) {
+/** The price in the app's currency when the host has one. */
+export function listingCopy(input: ListingRecord, lang?: string, currency?: AppCurrency) {
   const words = inventoryWordsFor(lang).listing;
   return {
     price:
       input.price < 1e7
-        ? moneyLine(input.price, undefined, undefined, lang)
-        : compactMoneyLine(input.price, undefined, lang),
+        ? moneyLine(input.price, currency, undefined, lang)
+        : compactMoneyLine(input.price, currency, lang),
     per: input.per === "none" ? undefined : words.per[input.per],
     beds: words.beds(numberLine(input.beds, lang), pluralForm(input.beds, lang)),
     baths: words.baths(areaLine(input.baths, lang), pluralForm(input.baths, lang)),

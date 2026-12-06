@@ -1,0 +1,106 @@
+# commerce
+## ProductGrid: satisfied (customer; lists product)
+  arrange = "rows" (look)
+  items <- Products
+  items[].name <- product.name (text)
+  items[].price <- product.price (money)
+  items[].photo <- product.photo (photo)
+  items[].sub <- product.sub (text)
+  items[].goto <- opens product
+  root.press -> opens the record
+  add.press -> job add_to_cart (Add to cart, customer)
+## Product: satisfied (customer; shows one product)
+  name <- product.name (text)
+  price <- product.price (money)
+  description <- product.about (text)
+  stock <- product.stock (integer)
+  saved <- product.saved (boolean)
+  qty.increment -> input of add_to_cart (Add to cart, customer)
+  qty.decrement -> input of add_to_cart (Add to cart, customer)
+  add.press -> job add_to_cart (Add to cart, customer)
+  save.toggle -> job save_product (Save, customer)
+  scan.press -> not drawn: no scan link is bound
+## VariantPicker: satisfied (customer; shows one product)
+  label <- product.option (text)
+  options <- Variants of the Product
+  options[].label <- variant.name (text)
+  options[].available <- variant.available (boolean)
+  root.select -> input of add_to_cart (Add to cart, customer)
+## Cart: satisfied (customer; lists line)
+  lines <- Cart
+  lines[].name <- line.product.name (text)
+  lines[].photo <- line.product.photo (photo)
+  lines[].qty <- line.qty (integer)
+  lines[].price <- line.product.price (money)
+  promo.type -> looks only: the code box is always drawn; no model job reads a promo code (reported)
+  qty.increment -> job change_qty (Change quantity, customer)
+  qty.decrement -> job change_qty (Change quantity, customer)
+  remove.press -> job remove_line (Remove, customer)
+## Checkout: satisfied (customer; shows one order)
+  modes <- the values of mode
+  mode <- order.mode (enum)
+  address <- order.place (text)
+  methods <- the values of method
+  method <- order.method (enum)
+  mode.select -> input of place_order (Place order, customer)
+  method.select -> input of place_order (Place order, customer)
+  address.press -> input of place_order (Place order, customer)
+  place.press -> job place_order (Place order, customer)
+## OrderStatus: satisfied (customer; shows one order)
+  steps <- one row per value of order.status
+  steps[].label <- the choice's word
+  at <- position of status
+  seller <- fixed false: the customer's view of their order
+  next.press -> not drawn: only the shop moves an order on
+  tracking.press -> not drawn: no tracking number is bound
+  here.press -> not drawn: not the pickup style
+## OrderStatus: satisfied (owner; shows one order)
+  steps <- one row per value of order.status
+  steps[].label <- the choice's word
+  at <- position of status
+  seller <- fixed true: the shop's view, which moves the order on
+  next.press -> job advance_order (Next step, owner)
+  tracking.press -> not drawn: no tracking number is bound
+  here.press -> not drawn: not the pickup style
+## OrderSummary: satisfied (customer; shows one order)
+  number <- order.number (text)
+  date <- order.date (date)
+  lines <- Order lines of the Order
+  lines[].name <- item.product.name (text)
+  lines[].qty <- item.qty (integer)
+  lines[].price <- item.product.price (money)
+  mode <- order.mode (enum)
+  place <- order.place (text)
+  reorder.press -> job reorder (Order again, customer)
+## Promo: satisfied (customer; shows one offer)
+  title <- offer.title (text)
+  code <- offer.code (text)
+  ends <- offer.ends (date)
+  photo <- offer.photo (photo)
+  goto <- opens offer
+  root.press -> opens the record
+  code.press -> looks only: copies the code
+## SavedList: satisfied (customer; lists product)
+  items <- Products
+  items[].id <- product id
+  items[].name <- product.name (text)
+  items[].photo <- product.photo (photo)
+  items[].price <- product.price (money)
+  items[].stock <- product.stock (integer)
+  items[].goto <- opens product
+  root.press -> opens the record
+  move.press -> job add_to_cart (Add to cart, customer)
+  alert.set -> job set_alert (Tell me when it drops, customer)
+  claim.toggle -> not drawn: the list is not shared
+  remove.press -> job save_product (Save, customer)
+## CartBar: left out (draws the basket from host device data (`deviceData: basket`), not from props: no record field fills it until a host feeds cart lines in as that data)
+## SizeGuide: left out (each row is a list of measurements (`values: number[]`) under named columns; a record field holds one value, so a size chart is not records)
+## jobs
+  add_to_cart: customer creates line, sets product, qty; by ProductGrid add.press (customer); Product add.press (customer); SavedList move.press (customer)
+  change_qty: customer updates line, sets qty; by Cart qty.increment (customer); Cart qty.decrement (customer)
+  remove_line: customer deletes line; by Cart remove.press (customer)
+  place_order: customer creates order, status -> placed; by Checkout place.press (customer)
+  reorder: customer creates order, status -> placed; by OrderSummary reorder.press (customer)
+  save_product: customer updates product, sets saved; by Product save.toggle (customer); SavedList remove.press (customer)
+  set_alert: customer updates product, sets alert; by SavedList alert.set (customer)
+  advance_order: owner updates order, status -> delivered; by OrderStatus next.press (owner)

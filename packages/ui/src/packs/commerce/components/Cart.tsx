@@ -111,7 +111,8 @@ type LineView = { line: CartLine; density: c.ThemeDensity; detail: CartProps["de
 
 function BasketLineDetails({ line, density, detail, loading }: LineView) {
   const { lang, words } = kit.useWords(commerceWordsFor);
-  const { price, note, unitPrice, variant } = cartLineCopy(line, detail, lang);
+  const currency = kit.useAppCurrency();
+  const { price, note, unitPrice, variant } = cartLineCopy(line, detail, lang, currency);
   const photo = (
     <kit.KitPhoto photo={line.photo} part={loading ? null : "photo"} label={line.name} loading={loading} />
   );
@@ -231,10 +232,11 @@ function BasketTotals({
   loading: boolean;
 }) {
   const { lang } = kit.useWords(commerceWordsFor);
+  const currency = kit.useAppCurrency();
   return (
     <kit.KitPinnedBottom>
       <kit.KitContent group="response" {...{ density }}>
-        {cartTotals(input, lang).map(({ part, label, amount }) => {
+        {cartTotals(input, lang, currency).map(({ part, label, amount }) => {
           const emphasis = part === "total" ? "hero" : "normal";
           const tone = part === "total" ? "text" : "muted";
           const numberScale = part === "total" ? "display" : "compact";

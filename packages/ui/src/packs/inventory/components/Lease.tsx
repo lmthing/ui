@@ -162,7 +162,7 @@ export function Lease(input: c.Props<typeof props, typeof meta>) {
     lang,
     words: { lease: words },
   } = kit.useWords(inventoryWordsFor);
-  const copy = leaseCopy({ ...input, detail }, lang);
+  const copy = leaseCopy({ ...input, detail }, lang, undefined, kit.useAppCurrency());
   return (
     <kit.KitRow part="root" role="button" label={words.open(input.place)} {...{ density, surface }}>
       <kit.KitRow

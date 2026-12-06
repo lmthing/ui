@@ -182,3 +182,10 @@ buyer's side needs a shared app.
 
 - **Subscriptions (a weekly veg box)?** Default: `Choice` with `value` for the plan and `Field` kind
   `repeat` for the day; no new component.
+
+## Data model
+
+`packages/ui/src/packs/commerce/model.ts` is this pack's data model (lmthing decisions 36 and 37): products and variants, cart lines, orders and their lines, offers; customer and owner roles. CartBar and SizeGuide are left out. Every placed
+component is proved satisfiable from it with no model call (`test/pack-models`, report in
+`test/pack-models/reports/commerce.txt`); left-out components carry their reason in the model's `leaves`. See the ui
+plan, "Pack models".

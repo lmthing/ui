@@ -1,0 +1,118 @@
+# home
+## Agenda: satisfied (member; lists event)
+  days <- event grouped by date
+  days[].date <- event.date (date)
+  days[].events <- Plans
+  days[].events[].time <- event.time (time)
+  days[].events[].title <- event.title (text)
+  days[].events[].who <- [event.who]
+  goto <- opens plan
+  add.press -> job add_plan (Add a plan, member)
+  root.press -> opens the record
+## BabyLog: satisfied (member; lists feed)
+  log <- Baby log
+  log[].kind <- feed.kind (enum)
+  log[].time <- feed.time (time)
+  log[].minutes <- feed.minutes (integer)
+  root.start -> job log_feed (Start, member)
+  root.stop -> job end_feed (Stop, member)
+  root.press -> opens the record
+## CameraFeed: satisfied (member; shows one camera)
+  cameraId <- camera id
+  room <- camera.room (text)
+  mode <- camera.mode (enum)
+  events <- Camera events of the Camera
+  events[].id <- motion id
+  events[].kind <- motion.kind (enum)
+  events[].at <- motion.at (instant)
+  style <- fixed "live": the camera's own screen, with its mode
+  mode.select -> job set_camera_mode (Set the camera mode, member)
+  audio.toggle -> not drawn: no live stream is bound
+  talk.press -> not drawn: no live stream is bound
+  siren.press -> not drawn: no live stream is bound
+  root.press -> opens the record
+## CareSchedule: satisfied (member; lists care)
+  tasks <- Care tasks
+  tasks[].title <- care.title (text)
+  tasks[].for <- care.for (text)
+  tasks[].category <- care.category (enum)
+  tasks[].icon <- fixed "calendar": one decoration for every row
+  tasks[].repeat <- care.repeat (enum)
+  tasks[].every <- care.every (integer)
+  tasks[].last <- care.last (date)
+  tasks[].goto <- opens care
+  done.press -> job care_done (Done, member)
+  root.press -> opens the record
+## Chores: satisfied (member; lists chore)
+  chores <- Chores
+  chores[].title <- chore.title (text)
+  chores[].who <- chore.who (text)
+  chores[].repeat <- chore.repeat (enum)
+  chores[].every <- chore.every (integer)
+  chores[].last <- chore.last (date)
+  chores[].points <- chore.points (integer)
+  chores[].goto <- opens chore
+  done.check -> job chore_done (Done, member)
+  root.press -> opens the record
+## Devices: satisfied (member; lists device)
+  rooms <- device grouped by room
+  rooms[].label <- device.room (text)
+  rooms[].devices <- Devices
+  rooms[].devices[].key <- device id
+  rooms[].devices[].name <- device.name (text)
+  rooms[].devices[].kind <- device.kind (enum)
+  rooms[].devices[].on <- device.on (boolean)
+  rooms[].devices[].goto <- opens device
+  root.toggle -> job switch_device (Switch, member)
+  lock.toggle -> job switch_device (Switch, member)
+  controls.press -> opens the record
+  level.set -> not drawn: no dimmer level is bound
+  temp.set -> not drawn: no heating is in the samples
+  minus.decrement -> not drawn: no heating is in the samples
+  plus.increment -> not drawn: no heating is in the samples
+  apply.press -> not drawn: no scenes are bound
+  secure.press -> not drawn: no scenes are bound
+## Rewards: satisfied (member; lists kid)
+  kids <- Children
+  kids[].name <- kid.name (text)
+  kids[].points <- kid.points (integer)
+  kids[].goto <- opens kid
+  prizes <- Prizes
+  prizes[].title <- prize.title (text)
+  prizes[].cost <- prize.cost (integer)
+  prizes[].icon <- fixed "gift": one decoration for every prize
+  root.press -> opens the record
+  claim.press -> job claim_prize (Claim, member)
+## Routines: satisfied (member; lists routine)
+  routines <- Routines
+  routines[].id <- routine id
+  routines[].name <- routine.name (text)
+  routines[].triggerKind <- routine.trigger (enum)
+  routines[].triggerSummary <- routine.when (text)
+  routines[].actionsSummary <- routine.does (text)
+  routines[].enabled <- routine.enabled (boolean)
+  routines[].lastRun <- routine.last (instant)
+  routines[].goto <- opens routine
+  root.press -> opens the record
+  enabled.toggle -> job switch_routine (Turn on or off, member)
+  run.press -> job run_routine (Run now, member)
+## Turns: satisfied (member; shows one rota)
+  job <- rota.title (text)
+  people <- Rota members of the Rota
+  people[].name <- member.name (text)
+  at <- rota.turn (integer)
+  next.press -> job next_turn (Next, member)
+  skip.press -> job skip_turn (Skip, member)
+## jobs
+  add_plan: member creates event, sets title, date, time, who; by Agenda add.press (member)
+  log_feed: member creates feed, sets kind; by BabyLog root.start (member)
+  end_feed: member updates feed, sets minutes; by BabyLog root.stop (member)
+  set_camera_mode: member updates camera, sets mode; by CameraFeed mode.select (member)
+  care_done: member updates care; by CareSchedule done.press (member)
+  chore_done: member updates chore; by Chores done.check (member)
+  switch_device: member updates device, sets on; by Devices root.toggle (member); Devices lock.toggle (member)
+  claim_prize: member updates kid, sets points; by Rewards claim.press (member)
+  switch_routine: member updates routine, sets enabled; by Routines enabled.toggle (member)
+  run_routine: member updates routine, sets last; by Routines run.press (member)
+  next_turn: member updates rota, sets turn; by Turns next.press (member)
+  skip_turn: member updates rota, sets turn; by Turns skip.press (member)

@@ -307,7 +307,7 @@ function ProductStore({ input, density, state }: ProductSectionProps) {
 
 function ProductDetails(section: ProductSectionProps) {
   const { lang } = kit.useWords(commerceWordsFor);
-  const copy = productDetailCopy(section.input, lang);
+  const copy = productDetailCopy(section.input, lang, kit.useAppCurrency());
   return (
     <>
       <ProductHeading {...section} {...copy} />

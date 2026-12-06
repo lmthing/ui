@@ -31,3 +31,9 @@ it("reads computed values, while brief detail omits the note and inactive states
   expect(cartReading({ lines }, "loading", "en-US")).toEqual([]);
   expect(cartReading({ lines }, "empty", "en-US")).toEqual([]);
 });
+
+it("shows amounts in the app currency (pack models, P1)", () => {
+  const line = { name: "Oat mug", qty: 2, price: 8 };
+  expect(cartLineCopy(line, "full", "en", "EUR").price).toContain("€");
+  expect(cartTotals({ lines: [line] }, "en", "EUR").every(({ amount }) => amount.includes("€"))).toBe(true);
+});

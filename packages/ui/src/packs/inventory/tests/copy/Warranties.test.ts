@@ -51,3 +51,8 @@ describe("warranty status and copy", () => {
     ).toEqual(["r1 No end date recorded", "r2 Ending soon · Through 30 Mar 2024 · Receipt photo"]);
   });
 });
+
+it("prices a purchase in the app currency (pack models, P1)", () => {
+  const purchase = { thing: "Fridge", bought: "2026-05-15", price: 799 };
+  expect(warrantyCopy(purchase, "full", "en", new Date("2026-11-21"), "EUR").price).toBe("€799");
+});

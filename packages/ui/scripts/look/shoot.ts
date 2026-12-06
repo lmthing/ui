@@ -1,6 +1,8 @@
 // pnpm shoot --component <Id> : screenshots of one component, one PNG per preset × mode, in
 // packages/ui/shots/<Id>/<preset>-<mode>.png (gitignored). Starts the gallery on a free port and
 // drives headless Chrome, so parallel agents never share a server. Look at every file it prints.
+// pnpm shoot --model <pack> : one PNG of every placement in the pack's data model, light and dark side by side,
+// drawn from the model's sample records (packages/ui/shots/model-<pack>.png).
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { promisify } from "node:util";
@@ -60,6 +62,36 @@ async function shoot(id: string) {
   }
 }
 
+async function shootModel(pack: string) {
+  const bin = await chrome();
+  const out = new URL(`../../shots/`, import.meta.url).pathname;
+  mkdirSync(out, { recursive: true });
+  const server = await createServer(galleryConfig(0));
+  await server.listen();
+  const base = server.resolvedUrls?.local[0];
+  if (!base) throw new Error("Gallery did not start");
+  try {
+    const uses = arg("--uses");
+    const mode = arg("--mode");
+    const file = `${out}model-${pack}${uses ? `-${uses}` : ""}${mode ? `-${mode}` : ""}.png`;
+    await run(bin, [
+      "--headless=new",
+      "--disable-gpu",
+      "--hide-scrollbars",
+      `--window-size=${mode ? 460 : 900},${arg("--height") ?? "7000"}`,
+      "--virtual-time-budget=15000",
+      `--screenshot=${file}`,
+      `${base}?model=${pack}&w=390${uses ? `&uses=${uses}` : ""}${mode ? `&mode=${mode}` : ""}`,
+    ]);
+    if (!existsSync(file)) throw new Error(`No screenshot written for ${pack}`);
+    console.log(file);
+  } finally {
+    await server.close();
+  }
+}
+
 const id = arg("--component");
-if (!id) throw new Error("Usage: pnpm shoot --component <Id>");
-await shoot(id);
+const pack = arg("--model");
+if (!id && !pack) throw new Error("Usage: pnpm shoot --component <Id> | --model <pack>");
+if (id) await shoot(id);
+if (pack) await shootModel(pack);

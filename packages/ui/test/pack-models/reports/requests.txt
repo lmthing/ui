@@ -1,0 +1,128 @@
+# requests
+## RequestQueue: satisfied (staff; lists request)
+  rows <- Requests
+  rows[].number <- request.number (text)
+  rows[].title <- request.title (text)
+  rows[].place <- request.place (text)
+  rows[].status <- request.status (enum)
+  rows[].urgency <- request.urgency (enum)
+  rows[].opened <- request.opened (date)
+  rows[].openedAt <- request.at (time)
+  rows[].goto <- opens request
+  view.select -> looks only: switches between open and finished requests
+  retry.press -> not drawn: only drawn in the error state
+  root.press -> opens the record
+## RequestTriage: satisfied (staff; shows one request)
+  number <- request.number (text)
+  title <- request.title (text)
+  reportedUrgency <- request.urgency (enum)
+  impact <- request.impact (enum)
+  queues <- one row per value of request.queue
+  queues[].label <- the choice's word
+  duplicates <- Requests
+  duplicates[].number <- request.number (text)
+  duplicates[].title <- request.title (text)
+  duplicates[].goto <- opens request
+  priority.select -> job triage (Triage, staff)
+  reason.type -> input of triage (Triage, staff)
+  apply.press -> job triage (Triage, staff)
+  root.select -> input of triage (Triage, staff)
+  root.press -> opens the record
+  link.select -> job link_duplicate (Mark as duplicate, staff)
+## RequestThread: satisfied (staff; shows one request)
+  number <- request.number (text)
+  entries <- Thread of the Request
+  entries[].by <- message.author (text)
+  entries[].date <- message.date (date)
+  entries[].time <- message.time (time)
+  entries[].audience <- message.audience (enum)
+  entries[].kind <- message.kind (enum)
+  entries[].text <- message.text (text)
+  field.type -> input of send_message (Send, staff)
+  audience.select -> input of send_message (Send, staff)
+  send.send -> job send_message (Send, staff)
+  canned.press -> not drawn: no saved replies link is bound
+  retry.send -> not drawn: only after a failed send
+  retry_field.type -> not drawn: only after a failed send
+  root.press -> not drawn: no work entries in the thread
+## RequestResolution: satisfied (staff; shows one request)
+  number <- request.number (text)
+  summary <- request.summary (text)
+  checks <- Checks of the Request
+  checks[].text <- check.text (text)
+  checks[].done <- check.done (boolean)
+  photos <- [request.photo]
+  style <- fixed "review": staff review the fix before resolving
+  outcome.select -> input of resolve (Resolve, staff)
+  resolve.press -> job resolve (Resolve, staff)
+  accept.press -> not drawn: the requester's, in the receipt style
+  reason.type -> input of resolve (Resolve, staff)
+  reopen.press -> not drawn: the requester's, in the receipt style
+  check.check -> job tick_check (Tick a check, staff)
+## RequestResolution: satisfied (requester; shows one request)
+  number <- request.number (text)
+  summary <- request.summary (text)
+  checks <- Checks of the Request
+  checks[].text <- check.text (text)
+  checks[].done <- check.done (boolean)
+  photos <- [request.photo]
+  style <- fixed "receipt": the requester sees what was done and accepts or reopens
+  outcome.select -> not drawn: staff's, in the review style
+  resolve.press -> not drawn: staff's, in the review style
+  accept.press -> job accept_fix (Accept the fix, requester)
+  reason.type -> input of reopen (Reopen, requester)
+  reopen.press -> job reopen (Reopen, requester)
+  check.check -> not drawn: staff's, in the review style
+## SlaPolicy: satisfied (staff; shows one request)
+  requestRef <- request.number (text)
+  tier <- request.tier (text)
+  openedAt <- request.opened at at
+  responseDueAt <- request.respond_by (instant)
+  resolutionDueAt <- request.resolve_by (instant)
+  policy.press -> not drawn: no policy page is bound
+## WorkOrder: satisfied (staff; shows one order)
+  number <- order.number (text)
+  request <- order.request.number (text)
+  title <- order.title (text)
+  who <- order.who (text)
+  status <- order.status (enum)
+  tasks <- Tasks of the Work order
+  tasks[].text <- task.text (text)
+  tasks[].required <- task.required (boolean)
+  tasks[].done <- task.done (boolean)
+  parts <- Parts of the Work order
+  parts[].name <- part.name (text)
+  parts[].qty <- part.qty (integer)
+  minutes <- order.minutes (integer)
+  style <- fixed "worksheet": the worker's own sheet, where the work is done
+  clock.start -> job start_work (Start the clock, staff)
+  clock.stop -> job stop_work (Stop the clock, staff)
+  blocked.select -> job block_work (Blocked, staff)
+  note.type -> input of block_work (Blocked, staff)
+  sign_off.check -> not drawn: no sign-off is asked for
+  finish.press -> job finish_work (Finish, staff)
+  check.check -> job tick_task (Tick a task, staff)
+  qty.set -> job use_part (Parts used, staff)
+## CannedReplies: satisfied (staff; lists reply)
+  categories <- the words of category
+  templates <- Saved replies
+  templates[].title <- reply.title (text)
+  templates[].category <- the word for reply.category
+  templates[].body <- reply.body (text)
+  category.select -> looks only: filters the replies by group
+  insert.press -> looks only: puts the reply's text into the message box; Send runs send_message
+  root.press -> opens the record
+## jobs
+  send_message: staff creates message, sets text, audience; by RequestThread send.send (staff)
+  triage: staff updates request, status -> queued; by RequestTriage priority.select (staff); RequestTriage apply.press (staff)
+  link_duplicate: staff updates request, status -> closed; by RequestTriage link.select (staff)
+  tick_check: staff updates check, sets done; by RequestResolution check.check (staff)
+  resolve: staff updates request, status -> resolved; by RequestResolution resolve.press (staff)
+  accept_fix: requester updates request, status -> closed; by RequestResolution accept.press (requester)
+  reopen: requester updates request, status -> working; by RequestResolution reopen.press (requester)
+  start_work: staff updates order, status -> working; by WorkOrder clock.start (staff)
+  stop_work: staff updates order, sets minutes; by WorkOrder clock.stop (staff)
+  block_work: staff updates order, status -> blocked; by WorkOrder blocked.select (staff)
+  finish_work: staff updates order, status -> done; by WorkOrder finish.press (staff)
+  tick_task: staff updates task, sets done; by WorkOrder check.check (staff)
+  use_part: staff updates part, sets qty; by WorkOrder qty.set (staff)

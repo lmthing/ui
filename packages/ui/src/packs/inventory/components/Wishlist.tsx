@@ -140,7 +140,7 @@ function WishRow({ row, density, surface, detail }: WishRowProps) {
     lang,
     words: { wishlist: words },
   } = kit.useWords(inventoryWordsFor);
-  const { price, target, priority } = wishCopy(row, detail, lang);
+  const { price, target, priority } = wishCopy(row, detail, lang, kit.useAppCurrency());
   return (
     <kit.PartScope {...scope} item={row.id}>
       <kit.KitCard part="frame" padded label={row.name} {...{ density, surface }}>

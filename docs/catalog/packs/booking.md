@@ -165,3 +165,10 @@ bookings) works on the phone alone, so the first showcase shows it; the customer
 ## Open questions
 
 - **Deposits?** Default: customers `PaymentStatus` after booking; taking money stays a `service` part.
+
+## Data model
+
+`packages/ui/src/packs/booking/model.ts` is this pack's data model (lmthing decisions 36 and 37): services, staff, sessions, bookings, working hours, session packs and waitlist spots; client and staff roles. Every placed
+component is proved satisfiable from it with no model call (`test/pack-models`, report in
+`test/pack-models/reports/booking.txt`); left-out components carry their reason in the model's `leaves`. See the ui
+plan, "Pack models".

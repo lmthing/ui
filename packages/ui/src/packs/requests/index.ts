@@ -1,6 +1,7 @@
 export { pack } from "./pack";
 export * from "./components";
 export * from "./archetypes";
+export { model } from "./model";
 
 // The entry generator embeds the exact worked JSONL without Node or bundler imports.
 export const example = [

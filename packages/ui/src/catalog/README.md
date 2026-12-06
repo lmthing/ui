@@ -6,7 +6,7 @@ Built in step U1. Read plan 4 first.
 
 Files (exactly these, plus `index.ts` as the folder's door unless it is listed):
 
-- `meta/` `props/` `types/` `tokens/` `themes/` `archetypes/` `rules/` `address/` `lookup/` `lines/` `prompt/` `format/` `agent/` `probes/` `registry/` `migrations/` `trial/` `points/`
+- `meta/` `props/` `types/` `tokens/` `themes/` `archetypes/` `rules/` `address/` `lookup/` `lines/` `prompt/` `format/` `agent/` `probes/` `registry/` `migrations/` `trial/` `points/` `needs/` `pack-models/`
 - `icons.ts` curated icon names, `photos.ts` photo tags, `signatures.ts` signature ids and their component, `version.ts`, `index.ts`
 
 Rules:

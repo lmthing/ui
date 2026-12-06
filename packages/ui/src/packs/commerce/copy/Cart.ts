@@ -1,4 +1,11 @@
-import { documentFieldLine, documentTotals, moneyLine, quantityLine, totalLine } from "../../../catalog";
+import {
+  documentFieldLine,
+  documentTotals,
+  moneyLine,
+  quantityLine,
+  totalLine,
+  type AppCurrency,
+} from "../../../catalog";
 import { commerceWordsFor } from "../lang";
 
 type Line = { name: string; variant?: string | undefined; qty: number; price: number };
@@ -8,16 +15,17 @@ type CartCopy = {
   detail?: "full" | "brief" | undefined;
 };
 
-function cartMoney(amount: number, lang?: string) {
-  return moneyLine(amount, undefined, undefined, lang, "fixed");
+/** Amounts in the app's currency when the host has one. */
+function cartMoney(amount: number, lang?: string, currency?: AppCurrency) {
+  return moneyLine(amount, currency, undefined, lang, "fixed");
 }
 
-export function cartLineCopy(line: Line, detail?: CartCopy["detail"], lang?: string) {
+export function cartLineCopy(line: Line, detail?: CartCopy["detail"], lang?: string, currency?: AppCurrency) {
   const words = commerceWordsFor(lang);
-  const unitPrice = words.cart.unitPrice(cartMoney(line.price, lang));
+  const unitPrice = words.cart.unitPrice(cartMoney(line.price, lang, currency));
   const variant = detail === "brief" ? undefined : line.variant;
   return {
-    price: cartMoney(documentTotals({ lines: [line] }).total, lang),
+    price: cartMoney(documentTotals({ lines: [line] }).total, lang, currency),
     note: variant ? [variant, unitPrice].join(words.receiptSeparator) : unitPrice,
     unitPrice,
     variant,
@@ -28,16 +36,16 @@ function cartTotalAmount({ lines, delivery }: CartCopy) {
   return documentTotals({ lines: [...lines, { qty: 1, price: delivery ?? 0 }] }).total;
 }
 
-export function cartTotals({ lines, delivery }: CartCopy, lang?: string) {
+export function cartTotals({ lines, delivery }: CartCopy, lang?: string, currency?: AppCurrency) {
   const words = commerceWordsFor(lang).cart;
   const { subtotal } = documentTotals({ lines });
   const total = cartTotalAmount({ lines, delivery });
   return [
-    { part: "subtotal", label: words.subtotal, amount: cartMoney(subtotal, lang) },
+    { part: "subtotal", label: words.subtotal, amount: cartMoney(subtotal, lang, currency) },
     ...(delivery === undefined
       ? []
-      : [{ part: "delivery", label: words.delivery, amount: cartMoney(delivery, lang) }]),
-    { part: "total", label: words.total, amount: cartMoney(total, lang) },
+      : [{ part: "delivery", label: words.delivery, amount: cartMoney(delivery, lang, currency) }]),
+    { part: "total", label: words.total, amount: cartMoney(total, lang, currency) },
   ];
 }
 
