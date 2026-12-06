@@ -1,0 +1,75 @@
+# sports
+## Fixtures: satisfied (captain; lists fixture)
+  matches <- Fixtures
+  matches[].date <- fixture.date (date)
+  matches[].time <- fixture.time (time)
+  matches[].opponent <- fixture.opponent (text)
+  matches[].home <- fixture.home (boolean)
+  matches[].venue <- fixture.venue (text)
+  matches[].goto <- opens fixture
+  root.press -> opens the record
+## Scoreboard: satisfied (supporter; shows one match)
+  home <- match.home (text)
+  away <- match.away (text)
+  homeScore <- match.home_score (integer)
+  awayScore <- match.away_score (integer)
+  status <- match.status (enum)
+  home.increment -> not drawn: a completed result is not editable
+  home.decrement -> not drawn: a completed result is not editable
+  away.increment -> not drawn: a completed result is not editable
+  away.decrement -> not drawn: a completed result is not editable
+  clock.start -> not drawn: the archive has no keeper clock control
+  clock.stop -> not drawn: the archive has no keeper clock control
+## Lineup: satisfied (supporter; shows one match)
+  lines <- Formation lines of the Completed match
+  lines[].players <- Starting players of the Formation line
+  lines[].players[].number <- starter.number (integer)
+  lines[].players[].name <- starter.name (text)
+  root.press -> opens the record
+## Squad: satisfied (captain; shows one fixture)
+  needed <- fixture.needed (integer)
+  players <- Squad replies of the Fixture
+  players[].name <- reply.name (text)
+  players[].photo <- reply.photo (photo)
+  players[].answer <- reply.reply (enum)
+  players[].reason <- reply.reason (text)
+  players[].picked <- reply.picked (boolean)
+  coach <- fixed true: draw the captain's selection controls
+  answer.select -> job reply (Reply for this fixture, captain)
+  picked.check -> job pick (Pick a player, captain)
+## Bracket: satisfied (supporter; lists round)
+  rounds <- Cup rounds
+  rounds[].label <- round.label (text)
+  rounds[].ties <- Cup ties of the Cup round
+  rounds[].ties[].a <- tie.a (text)
+  rounds[].ties[].b <- tie.b (text)
+  rounds[].ties[].aScore <- tie.a_score (integer)
+  rounds[].ties[].bScore <- tie.b_score (integer)
+  root.press -> opens the record
+## MatchStats: satisfied (supporter; shows one match)
+  home <- match.home (text)
+  away <- match.away (text)
+  periods <- the words of slices
+  metrics <- Match metrics of the Completed match
+  metrics[].label <- metric.label (text)
+  metrics[].homeValue <- metric.home (integer)
+  metrics[].awayValue <- metric.away (integer)
+  metrics[].periodValues <- Half metrics of the Match metric
+  metrics[].periodValues[].homeValue <- half.home (integer)
+  metrics[].periodValues[].awayValue <- half.away (integer)
+  period.select -> looks only: switches between the match and its two halves
+## MomentumChart: satisfied (supporter; shows one match)
+  home <- match.home (text)
+  away <- match.away (text)
+  points <- Archived probabilities of the Completed match
+  points[].id <- momentum.code (text)
+  points[].clock <- momentum.clock (text)
+  points[].value <- momentum.value (integer)
+  points[].event <- momentum.event (text)
+  root.select -> looks only: inspects the recorded estimate at that point in the match
+## Standings: left out (Season tallies and recent form need match history per side, including the last several results as an ordered scalar array. The engine cannot aggregate or project those values.)
+## MatchFeed: left out (The add flow and shared goal timeline need the host's match record and journal; static event rows cannot drive the same score updates as the keeper.)
+## BoxScore: left out (Both player lists require an ordered scalar stat array per player with one value per declared column. The engine cannot bind those positional cells, even in the line-score style.)
+## jobs
+  reply: captain updates reply, sets reply; by Squad answer.select (captain)
+  pick: captain updates reply, sets picked; by Squad picked.check (captain)

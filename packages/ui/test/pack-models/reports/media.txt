@@ -1,0 +1,38 @@
+# media
+## Library: satisfied (listener; lists show)
+  items <- Saved shows
+  items[].title <- show.title (text)
+  items[].by <- show.author (text)
+  items[].photo <- show.cover (photo)
+  items[].progress <- show.progress (number)
+  items[].goto <- opens show
+  root.press -> opens the record
+## Playlist: satisfied (listener; shows one show)
+  style <- fixed "episodes": show the saved podcast episodes as a listening list
+  items <- Episodes of the Saved show
+  items[].title <- episode.title (text)
+  items[].sub <- episode.subtitle (text)
+  items[].seconds <- episode.seconds (integer)
+  items[].played <- episode.played (number)
+  items[].goto <- opens episode
+  root.press -> opens the record
+  trail.press -> job download (Queue an offline download, listener)
+## ChapterList: satisfied (listener; shows one episode)
+  chapters <- Chapters of the Episode
+  chapters[].title <- chapter.title (text)
+  chapters[].at <- chapter.at (integer)
+  root.press -> looks only: seeks the same-screen Player to the chapter without editing the recording
+## Highlights: satisfied (listener; lists highlight)
+  items <- Saved highlights
+  items[].text <- highlight.quote (text)
+  items[].from <- highlight.episode.title (text)
+  items[].at <- highlight.at_label (text)
+  items[].note <- highlight.note (text)
+  items[].goto <- opens episode
+  root.press -> opens the record
+## Collection: left out (The series summary (item count and total running time) and play-all queue read the host's playlist device data. Record-bound Collection props cannot supply this data.)
+## MiniPlayer: left out (This code-owned transport draws the host's current recording, playhead and play/pause state across screens; static library records are not that state.)
+## Transcript: left out (Caption rows can come from records, but Save uses the highlights.saveLine host command and the active line follows the current Player playhead.)
+## AudioMatch: left out (The recognition state and history are projected from host audioRecognition data; starting and stopping use host commands for microphone capture and recognition.)
+## jobs
+  download: listener updates episode, download -> queued; by Playlist trail.press (listener)

@@ -1,0 +1,76 @@
+# play
+## Dice: satisfied (host; shows one game)
+  count <- game.dice (integer)
+  roll.press -> looks only: rolls the dice in this game
+  hold.toggle -> looks only: keeps a rolled die for the next roll
+## Spinner: satisfied (host; shows one game)
+  detail = "brief" (look)
+  options <- Challenge categories of the Game night
+  options[].label <- category.label (text)
+  repeat <- game.repeat (boolean)
+  spin.press -> looks only: draws an unused category on this phone
+  reset.press -> looks only: returns used categories to the wheel
+## Trivia: satisfied (host; shows one game)
+  questions <- Trivia questions of the Game night
+  questions[].question <- question.question (text)
+  questions[].answer <- question.answer (text)
+  questions[].explain <- question.explanation (text)
+  questions[].points <- question.points (integer)
+  reveal.press -> looks only: shows the current answer to the room
+  next.press -> looks only: advances the quiz without changing the question records
+  restart.press -> looks only: returns the quiz to the first question
+## TurnOrder: satisfied (host; shows one game)
+  players <- Players of the Game night
+  players[].name <- player.name (text)
+  laps <- game.laps (integer)
+  next.press -> looks only: passes to the next player in the current round
+  skip.press -> looks only: skips the current turn
+  reverse.press -> looks only: reverses the direction for this game
+  restart.press -> looks only: resets turns and laps for this game
+## TeamPicker: satisfied (host; shows one game)
+  players <- Players of the Game night
+  players[].name <- player.name (text)
+  teams <- Teams of the Game night
+  teams[].label <- team.label (text)
+  make.press -> looks only: draws balanced teams for this game
+  remake.press -> looks only: replaces the current draw
+## LifeCounter: satisfied (host; shows one game)
+  startingLife <- game.starting_life (integer)
+  players <- Players of the Game night
+  players[].name <- player.name (text)
+  players[].life <- player.life (integer)
+  style <- fixed "stack": keep all four game-night seats upright on one phone
+  reset.press -> looks only: returns all seats to starting life
+  life.increment -> looks only: adds one life to this seat in the active game
+  life.decrement -> looks only: subtracts one life from this seat in the active game
+  life_minus_5.decrement -> looks only: subtracts five life from this seat in the active game
+  life_plus_5.increment -> looks only: adds five life to this seat in the active game
+## PassReveal: satisfied (host; shows one game)
+  players <- Players of the Game night
+  players[].name <- player.name (text)
+  players[].role <- player.role (text)
+  players[].detail <- player.secret (text)
+  prompt <- game.handoff (text)
+  reveal.press -> looks only: opens this player's private curtain
+  reveal.start -> looks only: the same reveal control opens on hold in hold mode; this curtain uses a tap
+  reveal.stop -> looks only: the same reveal control closes on release in hold mode; this curtain uses Hide
+  hide.press -> looks only: veils the role and passes to the next player
+  restart.press -> looks only: returns to the first player after the handoff
+## CardDeck: satisfied (host; shows one deck)
+  title <- deck.title (text)
+  cards <- Challenge cards of the Prompt deck
+  cards[].title <- card.title (text)
+  cards[].body <- card.body (text)
+  cards[].tag <- card.tag (text)
+  drawCount <- deck.draw (integer)
+  draw.press -> looks only: draws from this game's shuffled pile
+  reshuffle.press -> looks only: returns discards to the shuffled pile
+## BuzzerPad: satisfied (host; shows one game)
+  players <- Players of the Game night
+  players[].name <- player.name (text)
+  players[].swatch <- player.swatch (enum)
+  prompt <- game.buzzer (text)
+  reset.press -> looks only: clears the local buzzer result for the next question
+  buzz.press -> looks only: records the tap against the device's round clock
+## ScoreSheet: left out (Each round requires a numeric array in player order, with one point value and optionally one bid per player. The engine cannot project these positional cells from score records.)
+## jobs

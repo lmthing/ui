@@ -163,3 +163,10 @@ All `phone` for files on the device. Streaming from a service would make `Librar
 - **The first plan's name `content`?** Renamed because "content" reads as anything on a screen; `content`
   → `media` is a planned migration for one minor version, pending implementation.
 - **Downloads screen?** Default: `Playlist` filtered by `Chips` ("Downloaded"); no component.
+
+## Data model
+
+`packages/ui/src/packs/media/model.ts` is this pack's data model (lmthing decisions 36 and 37): a listener's
+saved shows, episodes, chapter markers and highlights. Every placed component is proved satisfiable from
+it with no model call (`test/pack-models`, report in `test/pack-models/reports/media.txt`); left-out components
+carry their reason in the model's `leaves`. See the ui plan, "Pack models".

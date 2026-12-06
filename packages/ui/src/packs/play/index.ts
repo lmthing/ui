@@ -2,6 +2,8 @@ export { pack } from "./pack";
 export * from "./components";
 export * from "./archetypes";
 
+export { model } from "./model";
+
 export const example = [
   '{"id":"h1","c":"Header","title":"Table Night"}',
   '{"id":"t1","c":"TeamPicker","players":[{"name":"Anna"},{"name":"Ben"},{"name":"Sam"},{"name":"Jo"},{"name":"Lee"},{"name":"Kim"}],"teams":[{"label":"Leaves"},{"label":"Roots"},{"label":"Seeds"}]}',

@@ -12,6 +12,7 @@ model call.
 - `projects-model.test.ts`: project links, accepted scope and time entries across the week boundary.
 - `property-model.test.ts`: inspection dates and renewal terms match their tenancies.
 - `invest-model.test.ts`: shared quotes agree and purchases reconcile with held positions.
+- `media-model.test.ts`: playlist coverage, progress and chapter bounds for the library samples.
 - `pressable-parts.ts`: the parts a person can press in rendered markup.
 - `reports/<pack>.txt`: the printed report, per component how each input and action is satisfied (file snapshots;
   update with `vitest -u` and read the diff).

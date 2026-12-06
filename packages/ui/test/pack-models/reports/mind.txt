@@ -1,0 +1,46 @@
+# mind
+## Entries: satisfied (member; lists entry)
+  entries <- Journal entries
+  entries[].date <- entry.date (date)
+  entries[].mood <- entry.mood (integer)
+  entries[].text <- entry.text (text)
+  entries[].tags <- [entry.tag]
+  entries[].goto <- opens journal_entry
+  root.press -> opens the record
+## Factors: satisfied (member; lists factor)
+  items <- Check-in factors
+  items[].label <- factor.label (text)
+  items[].icon <- factor.icon (enum)
+  items[].on <- factor.on (boolean)
+  root.toggle -> job tag_day (Mark a check-in factor, member)
+## Breathe: satisfied (member; shows one breathing)
+  pattern <- breathing.pattern (enum)
+  rounds <- breathing.rounds (integer)
+  circle.play -> looks only: starts the paced animation on the phone
+  circle.pause -> looks only: pauses the paced animation
+  next.press -> not drawn: the circle routine has no grounding steps
+## SleepLog: satisfied (member; shows one night)
+  bed <- night.bed (time)
+  wake <- night.wake (time)
+  awake <- night.awake (integer)
+  quality <- night.quality (integer)
+  goto <- opens edit_sleep
+  edit.press -> job edit_sleep (Edit last night's sleep, member)
+## Soundscape: satisfied (member; shows one mix)
+  sounds <- Sound layers of the Sound mix
+  sounds[].label <- sound.label (text)
+  sounds[].icon <- sound.icon (enum)
+  sounds[].level <- sound.level (integer)
+  timer <- mix.timer (integer)
+  mix.play -> looks only: starts the on-device audio mix
+  mix.pause -> looks only: pauses the on-device audio
+  timer.set -> looks only: sets when this playback will stop
+  presets.select -> not drawn: no saved presets are supplied
+  level.set -> looks only: changes the volume of a layer in the current mix
+  mix_level.set -> not drawn: these are the ordinary sliders, with no saved presets supplied
+## Feelings: left out (Each family needs its own scalar array of feeling words and the chosen words must be projected across those families. The engine cannot collect child text fields into arrays.)
+## Patterns: left out (The findings use the host's journal_entries device data and compare mood averages with and without a factor across logged days; record-bound props cannot supply that history or aggregate.)
+## ThoughtRecord: left out (The live reflection and save use the component's recordRuntime projection. The engine supplies static props, not the host reflection record and save state.)
+## jobs
+  tag_day: member updates factor, sets on; by Factors root.toggle (member)
+  edit_sleep: member updates night, sets bed, wake, awake, quality; by SleepLog edit.press (member)
