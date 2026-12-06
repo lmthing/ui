@@ -3,11 +3,11 @@ import {
   KitCard,
   KitContent,
   KitFigure,
+  KitGrid,
   KitLayoutText,
   KitPhoto,
   KitRow,
   KitState,
-  KitStrip,
   useComponentState,
   useKit,
 } from "../../../kit";
@@ -121,7 +121,7 @@ function StaffCaption({
       <KitLayoutText
         align="center"
         density={density}
-        line={{ text: person.name, part: person.id ? "name" : "anyone_name", lines: 1 }}
+        line={{ text: person.name, part: person.id ? "name" : "anyone_name" }}
       />
       <KitLayoutText
         align="center"
@@ -140,8 +140,8 @@ export function StaffPicker({ staff, anyone, at }: Props<typeof props, typeof me
     ...(anyone ? [{ id: undefined, name: anyoneLabel, photo: undefined, role: undefined, position: 0 }] : []),
     ...staff.map((person, index) => ({ ...person, position: index + 1 })),
   ];
-  const rail = (
-    <KitStrip density={density}>
+  const grid = (
+    <KitGrid density={density}>
       {choices.map((person) => (
         <KitRow
           key={person.position}
@@ -169,12 +169,12 @@ export function StaffPicker({ staff, anyone, at }: Props<typeof props, typeof me
           />
         </KitRow>
       ))}
-    </KitStrip>
+    </KitGrid>
   );
   return (
     <KitCard part="root" padded density={density}>
-      <KitState loading={rail} density={density}>
-        {rail}
+      <KitState loading={grid} density={density}>
+        {grid}
       </KitState>
     </KitCard>
   );
