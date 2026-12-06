@@ -21,9 +21,9 @@ export const meta = {
   parts: ["root", "name", "principal", "rate", "payment", "balance", "next", "finish", "schedule", "edit"],
   states: ["filled", "loading", "success", "error"],
   actions: { parts: { edit: ["press"] }, when: { edit: { linked: true } } },
-  read(input, state, lang?: string): string[] {
+  read(input, state, lang?, _data?, currency?): string[] {
     const parsed = input as z.output<typeof props>;
-    return parsed.detail ? loanReading(parsed, state, lang) : [];
+    return parsed.detail ? loanReading(parsed, state, lang, currency) : [];
   },
 } as const satisfies c.Meta;
 const paymentRecord = z.strictObject({ due: c.isoDate, amount: z.number().positive() });
@@ -231,7 +231,7 @@ export function Loan(input: c.Props<typeof props, typeof meta>) {
   const state = kit.useComponentState();
   const { lang, words } = kit.useWords(moneyWordsFor);
   const { loanLabels } = words;
-  const copy = loanCopy(input, state, lang);
+  const copy = loanCopy(input, state, lang, undefined, kit.useAppCurrency());
   const { goto } = input;
   const loading = state === "loading";
   const density = kit.useKit().density;

@@ -9,6 +9,7 @@ import {
   KitPhoto,
   KitState,
   KitTrail,
+  useAppCurrency,
   useComponentState,
   useKit,
 } from "../../../kit";
@@ -75,8 +76,8 @@ export const meta = {
     parts: { call: ["press"], message: ["press"], directions: ["press"], email: ["press"] },
     when: { call: { phone: true }, directions: { address: true }, email: { email: true } },
   },
-  read: (input, state, lang?: string): string[] =>
-    state === "filled" ? clientReading(input as z.output<typeof props>, lang) : [],
+  read: (input, state, lang?, _data?, currency?): string[] =>
+    state === "filled" ? clientReading(input as z.output<typeof props>, lang, currency) : [],
 } as const satisfies Meta;
 export const props = z
   .strictObject({
@@ -215,6 +216,7 @@ export function ClientCard(input: ClientProps) {
   const surface = "card";
   const density = useKit().density;
   const { lang } = useWords();
+  const currency = useAppCurrency();
   const loading = useComponentState() === "loading";
   const content = (
     <>
@@ -235,7 +237,7 @@ export function ClientCard(input: ClientProps) {
           <KitTrail
             kind="badge"
             part="balance"
-            value={clientBalanceLine(billing, lang)}
+            value={clientBalanceLine(billing, lang, currency)}
             tone="text"
             {...{ density }}
           />

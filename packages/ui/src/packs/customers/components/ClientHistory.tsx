@@ -6,6 +6,7 @@ import {
   KitRow,
   KitSkeleton,
   KitText,
+  useAppCurrency,
   useComponentState,
   useKit,
 } from "../../../kit";
@@ -21,6 +22,7 @@ import {
   text,
   thingOf,
   titleOf,
+  type AppCurrency,
   type FallbackInput,
   type Meta,
   type Probe,
@@ -54,13 +56,13 @@ export const meta = {
   parts: ["root", "empty"],
   states: ["filled", "empty", "loading"],
   actions: { items: { root: ["press"] } },
-  read: (input, state, lang?: string): string[] => {
+  read: (input, state, lang?, _data?, currency?): string[] => {
     const { historyDetailLine } = wordsFor(lang);
     return state !== "filled"
       ? []
       : (input as z.output<typeof props>).entries.flatMap((entry) => [
           historyDetailLine(entry.kind, entry.date),
-          ...(entry.amount === undefined ? [] : [changeLine(entry.amount, "money", undefined, lang)]),
+          ...(entry.amount === undefined ? [] : [changeLine(entry.amount, "money", currency, lang)]),
         ]);
   },
 } as const satisfies Meta;
@@ -161,6 +163,7 @@ function HistoryTrail(
   amount: number | undefined,
   density: ReturnType<typeof useKit>["density"],
   lang: string | undefined,
+  currency: AppCurrency | undefined,
 ) {
   return (
     <>
@@ -172,7 +175,7 @@ function HistoryTrail(
           tabular
           part="amount"
           {...{ density }}
-          children={changeLine(amount, "money", undefined, lang)}
+          children={changeLine(amount, "money", currency, lang)}
         />
       )}
       <KitIcon name="chevron_right" decorative />
@@ -185,6 +188,7 @@ export function ClientHistory(input: Props<typeof props, typeof meta>) {
   const surface = "card";
   const density = useKit().density;
   const { lang, words } = useWords();
+  const currency = useAppCurrency();
   const { historyDetailLine } = words;
   const state = useComponentState();
   return (
@@ -214,7 +218,7 @@ export function ClientHistory(input: Props<typeof props, typeof meta>) {
             mark={entry.mark}
             {...{ density }}
             leading={lead === "icon" && <KitIcon name={kindIcons[entry.kind]} part="kind" />}
-            trailing={HistoryTrail(entry.amount, density, lang)}
+            trailing={HistoryTrail(entry.amount, density, lang, currency)}
           >
             <KitText part="title" {...{ density }} children={entry.title} />
             <KitText role="caption" tone="muted" part="date" {...{ density }}>

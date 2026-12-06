@@ -1,4 +1,11 @@
-import { changeLine, compactMoneyLine, dateLocaleOf, defaultLang, localeOf } from "../../../catalog";
+import {
+  changeLine,
+  compactMoneyLine,
+  dateLocaleOf,
+  defaultLang,
+  localeOf,
+  type AppCurrency,
+} from "../../../catalog";
 import { moneyWordsFor } from "../lang";
 
 type Dated = { date: string };
@@ -46,16 +53,17 @@ export function transactionDay(date: string, lang?: string, now = new Date()): s
   return words.date(part("weekday"), part("day"), part("month"));
 }
 
-export function transactionAmount(amount: number, lang?: string): string {
+/** A signed amount in the app's currency when the host has one. */
+export function transactionAmount(amount: number, lang?: string, currency?: AppCurrency): string {
   const magnitude = Math.abs(amount);
-  if (magnitude < 1e7) return changeLine(amount, "money", undefined, lang);
+  if (magnitude < 1e7) return changeLine(amount, "money", currency, lang);
   const { compactAmount } = moneyWordsFor(lang).transactions;
-  return compactAmount(compactMoneyLine(magnitude, undefined, lang), amount < 0);
+  return compactAmount(compactMoneyLine(magnitude, currency, lang), amount < 0);
 }
 
-export function transactionCopy(entry: Transaction, lang?: string, showLead = true) {
+export function transactionCopy(entry: Transaction, lang?: string, showLead = true, currency?: AppCurrency) {
   const words = moneyWordsFor(lang).transactions;
-  const amount = transactionAmount(entry.amount, lang);
+  const amount = transactionAmount(entry.amount, lang, currency);
   const status = entry.status === undefined ? undefined : words.status[entry.status];
   const label = [
     words.entry(entry.payee, entry.category, amount),
@@ -73,11 +81,12 @@ export function transactionReading(
   lang?: string,
   now = new Date(),
   showLead = true,
+  currency?: AppCurrency,
 ): string[] {
   return transactionGroups(entries).flatMap(({ date, entries }) => [
     transactionDay(date, lang, now),
     ...entries.map((entry) => {
-      const { label } = transactionCopy(entry, lang, showLead);
+      const { label } = transactionCopy(entry, lang, showLead, currency);
       return entry.id ? `${entry.id} ${label}` : label;
     }),
   ]);

@@ -11,6 +11,7 @@ import {
   KitMetaLine,
   KitRow,
   KitRowGroup,
+  useAppCurrency,
   useComponentState,
   useKit,
 } from "../../../kit";
@@ -79,7 +80,8 @@ export const meta = {
     parts: { send: ["press"], accept: ["press"], decline: ["press"], download: ["press"] },
     when: { accept: { style: "quote" }, decline: { style: "quote" }, download: { download: true } },
   },
-  read: (input, state, lang): string[] => invoiceReading(input as z.infer<typeof props>, state, lang),
+  read: (input, state, lang, _data, currency): string[] =>
+    invoiceReading(input as z.infer<typeof props>, state, lang, currency),
 } as const satisfies Meta;
 export const props = z
   .strictObject({
@@ -215,6 +217,7 @@ export const probes = [
 type InvoiceProps = Props<typeof props, typeof meta>;
 function InvoiceLines({ lines, density }: Pick<InvoiceProps, "lines"> & { density: ThemeDensity }) {
   const { lang } = useWords();
+  const currency = useAppCurrency();
   return (
     <KitRowGroup spacing="groups" separators={false} {...{ density }}>
       {lines.map((line) => (
@@ -228,7 +231,7 @@ function InvoiceLines({ lines, density }: Pick<InvoiceProps, "lines"> & { densit
           trailing={
             <KitLayoutText
               line={{
-                text: moneyLine(line.price, undefined, "each", lang),
+                text: moneyLine(line.price, currency, "each", lang),
                 part: "price",
                 role: "meta",
                 tone: "muted",
@@ -287,7 +290,7 @@ export function Invoice(input: InvoiceProps) {
   const density = useKit().density;
   const state = useComponentState(),
     { note, style } = input;
-  const labels = invoiceCopy(input, state, lang);
+  const labels = invoiceCopy(input, state, lang, useAppCurrency());
   const sendButton = <KitAction part="send" {...labels.send} full />;
   const send = labels.download ? (
     <KitActionFooter {...{ density }}>

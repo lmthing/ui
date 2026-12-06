@@ -6,7 +6,7 @@ import {
   moneyLine,
   numberLine,
   pluralForm,
-  type Currency,
+  type AppCurrency,
 } from "../../../catalog";
 import { moneyWordsFor } from "../lang";
 import { loanToday, projectLoan, type LoanTerms } from "./repayment";
@@ -19,7 +19,7 @@ type LoanInput = LoanTerms & {
 const rowLimit = 6;
 const compactAt = 1_000_000;
 
-function scheduleMoneyFormatter(currency = defaultCurrency, lang?: string) {
+function scheduleMoneyFormatter(currency: AppCurrency = defaultCurrency, lang?: string) {
   const formatter = new Intl.NumberFormat(localeOf(lang), { style: "currency", currency });
   return (amount: number) =>
     amount >= compactAt ? compactMoneyLine(amount, currency, lang) : formatter.format(amount);
@@ -81,7 +81,7 @@ export function loanCopy(
   state: string,
   lang?: string,
   today = loanToday(),
-  currency?: Currency,
+  currency?: AppCurrency,
 ) {
   const words = moneyWordsFor(lang);
   const labels = words.loanLabels;
@@ -134,11 +134,16 @@ export function loanCopy(
   };
 }
 
-export function loanReading(input: LoanInput, state: string, lang?: string): string[] {
+export function loanReading(
+  input: LoanInput,
+  state: string,
+  lang?: string,
+  currency?: AppCurrency,
+): string[] {
   if (state === "loading") return [];
   const { loanLabels } = moneyWordsFor(lang);
   const { balance, terms, headline, notice, next, finish, installments, schedule, scheduleLabel, more } =
-    loanCopy(input, state, lang);
+    loanCopy(input, state, lang, undefined, currency);
   return [
     ...(headline ? [headline, ...(notice ? [notice] : [])] : []),
     ...(balance === undefined ? [] : [loanLabels.balance, balance]),

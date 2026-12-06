@@ -45,7 +45,8 @@ export const meta = {
     when: { claim: { claimed: false, host: false }, unclaim: { claimed: true, host: true } },
   },
   live: { derive: hideThumbnails },
-  read: (input, state, lang): string[] => registryReading(input as z.output<typeof props>, state, lang),
+  read: (input, state, lang, _data, currency): string[] =>
+    registryReading(input as z.output<typeof props>, state, lang, currency),
 } as const satisfies c.Meta;
 
 const gift = z.strictObject({
@@ -180,7 +181,7 @@ function GiftContent(
 
 function RegistryGiftRow({ row, host, density, lead }: Finish & { row: GiftRow; host: boolean }) {
   const { lang } = kit.useWords(eventsWordsFor);
-  const { price, owner, status, action: label } = registryGift(row, host, lang);
+  const { price, owner, status, action: label } = registryGift(row, host, lang, kit.useAppCurrency());
   const photo =
     lead === "thumb" && row.photo ? (
       <kit.KitPhoto part="photo" shape="thumb" photo={row.photo} label={row.title} />

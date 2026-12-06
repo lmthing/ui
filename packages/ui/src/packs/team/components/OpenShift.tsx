@@ -25,8 +25,8 @@ export const meta = {
   items: { key: "shifts", parts: ["root", "date", "from", "to", "role", "pay", "claim", "claim_label"] },
   states: ["filled", "empty", "success"],
   actions: { items: { claim: ["press"] } },
-  read: (input, state, lang): string[] =>
-    state === "filled" ? openShiftReading(input as z.output<typeof props>, lang) : [],
+  read: (input, state, lang, _data, currency): string[] =>
+    state === "filled" ? openShiftReading(input as z.output<typeof props>, lang, currency) : [],
 } as const satisfies c.Meta;
 
 export const props = z.strictObject({
@@ -97,7 +97,12 @@ type ShiftRowProps = Pick<OpenShiftProps, "detail"> & {
 
 function OpenShiftRow({ row, detail, density }: ShiftRowProps) {
   const { lang, words } = kit.useWords(teamWordsFor);
-  const { date, from, to, pay, timeSeparator, detailSeparator } = openShiftLines(row, detail, lang);
+  const { date, from, to, pay, timeSeparator, detailSeparator } = openShiftLines(
+    row,
+    detail,
+    lang,
+    kit.useAppCurrency(),
+  );
   return (
     <kit.KitRow item={row.id} part="root" label={row.role} lineRole="heading" density={density}>
       <kit.KitGrid fitLast density={density}>

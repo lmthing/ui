@@ -1,4 +1,10 @@
-import { appointmentDate, compactMoneyLine, dateLocaleOf, moneyLine } from "../../../catalog";
+import {
+  appointmentDate,
+  compactMoneyLine,
+  dateLocaleOf,
+  moneyLine,
+  type AppCurrency,
+} from "../../../catalog";
 import type { ledgerRows } from "../ledger";
 import { propertyWordsFor } from "../lang";
 
@@ -28,12 +34,13 @@ export function autopayLabel(autopay: boolean | undefined, lang?: string) {
   return autopay === undefined ? undefined : propertyWordsFor(lang).rentRoll.autopay[autopay ? "on" : "off"];
 }
 
-export function rentCopy(figures: Figures, lang?: string) {
+/** The roll's copy; sums in the app's currency when the host has one. */
+export function rentCopy(figures: Figures, lang?: string, currency?: AppCurrency) {
   const words = propertyWordsFor(lang).rentRoll;
   const money: Money = (value) =>
     figures === "short"
-      ? compactMoneyLine(value, undefined, lang)
-      : moneyLine(value, undefined, undefined, lang);
+      ? compactMoneyLine(value, currency, lang)
+      : moneyLine(value, currency, undefined, lang);
   const summaryParts = ["assessed", "received", "outstanding", "arrears"] as const;
   return {
     month: (month: string) =>
@@ -87,13 +94,19 @@ type ReadInput = Omit<Reconciled, "lines"> & {
   lines: (LedgerLine & { id: string })[];
 };
 
-export function rentReading(input: unknown, state: string, lang?: string): string[] {
+export function rentReading(
+  input: unknown,
+  state: string,
+  lang?: string,
+  _data?: unknown,
+  currency?: AppCurrency,
+): string[] {
   const words = propertyWordsFor(lang).rentRoll;
   const { figures, lines, totals, style, autopay } = input as ReadInput;
   const tenant = style === "tenant";
   if (state !== "filled") return state === "success" ? [tenant ? words.paymentReceived : words.success] : [];
   const autopayStatus = tenant ? autopayLabel(autopay, lang) : undefined;
-  const copy = rentCopy(figures, lang);
+  const copy = rentCopy(figures, lang, currency);
   const groups = rentGroups(lines);
   const summary = copy.summary(totals);
   return [

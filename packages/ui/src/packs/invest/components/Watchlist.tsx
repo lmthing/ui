@@ -36,8 +36,8 @@ export const meta = {
     noGoto: { items: ["remove"] },
   },
   errorActions: ["refresh.press"],
-  read: (input, state, lang): string[] =>
-    state === "filled" ? watchlistReading(input as z.output<typeof props>, lang) : [],
+  read: (input, state, lang, _data, currency): string[] =>
+    state === "filled" ? watchlistReading(input as z.output<typeof props>, lang, currency) : [],
 } as const satisfies c.Meta;
 
 const item = z
@@ -257,7 +257,7 @@ function QuoteRow({
     words: { watchlist },
     lang,
   } = kit.useWords(investWordsFor);
-  const { price, date, threshold } = watchlistQuote(row, detail, lang);
+  const { price, date, threshold } = watchlistQuote(row, detail, lang, kit.useAppCurrency());
   const active = state === "filled",
     loading = state === "loading";
   const trail = QuoteTrail(row.name, price, active, loading, watchlist);

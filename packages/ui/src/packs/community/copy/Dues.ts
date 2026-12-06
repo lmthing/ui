@@ -118,7 +118,9 @@ export function ledgerTotals(entries: readonly DuesRow[]) {
   );
 }
 
-export const duesMoney = (amount: number, lang?: string) => c.moneyLine(amount, undefined, undefined, lang);
+/** A sum in the app's currency when the host has one. */
+export const duesMoney = (amount: number, lang?: string, currency?: c.AppCurrency) =>
+  c.moneyLine(amount, currency, undefined, lang);
 
 const refLabel = (ref: string, lang?: string) =>
   ref.charAt(0).toLocaleUpperCase(c.localeOf(lang)) + ref.slice(1).replaceAll("_", " ");
@@ -137,9 +139,9 @@ export function duesGroups(rows: readonly DuesRow[], lang?: string) {
   }));
 }
 
-export function duesRowCopy(row: DuesRow, ledger: boolean, lang?: string) {
+export function duesRowCopy(row: DuesRow, ledger: boolean, lang?: string, currency?: c.AppCurrency) {
   const w = communityWordsFor(lang).dues;
-  const money = (amount: number) => duesMoney(amount, lang);
+  const money = (amount: number) => duesMoney(amount, lang, currency);
   const name = refLabel(row.memberId, lang);
   const title = row.kind === "assessment" ? name : w.receipt(name, refLabel(row.entryId, lang));
   const fields: [string, string][][] =
@@ -170,11 +172,17 @@ export function duesRowCopy(row: DuesRow, ledger: boolean, lang?: string) {
   return { title, fields, controls, badge, amount: money(row.amount) };
 }
 
-export function duesReading(input: unknown, state: c.StateName, lang?: string): string[] {
+export function duesReading(
+  input: unknown,
+  state: c.StateName,
+  lang?: string,
+  _data?: unknown,
+  currency?: c.AppCurrency,
+): string[] {
   if (state !== "filled") return [];
   const { entries, style, cadence } = input as Ledger;
   const w = communityWordsFor(lang).dues;
-  const money = (amount: number) => duesMoney(amount, lang);
+  const money = (amount: number) => duesMoney(amount, lang, currency);
   const totals = ledgerTotals(entries);
   return [
     ...(cadence ? [w.cadence[cadence]] : []),
@@ -185,7 +193,12 @@ export function duesReading(input: unknown, state: c.StateName, lang?: string): 
     ).flatMap(({ entries, heading }) => [
       ...(heading ? [heading] : []),
       ...entries.map((row) => {
-        const { title, fields, amount, badge, controls } = duesRowCopy(row, style === "ledger", lang);
+        const { title, fields, amount, badge, controls } = duesRowCopy(
+          row,
+          style === "ledger",
+          lang,
+          currency,
+        );
         return `${row.id}: ${[
           title,
           amount,

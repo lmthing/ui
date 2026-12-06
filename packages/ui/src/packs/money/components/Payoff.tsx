@@ -27,8 +27,8 @@ export const meta = {
     parts: { strategy: ["select"], extra: ["set"], edit: ["press"] },
     when: { edit: { linked: true } },
   },
-  read: (input, state, lang?: string): string[] =>
-    state === "filled" ? payoffReading(input as z.output<typeof props>, lang) : [],
+  read: (input, state, lang?, _data?, currency?): string[] =>
+    state === "filled" ? payoffReading(input as z.output<typeof props>, lang, currency) : [],
 } as const satisfies c.Meta;
 export const props = z
   .strictObject({
@@ -170,6 +170,7 @@ export function Payoff(input: PayoffProps) {
   const { lang, words } = kit.useWords(moneyWordsFor);
   const labels = words.payoff;
   const density = kit.useKit().density;
+  const currency = kit.useAppCurrency();
   if (state === "empty" || state === "success") {
     const cleared = { part: "finish", title: labels.cleared };
     const empty = { part: "empty", sub: labels.emptyHelp };
@@ -186,7 +187,7 @@ export function Payoff(input: PayoffProps) {
       </kit.KitCard>
     );
   }
-  const { total, budget, finish, rows, series, stalled } = payoffCopy(input, lang);
+  const { total, budget, finish, rows, series, stalled } = payoffCopy(input, lang, currency);
   const plot = series[0]!;
   const loading = state === "loading";
   const points = loading ? plot.points.map((point) => ({ ...point, value: null })) : plot.points;
