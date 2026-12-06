@@ -29,6 +29,45 @@ import { text, type Meta, type Props } from "../catalog";
 import { KitCard, KitText } from "../kit";
 ```
 
+## Data props: how the person's records reach the part
+
+The part is placed on one screen of one app. Its values are never typed in: each data prop is bound to that
+screen's records, for the role looking at it, and redrawn whenever the records change. The request names the
+screen's records and their fields (`data`). A prop can be bound only in one of these shapes, so give every value
+that comes from records exactly one of them:
+
+- **A list of records**: `z.array(z.strictObject({ ... })).max(n)`, one row per record, each cell `text(n)`
+  (any field shown as the app writes it: a name, a status label, a date), `z.number()` or `z.int()` (a number
+  field) or `z.boolean()` (a yes or no field). Mark a cell `.optional()` when the field can be empty.
+- **A split by a status**: `z.array(z.strictObject({ label: text(n), value: z.int() })).max(n)`: one row per value
+  of one choice field, in the app's order, with how many records have it (zero included).
+- **A count or a total**: `z.int()` or `z.number()`: how many records, how many have one status, or the sum of one
+  number field. Take two counts (for example `done` and `total`) when the part shows a share of a whole.
+- **Fixed words**: any other `text(n)`, `z.enum([...])` or `z.boolean()` prop is written once by whoever places the
+  part (a title, a unit, which tone stands for a status). Never use a fixed prop for something records change.
+
+The part does the arithmetic itself (a share is `done / Math.max(1, total)`). To colour rows by status, take the
+status as a text cell and a fixed list `tones: z.array(z.strictObject({ label: text(n), tone: z.enum(["good",
+"warn", "bad", "neutral"]) })).max(8)` that says which tone each status label gets, and look each label up with
+`new Map(tones.map((t) => [t.label, t.tone] as const)).get(row.status)`. Give every row and value something a person can
+read (`<KitText>` children or a `<KitTrail value>`); a `label` attribute alone is read aloud, never shown.
+
+## What the kit can and cannot draw
+
+It draws: words and numbers (`KitText`, `KitFigure`, `KitHeader`), icons (`KitIcon`: a thermometer, a pie chart
+and about 150 more), cards and tiles tinted by tone or one of 14 named swatches (`KitCard`, `KitTile`), rows and
+row groups, a grid of two or three columns (`KitGrid`), a strip that scrolls sideways (`KitStrip`), a horizontal
+meter filled to a ratio (`KitMeter`), a bar chart of labelled values (`KitBars`), one ring filled to one share
+with words inside (`KitRing`), a small trend line (`KitSpark`), seven on or off days (`KitWeekStrip`) and a track
+of steps filled up to a point (`KitStepsTrack`).
+
+It cannot draw: a pie or donut split into several coloured shares (`KitRing` fills one arc only), a bar stacked
+from several shares, anything that fills upwards (a thermometer or tank shape), a chart with axes or several
+lines, a dial with a needle, a map, free shapes, sizes or positions. When the request asks for one of these, draw
+the nearest honest thing it can only when the person's point survives (a filling meter with a thermometer icon
+for "a thermometer that fills up"); a judge looks at the drawing next to the person's words and sends back a
+drawing that pretends to be something else.
+
 ## The prompt file
 
 ```md

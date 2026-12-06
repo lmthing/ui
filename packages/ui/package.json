@@ -50,6 +50,7 @@
     "rules": "tsx scripts/rules/run.ts",
     "trial:build": "tsx scripts/trial/build-part.ts",
     "trial:check": "tsx scripts/trial/check-part.ts",
+    "trial:shoot": "tsx scripts/trial/shoot-props.ts",
     "trial:guide": "tsx scripts/build/build-entries.ts --cached && tsx scripts/trial/writer-guide.ts",
     "purity": "tsx scripts/purity/cli.ts"
   },

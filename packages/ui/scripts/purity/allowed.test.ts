@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { allowedAttributes, allowedModules, bannedAttributes, sinkAttributes } from "./allowed";
+import { trialKitName } from "../../src/catalog/trial/kit-scope";
+import { allowedAttributes, allowedModules, bannedAttributes, kitHook, sinkAttributes } from "./allowed";
 
 const src = fileURLToPath(new URL("../../src/", import.meta.url));
 
@@ -29,6 +30,10 @@ function declared(files: { text: string }[], name: string) {
 
 describe("allowed list", () => {
   const kitNames = Object.keys(allowedModules.kit);
+  // The check never allows what the host does not give a part (T4: four kit hooks passed here and failed on the phone).
+  it.each([...kitNames, kitHook.name])("%s is in the host's trial kit scope", (name) =>
+    expect(trialKitName.test(name)).toBe(true),
+  );
   it.each(kitNames)("%s is declared in the kit", (name) => expect(declared(kitFiles, name)).toBeDefined());
 
   const tags = Object.entries(allowedModules.kit).filter(([, use]) => use === "tag");

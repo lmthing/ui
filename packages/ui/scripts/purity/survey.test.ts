@@ -11,20 +11,8 @@ describe("survey of today's core components", () => {
       .filter((row) => !row.findings.length)
       .map((row) => row.file.replace("src/components/", ""));
     expect(rows.length).toBeGreaterThanOrEqual(45);
-    expect(passed).toEqual([
-      "Actions.tsx",
-      "Button.tsx",
-      "Canvas.tsx",
-      "Counter.tsx",
-      "Header.tsx",
-      "Note.tsx",
-      "Profile.tsx",
-      "RollupRows.tsx",
-      "SectionTitle.tsx",
-      "Sparkline.tsx",
-      "Steps.tsx",
-      "Streak.tsx",
-      "Success.tsx",
-    ]);
+    // T4: the kit hooks the phone never gives a trial part (`useWords`, `useComponentState`, `usePartContext`,
+    // `useVariant`) left the allowed list, so the core components that read them no longer pass as trial parts.
+    expect(passed).toEqual(["Actions.tsx", "Canvas.tsx", "Note.tsx", "SectionTitle.tsx", "Streak.tsx"]);
   }, 60_000);
 });

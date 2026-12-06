@@ -12,6 +12,7 @@ as `src/trial/<Id>.tsx` (meta, props, examples and a view named `<Id>`) with `<I
 - `check-part.ts` the fast lane's checks (T3): `pnpm trial:check src/trial/<Id>.tsx --part <id> --out <dir>` runs the
   purity check and a strict type check, then the build and one render (`shoot-part.ts`: the gallery's `?trial=1`
   page, calm light and dark, screenshot), and writes `<dir>/check.json` with findings and times per stage.
+- `shoot-props.ts` (`pnpm trial:shoot <built.json> --props <json> --out <png>`) draws a part with a placed line's props.
 - `writer-guide.ts` writes `src/trial/writer-guide.md` for the coding model from `scripts/purity/allowed.ts`, the
   kit's types and `sample/` (`pnpm trial:guide`; `--check` fails when it is out of date).
 

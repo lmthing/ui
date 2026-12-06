@@ -5,7 +5,7 @@
 import { Component, type ReactNode } from "react";
 import * as jsxRuntime from "react/jsx-runtime";
 import { TamaguiProvider, Text, XStack, YStack } from "tamagui";
-import { accents, space } from "@lmthing/ui/catalog";
+import { accents, space, trialKitScope } from "@lmthing/ui/catalog";
 import * as kit from "@lmthing/ui/kit";
 import { config, previewComponent } from "../index";
 import { galleryParts } from "./parts";
@@ -15,9 +15,7 @@ type View = (props: object) => ReactNode;
 
 const scope: Record<string, object> = {
   "react/jsx-runtime": jsxRuntime,
-  "@lmthing/ui/kit": Object.freeze(
-    Object.fromEntries(Object.entries(kit).filter(([name]) => /^(Kit[A-Z]\w*|useKit)$/u.test(name))),
-  ),
+  "@lmthing/ui/kit": trialKitScope(kit),
 };
 
 /** The phone's loader (`apps/lmthing` `shell/trialModule.ts`): the same scope, the same shadowed globals. */

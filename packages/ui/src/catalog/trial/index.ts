@@ -14,3 +14,4 @@ export { canonicalJson, partHash } from "./part-hash";
 export { sha256Hex } from "./sha256";
 export { trialDefinition } from "./trial-definition";
 export { trialLimits } from "./limits";
+export { trialKitName, trialKitScope } from "./kit-scope";
