@@ -27,6 +27,13 @@ it("reads ClassRoster's rows, required inputs and actions", () => {
   expect(needs.props.find(({ name }) => name === "capacity")).toMatchObject({ kind: "integer", min: 2, max: 60 });
   expect(needs.actions).toContainEqual({ part: "checkin", action: "toggle", item: true });
   expect(needs.blocked).toEqual([]);
+  // An attendee's name names a person, so a host never binds it to the class's title.
+  expect(needs.rows.find(({ name }) => name === "name")?.subject).toBe("person");
+  expect(needs.rows.find(({ name }) => name === "status")?.subject).toBeUndefined();
+  // An icon is decoration, so one value may stand for every row.
+  const care = componentNeeds((components as Record<string, Definition>).CareSchedule!);
+  expect(care.rows.find(({ name }) => name === "icon")?.decoration).toBe(true);
+  expect(care.rows.find(({ name }) => name === "repeat")?.decoration).toBeUndefined();
 });
 
 it("names the pack components a host cannot fill from records", () => {

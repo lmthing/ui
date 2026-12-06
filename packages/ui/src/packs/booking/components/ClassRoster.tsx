@@ -44,7 +44,7 @@ const timestamp = z.iso.datetime({ offset: true });
 // prettier-ignore
 const attendee = z.strictObject({
   id: c.text(24).meta({ kind: undefined }),
-  name: c.text(24), photo: c.photo.optional(), status: z.enum(copy.rosterStatuses), paid: z.boolean().optional(),
+  name: c.text(24).meta({ subject: "person" }), photo: c.photo.optional(), status: z.enum(copy.rosterStatuses), paid: z.boolean().optional(),
 });
 // prettier-ignore
 export const props = z.strictObject({

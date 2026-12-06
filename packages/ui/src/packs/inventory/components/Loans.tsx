@@ -51,7 +51,7 @@ const loan = z
   .strictObject({
     thing: c.text(28),
     photo: c.photoOrImage(["item", "product"]).optional(),
-    person: c.text(20),
+    person: c.text(20).meta({ subject: "person" }),
     way: z.enum(["lent", "borrowed"]),
     since: c.isoDate,
     due: c.isoDate.optional(),
