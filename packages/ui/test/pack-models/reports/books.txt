@@ -1,0 +1,20 @@
+# books
+## Ledger: satisfied (bookkeeper; shows one period)
+  from <- period.from (date)
+  to <- period.to (date)
+  entries <- Cash movements of the Ledger period
+  entries[].entryRef <- movement id
+  entries[].date <- movement.date (date)
+  entries[].payee <- movement.payee (text)
+  entries[].accountRef <- movement.account (text)
+  entries[].categoryRef <- movement.category (text)
+  entries[].direction <- movement.direction (enum)
+  entries[].net <- movement.net (money)
+  entries[].goto <- opens movement
+  export.press -> looks only: hands a copy to the phone's share sheet without changing the ledger
+  root.press -> opens the record
+## Expenses: left out (Without host books_expense_rules there are no receipt totals, deductible costs or recoverable VAT. Editable receipt lines also need books_expense_choices keyed by receipt and line.)
+## ProfitLoss: left out (The statement and its comparison need period aggregates of host books_ledger_entries, classified by books_profit_rules; there are no props for statement rows or totals.)
+## VatReturn: left out (Box values, source counts and the Save gate come from validated host books_vat_snapshots; the props only identify a scheme and period.)
+## Payroll: left out (Gross, deductions, net pay and lifecycle controls need host books_payroll_rules and frozen books_payroll_runs. Payee props cannot supply a calculated or finalized run.)
+## jobs

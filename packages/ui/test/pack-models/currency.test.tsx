@@ -38,6 +38,7 @@ function draw(model: PackModel, i: number, currency?: "EUR") {
 const moneyShowing = [
   "booking ServiceMenu",
   "booking Appointment",
+  "books Ledger",
   "commerce ProductGrid",
   "commerce Product",
   "commerce Cart",

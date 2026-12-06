@@ -2,6 +2,8 @@ export { pack } from "./pack";
 export * from "./components";
 export * from "./archetypes";
 
+export { model } from "./model";
+
 export const example = `{"id":"h1","c":"Header","title":"Trot business books"}
 {"id":"a1","c":"Amount","emphasis":"hero","label":"Operating cash","value":390}
 {"id":"a2","c":"Actions","items":[{"icon":"receipt","label":"Receipts","goto":"receipts"},{"icon":"bar_chart","label":"Reports","goto":"reports"}]}
