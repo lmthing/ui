@@ -180,3 +180,11 @@ permission), named in each real path.
 ## Open questions
 
 - **Sleep?** In `mind` (`SleepLog`), because people log it with mood; a health app loads both packs.
+
+## Data model
+
+`packages/ui/src/packs/health/model.ts` is this pack's data model (lmthing decisions 36 and 37): a member's
+exercise library, doses, vital readings, symptoms, cycle, daily goals, cardio sessions and training plan.
+Every placed component is proved satisfiable from it with no model call (`test/pack-models`, report in
+`test/pack-models/reports/health.txt`); left-out components carry their reason in the model's `leaves`.
+See the ui plan, "Pack models".
