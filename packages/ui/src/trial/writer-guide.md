@@ -51,6 +51,8 @@ status as a text cell and a fixed list `tones: z.array(z.strictObject({ label: t
 "warn", "bad", "neutral"]) })).max(8)` that says which tone each status label gets, and look each label up with
 `new Map(tones.map((t) => [t.label, t.tone] as const)).get(row.status)`. Give every row and value something a person can
 read (`<KitText>` children or a `<KitTrail value>`); a `label` attribute alone is read aloud, never shown.
+An `id` or `item` the kit asks for (a `KitBars` point, a `KitTile`) is `r1`, `r2`, ... in order (`` `r${i + 1}` ``);
+any other id fails the render with "Invalid address segments".
 
 ## What the kit can and cannot draw
 
