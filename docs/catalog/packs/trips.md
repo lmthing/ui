@@ -160,3 +160,10 @@ group's shared plan needs a shared app.
 ## Open questions
 
 - **Importing confirmations from email?** Default: out of scope; a host feature that fills `Reservation`.
+
+## Data model
+
+`packages/ui/src/packs/trips/model.ts` is this pack's data model (lmthing decisions 36 and 37): trip days with stops, packing, travel document reminders, clock cities, and recorded baggage scans for the traveller.
+Every placed component is proved satisfiable from it with no model call (`test/pack-models`, report in
+`test/pack-models/reports/trips.txt`); left-out components carry their reasons in the model's `leaves`.
+See the ui plan, "Pack models".

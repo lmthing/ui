@@ -1,0 +1,73 @@
+# trips
+## Itinerary: satisfied (traveller; shows one trip)
+  days <- Trip days of the Trip
+  days[].date <- day.date (date)
+  days[].place <- day.place (text)
+  days[].stops <- Itinerary stops of the Trip day
+  days[].stops[].time <- stop.time (time)
+  days[].stops[].title <- stop.title (text)
+  days[].stops[].kind <- stop.kind (enum)
+  days[].stops[].minutes <- stop.minutes (integer)
+  days[].stops[].goto <- opens stop
+  root.toggle -> looks only: opens or folds a day without changing the itinerary
+  stop_1.press -> opens the record
+  stop_2.press -> opens the record
+  stop_3.press -> opens the record
+  stop_4.press -> opens the record
+  stop_5.press -> opens the record
+  stop_6.press -> opens the record
+## PackingList: satisfied (traveller; lists packing)
+  groups <- packing grouped by group
+  groups[].label <- the word for packing.group
+  groups[].items <- Packing items
+  groups[].items[].name <- packing.name (text)
+  groups[].items[].qty <- packing.quantity (integer)
+  groups[].items[].packed <- packing.packed (boolean)
+  add.type -> job add_item (Add packing item, traveller)
+  packed_1.check -> job pack_item (Mark packing item, traveller)
+  packed_2.check -> job pack_item (Mark packing item, traveller)
+  packed_3.check -> job pack_item (Mark packing item, traveller)
+  packed_4.check -> job pack_item (Mark packing item, traveller)
+  packed_5.check -> job pack_item (Mark packing item, traveller)
+  packed_6.check -> job pack_item (Mark packing item, traveller)
+  packed_7.check -> job pack_item (Mark packing item, traveller)
+  packed_8.check -> job pack_item (Mark packing item, traveller)
+  packed_9.check -> job pack_item (Mark packing item, traveller)
+  packed_10.check -> job pack_item (Mark packing item, traveller)
+## TravelDocs: satisfied (traveller; shows one trip)
+  docs <- Travel documents of the Trip
+  docs[].kind <- document.kind (enum)
+  docs[].who <- document.who (text)
+  docs[].number <- document.number (text)
+  docs[].expires <- document.expires (date)
+  tripEnds <- trip.ends (date)
+  root.press -> opens the record
+## Clocks: satisfied (traveller; lists clock)
+  places <- Clock cities
+  places[].label <- clock.name (text)
+  places[].zone <- clock.zone mapped value by value
+## BagTracker: satisfied (traveller; lists bag)
+  bags <- Checked bags
+  bags[].tag <- bag.tag (text)
+  bags[].label <- bag.label (text)
+  bags[].weight <- bag.weight (text)
+  bags[].flight <- bag.flight (text)
+  bags[].steps <- Baggage scans of the Checked bag
+  bags[].steps[].stage <- scan.stage (enum)
+  bags[].steps[].at <- scan.at (text)
+  bags[].steps[].location <- scan.location (text)
+  bags[].steps[].done <- scan.done (boolean)
+  refresh.press -> job refresh_bag (Refresh the baggage scans, traveller)
+  refresh_error.press -> job refresh_bag (Refresh the baggage scans, traveller)
+  report.press -> not drawn: no lost-bag report route is bound
+  report_error.press -> not drawn: no lost-bag report route is bound
+  root.select -> looks only: selects which checked bag to read
+## FlightStatus: left out (Required four-character airport-code props are classified as unsupported by the engine: its text/ID probes are longer than the schema permits. Live refresh also needs the carrier status command.)
+## Reservation: left out (The required start input and optional end input are nested date/time objects. The model binds scalar fields and rows, but cannot construct these object props.)
+## Weather: left out (Only the place and optional date range are props; temperatures, conditions, precipitation and forecast days come from the host's weather data.)
+## Converter: left out (The seed amount is a prop, but the home and destination currencies, the rate and its effective date all need the host's exchange_rates quote.)
+## CabinSeats: left out (The required positional columns are an array of a seat-letter-or-empty-aisle union, not a supported scalar-list input. Current availability and reservation settlement also need the carrier's cabin_inventory data and reserve_seat command.)
+## jobs
+  pack_item: traveller updates packing, sets packed; by PackingList packed_1.check (traveller); PackingList packed_2.check (traveller); PackingList packed_3.check (traveller); PackingList packed_4.check (traveller); PackingList packed_5.check (traveller); PackingList packed_6.check (traveller); PackingList packed_7.check (traveller); PackingList packed_8.check (traveller); PackingList packed_9.check (traveller); PackingList packed_10.check (traveller)
+  add_item: traveller creates packing, sets name, group, quantity, packed; by PackingList add.type (traveller)
+  refresh_bag: traveller updates scan, sets at, location, done; by BagTracker refresh.press (traveller); BagTracker refresh_error.press (traveller)
