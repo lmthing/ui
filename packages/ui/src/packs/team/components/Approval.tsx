@@ -96,8 +96,8 @@ export const meta = {
     settle: ["accept.press", "reject.press", "reason.type"],
     readFields: ["reason"],
   },
-  read: (input, state, lang, _data, _currency, _live, operations): string[] =>
-    readApproval(input as z.output<typeof props>, state, lang, operations?.[0]),
+  read: (input, state, lang, _data, currency, _live, operations): string[] =>
+    readApproval(input as z.output<typeof props>, state, lang, operations?.[0], currency),
 } as const satisfies c.Meta;
 
 const reviewSheet = z.strictObject({
@@ -203,8 +203,9 @@ function readApproval(
   state: c.StateName,
   lang?: string,
   operation?: c.HostOperation,
+  currency?: c.AppCurrency,
 ) {
-  if (!input.review) return approvalReading(input, lang, state === "filled");
+  if (!input.review) return approvalReading(input, lang, state === "filled", currency);
   if (state === "success") return [approvalOutcome(input.requests, lang)];
   if (state !== "filled") return [];
   const { review } = input;
@@ -216,8 +217,8 @@ function readApproval(
     review.reference,
     review.evidence,
     kinds[input.requests[0]!.kind],
-    ...review.lines.map((line) => `${line.label} · ${approvalAmount(line.amount, lang)}`),
-    copy.total(approvalAmount(review.total, lang)!),
+    ...review.lines.map((line) => `${line.label} · ${approvalAmount(line.amount, lang, currency)}`),
+    copy.total(approvalAmount(review.total, lang, currency)!),
     decisionLine(decision, phase, lang),
     ...(showControls ? [copy.reason, approve, decline] : []),
     ...(review.reason ? [review.reason] : []),
@@ -431,7 +432,7 @@ type RequestProps = Pick<ApprovalProps, "lead" | "style"> & {
 function ApprovalDetails({ row, lead, density }: Pick<RequestProps, "row" | "lead" | "density">) {
   const { words, lang } = kit.useWords(teamWordsFor);
   const { kinds } = words.approval;
-  const amount = approvalAmount(row.amount, lang);
+  const amount = approvalAmount(row.amount, lang, kit.useAppCurrency());
   const status = approvalStatus(row.status, words.approval, row.feedback);
   const portrait =
     lead === "avatar" ? (
@@ -570,6 +571,7 @@ type FocusHandle = { focus(): void };
 
 function DecisionReview(input: DecisionProps) {
   const { lang, words } = kit.useWords(teamWordsFor);
+  const currency = kit.useAppCurrency();
   const { review, requests } = input;
   const canDecline = kit.useLiveControls(meta, input).hasReason === true;
   const row = requests[0]!;
@@ -596,7 +598,7 @@ function DecisionReview(input: DecisionProps) {
         )}
         {row.amount !== undefined && (
           <kit.KitText part="amount" role="caption">
-            {approvalAmount(row.amount, lang)}
+            {approvalAmount(row.amount, lang, currency)}
           </kit.KitText>
         )}
       </kit.KitRow>
@@ -605,7 +607,7 @@ function DecisionReview(input: DecisionProps) {
       <ReviewLines review={review} />
       <ReviewAmount
         label={words.approval.review.totalLabel}
-        amount={approvalAmount(review.total, lang)!}
+        amount={approvalAmount(review.total, lang, currency)!}
         part="total"
       />
       <DecisionControls {...{ decision, operation, canDecline }} recordedReason={review.reason} />
@@ -643,11 +645,12 @@ function DecisionStatus({
 
 function ReviewLines({ review }: { review: DecisionProps["review"] }) {
   const { lang } = kit.useWords(teamWordsFor);
+  const currency = kit.useAppCurrency();
   return (
     <kit.KitCard part="line_items" style="plain">
       <kit.KitRowGroup separators={false} density="compact">
         {review.lines.map(({ label, amount }, index) => (
-          <ReviewAmount label={label} amount={approvalAmount(amount, lang)!} key={index} />
+          <ReviewAmount label={label} amount={approvalAmount(amount, lang, currency)!} key={index} />
         ))}
       </kit.KitRowGroup>
     </kit.KitCard>

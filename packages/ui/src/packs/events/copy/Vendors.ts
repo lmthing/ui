@@ -1,4 +1,4 @@
-import { appointmentDate, compactMoneyLine } from "../../../catalog";
+import { appointmentDate, compactMoneyLine, type AppCurrency } from "../../../catalog";
 import { eventsWordsFor, type EventsWords } from "../lang";
 
 type Payment = { cost: number; paid: number };
@@ -12,7 +12,13 @@ type Vendor = Payment & {
 
 type Detail = "full" | "brief";
 
-export function vendorAmounts(vendors: readonly Payment[], summary: boolean, lang?: string) {
+/** Sums in the app's currency when the host has one. */
+export function vendorAmounts(
+  vendors: readonly Payment[],
+  summary: boolean,
+  lang?: string,
+  currency?: AppCurrency,
+) {
   const words = eventsWordsFor(lang).vendors;
   const { cost, paid } = vendors.reduce(
     (sum, vendor) => ({
@@ -21,7 +27,7 @@ export function vendorAmounts(vendors: readonly Payment[], summary: boolean, lan
     }),
     { cost: 0, paid: 0 },
   );
-  const format = (cents: number) => compactMoneyLine(cents / 100, undefined, lang);
+  const format = (cents: number) => compactMoneyLine(cents / 100, currency, lang);
   const figures = [
     { part: "cost", label: summary ? words.total : words.cost, value: format(cost) },
     { part: "paid", label: summary ? words.totalPaid : words.paid, value: format(paid) },
@@ -39,10 +45,15 @@ export function vendorCopy(row: Vendor, detail: Detail, lang?: string) {
   };
 }
 
-export function vendorReading(vendors: readonly Vendor[], detail: Detail, lang?: string): string[] {
+export function vendorReading(
+  vendors: readonly Vendor[],
+  detail: Detail,
+  lang?: string,
+  currency?: AppCurrency,
+): string[] {
   const { amount } = eventsWordsFor(lang).vendors;
   const readings = (rows: readonly Payment[], summary: boolean) =>
-    vendorAmounts(rows, summary, lang).map(({ label, value }) => amount(label, value));
+    vendorAmounts(rows, summary, lang, currency).map(({ label, value }) => amount(label, value));
   return [
     ...readings(vendors, true),
     ...vendors.map((row, index) => {

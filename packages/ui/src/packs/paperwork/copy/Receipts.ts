@@ -4,6 +4,7 @@ import {
   defaultCurrency,
   moneyLine,
   percentageLine,
+  type AppCurrency,
   type Currency,
   type DeviceData,
 } from "../../../catalog";
@@ -19,12 +20,13 @@ type Receipt = {
 };
 type Line = { part: string; line: string };
 
-export function receiptCurrency(data?: DeviceData): Currency {
+/** The currency the host's records carry, else the app's, else the default. */
+export function receiptCurrency(data?: DeviceData, app?: AppCurrency): AppCurrency {
   const code = data?.currency?.[0];
-  return currencies.find((currency) => currency === code) ?? defaultCurrency;
+  return currencies.find((currency: Currency) => currency === code) ?? app ?? defaultCurrency;
 }
 
-export function receiptDetails(row: Receipt, currency: Currency, lang?: string, reading = false): Line[] {
+export function receiptDetails(row: Receipt, currency: AppCurrency, lang?: string, reading = false): Line[] {
   const words = paperworkWordsFor(lang).receipts;
   const money = (amount: number) => moneyLine(amount, currency, undefined, lang);
   const lines: Line[] = [

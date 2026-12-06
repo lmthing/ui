@@ -28,8 +28,8 @@ export const meta = {
     items: { settle: ["press"] },
     when: { settle: { owes: true } },
   },
-  read: (input, state, lang): string[] =>
-    state === "filled" ? splitReading(input as z.output<typeof props>, lang) : [],
+  read: (input, state, lang, _data, currency): string[] =>
+    state === "filled" ? splitReading(input as z.output<typeof props>, lang, currency) : [],
 } as const satisfies c.Meta;
 // prettier-ignore
 export const props = z
@@ -236,7 +236,7 @@ export function Split(input: SplitProps) {
   const { thing } = kit.usePartContext();
   const { lang, words } = kit.useWords(moneyWordsFor);
   const w = words.split;
-  const ledger = splitCopy(input, lang);
+  const ledger = splitCopy(input, lang, kit.useAppCurrency());
   return (
     <kit.KitCard part="root" padded density={density}>
       {state === "empty" ? (

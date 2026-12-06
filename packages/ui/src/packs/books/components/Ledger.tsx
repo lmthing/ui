@@ -52,8 +52,8 @@ export const meta = {
       { currency: "GBP", vatRates: { standard: 0.2 }, openingMinor: { cash: 45000, reserve: 15000 } },
     ],
   }),
-  read: (input, state, lang, data): string[] =>
-    state === "filled" ? ledgerRead(input as z.output<typeof props>, data, lang) : [],
+  read: (input, state, lang, data, currency): string[] =>
+    state === "filled" ? ledgerRead(input as z.output<typeof props>, data, lang, currency) : [],
 } as const satisfies c.Meta;
 
 const recordRef = ref.meta({ kind: "ref" });
@@ -343,7 +343,7 @@ export function Ledger(input: LedgerProps) {
     lang,
     words: { ledger: words },
   } = kit.useWords(booksWordsFor);
-  const { rows, ...figures } = ledgerDisplay(input, data, lang);
+  const { rows, ...figures } = ledgerDisplay(input, data, lang, kit.useAppCurrency());
   const display =
     group === "sections"
       ? [...rows].sort((a, b) => a.entry.accountRef.localeCompare(b.entry.accountRef))

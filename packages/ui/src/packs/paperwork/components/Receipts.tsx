@@ -48,9 +48,9 @@ export const meta = {
     when: { root: { can_open: true } },
     noGoto: { items: ["remove"] },
   },
-  read: (input, _state, lang, data): string[] =>
+  read: (input, _state, lang, data, currency): string[] =>
     (input as z.output<typeof props>).items.flatMap((row) =>
-      receiptDetails(row, receiptCurrency(data), lang, true).map(({ line }) => line),
+      receiptDetails(row, receiptCurrency(data, currency), lang, true).map(({ line }) => line),
     ),
 } as const satisfies c.Meta;
 
@@ -231,7 +231,7 @@ function ReceiptItem({
   row: ReceiptsProps["items"][number];
   density: c.ThemeDensity;
   surface: "card" | "plain" | undefined;
-  currency: c.Currency;
+  currency: c.AppCurrency;
 }) {
   const {
     lang,
@@ -287,7 +287,7 @@ export function Receipts({ items, style }: ReceiptsProps) {
   const density = kit.useKit().density;
   const state = kit.useComponentState(),
     { words } = kit.useWords(paperworkWordsFor);
-  const currency = receiptCurrency(kit.useDeviceData()),
+  const currency = receiptCurrency(kit.useDeviceData(), kit.useAppCurrency()),
     cards = style === "cards";
   return (
     <kit.KitCard style={cards ? "cards" : "inset"} {...{ surface, density }}>

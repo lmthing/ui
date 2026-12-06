@@ -8,6 +8,7 @@ import {
   placeholderValue,
   textsOf,
   thingOf,
+  type AppCurrency,
   type CastLike,
 } from "../../../catalog";
 
@@ -23,10 +24,11 @@ type Payment = {
   showLink?: boolean | undefined;
 };
 
-export function installmentLine(row: Installment, lang?: string) {
+/** Sums here are in the app's currency when the host has one. */
+export function installmentLine(row: Installment, lang?: string, currency?: AppCurrency) {
   return {
     date: appointmentDate(row.date, lang),
-    amount: compactMoneyLine(row.amount, undefined, lang),
+    amount: compactMoneyLine(row.amount, currency, lang),
   };
 }
 
@@ -41,8 +43,8 @@ export const paymentPaid = ({ paid, installments }: Payment): number | undefined
   paid ?? installmentTotal(installments);
 
 export const paymentToday = (): string => new Date().toISOString().slice(0, 10);
-export const paymentAmountLine = (amount: number, lang?: string): string =>
-  `${wordsFor(lang).moneyLabels.total} ${compactMoneyLine(amount, undefined, lang)}`;
+export const paymentAmountLine = (amount: number, lang?: string, currency?: AppCurrency): string =>
+  `${wordsFor(lang).moneyLabels.total} ${compactMoneyLine(amount, currency, lang)}`;
 
 /** Settlement wins; any unpaid amount past its due date is overdue, including part payments. */
 export function paymentStatus(
@@ -56,34 +58,38 @@ export function paymentStatus(
 }
 
 /** Record details use the same copy on screen and in the reading. */
-export function paymentDetails(input: Payment, lang?: string): { part: string; text: string }[] {
+export function paymentDetails(
+  input: Payment,
+  lang?: string,
+  currency?: AppCurrency,
+): { part: string; text: string }[] {
   const words = customersWordsFor(lang);
   const paid = paymentPaid(input);
   return [
     ...(paid === undefined
       ? []
-      : [{ part: "paid", text: words.received(compactMoneyLine(paid, undefined, lang)) }]),
+      : [{ part: "paid", text: words.received(compactMoneyLine(paid, currency, lang)) }]),
     { part: "date", text: words.paymentDate(appointmentDate(input.date, lang)) },
     ...(input.due ? [{ part: "due", text: words.paymentDue(appointmentDate(input.due, lang)) }] : []),
     ...(input.method ? [{ part: "method", text: input.method }] : []),
   ];
 }
 
-export function paymentReading(input: Payment, lang?: string): string[] {
+export function paymentReading(input: Payment, lang?: string, currency?: AppCurrency): string[] {
   const { paymentLabels } = customersWordsFor(lang);
   const paid = paymentPaid(input);
   return [
     paymentLabels[paymentStatus(input)],
-    paymentAmountLine(input.amount, lang),
+    paymentAmountLine(input.amount, lang, currency),
     String(input.amount),
-    ...paymentDetails(input, lang).map((line) => line.text),
+    ...paymentDetails(input, lang, currency).map((line) => line.text),
     ...(paid === undefined ? [] : [String(paid)]),
     input.date,
     ...(input.due ? [input.due] : []),
     ...(input.installments?.length
       ? [
           paymentLabels.installments,
-          ...input.installments.flatMap((row) => Object.values(installmentLine(row, lang))),
+          ...input.installments.flatMap((row) => Object.values(installmentLine(row, lang, currency))),
         ]
       : []),
     ...(input.showLink ? [paymentLabels.link, paymentLabels.copy, paymentLabels.share] : []),

@@ -1,4 +1,4 @@
-import { defaultCurrency, localeOf, moneyLine } from "../../../catalog";
+import { defaultCurrency, localeOf, moneyLine, type AppCurrency } from "../../../catalog";
 import { moneyWordsFor } from "../lang";
 
 type Expense = { amount: number; by: number };
@@ -53,25 +53,26 @@ export function splitPayments(balances: readonly bigint[]): Payment[] {
   return best ?? [];
 }
 
-function splitMoney(cents: bigint, lang?: string) {
+/** A sum in the app's currency when the host has one. */
+function splitMoney(cents: bigint, lang?: string, currency?: AppCurrency) {
   if (cents > -100_000_000n && cents < 100_000_000n)
-    return moneyLine(Number(cents) / 100, undefined, undefined, lang);
+    return moneyLine(Number(cents) / 100, currency, undefined, lang);
   return new Intl.NumberFormat(localeOf(lang), {
     style: "currency",
-    currency: defaultCurrency,
+    currency: currency ?? defaultCurrency,
     notation: "scientific",
     maximumSignificantDigits: 3,
   }).format(cents / 100n);
 }
 
-export function splitCopy({ people, expenses }: Ledger, lang?: string) {
+export function splitCopy({ people, expenses }: Ledger, lang?: string, currency?: AppCurrency) {
   const words = moneyWordsFor(lang).split;
   const balances = splitBalances(people.length, expenses);
   const payments = splitPayments(balances);
   return {
     balances: balances.map((cents) => ({
       cents,
-      value: words.balance(splitMoney(cents, lang), cents),
+      value: words.balance(splitMoney(cents, lang, currency), cents),
       status: cents > 0n ? words.getsBack : cents < 0n ? words.owes : words.even,
     })),
     settlements: people.flatMap(({ name }, from) => {
@@ -90,7 +91,7 @@ export function splitCopy({ people, expenses }: Ledger, lang?: string) {
               payments: paymentsForPerson.map(({ to, cents }) => ({
                 to,
                 route: words.pays(name, people[to]!.name),
-                amount: splitMoney(cents, lang),
+                amount: splitMoney(cents, lang, currency),
               })),
             },
           ]
@@ -99,14 +100,14 @@ export function splitCopy({ people, expenses }: Ledger, lang?: string) {
     expenses: expenses.map(({ title, by, amount }) => ({
       title,
       paidBy: words.paidBy(people[by]!.name),
-      amount: splitMoney(centsOf(amount), lang),
+      amount: splitMoney(centsOf(amount), lang, currency),
     })),
   };
 }
 
-export function splitReading(input: Ledger, lang?: string) {
+export function splitReading(input: Ledger, lang?: string, currency?: AppCurrency) {
   const words = moneyWordsFor(lang).split;
-  const { balances, settlements, expenses } = splitCopy(input, lang);
+  const { balances, settlements, expenses } = splitCopy(input, lang, currency);
   return [
     ...(settlements.length
       ? [

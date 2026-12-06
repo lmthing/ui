@@ -5,6 +5,7 @@ import {
   moneyLine,
   numberLine,
   percentLine,
+  type AppCurrency,
   type DeviceData,
 } from "../../../catalog";
 import { paperworkWordsFor } from "../lang";
@@ -88,6 +89,7 @@ export function taxYearLines(
   evidence: Pick<ReturnType<typeof taxEvidence>, "receiptTotal" | "allocationTotal">,
   data?: DeviceData,
   lang?: string,
+  currency?: AppCurrency,
 ) {
   const words = paperworkWordsFor(lang).taxYear;
   const lines: { part: string; line: string; label?: string; number?: string }[] = [
@@ -96,7 +98,7 @@ export function taxYearLines(
   ];
   if (period.detail === "brief") return lines;
   if (period.due) lines.push({ part: "due", line: words.due(appointmentDate(period.due, lang)) });
-  const money = (value: number) => moneyLine(value, receiptCurrency(data), undefined, lang);
+  const money = (value: number) => moneyLine(value, receiptCurrency(data, currency), undefined, lang);
   const receipt = money(evidence.receiptTotal),
     assigned = money(evidence.allocationTotal);
   lines.push({

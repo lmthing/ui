@@ -135,18 +135,23 @@ export function documentFields(input: Pick<DocumentInput, "to" | "date" | "due">
   );
 }
 
-export function documentCopy(input: DocumentInput, state: string, lang?: string) {
+/** A document's copy; its sums in the app's currency when the host has one. */
+export function documentCopy(input: DocumentInput, state: string, lang?: string, currency?: AppCurrency) {
   return {
     heading: documentHeading(input.style, input.number, lang),
     status: documentStatus(input, state, undefined, lang),
     fields: documentFields(input, lang),
-    amounts: documentAmounts(input, lang),
+    amounts: documentAmounts(input, lang, currency),
     send: documentSend(input, state, lang),
   };
 }
 
 /** Ordered label/value pairs keep the visible totals and agent reading identical. */
-export function documentAmounts(input: Pick<DocumentInput, "lines" | "tax" | "discount">, lang?: string) {
+export function documentAmounts(
+  input: Pick<DocumentInput, "lines" | "tax" | "discount">,
+  lang?: string,
+  currency?: AppCurrency,
+) {
   const words = wordsFor(lang);
   const { documentLabels } = words;
   const totals = documentTotals(input);
@@ -154,7 +159,7 @@ export function documentAmounts(input: Pick<DocumentInput, "lines" | "tax" | "di
     {
       part: "subtotal",
       label: documentLabels.subtotal,
-      value: moneyLine(totals.subtotal, undefined, undefined, lang),
+      value: moneyLine(totals.subtotal, currency, undefined, lang),
     },
     ...(input.tax === undefined
       ? []
@@ -162,18 +167,23 @@ export function documentAmounts(input: Pick<DocumentInput, "lines" | "tax" | "di
           {
             part: "tax",
             label: words.documentTax(documentLabels.tax, percentageLine(input.tax, lang)),
-            value: moneyLine(totals.tax, undefined, undefined, lang),
+            value: moneyLine(totals.tax, currency, undefined, lang),
           },
         ]),
     {
       part: "total",
       label: documentLabels.total,
-      value: moneyLine(totals.total, undefined, undefined, lang),
+      value: moneyLine(totals.total, currency, undefined, lang),
     },
   ];
 }
 
-export function documentReading(input: DocumentInput, state: string, lang?: string): string[] {
+export function documentReading(
+  input: DocumentInput,
+  state: string,
+  lang?: string,
+  currency?: AppCurrency,
+): string[] {
   const { documentLabels } = wordsFor(lang);
   return [
     documentHeading(input.style, input.number, lang),
@@ -181,9 +191,9 @@ export function documentReading(input: DocumentInput, state: string, lang?: stri
     ...documentFields(input, lang).map(({ text }) => text),
     ...input.lines.flatMap((line) => [
       quantityLine(line.qty, lang),
-      moneyLine(line.price, undefined, "each", lang),
+      moneyLine(line.price, currency, "each", lang),
     ]),
-    ...documentAmounts(input, lang).flatMap(({ label, value }) => [label, value]),
+    ...documentAmounts(input, lang, currency).flatMap(({ label, value }) => [label, value]),
     documentSend(input, state, lang).label,
     ...(input.style === "quote" ? [documentLabels.accept, documentLabels.decline] : []),
   ];

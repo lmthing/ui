@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { appointmentDate, currencies, defaultCurrency, moneyLine, type DeviceData } from "../../../catalog";
+import {
+  appointmentDate,
+  currencies,
+  defaultCurrency,
+  moneyLine,
+  type AppCurrency,
+  type DeviceData,
+} from "../../../catalog";
 import { booksWordsFor } from "../lang";
 
 type CashEntry = {
@@ -48,8 +55,9 @@ export function validTransfers(entries: readonly CashEntry[]) {
   });
 }
 
-function ledgerAmounts(entries: readonly Movement[], config: Rules | undefined) {
-  const currency = config?.currency ?? defaultCurrency;
+/** The books' own currency wins; otherwise the app's. */
+function ledgerAmounts(entries: readonly Movement[], config: Rules | undefined, app?: AppCurrency) {
+  const currency = config?.currency ?? app ?? defaultCurrency;
   const currencyFormat = new Intl.NumberFormat(undefined, { style: "currency", currency });
   const scale = 10 ** currencyFormat.resolvedOptions().maximumFractionDigits!;
   const balances = new Map(Object.entries(config?.openingMinor ?? {}));
@@ -78,12 +86,13 @@ export function ledgerDisplay<E extends CashEntry>(
   input: LedgerInput<E>,
   data: DeviceData | undefined,
   lang?: string,
+  app?: AppCurrency,
 ) {
   const words = booksWordsFor(lang).ledger;
   const { data: config } = rules.safeParse(data?.books_ledger_rules?.[0]);
   const { data: ledger } = movements.safeParse(data?.books_ledger_entries);
   const period = ledger?.filter(({ date }) => input.from <= date && date <= input.to);
-  const { currency, scale, totals, lines } = ledgerAmounts(period ?? input.entries, config);
+  const { currency, scale, totals, lines } = ledgerAmounts(period ?? input.entries, config, app);
   const money = (minor: number | undefined) =>
     minor === undefined ? words.unavailable : moneyLine(minor / scale, currency, undefined, lang);
   const ref = (id: string) => words.refLabel(id, lang);
@@ -115,9 +124,14 @@ export function ledgerDisplay<E extends CashEntry>(
   };
 }
 
-export function ledgerRead<E extends CashEntry>(input: LedgerInput<E>, data?: DeviceData, lang?: string) {
+export function ledgerRead<E extends CashEntry>(
+  input: LedgerInput<E>,
+  data?: DeviceData,
+  lang?: string,
+  app?: AppCurrency,
+) {
   const words = booksWordsFor(lang).ledger;
-  const { from, to, totalIn, totalOut, rows } = ledgerDisplay(input, data, lang);
+  const { from, to, totalIn, totalOut, rows } = ledgerDisplay(input, data, lang, app);
   return [
     words.heading,
     from,

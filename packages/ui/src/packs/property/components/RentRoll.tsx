@@ -463,7 +463,7 @@ export function RentRoll(input: RollProps) {
   } = kit.useWords(propertyWordsFor);
   const tenant = input.style === "tenant",
     autopay = tenant ? autopayLabel(input.autopay, lang) : undefined;
-  const copy = rentCopy(figures, lang),
+  const copy = rentCopy(figures, lang, kit.useAppCurrency()),
     groups = rentGroups(lines),
     finish = { density, copy, words, loading, tenant };
   const content = (

@@ -73,11 +73,9 @@ describe("pack models in the app currency", () => {
   });
 });
 
-// Components a model leaves out (CartBar, Table, ...) and money a model does not place (a reward balance, a work
-// order's cost) still meet a EUR app: every example of every component in these packs, drawn with the currency.
-const packComponents = Object.keys(defs).filter((id) =>
-  models.some((model) => (packOf as Record<string, string>)[id] === model.pack),
-);
+// Components a model leaves out (CartBar, Table, ...), money a model does not place (a reward balance, a work
+// order's cost) and the packs with no model yet still meet a EUR app: every example of every pack component.
+const packComponents = Object.keys(defs).filter((id) => (packOf as Record<string, string>)[id] !== undefined);
 
 describe("pack components' own examples in the app currency", () => {
   it.each(packComponents)("%s draws no $ in a EUR app", (id) => {

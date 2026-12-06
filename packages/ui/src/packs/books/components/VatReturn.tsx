@@ -202,7 +202,7 @@ function VatLoading({
     lang,
     words: { vatReturn: w },
   } = kit.useWords(booksWordsFor);
-  const fallbackMoney = c.moneyLine(0, c.defaultCurrency, undefined, lang);
+  const fallbackMoney = c.moneyLine(0, kit.useAppCurrency(), undefined, lang);
   return (
     <>
       <kit.KitContent density={density}>

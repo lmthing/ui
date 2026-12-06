@@ -237,7 +237,7 @@ function LedgerRow({ row, density, ledger }: { row: DuesRow; density: Density; l
     lang,
     words: { dues: w },
   } = kit.useWords(communityWordsFor);
-  const { title, amount, fields, controls, badge } = duesRowCopy(row, ledger, lang);
+  const { title, amount, fields, controls, badge } = duesRowCopy(row, ledger, lang, kit.useAppCurrency());
   const assessment = row.kind === "assessment";
   const loading = kit.useComponentState() === "loading";
   const tone =
@@ -287,6 +287,7 @@ function LedgerSummary(
   w: ReturnType<typeof communityWordsFor>["dues"],
   density: Density,
   lang: string,
+  currency: c.AppCurrency | undefined,
 ) {
   return (
     <kit.KitContent group="response" density={density}>
@@ -296,7 +297,7 @@ function LedgerSummary(
             key={key}
             density={density}
             align="end"
-            value={{ text: duesMoney(summary[key], lang), part: key, compact: true }}
+            value={{ text: duesMoney(summary[key], lang, currency), part: key, compact: true }}
             caption={
               <kit.KitLayoutText
                 density={density}
@@ -352,6 +353,7 @@ export function Dues(input: View) {
   };
   const rows = entries.filter((entry) => entry.visible);
   const summary = ledgerTotals(rows);
+  const currency = kit.useAppCurrency();
   const content = (
     <>
       <kit.KitHeader
@@ -359,7 +361,7 @@ export function Dues(input: View) {
         title={{ text: input.period, part: "period" }}
         meta={{ text: input.cadence && w.cadence[input.cadence], part: "cadence" }}
       />
-      {LedgerSummary(summary, w, density, lang)}
+      {LedgerSummary(summary, w, density, lang, currency)}
       {LedgerGroups(rows, lang, density, scope, input.style === "ledger" && treasurer)}
     </>
   );

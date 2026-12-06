@@ -20,6 +20,7 @@ import {
   KitSkeleton,
   KitText,
   KitTrack,
+  useAppCurrency,
   useComponentState,
   useControlValue,
   usePartContext,
@@ -53,9 +54,9 @@ export const meta = {
   parts: ["root", "name", "price", "change", "line", "range"],
   states: ["filled", "loading"],
   actions: { parts: { range: ["select"] } },
-  read: (input, state, lang): string[] => {
+  read: (input, state, lang, _data, currency): string[] => {
     const { points, detail } = input as z.output<typeof props>;
-    return state === "filled" ? priceChartReading(points, lang, detail) : [];
+    return state === "filled" ? priceChartReading(points, lang, detail, currency) : [];
   },
 } as const satisfies Meta;
 
@@ -114,7 +115,7 @@ type ChartProps = Props<typeof props, typeof meta>;
 function PriceSummary({ name, points, detail, emphasis }: ChartProps) {
   const { lang } = useWords(moneyWordsFor);
   const state = useComponentState();
-  const copy = priceChartCopy(points, lang);
+  const copy = priceChartCopy(points, lang, useAppCurrency());
   const numberScale = emphasis === "quiet" ? "compact" : "display";
   const change = detail === "full" ? copy.change : undefined;
   return state === "loading" ? (

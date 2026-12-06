@@ -1,4 +1,4 @@
-import { compactMoneyLine, dateLocaleOf, numberLine } from "../../../catalog";
+import { compactMoneyLine, dateLocaleOf, numberLine, type AppCurrency } from "../../../catalog";
 import { moneyWordsFor } from "../lang";
 import { projectPayoff, type PayoffSource, type PayoffStrategy } from "./projections";
 
@@ -45,10 +45,11 @@ function payoffPoints({ points, asOf, total }: Projection, lang?: string) {
   );
 }
 
-export function payoffCopy(input: PayoffSource, lang?: string) {
+/** The plan's copy; sums in the app's currency when the host has one. */
+export function payoffCopy(input: PayoffSource, lang?: string, currency?: AppCurrency) {
   const plan = projectPayoff(input);
   const words = moneyWordsFor(lang).payoff;
-  const money = (amount: number) => compactMoneyLine(amount, undefined, lang);
+  const money = (amount: number) => compactMoneyLine(amount, currency, lang);
   return {
     total: money(plan.total),
     budget: money(plan.budget),
@@ -71,9 +72,9 @@ export function payoffCopy(input: PayoffSource, lang?: string) {
   };
 }
 
-export function payoffReading(input: Input, lang?: string): string[] {
+export function payoffReading(input: Input, lang?: string, currency?: AppCurrency): string[] {
   const words = moneyWordsFor(lang).payoff;
-  const { total, budget, finish, rows, series } = payoffCopy(input, lang);
+  const { total, budget, finish, rows, series } = payoffCopy(input, lang, currency);
   return [
     words.finish,
     finish,

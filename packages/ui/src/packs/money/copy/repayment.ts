@@ -1,4 +1,4 @@
-import { defaultCurrency, type Currency } from "../../../catalog";
+import { defaultCurrency, type AppCurrency } from "../../../catalog";
 
 const forecastYears = 50;
 const percentBase = 100;
@@ -44,7 +44,7 @@ function dueAt(first: Date, offset: number, cadence: Cadence): string | undefine
   return date.toISOString().slice(0, 10);
 }
 
-function minorScale(currency: Currency): number {
+function minorScale(currency: AppCurrency): number {
   const digits = new Intl.NumberFormat(undefined, { style: "currency", currency }).resolvedOptions()
     .maximumFractionDigits;
   return 10 ** (digits ?? 2);
@@ -95,7 +95,7 @@ function forecast(
 export function projectLoan(
   terms: LoanTerms,
   today: string,
-  currency: Currency = defaultCurrency,
+  currency: AppCurrency = defaultCurrency,
 ): Projection {
   const scale = minorScale(currency);
   const minor = (amount: number) => Math.round(amount * scale);
