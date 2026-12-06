@@ -17,6 +17,7 @@
   title <- request.title (text)
   reportedUrgency <- request.urgency (enum)
   impact <- request.impact (enum)
+  priority <- request.urgency (enum)
   queues <- one row per value of request.queue
   queues[].label <- the choice's word
   duplicates <- Requests
