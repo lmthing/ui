@@ -47,7 +47,7 @@ export async function shootPart(built: BuiltPart, shot: string): Promise<string[
     problems.push(...frames.errors.map((error) => `threw while drawing ${error}`));
     problems.push(...frames.empty.map((frame) => `drew nothing in ${frame}`));
     if (!frames.errors.length && !frames.drawn) problems.push("no example was drawn");
-    await page.screenshot({ path: shot, fullPage: true });
+    await page.locator("[data-trial-ready]").screenshot({ path: shot });
   } finally {
     await browser.close();
     await server.close();

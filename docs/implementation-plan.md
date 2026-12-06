@@ -1000,6 +1000,16 @@ for live machinery in `meta`. Lookups by a run-time key use a `{ __proto__: null
 `Map`. The check does not judge render cost, what a kit base does with valid props, or the host's
 resolution of photos and links; the loader covers those.
 
+**Fast lane (T3).** `pnpm trial:check src/trial/<Id>.tsx --part <id> --out <dir>` runs, for a part a
+coding model wrote, the purity check and a strict type check of the part alone (both always, so one
+round reports both), then `trial:build` and one render in the gallery's `?trial=1` page (the phone's
+loader and scope, calm light and dark, a screenshot), and writes `check.json` with findings and times
+per stage. The harness runs it in a ui checkout of its own on a branch `trial/<part>`, bounded in
+memory and time. `src/trial/writer-guide.md` (`pnpm trial:guide`, checked by a test) is the coding
+model's guide: the allowed list, each allowed kit tag with its allowed attributes read from the kit's
+types, the lookup and array rules, and one sample part. The phone gives a part only `Kit*` tags and
+`useKit`; the guide tells the model so (the other context hooks pass the check but do not load).
+
 ## 5. The kit entry (`@lmthing/ui/kit`)
 
 ### 5.1 Peer dependencies

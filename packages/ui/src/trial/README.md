@@ -8,3 +8,4 @@ Looks only: values in, kit pieces and theme tokens out. The view imports only fr
 the data only from `zod` and `../catalog`. No state, effects, timers, network, storage or globals.
 Build: `pnpm trial:build src/trial/<Id>.tsx --part <part-id> --out <dir>` (`scripts/trial`).
 On promotion the part moves to a domain pack and gains probes and recordings like any component.
+`writer-guide.md` is generated (`pnpm trial:guide`): what the coding model reads before writing a part.
