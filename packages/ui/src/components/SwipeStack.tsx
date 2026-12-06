@@ -14,6 +14,7 @@ import {
   type Props,
   variantProps,
   wordsFor,
+  pointFields,
 } from "../catalog";
 import {
   KitCard,
@@ -24,6 +25,7 @@ import {
   KitText,
   useComponentState,
   useKit,
+  usePoint,
 } from "../kit";
 import { prompt } from "../entry/prompt-SwipeStack.generated";
 
@@ -172,6 +174,8 @@ function SwipeCard({ card, compact }: { card: StackProps["cards"][number]; compa
 export function SwipeStack({ cards }: StackProps) {
   const state = useComponentState();
   const density = useKit().density;
+  // An extension at the card point (trial parts T6b) draws the front card's face from its contract's props.
+  const Face = usePoint("card");
   return (
     <KitCard style={state === "empty" ? "inset" : "plain"} part="root">
       <KitSwipeStack
@@ -179,7 +183,11 @@ export function SwipeStack({ cards }: StackProps) {
         cards={cards.map((card) => ({
           id: card.id,
           label: card.title,
-          children: <SwipeCard card={card} compact={density === "compact"} />,
+          children: Face ? (
+            <Face item={card.id} {...pointFields(card, ["title", "photo", "meta"])} />
+          ) : (
+            <SwipeCard card={card} compact={density === "compact"} />
+          ),
         }))}
       />
     </KitCard>

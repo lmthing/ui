@@ -13,6 +13,7 @@ import {
   type Meta,
   type Probe,
   type Props,
+  pointFields,
 } from "../catalog";
 import {
   useLiveControls,
@@ -24,6 +25,8 @@ import {
   KitGrid,
   KitText,
   KitWeekGrid,
+  usePoint,
+  type PointView,
 } from "../kit";
 import { prompt } from "../entry/prompt-Calendar.generated";
 
@@ -200,6 +203,7 @@ function CalendarCells(
   live: CalendarProps,
   copy: ReturnType<typeof wordsFor>["calendarRange"],
   lang?: string,
+  Cell?: PointView,
 ) {
   const { month, marked, selected, start, range, checkIn, checkOut } = live;
   const blanks = (start + (marked[0]?.day ?? 1) - 2) % 7;
@@ -209,6 +213,18 @@ function CalendarCells(
       const label = numberLine(day.day, lang);
       const name = copy.day(month, label);
       const { date } = day;
+      if (Cell && !range)
+        return (
+          <Cell
+            key={day.id}
+            item={day.id}
+            day={day.day}
+            label={label}
+            name={name}
+            selected={selected === day.day}
+            {...pointFields(day, ["mark"])}
+          />
+        );
       const inSpan = Boolean(date && checkIn && checkOut && date >= checkIn && date <= checkOut);
       const endpoint = date !== undefined && (date === checkIn || date === checkOut);
       const status =
@@ -246,7 +262,8 @@ export function Calendar(input: CalendarProps) {
     words: { calendarRange: copy },
   } = useWords();
   const [arrival, departure] = range ? spanLines(copy, checkIn, checkOut, lang) : [];
-  const cells = CalendarCells(live, copy, lang);
+  // An extension at the cell point (trial parts T6b) draws each day from its contract's props, outside a range.
+  const cells = CalendarCells(live, copy, lang, usePoint("cell"));
   return (
     <KitCard style={range ? "inset" : "plain"} padded={range === true} part="root">
       <KitContent lineRole="heading" emphasis={emphasis}>

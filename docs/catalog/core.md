@@ -9,6 +9,11 @@ Built behavior follows `packages/ui/src/components/*.tsx` as of 2026-11-18; the 
 
 ## Status
 
+**53** core components are registered in code (`src/entry/core.ts`, counted 2026-12-06): the 45 built on
+2026-11-18 below, plus FileList, PassCard, HandoffReceipt, RollupRows, WorkQueueRow, SignInOptions, Header and
+SectionTitle as entries. 25 of them name extension points (trial parts T6, T6b; `src/catalog/points/`, ui plan
+§4.18); the rest are one piece.
+
 Built on 2026-11-18: **45** core component schemas/views, live control state, navigation count badges,
 screen validation rules, and **17 archetypes with 35 validated layouts**. `DayTimeline` is folded into
 `Timeline[hours]` with a three-point style weight, stable component ids, legacy aliases and a JSON Lines

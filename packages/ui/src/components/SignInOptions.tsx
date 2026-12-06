@@ -19,6 +19,7 @@ import {
   PartScope,
   usePartContext,
   useWords,
+  usePoint,
 } from "../kit";
 import { prompt } from "../entry/prompt-SignInOptions.generated";
 
@@ -113,26 +114,32 @@ export const probes = [
 export function SignInOptions({ divider, items, emphasis }: Props<typeof props, typeof meta>) {
   const scope = usePartContext();
   const { signInOptions } = useWords().words;
+  // An extension at the option point (trial parts T6b) draws each option from its contract's props.
+  const Option = usePoint("option");
   return (
     <KitCard part="root" style="plain" padded inset="none">
       {divider && <KitActionDivider part="divider" label={divider} />}
       <KitRowGroup separators={false} spacing="groups">
-        {items.map(({ id, provider, goto }) => (
-          <PartScope key={id} {...scope} item={id}>
-            <KitAction
-              part="root"
-              full
-              align="start"
-              kind={emphasis === "quiet" ? "quiet" : "secondary"}
-              tone="neutral"
-              icon={icons[provider]}
-              mark={icons[provider] ? undefined : provider.charAt(0).toUpperCase()}
-              label={signInOptions[provider]}
-              contentParts={{ label: "label" }}
-              goto={goto}
-            />
-          </PartScope>
-        ))}
+        {items.map(({ id, provider, goto }) =>
+          Option ? (
+            <Option key={id} item={id} provider={provider} label={signInOptions[provider]} goto={goto} />
+          ) : (
+            <PartScope key={id} {...scope} item={id}>
+              <KitAction
+                part="root"
+                full
+                align="start"
+                kind={emphasis === "quiet" ? "quiet" : "secondary"}
+                tone="neutral"
+                icon={icons[provider]}
+                mark={icons[provider] ? undefined : provider.charAt(0).toUpperCase()}
+                label={signInOptions[provider]}
+                contentParts={{ label: "label" }}
+                goto={goto}
+              />
+            </PartScope>
+          ),
+        )}
       </KitRowGroup>
     </KitCard>
   );

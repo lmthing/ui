@@ -151,6 +151,8 @@ function ArticleHeader({ input, density, loading }: Layout) {
 }
 function ArticleLine({ block, density, loading, input }: Layout & { block: ArticleBlock }) {
   const role = bodyRole[input.fontScale];
+  // An extension at the link point (trial parts T6b) draws each inline link from its contract's props.
+  const Link = kit.usePoint("link");
   const { lang } = kit.useWords();
   const [start, end] = articleEdges(block, lang);
   if (loading && !block.runs.some((run) => run.link !== undefined)) {
@@ -168,6 +170,8 @@ function ArticleLine({ block, density, loading, input }: Layout & { block: Artic
       {start}
       {block.runs.map(({ text, emphasis: format, link }, index) => {
         const target = link === undefined ? undefined : input.links[link];
+        if (Link && target && !loading)
+          return <Link key={index} item={target.id} text={text} goto={target.goto} />;
         return target || format ? (
           <kit.KitText
             key={index}
