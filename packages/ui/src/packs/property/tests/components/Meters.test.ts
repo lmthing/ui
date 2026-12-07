@@ -176,7 +176,7 @@ describe("Meters actions", () => {
     });
     expect(controller.press("home/m1/r4/photo").ok).toBe(false);
     expect(controller.press("home/m1/r1/root").ok).toBe(true);
-    expect(controller.store.get("home/m1/$meter_ref")).toBe(older.meter_ref);
+    expect(controller.store.get("home/m1/$meterRef")).toBe(older.meter_ref);
     expect(controller.press("home/m1/r3/photo").ok).toBe(false);
     expect(controller.press("home/m1/r4/photo").ok).toBe(true);
     expect(onAction).toHaveBeenCalledWith({ address: "home/m1/r4/photo", action: "press" });
@@ -186,7 +186,7 @@ describe("Meters actions", () => {
     expect(onLink).toHaveBeenCalledExactlyOnceWith("add_reading", "home/m1/add");
     expect(requestPhoto).not.toHaveBeenCalled();
     const selected = readComponent(components.Meters, input, "m1", "filled", {
-      "m1/$meter_ref": "willow_water",
+      "m1/$meterRef": "willow_water",
     }).join("\n");
     expect(selected).toContain("Reading history");
     expect(selected).not.toContain("1246");
