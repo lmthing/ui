@@ -38,7 +38,7 @@ export const majorMoneySlots: Paths = {
   ProductGrid: ["items[].price", "items[].was"],
   Receipts: ["items[].amount"],
   Registry: ["gifts[].price"],
-  RentalApplication: ["monthlyRent", "applicants[].monthlyIncome"],
+  RentalApplication: ["monthlyRent", "applicants[].monthly_income"],
   RentRoll: ["charges[].amount", "receipts[].amount"],
   SavedItems: ["items[].rate"],
   SavedList: ["items[].price", "items[].saved_price"],

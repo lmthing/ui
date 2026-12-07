@@ -125,7 +125,7 @@
   monthlyRent <- application.unit.rent (money)
   applicants <- Applicants of the Rental application
   applicants[].name <- applicant.name (text)
-  applicants[].monthlyIncome <- applicant.income (money)
+  applicants[].monthly_income <- applicant.income (money)
   moveIn <- application.move_in (date)
   checks <- Screening checks of the Rental application
   checks[].kind <- screening.kind (enum)

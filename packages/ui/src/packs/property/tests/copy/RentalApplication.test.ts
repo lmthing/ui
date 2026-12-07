@@ -7,8 +7,8 @@ it("adds all applicants' income, divides by rent and uses the requested currency
     moveIn: "2027-01-12",
     monthlyRent: 1200,
     applicants: [
-      { name: "Noor", monthlyIncome: 1800 },
-      { name: "Sam", monthlyIncome: 1000 },
+      { name: "Noor", monthly_income: 1800 },
+      { name: "Sam", monthly_income: 1000 },
     ],
     decision: "pending",
     checks: [],
@@ -21,6 +21,6 @@ it("adds all applicants' income, divides by rent and uses the requested currency
     ratio: "2.33×",
   });
   expect(
-    applicationCopy().summary({ ...input, applicants: [{ name: "Noor", monthlyIncome: 0 }] }).ratio,
+    applicationCopy().summary({ ...input, applicants: [{ name: "Noor", monthly_income: 0 }] }).ratio,
   ).toBe("0×");
 });

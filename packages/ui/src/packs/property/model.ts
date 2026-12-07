@@ -1104,7 +1104,7 @@ export const model = {
         applicants: {
           rows: "applicant",
           via: "application",
-          cells: { name: "name", monthlyIncome: "income" },
+          cells: { name: "name", monthly_income: "income" },
         },
         moveIn: "move_in",
         checks: {

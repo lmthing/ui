@@ -18,7 +18,7 @@ export type ApplicationInput = {
   unit: string;
   moveIn: string;
   monthlyRent: number;
-  applicants: readonly { name: string; monthlyIncome: number }[];
+  applicants: readonly { name: string; monthly_income: number }[];
   checks: readonly Check[];
   decision: Decision;
   note?: string | undefined;
@@ -67,7 +67,7 @@ export function applicationCopy(lang?: string, currency?: AppCurrency) {
   return {
     words,
     summary: (input: ApplicationInput) => {
-      const total = input.applicants.reduce((sum, applicant) => sum + applicant.monthlyIncome, 0);
+      const total = input.applicants.reduce((sum, applicant) => sum + applicant.monthly_income, 0);
       const ratio = new Intl.NumberFormat(localeOf(lang), {
         maximumFractionDigits: 2,
         notation: total / input.monthlyRent >= 1000 ? "scientific" : "standard",
