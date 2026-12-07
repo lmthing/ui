@@ -34699,8 +34699,26 @@
       "{\"address\": \"c1/walkin\", \"action\": \"press\"}"
     ]
   },
+  "ClassRoster%2Fread%2FAdd%20a%20walk-in%20to%20this%20class/605385d8a730b560/89a72ce391eda759": {
+    "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nc1 ClassRoster 21 Nov 2026 · 10:00 — 1 checked in — 4 spots left — 2 waiting — Here — Mark missed — MC — Checked in — Check-in for Mia Chen — Mark Mia Chen as absent — Paid — JR — Booked — Check-in for Jules Rivera — Mark Jules Rivera as absent — Unpaid — DS — Missed — Book on the spot — Promote next — \"Repotting workshop\" [c1/walkin press !needs-people] [c1/promote press !needs-people]\n  r1 \"Mia Chen\" [c1/r1/checkin toggle:on !needs-people] [c1/r1/noshow press !needs-people]\n  r2 \"Jules Rivera\" [c1/r2/checkin toggle:off !needs-people] [c1/r2/noshow press !needs-people]\n  r3 \"Dev Singh\"\n\nTask: Add a walk-in to this class\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
+    "reply": "{\"address\": \"c1/walkin\", \"action\": \"press\"}",
+    "replies": [
+      "{\"address\": \"c1/walkin\", \"action\": \"press\"}",
+      "{\"address\": \"c1/walkin\", \"action\": \"press\"}",
+      "{\"address\": \"c1/walkin\", \"action\": \"press\"}"
+    ]
+  },
   "ClassRoster%2Fread%2FCheck%20Jules%20Rivera%20in/ab5a0ed2929136b3/22f906586e3646ba": {
     "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nc1 ClassRoster 21 Nov 2026 · 10:00 — 1 checked in — 4 spots left — 2 waiting — Here — No-show — MC — Checked in — Check-in for Mia Chen — Mark Mia Chen as a no-show — Paid — JR — Booked — Check-in for Jules Rivera — Mark Jules Rivera as a no-show — Unpaid — DS — No-show — Add walk-in — Promote next — \"Repotting workshop\" [c1/walkin press !needs-people] [c1/promote press !needs-people]\n  r1 \"Mia Chen\" [c1/r1/checkin toggle:on !needs-people] [c1/r1/noshow press !needs-people]\n  r2 \"Jules Rivera\" [c1/r2/checkin toggle:off !needs-people] [c1/r2/noshow press !needs-people]\n  r3 \"Dev Singh\"\n\nTask: Check Jules Rivera in\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
+    "reply": "{\"address\": \"c1/r2/checkin\", \"action\": \"toggle\"}",
+    "replies": [
+      "{\"address\": \"c1/r2/checkin\", \"action\": \"toggle\"}",
+      "{\"address\": \"c1/r2/checkin\", \"action\": \"toggle\"}",
+      "{\"address\": \"c1/r2/checkin\", \"action\": \"toggle\"}"
+    ]
+  },
+  "ClassRoster%2Fread%2FCheck%20Jules%20Rivera%20in/df59a8fbed62cc39/e18dbafc3ba61e97": {
+    "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nc1 ClassRoster 21 Nov 2026 · 10:00 — 1 checked in — 4 spots left — 2 waiting — Here — Mark missed — MC — Checked in — Check-in for Mia Chen — Mark Mia Chen as absent — Paid — JR — Booked — Check-in for Jules Rivera — Mark Jules Rivera as absent — Unpaid — DS — Missed — Book on the spot — Promote next — \"Repotting workshop\" [c1/walkin press !needs-people] [c1/promote press !needs-people]\n  r1 \"Mia Chen\" [c1/r1/checkin toggle:on !needs-people] [c1/r1/noshow press !needs-people]\n  r2 \"Jules Rivera\" [c1/r2/checkin toggle:off !needs-people] [c1/r2/noshow press !needs-people]\n  r3 \"Dev Singh\"\n\nTask: Check Jules Rivera in\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
     "reply": "{\"address\": \"c1/r2/checkin\", \"action\": \"toggle\"}",
     "replies": [
       "{\"address\": \"c1/r2/checkin\", \"action\": \"toggle\"}",
@@ -34728,6 +34746,15 @@
   },
   "ClassRoster%2Fread%2FMark%20Jules%20Rivera%20as%20a%20no-show/38472b9dfa5bf17d/b0b3d2815ed8b833": {
     "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nc1 ClassRoster 21 Nov 2026 · 10:00 — 1 checked in — 4 spots left — 2 waiting — Here — No-show — MC — Checked in — Check-in for Mia Chen — Mark Mia Chen as a no-show — Paid — JR — Booked — Check-in for Jules Rivera — Mark Jules Rivera as a no-show — Unpaid — DS — No-show — Add walk-in — Promote next — \"Repotting workshop\" [c1/walkin press !needs-people] [c1/promote press !needs-people]\n  r1 \"Mia Chen\" [c1/r1/checkin toggle:on !needs-people] [c1/r1/noshow press !needs-people]\n  r2 \"Jules Rivera\" [c1/r2/checkin toggle:off !needs-people] [c1/r2/noshow press !needs-people]\n  r3 \"Dev Singh\"\n\nTask: Mark Jules Rivera as a no-show\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
+    "reply": "{\"address\": \"c1/r2/noshow\", \"action\": \"press\"}",
+    "replies": [
+      "{\"address\": \"c1/r2/noshow\", \"action\": \"press\"}",
+      "{\"address\": \"c1/r2/noshow\", \"action\": \"press\"}",
+      "{\"address\": \"c1/r2/noshow\", \"action\": \"press\"}"
+    ]
+  },
+  "ClassRoster%2Fread%2FMark%20Jules%20Rivera%20as%20a%20no-show/476016b7b3b7afee/1ada2a862339c624": {
+    "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nc1 ClassRoster 21 Nov 2026 · 10:00 — 1 checked in — 4 spots left — 2 waiting — Here — Mark missed — MC — Checked in — Check-in for Mia Chen — Mark Mia Chen as absent — Paid — JR — Booked — Check-in for Jules Rivera — Mark Jules Rivera as absent — Unpaid — DS — Missed — Book on the spot — Promote next — \"Repotting workshop\" [c1/walkin press !needs-people] [c1/promote press !needs-people]\n  r1 \"Mia Chen\" [c1/r1/checkin toggle:on !needs-people] [c1/r1/noshow press !needs-people]\n  r2 \"Jules Rivera\" [c1/r2/checkin toggle:off !needs-people] [c1/r2/noshow press !needs-people]\n  r3 \"Dev Singh\"\n\nTask: Mark Jules Rivera as a no-show\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
     "reply": "{\"address\": \"c1/r2/noshow\", \"action\": \"press\"}",
     "replies": [
       "{\"address\": \"c1/r2/noshow\", \"action\": \"press\"}",
@@ -34773,6 +34800,15 @@
   },
   "ClassRoster%2Fread%2FPromote%20the%20next%20guest%20on%20the%20waitlist%20into%20the%20class/b738a137b575b18c/9cc79cf495d640cd": {
     "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nc1 ClassRoster 21 Nov 2026 · 10:00 — 1 checked in — 4 spots left — 2 waiting — Here — No-show — MC — Checked in — Check-in for Mia Chen — Mark Mia Chen as a no-show — Paid — JR — Booked — Check-in for Jules Rivera — Mark Jules Rivera as a no-show — Unpaid — DS — No-show — Add walk-in — Promote next — \"Repotting workshop\" [c1/walkin press !needs-people] [c1/promote press !needs-people]\n  r1 \"Mia Chen\" [c1/r1/checkin toggle:on !needs-people] [c1/r1/noshow press !needs-people]\n  r2 \"Jules Rivera\" [c1/r2/checkin toggle:off !needs-people] [c1/r2/noshow press !needs-people]\n  r3 \"Dev Singh\"\n\nTask: Promote the next guest on the waitlist into the class\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
+    "reply": "{\"address\": \"c1/promote\", \"action\": \"press\"}",
+    "replies": [
+      "{\"address\": \"c1/promote\", \"action\": \"press\"}",
+      "{\"address\": \"c1/promote\", \"action\": \"press\"}",
+      "{\"address\": \"c1/promote\", \"action\": \"press\"}"
+    ]
+  },
+  "ClassRoster%2Fread%2FPromote%20the%20next%20guest%20on%20the%20waitlist%20into%20the%20class/c9bad4fbef6ba9f9/7e997a4d911b21bd": {
+    "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nc1 ClassRoster 21 Nov 2026 · 10:00 — 1 checked in — 4 spots left — 2 waiting — Here — Mark missed — MC — Checked in — Check-in for Mia Chen — Mark Mia Chen as absent — Paid — JR — Booked — Check-in for Jules Rivera — Mark Jules Rivera as absent — Unpaid — DS — Missed — Book on the spot — Promote next — \"Repotting workshop\" [c1/walkin press !needs-people] [c1/promote press !needs-people]\n  r1 \"Mia Chen\" [c1/r1/checkin toggle:on !needs-people] [c1/r1/noshow press !needs-people]\n  r2 \"Jules Rivera\" [c1/r2/checkin toggle:off !needs-people] [c1/r2/noshow press !needs-people]\n  r3 \"Dev Singh\"\n\nTask: Promote the next guest on the waitlist into the class\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
     "reply": "{\"address\": \"c1/promote\", \"action\": \"press\"}",
     "replies": [
       "{\"address\": \"c1/promote\", \"action\": \"press\"}",
