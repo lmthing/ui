@@ -182,3 +182,11 @@ Entering fixtures, scores, lineups and results works on one phone (`phone`); tea
 
 - **Individual sports (tennis ladders, golf scores)?** Default: `List` style `ranked` and `Stats`; a golf
   scorecard waits for misses.
+
+## Data model
+
+`packages/ui/src/packs/sports/model.ts` is this pack's data model (lmthing decisions 36 and 37): fixtures,
+squad replies, archived matches and lineups, cup ties, match statistics and recorded probability points;
+captain and supporter roles. Every placed component is proved satisfiable from it with no model call
+(`test/pack-models`, report in `test/pack-models/reports/sports.txt`); left-out components carry their
+reason in the model's `leaves`. See the ui plan, "Pack models".

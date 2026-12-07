@@ -1,9 +1,10 @@
 import type { FieldNeed } from "../needs";
 import { componentNeeds } from "../needs";
 import type { Definition } from "../probes";
+import { resolvePath } from "./bind-props";
 import type { ComponentUse, PackModel, Rows, Source } from "./model-schema";
-import { lookAxes, needTree, type NeedNode } from "./need-tree";
-import { sourceInfo, type EnumScope, type SourceInfo } from "./source-info";
+import { lookAxes, needTree, type NeedNode, type ScalarNeed } from "./need-tree";
+import { listInfo, sourceInfo, type EnumScope, type SourceInfo } from "./source-info";
 
 /** How one placement of a component is satisfied from the pack's model, or why it is not. */
 export type UseReport = {
@@ -21,7 +22,8 @@ export type ModelReport = {
   jobs: Record<string, string[]>;
 };
 
-const accepts: Record<FieldNeed["kind"], readonly SourceInfo["kind"][]> = {
+const accepts: Record<ScalarNeed["kind"], readonly SourceInfo["kind"][]> = {
+  month: ["month"],
   text: ["text", "words"],
   id: ["text", "words", "id", "goto", "enum"],
   integer: ["integer"],
@@ -39,11 +41,15 @@ const accepts: Record<FieldNeed["kind"], readonly SourceInfo["kind"][]> = {
 const thingNames = new Set(["title", "service", "thing"]);
 
 /** Why a scalar source cannot fill a scalar need; empty when it can. */
-export function misfits(need: FieldNeed, info: SourceInfo): string[] {
+export function misfits(need: FieldNeed | ScalarNeed, info: SourceInfo): string[] {
   const out: string[] = [];
   if (!accepts[need.kind].includes(info.kind)) out.push(`needs ${need.kind}, gets ${info.kind}`);
   if (need.required && !info.required) out.push("required, but the field may be empty");
-  if (need.kind === "text" && need.max !== undefined && (info.maxLength ?? 0) > need.max)
+  if (
+    (need.kind === "text" || need.kind === "id") &&
+    need.max !== undefined &&
+    (info.maxLength ?? 0) > need.max
+  )
     out.push(`samples up to ${info.maxLength} characters, the input takes ${need.max}`);
   if (["integer", "number", "money"].includes(need.kind)) {
     if (need.min !== undefined && (info.min === undefined || info.min < need.min))
@@ -61,7 +67,47 @@ export function misfits(need: FieldNeed, info: SourceInfo): string[] {
   return out;
 }
 
-type Walk = { model: PackModel; lines: string[]; problems: string[]; types: Set<string> };
+type Walk = {
+  model: PackModel;
+  lines: string[];
+  problems: string[];
+  types: Set<string>;
+  /** The identity type of the placement's roles, for a `me` filter. */
+  identity?: string | undefined;
+};
+type Filter = { via?: string | undefined; where?: Readonly<Record<string, readonly string[]>> | undefined };
+
+/** A filter on `rows` records, from records of `type`: `via` points at the type, `where` names fields and values. */
+function checkFilter(walk: Walk, rows: string, type: string, filter: Filter, at: string) {
+  const target = walk.model.types[rows];
+  if (!target) return walk.problems.push(`${at}: no type ${rows}`);
+  walk.types.add(rows);
+  if (filter.via) {
+    const via = target.fields[filter.via];
+    if (via?.kind !== "ref" || via.entity !== type)
+      walk.problems.push(`${at}: ${rows}.${filter.via} does not point at ${type}`);
+  }
+  for (const [key, allowed] of Object.entries(filter.where ?? {})) {
+    const field = target.fields[key];
+    if (!field) {
+      walk.problems.push(`${at}: ${rows} has no field ${key}`);
+      continue;
+    }
+    for (const value of allowed) {
+      if (value === "empty" && field.required) walk.problems.push(`${at}: ${rows}.${key} is never empty`);
+      else if (value === "me" && (field.kind !== "ref" || field.entity !== walk.identity))
+        walk.problems.push(
+          `${at}: ${rows}.${key} is not the person signed in (no role identity ${field.kind === "ref" ? field.entity : key})`,
+        );
+      else if (
+        field.kind === "enum" &&
+        !["empty", "set"].includes(value) &&
+        !field.values.some((v) => v.value === value)
+      )
+        walk.problems.push(`${at}: ${value} is not a value of ${rows}.${key}`);
+    }
+  }
+}
 type Where = Readonly<Record<string, readonly string[]>> | undefined;
 
 function checkRows(
@@ -73,12 +119,11 @@ function checkRows(
 ) {
   const target = walk.model.types[rows.rows];
   if (!target) return walk.problems.push(`${at}: no type ${rows.rows}`);
-  walk.types.add(rows.rows);
-  if (rows.via) {
-    const via = target.fields[rows.via];
-    if (via?.kind !== "ref" || via.entity !== type)
-      walk.problems.push(`${at}: ${rows.rows}.${rows.via} does not point at ${type}`);
-  }
+  checkFilter(walk, rows.rows, type, rows, at);
+  if (rows.order && !resolvePath(walk.model, rows.rows, rows.order))
+    walk.problems.push(`${at}: ${rows.rows} has no field ${rows.order} to order by`);
+  if (rows.rank && !Object.hasOwn(rows.cells, rows.rank))
+    walk.problems.push(`${at}: ranked by ${rows.rank}, not a cell`);
   walk.lines.push(
     `${at} <- ${target.plural}${rows.via ? ` of the ${walk.model.types[type]?.name ?? type}` : ""}`,
   );
@@ -115,6 +160,8 @@ function checkNode(
     return;
   }
   if (need.node === "scalar") {
+    if (typeof source === "object" && !("per" in source) && ("sum" in source || "count" in source))
+      checkFilter(walk, "sum" in source ? source.sum : source.count, type, source, name);
     const info = sourceInfo(walk.model, type, source, each, where);
     if (typeof info === "string") return walk.problems.push(`${name}: ${info}`);
     const wrong = misfits(need, info);
@@ -122,27 +169,53 @@ function checkNode(
     else walk.lines.push(`${name} <- ${info.says}`);
     return;
   }
-  if (need.node === "list") {
-    const info = sourceInfo(walk.model, type, source, each);
+  if (need.node === "list" || need.node === "grid") {
+    if (typeof source === "object" && "fields" in source) {
+      if (need.node === "grid") return walk.problems.push(`${name}: fields give a flat list`);
+      const start = walk.problems.length;
+      let required = 0;
+      for (const path of source.fields) {
+        const info = sourceInfo(walk.model, type, path, each, where);
+        if (typeof info === "string") {
+          walk.problems.push(`${name}: ${info}`);
+          continue;
+        }
+        if (info.required) required += 1;
+        const wrong = misfits({ ...need.item, required: false }, info);
+        if (wrong.length) walk.problems.push(`${name} <- ${info.says}: ${wrong.join("; ")}`);
+      }
+      if (required < need.min || source.fields.length > need.max)
+        walk.problems.push(
+          `${name}: ${required} to ${source.fields.length} fields, needs ${need.min} to ${need.max}`,
+        );
+      if (walk.problems.length === start)
+        walk.lines.push(`${name} <- [${source.fields.map((path) => `${type}.${path}`).join(", ")}]`);
+      return;
+    }
+    const info = listInfo(walk.model, type, source, each);
     if (typeof info === "string") return walk.problems.push(`${name}: ${info}`);
-    const item = need.item;
-    const fits =
-      (item.kind === "enum" &&
-        info.kind === "list-enum" &&
-        info.values?.every((v) => item.values?.includes(v))) ||
-      ((item.kind === "text" || item.kind === "id") &&
-        info.kind === "list-text" &&
-        (info.maxLength ?? 0) <= (item.max ?? Infinity)) ||
-      (item.kind === "photo" && info.kind === "list-photo");
-    if (!fits) walk.problems.push(`${name} <- ${info.says}: needs a list of ${item.kind}`);
+    if (typeof source === "object" && ("list" in source || "per" in source))
+      checkFilter(walk, "list" in source ? source.list : source.rows, type, source, name);
+    if (need.node === "grid" && !(typeof source === "object" && "per" in source && source.split))
+      return walk.problems.push(`${name}: a list of lists comes from a per source with split`);
+    if (need.node === "list" && typeof source === "object" && "per" in source && source.split)
+      return walk.problems.push(`${name}: a split per source gives lists of lists`);
+    const wrong = misfits({ ...need.item, required: true }, info.item);
+    if (wrong.length) walk.problems.push(`${name} <- ${info.says}: ${wrong.join("; ")}`);
     else walk.lines.push(`${name} <- ${info.says}`);
     return;
   }
-  if (need.node === "object") return walk.problems.push(`${name}: a nested object is not bound from records`);
+  if (need.node === "object") {
+    if (typeof source !== "object" || !("object" in source))
+      return walk.problems.push(`${name}: a nested input is built with object`);
+    walk.lines.push(`${name} <- built field by field`);
+    return checkCells(walk, need.fields, source.object, type, name, each, where);
+  }
   if (typeof source !== "object") return walk.problems.push(`${name}: needs rows, gets one field`);
+  if ("per" in source) return walk.problems.push(`${name}: needs rows, gets a list per period`);
   if ("rows" in source) return checkRows(walk, need, source, type, name);
   if ("each" in source) {
-    const found = sourceInfo(walk.model, source.on ?? type, { values: source.each }, each);
+    const found = listInfo(walk.model, source.on ?? type, { values: source.each }, each);
     if (typeof found === "string") return walk.problems.push(`${name}: ${found}`);
     const field = enumAt(walk.model, source.on ?? type, source.each);
     if (source.on) walk.types.add(source.on);
@@ -220,7 +293,8 @@ function checkActions(walk: Walk, def: Definition, use: ComponentUse) {
 
 /** One placement: every required input bound to a compatible field, every declared action accounted for. */
 export function checkUse(model: PackModel, def: Definition, use: ComponentUse): UseReport {
-  const walk: Walk = { model, lines: [], problems: [], types: new Set([use.type]) };
+  const identity = use.roles.map((role) => model.roles[role]?.identity).find(Boolean);
+  const walk: Walk = { model, lines: [], problems: [], types: new Set([use.type]), identity };
   if (!model.types[use.type]) walk.problems.push(`no type ${use.type}`);
   for (const role of use.roles) if (!model.roles[role]) walk.problems.push(`no role ${role}`);
   const tree = needTree(def);

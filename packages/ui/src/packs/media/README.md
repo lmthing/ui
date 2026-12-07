@@ -6,6 +6,7 @@ Built in step U7 (drafts in U3), wave 4 of the catalog plan. Read `docs/catalog/
 
 Files (exactly these, plus `index.ts` as the folder's door unless it is listed):
 - `pack.ts`, `example.jsonl` (a worked example app as JSON Lines, every line validates)
+- `model.ts`: record types, jobs and component placements
 - `components/`: `Library.tsx` `Collection.tsx` `Playlist.tsx` `ChapterList.tsx` `MiniPlayer.tsx` `Highlights.tsx` `Transcript.tsx` `AudioMatch.tsx`
 - The worked example and archetypes also use core `Article` (no pack-owned export).
 - `archetypes/`: `library.ts` `collection.ts` `reader.ts`

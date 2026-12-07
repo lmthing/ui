@@ -137,3 +137,11 @@ All `phone`. Reading sleep from the phone is an `ok` part. Entries never leave t
 
 - **Crisis help?** Default: every `mind` app's settings include a `List` row to the person's local crisis
   line, written by code from the locale, never by the model.
+
+## Data model
+
+`packages/ui/src/packs/mind/model.ts` is this pack's data model (lmthing decisions 36 and 37): a member's
+journal entries, daily check-in factors, breathing exercises, sleep entries and sound mixes. Every placed
+component is proved satisfiable from it with no model call (`test/pack-models`, report in
+`test/pack-models/reports/mind.txt`); left-out components carry their reason in the model's `leaves`.
+See the ui plan, "Pack models".

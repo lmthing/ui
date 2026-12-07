@@ -70,7 +70,15 @@
   per <- lease.place.per (enum)
   due <- lease.due (integer)
   root.press -> opens the record
-## Storage: left out (a place tree: the path above, the spots inside and the things here are three lists cut from a nesting (a place inside a place) that one record type does not hold; it needs a self-referencing type and a walk the model has no source for)
+## Storage: satisfied (owner; shows one spot)
+  detail = "brief" (look)
+  path <- [spot.parent.name, spot.name]
+  spots <- Storage spots of the Storage spot
+  spots[].name <- spot.name (text)
+  spots[].icon <- spot.icon (enum)
+  spots[].goto <- opens spot
+  here <- name of each stored item of the storage spot
+  root.press -> opens the record
 ## jobs
   count_thing: owner updates thing, sets qty; by Things qty.increment (owner); Things qty.decrement (owner)
   return_loan: owner updates loan, sets returned; by Loans returned.press (owner)

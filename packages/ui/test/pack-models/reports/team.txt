@@ -1,0 +1,130 @@
+# team
+## Roster: satisfied (manager; lists slot)
+  week <- the day shown (today +7)
+  people <- Team members
+  people[].name <- member.name (text)
+  people[].photo <- member.photo (photo)
+  shifts <- Rota slots
+  shifts[].person <- position of member.roster_position
+  shifts[].day <- position of weekday
+  shifts[].from <- slot.from (time)
+  shifts[].to <- slot.to (time)
+  shifts[].role <- slot.member.role (text)
+  shifts[].station <- slot.station (text)
+  root.press -> opens the record
+## Shift: satisfied (employee; shows one shift)
+  date <- shift.date (date)
+  from <- shift.from (time)
+  to <- shift.to (time)
+  place <- shift.place (text)
+  role <- shift.member.role (text)
+  with <- shift.with (text)
+  status <- shift.status (enum)
+  swap.press -> job swap (Request a swap, employee)
+  offer.press -> job offer (Offer the shift for cover, employee)
+## OpenShift: satisfied (employee; lists vacancy)
+  shifts <- Open shifts
+  shifts[].date <- vacancy.date (date)
+  shifts[].from <- vacancy.from (time)
+  shifts[].to <- vacancy.to (time)
+  shifts[].role <- vacancy.role (text)
+  shifts[].pay <- vacancy.pay (money)
+  claim.press -> job claim (Request the open shift, employee)
+## Handover: satisfied (employee; lists handover)
+  notes <- Handover notes
+  notes[].by <- handover.by.name (text)
+  notes[].time <- handover.time (text)
+  notes[].text <- handover.text (text)
+  notes[].seen <- handover.seen (boolean)
+  seen.check -> job seen (Acknowledge handover, employee)
+## Approval: satisfied (manager; lists request)
+  requests <- Staff requests
+  requests[].from <- request.member.name (text)
+  requests[].photo <- request.member.photo (photo)
+  requests[].kind <- request.kind (enum)
+  requests[].title <- request.title (text)
+  requests[].reference <- request.code (text)
+  requests[].amount <- request.amount (money)
+  requests[].note <- request.note (text)
+  requests[].status <- request.status (enum)
+  reason.type -> not drawn: this is the queue, not a host review sheet
+  accept.press -> not drawn: this is the queue, not a host review sheet
+  reject.press -> not drawn: this is the queue, not a host review sheet
+  approve.press -> job approve (Approve request, manager)
+  decline.press -> job decline (Decline request, manager)
+## TeamDirectory: satisfied (employee, manager; lists member)
+  departments <- the words of department
+  members <- Team members
+  members[].name <- member.name (text)
+  members[].role <- member.role (text)
+  members[].department <- the word for member.department
+  members[].photo <- member.photo (photo)
+  members[].availability <- member.availability (enum)
+  members[].goto <- opens member
+  search.type -> looks only: filters the directory without changing a member
+  root.press -> opens the record
+  message.press -> looks only: opens a host messaging surface without changing the directory
+  call.press -> looks only: opens the dialer without changing the directory
+## LeaveBalance: satisfied (employee; shows one member)
+  employee <- member.name (text)
+  balances <- Leave balances of the Team member
+  balances[].label <- balance.label (text)
+  balances[].accrued <- balance.accrued (number)
+  balances[].used <- balance.used (number)
+  balances[].pending <- balance.pending (number)
+  balances[].expiresOn <- balance.expires (date)
+  balances[].goto <- opens leave_balance
+  request.press -> job leave (Request leave, employee)
+  root.press -> opens the record
+## TeamNotice: satisfied (employee; shows one notice)
+  title <- notice.title (text)
+  by <- notice.by (text)
+  postedAt <- notice.posted (text)
+  priority <- notice.priority (enum)
+  body <- notice.body (text)
+  readCount <- count of Team members
+  totalMembers <- notice.audience_size (integer)
+  goto <- opens notice
+  ack.check -> job ack (Acknowledge notice, employee)
+  root.press -> opens the record
+## PayStub: satisfied (employee; shows one stub)
+  periodFrom <- stub.from (date)
+  periodTo <- stub.to (date)
+  payDate <- stub.paid (date)
+  employee <- stub.member.name (text)
+  earnings <- Earnings of the Pay statement
+  earnings[].label <- earning.label (text)
+  earnings[].hours <- earning.hours (number)
+  earnings[].rate <- earning.rate (money)
+  earnings[].amount <- earning.amount (money)
+  deductions <- Deductions of the Pay statement
+  deductions[].label <- deduction.label (text)
+  deductions[].amount <- deduction.amount (money)
+  export.press -> looks only: exports the issued statement without changing its records
+## TimeClock: satisfied (employee; shows one shift)
+  on <- shift.clock mapped value by value
+  since <- shift.clocked_at (time)
+  shift <- shift.title (text)
+  clock.press -> job punch (Clock in or out, employee)
+  break.press -> job pause (Start or end a break, employee)
+## Timesheet: satisfied (manager; shows one week)
+  style <- fixed "team": the manager reviews every employee's week
+  period <- week.label (text)
+  rows <- Timesheets of the Pay week
+  rows[].name <- sheet.member.name (text)
+  rows[].hours <- time entries per day (hours summed), 7 days
+  rows[].approved <- sheet.approved (boolean)
+  submit.press -> not drawn: the team view has no submit; each employee submits their own
+  approve.press -> job sign (Approve a timesheet, manager)
+## jobs
+  punch: employee updates shift, sets clock, clocked_at; by TimeClock clock.press (employee)
+  pause: employee updates shift, sets on_break; by TimeClock break.press (employee)
+  sign: manager updates sheet, sets approved; by Timesheet approve.press (manager)
+  swap: employee updates shift, status -> swap_requested; by Shift swap.press (employee)
+  offer: employee updates shift, status -> offered; by Shift offer.press (employee)
+  claim: employee updates vacancy, status -> claimed; by OpenShift claim.press (employee)
+  seen: employee updates handover, sets seen; by Handover seen.check (employee)
+  approve: manager updates request, status -> approved; by Approval approve.press (manager)
+  decline: manager updates request, status -> declined; by Approval decline.press (manager)
+  leave: employee creates request, status -> pending; by LeaveBalance request.press (employee)
+  ack: employee updates member, receipt -> read; by TeamNotice ack.check (employee)

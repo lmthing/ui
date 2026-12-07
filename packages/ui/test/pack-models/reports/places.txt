@@ -1,0 +1,43 @@
+# places
+## PlaceCard: satisfied (visitor; shows one venue)
+  name <- venue.name (text)
+  category <- venue.category (text)
+  photo <- venue.photo (photo)
+  rating <- venue.rating (number)
+  priceLevel <- venue.price_level (integer)
+  goto <- opens venue
+  saved <- venue.saved (boolean)
+  root.press -> opens the record
+  save.toggle -> job save (Toggle saved place, visitor)
+  unit.select -> not drawn: no distance or distance unit is bound without location data
+## Address: satisfied (visitor; shows one venue)
+  lines <- [venue.address]
+  note <- venue.access (text)
+  copy.press -> looks only: copies the recorded postal address without changing it
+  directions.press -> looks only: opens the postal address in the host maps app
+  call.press -> not drawn: the venue has no phone number on record
+## Hours: satisfied (visitor; shows one venue)
+  days <- Opening days of the Venue
+  days[].day <- opening_day.weekday (enum)
+  days[].from <- opening_day.from (time)
+  days[].to <- opening_day.to (time)
+  days[].closed <- opening_day.closed (boolean)
+  special <- Hours exceptions of the Venue
+  special[].date <- exception.date (date)
+  special[].text <- exception.note (text)
+## StationRates: satisfied (visitor; shows one station)
+  name <- station.name (text)
+  brand <- station.brand (text)
+  kind <- station.kind (enum)
+  grades <- Fuel grades of the Fuel station
+  grades[].label <- grade.label (text)
+  grades[].price <- grade.price (money)
+  goto <- opens station
+  root.press -> opens the record
+  claim.press -> not drawn: no host cashback offer is bound
+  directions.press -> looks only: hands the station to the host maps app without changing its pricing records
+## DeliveryTracker: left out (Courier location, map pins and the delivery estimate come from the host's delivery_tracking feed. Step and courier props cannot provide those facts.)
+## Departures: left out (The props identify the stop and lines, but countdowns, delays and the remaining departures come from the host's departures feed.)
+## MapList: left out (Pin positions, location-relative distances and the result total come from the host's place_results feed. Without it the drawing substitutes schematic pin positions, not recorded locations.)
+## jobs
+  save: visitor updates venue, sets saved; by PlaceCard save.toggle (visitor)

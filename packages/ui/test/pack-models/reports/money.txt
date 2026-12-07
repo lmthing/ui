@@ -1,0 +1,88 @@
+# money
+## AccountCard: satisfied (owner; lists account)
+  arrange = "rows" (look)
+  accounts <- Accounts
+  accounts[].name <- account.name (text)
+  accounts[].kind <- account.kind (enum)
+  accounts[].balance <- account.balance (money)
+  accounts[].swatch <- account.swatch (enum)
+  accounts[].goto <- opens account
+  root.press -> opens the record
+## Transactions: satisfied (owner; shows one account)
+  entries <- Transactions of the Account
+  entries[].date <- entry.date (date)
+  entries[].payee <- entry.payee (text)
+  entries[].category <- entry.category (text)
+  entries[].icon <- entry.icon (enum)
+  entries[].amount <- entry.amount (money)
+  entries[].status <- entry.status (enum)
+  entries[].goto <- opens transaction
+  root.press -> opens the record
+## Bills: satisfied (owner; lists bill)
+  bills <- Bills
+  bills[].name <- bill.name (text)
+  bills[].amount <- bill.amount (money)
+  bills[].due <- bill.due (date)
+  bills[].repeat <- bill.repeat (enum)
+  bills[].paid <- bill.paid (boolean)
+  bills[].icon <- bill.icon (enum)
+  paid.check -> job mark_paid (Mark bill paid or unpaid, owner)
+  root.press -> opens the record
+  manage.press -> not drawn: this is the due-date list, not the subscription manager
+## Split: satisfied (member; shows one household)
+  people <- Housemates of the Household
+  people[].name <- housemate.name (text)
+  people[].photo <- housemate.photo (photo)
+  expenses <- Shared expenses of the Household
+  expenses[].title <- expense.title (text)
+  expenses[].amount <- expense.amount (money)
+  expenses[].by <- position of payer.slot
+  expenses[].split <- expense.split (enum)
+  goto <- opens add_shared_expense
+  add.press -> job add_expense (Add a shared expense, member)
+  settle.press -> job settle (Acknowledge settlement, member)
+## AmountPad: satisfied (owner; shows one entry_form)
+  detail = "full" (look)
+  label <- entry_form.label (text)
+  note <- entry_form.note (boolean)
+  pad.type -> looks only: edits the unsaved amount; the keypad has no save action
+  note.type -> looks only: edits the unsaved note
+## Loan: satisfied (owner; shows one loan)
+  detail = "full" (look)
+  name <- loan.name (text)
+  principal <- loan.principal (money)
+  rate <- loan.rate (number)
+  payment <- loan.payment (money)
+  firstDue <- loan.first_due (date)
+  payments <- Loan payments of the Loan
+  payments[].due <- repayment.due (date)
+  payments[].amount <- repayment.amount (money)
+  goto <- opens edit_loan
+  edit.press -> job edit_loan (Edit loan terms, owner)
+## Payoff: satisfied (owner; lists loan)
+  debts <- Loans
+  debts[].name <- loan.name (text)
+  debts[].principal <- loan.principal (money)
+  debts[].rate <- loan.rate (number)
+  debts[].payment <- loan.payment (money)
+  debts[].firstDue <- loan.first_due (date)
+  debts[].payments <- Loan payments of the Loan
+  debts[].payments[].due <- repayment.due (date)
+  debts[].payments[].amount <- repayment.amount (money)
+  goto <- opens edit_loan
+  strategy.select -> looks only: tries the other payoff order without changing a debt
+  extra.set -> looks only: tries an extra monthly amount without saving it
+  edit.press -> job edit_loan (Edit loan terms, owner)
+## PriceChart: satisfied (owner; shows one watch)
+  name <- watch.name (text)
+  points <- price of each price check of the price watch by day
+  range <- fixed "month": the recorded closing prices cover the last four weeks
+  range.select -> looks only: switches the range label without changing a recorded price
+## CardControls: left out (The issuer owns a card's freeze, channel and spend-cap state and applies every change; a record would draw controls that change nothing at the bank, and revealing details needs the host's device unlock.)
+## MoneyTransfer: left out (Its main control sends or requests money through a payment service and scans a code with the host's scanner; no job on the app's records can move money.)
+## CreditScore: left out (The score and its rated factors come only from a credit bureau, and its refresh control (refresh_credit_score) is a host command drawn on every report.)
+## jobs
+  mark_paid: owner updates bill, sets paid; by Bills paid.check (owner)
+  add_expense: member creates expense, sets household, payer, title, amount, split; by Split add.press (member)
+  settle: member updates housemate, sets settled; by Split settle.press (member)
+  edit_loan: owner updates loan, sets principal, payment, rate, first_due; by Loan edit.press (owner); Payoff edit.press (owner)

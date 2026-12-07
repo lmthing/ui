@@ -175,3 +175,10 @@ sample staff.
 ## Open questions
 
 - **Pay rates and wages?** Default: out of scope; `Timesheet` gives hours only.
+
+## Data model
+
+`packages/ui/src/packs/team/model.ts` is this pack's data model (lmthing decisions 36 and 37): employees and managers, the staff rota and open shifts, handovers, approvals, leave balances, notices and issued pay statements.
+Every placed component is proved satisfiable from it with no model call (`test/pack-models`, report in
+`test/pack-models/reports/team.txt`); left-out components carry their reasons in the model's `leaves`.
+See the ui plan, "Pack models".

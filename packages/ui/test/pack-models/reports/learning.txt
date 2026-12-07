@@ -1,0 +1,142 @@
+# learning
+## Path: satisfied (learner; shows one course)
+  units <- Units of the Course
+  units[].title <- unit.title (text)
+  units[].state <- unit.status (enum)
+  units[].icon <- unit.icon (enum)
+  units[].goto <- opens unit
+  root.press -> opens the record
+## Lesson: satisfied (learner; shows one unit)
+  title <- unit.title (text)
+  text <- unit.lesson (text)
+  example <- unit.example (text)
+  next.press -> job complete_unit (Complete lesson, learner)
+## Flashcard: satisfied (learner; shows one course)
+  cards <- Flashcards of the Course
+  cards[].front <- flashcard.front (text)
+  cards[].back <- flashcard.back (text)
+  cards[].hint <- flashcard.hint (text)
+  card.flip -> looks only: reveals the current card's back
+  again.press -> job rate_card (Record recall rating, learner)
+  hard.press -> job rate_card (Record recall rating, learner)
+  good.press -> job rate_card (Record recall rating, learner)
+  easy.press -> job rate_card (Record recall rating, learner)
+  audio.play -> not drawn: no recording is attached to this exercise
+  audio.pause -> not drawn: no recording is attached to this exercise
+  audio_2.play -> not drawn: no recording is attached to this exercise
+  audio_2.pause -> not drawn: no recording is attached to this exercise
+  audio_3.play -> not drawn: no recording is attached to this exercise
+  audio_3.pause -> not drawn: no recording is attached to this exercise
+  audio_4.play -> not drawn: no recording is attached to this exercise
+  audio_4.pause -> not drawn: no recording is attached to this exercise
+  audio_5.play -> not drawn: no recording is attached to this exercise
+  audio_5.pause -> not drawn: no recording is attached to this exercise
+  audio_6.play -> not drawn: no recording is attached to this exercise
+  audio_6.pause -> not drawn: no recording is attached to this exercise
+## Quiz: satisfied (learner; lists question)
+  questions <- Matching questions
+  questions[].question <- question.question (text)
+  questions[].kind <- question.kind (enum)
+  questions[].explain <- question.explanation (text)
+  questions[].pairs <- Matching pairs of the Matching question
+  questions[].pairs[].left <- pair.operation (text)
+  questions[].pairs[].right <- pair.inverse (text)
+  root.select -> not drawn: matching uses the left and right lists, not single-choice options
+  field.type -> not drawn: matching does not take a typed answer
+  left.select -> looks only: picks the operation in this matching round
+  right.select -> looks only: pairs it with an inverse in this matching round
+  check.press -> looks only: grades the matches in this round and shows feedback
+  next.press -> looks only: shows the quiz score after the last question
+  audio.play -> not drawn: no recording is attached to this exercise
+  audio.pause -> not drawn: no recording is attached to this exercise
+  audio_2.play -> not drawn: no recording is attached to this exercise
+  audio_2.pause -> not drawn: no recording is attached to this exercise
+  audio_3.play -> not drawn: no recording is attached to this exercise
+  audio_3.pause -> not drawn: no recording is attached to this exercise
+  audio_4.play -> not drawn: no recording is attached to this exercise
+  audio_4.pause -> not drawn: no recording is attached to this exercise
+  audio_5.play -> not drawn: no recording is attached to this exercise
+  audio_5.pause -> not drawn: no recording is attached to this exercise
+  audio_6.play -> not drawn: no recording is attached to this exercise
+  audio_6.pause -> not drawn: no recording is attached to this exercise
+## Result: satisfied (learner; shows one attempt)
+  right <- attempt.right (integer)
+  of <- attempt.total (integer)
+  seconds <- attempt.seconds (integer)
+  mistakes <- Missed questions of the Practice result
+  mistakes[].question <- mistake.question (text)
+  mistakes[].answer <- mistake.answer (text)
+  review.press -> looks only: reveals the saved missed questions without changing the result
+  again.press -> job retry (Start a fresh practice attempt, learner)
+## Achievements: satisfied (learner; lists badge)
+  badges <- Achievements
+  badges[].title <- badge.title (text)
+  badges[].icon <- badge.icon (enum)
+  badges[].earned <- badge.earned (date)
+  badges[].how <- badge.how (text)
+  root.press -> opens the record
+## Timetable: satisfied (learner; lists period)
+  days <- period grouped by day
+  days[].day <- period.day (enum)
+  days[].periods <- Class timetable
+  days[].periods[].time <- period.time (time)
+  days[].periods[].subject <- period.subject (text)
+  days[].periods[].room <- period.room (text)
+  days[].periods[].teacher <- period.teacher (text)
+  day.select -> looks only: changes the weekday shown
+  root.press -> opens the record
+## Assignments: satisfied (learner; shows one course)
+  items <- Assignments of the Course
+  items[].title <- assignment.title (text)
+  items[].subject <- assignment.course.title (text)
+  items[].due <- assignment.due (date)
+  items[].status <- assignment.status (enum)
+  items[].goto <- opens assignment
+  done.check -> job submit_work (Mark work handed in, learner)
+  root.press -> opens the record
+## Gradebook: satisfied (learner; shows one course)
+  course <- course.title (text)
+  term <- course.term (text)
+  categories <- Grade categories of the Course
+  categories[].label <- category.label (text)
+  categories[].weight <- category.weight (integer)
+  categories[].items <- Marked work of the Grade category
+  categories[].items[].title <- grade.title (text)
+  categories[].items[].earned <- grade.earned (number)
+  categories[].items[].possible <- grade.possible (number)
+  categories[].items[].date <- grade.date (date)
+  categories[].items[].goto <- opens grade
+  root.toggle -> looks only: expands or collapses a grade category
+  item_1.press -> opens the record
+  item_2.press -> opens the record
+  item_3.press -> not drawn: these grade categories each contain two marked assignments
+  item_4.press -> not drawn: these grade categories each contain two marked assignments
+  item_5.press -> not drawn: these grade categories each contain two marked assignments
+  item_6.press -> not drawn: these grade categories each contain two marked assignments
+  item_7.press -> not drawn: these grade categories each contain two marked assignments
+  item_8.press -> not drawn: these grade categories each contain two marked assignments
+  item_9.press -> not drawn: these grade categories each contain two marked assignments
+  item_10.press -> not drawn: these grade categories each contain two marked assignments
+  item_11.press -> not drawn: these grade categories each contain two marked assignments
+  item_12.press -> not drawn: these grade categories each contain two marked assignments
+## WorkedSolution: satisfied (learner; shows one solution)
+  overflow = "all" (look)
+  subject <- solution.course.title (text)
+  problem <- solution.problem (text)
+  steps <- Solution steps of the Worked example
+  steps[].title <- step.title (text)
+  steps[].explanation <- step.explanation (text)
+  steps[].formula <- step.formula (text)
+  answer <- solution.answer (text)
+  next.press -> not drawn: the derivation is not paged
+  all.press -> not drawn: all steps are already shown
+  copy.copy -> looks only: copies an equation or the final answer without changing the solution
+  tutor.press -> not drawn: no tutor page is linked
+  solve.press -> not drawn: the worked example is authored and no solver is connected
+  copy.copy -> looks only: copies an equation or the final answer without changing the solution
+## SpeechCheck: left out (Microphone readiness, captured attempts, evaluation and retry are projected from host speechAttempts data and host commands. A target phrase alone cannot supply a working speech check.)
+## jobs
+  complete_unit: learner updates unit, status -> done; by Lesson next.press (learner)
+  rate_card: learner updates flashcard, sets rating; by Flashcard again.press (learner); Flashcard hard.press (learner); Flashcard good.press (learner); Flashcard easy.press (learner)
+  submit_work: learner updates assignment, sets status; by Assignments done.check (learner)
+  retry: learner creates attempt, sets course, title; by Result again.press (learner)

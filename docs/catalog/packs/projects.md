@@ -211,3 +211,10 @@ only in a shared host. `TimeLog.export` is `service`; no sending, notifications,
   selects another range. Critical paths, automatic scheduling and staff capacity stay out until misses ask.
 - **Build wave and kit date rail?** Default: wave to be decided after misses; mock Gantt first, then build
   the shared kit primitive before its renderer. Do not change the pack index or kit in this planning task.
+
+## Data model
+
+`packages/ui/src/packs/projects/model.ts` is this pack's data model (lmthing decisions 36 and 37): a project
+lead's brief, scope, progress check-ins and manual time log. Every placement is proved satisfiable with
+no model call (`test/pack-models/reports/projects.txt`). The model's `leaves` explain the dependency-list and
+host data bindings needed for the other components. See the ui plan, "Pack models".

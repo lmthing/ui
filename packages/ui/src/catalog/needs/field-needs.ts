@@ -43,6 +43,7 @@ export type ComponentNeeds = {
   key?: string;
   rows: readonly FieldNeed[];
   props: readonly FieldNeed[];
+  /** A nested part uses `collection[].part` when it has no existing indexed item declarations. */
   actions: readonly { part: string; action: string; item: boolean }[];
   blocked: readonly string[];
 };
@@ -86,6 +87,8 @@ export function fieldNeed(name: string, schema: z.ZodType): FieldNeed {
     else if (raw.safeParse(instantProbe).success && !raw.safeParse("Example").success) kind = "instant";
     else if (meta.kind === "text") kind = "text";
     else if (raw.safeParse("item_1").success) kind = "id";
+    // A short code (an airport's "LHR"): an id no longer than its schema allows.
+    else if (raw.safeParse("ABC").success && !raw.safeParse("Example").success) kind = "id";
   } else if (["photo", "photo_or_image", "image_slot"].includes(meta.kind ?? "")) kind = "photo";
   return {
     name,
@@ -94,7 +97,9 @@ export function fieldNeed(name: string, schema: z.ZodType): FieldNeed {
     ...(values && { values }),
     ...(meta.subject === "person" && kind === "text" && { subject: "person" as const }),
     ...(meta.kind === "icon" && { decoration: true as const }),
-    ...(["integer", "number", "text"].includes(kind) ? bounds(raw) : {}),
+    ...(["integer", "number", "text"].includes(kind) || (kind === "id" && !raw.safeParse("item_1").success)
+      ? bounds(raw)
+      : {}),
   };
 }
 
@@ -117,7 +122,9 @@ export function componentNeeds(def: Definition): ComponentNeeds {
   const key = meta.items?.key;
   const money = new Set(majorMoneySlots[meta.id] ?? []);
   const asMoney = (need: FieldNeed, path: string): FieldNeed =>
-    money.has(path) && (need.kind === "number" || need.kind === "integer") ? { ...need, kind: "money" } : need;
+    money.has(path) && (need.kind === "number" || need.kind === "integer")
+      ? { ...need, kind: "money" }
+      : need;
   const row = key ? rowShape(shape[key]) : undefined;
   const rows = row
     ? Object.entries(row)
@@ -127,13 +134,27 @@ export function componentNeeds(def: Definition): ComponentNeeds {
   const props = Object.entries(shape)
     .filter(([name]) => name !== key && !axes.has(name) && !name.startsWith("$"))
     .map(([name, schema]) => asMoney(fieldNeed(name, schema), name));
+  const nested = meta.items?.nested;
+  const itemActions = Object.entries(meta.actions?.items ?? {}).flatMap(([part, list]) =>
+    (list as readonly string[]).map((action) => ({ part, action, item: true })),
+  );
   const actions = [
     ...Object.entries(meta.actions?.parts ?? {}).flatMap(([part, list]) =>
       (list as readonly string[]).map((action) => ({ part, action, item: false })),
     ),
-    ...Object.entries(meta.actions?.items ?? {}).flatMap(([part, list]) =>
-      (list as readonly string[]).map((action) => ({ part, action, item: true })),
-    ),
+    ...itemActions,
+    ...(nested
+      ? Object.entries(nested.parts).flatMap(([part, { action }]) => {
+          // Older components already expose the same controls as indexed item parts.
+          const indexed = itemActions.some(
+            (item) =>
+              item.action === action &&
+              item.part.startsWith(`${part}_`) &&
+              /^[1-9]\d*$/.test(item.part.slice(part.length + 1)),
+          );
+          return indexed ? [] : [{ part: `${nested.key}[].${part}`, action, item: true }];
+        })
+      : []),
   ];
   const blocked = [
     ...(meta.codeOwned ? ["code owned"] : []),

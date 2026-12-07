@@ -95,8 +95,14 @@
   alert.set -> job set_alert (Tell me when it drops, customer)
   claim.toggle -> not drawn: the list is not shared
   remove.press -> job save_product (Save, customer)
-## CartBar: left out (draws the basket from host device data (`deviceData: basket`), not from props: no record field fills it until a host feeds cart lines in as that data)
-## SizeGuide: left out (each row is a list of measurements (`values: number[]`) under named columns; a record field holds one value, so a size chart is not records)
+## SizeGuide: satisfied (customer; shows one chart)
+  columns <- name of each measurement of the size chart by position
+  rows <- Sizes of the Size chart
+  rows[].size <- size.name (text)
+  rows[].values <- cm of each size measurement of the size by dimension.position
+  unit.select -> looks only: shows the same measurements in inches
+  root.select -> looks only: marks one size to compare against
+## CartBar: left out (its only input is the link; the count and total it draws are the host's basket device data, which no prop carries, so bound from records it draws nothing)
 ## jobs
   add_to_cart: customer creates line, sets product, qty; by ProductGrid add.press (customer); Product add.press (customer); SavedList move.press (customer)
   change_qty: customer updates line, sets qty; by Cart qty.increment (customer); Cart qty.decrement (customer)

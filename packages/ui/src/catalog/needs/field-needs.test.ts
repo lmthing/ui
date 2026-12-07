@@ -22,9 +22,17 @@ it("reads ClassRoster's rows, required inputs and actions", () => {
     "status:enum:true",
     "paid:boolean:false",
   ]);
-  expect(needs.rows.find(({ name }) => name === "status")?.values).toEqual(["booked", "checked_in", "no_show"]);
+  expect(needs.rows.find(({ name }) => name === "status")?.values).toEqual([
+    "booked",
+    "checked_in",
+    "no_show",
+  ]);
   expect(needs.props.find(({ name }) => name === "at")?.kind).toBe("instant");
-  expect(needs.props.find(({ name }) => name === "capacity")).toMatchObject({ kind: "integer", min: 2, max: 60 });
+  expect(needs.props.find(({ name }) => name === "capacity")).toMatchObject({
+    kind: "integer",
+    min: 2,
+    max: 60,
+  });
   expect(needs.actions).toContainEqual({ part: "checkin", action: "toggle", item: true });
   expect(needs.blocked).toEqual([]);
   // An attendee's name names a person, so a host never binds it to the class's title.
@@ -41,4 +49,18 @@ it("names the pack components a host cannot fill from records", () => {
   // A component that owns a runtime, needs host commands or takes an unstated input is listed, never guessed.
   expect(blocked).toContain("Table");
   expect(blocked).not.toContain("ClassRoster");
+});
+
+it("declares nested set actions once, retaining existing indexed declarations", () => {
+  const defs = components as Record<string, Definition>;
+  expect(componentNeeds(defs.Workout!).actions).toEqual([
+    { part: "rest", action: "stop", item: false },
+    { part: "finish", action: "press", item: false },
+    { part: "sets[].done", action: "toggle", item: true },
+    { part: "sets[].weight", action: "set", item: true },
+    { part: "sets[].reps", action: "set", item: true },
+  ]);
+  const symptoms = componentNeeds(defs.SymptomLog!).actions;
+  expect(symptoms).toContainEqual({ part: "symptom_1", action: "toggle", item: true });
+  expect(symptoms.some(({ part }) => part.startsWith("symptoms[]"))).toBe(false);
 });

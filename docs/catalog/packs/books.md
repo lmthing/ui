@@ -218,3 +218,10 @@ a shared `people` screen; a payee name alone does not. No bank link, payment or 
 - **Accruals, bank feeds or multiple currencies?** Default: local cash records in one currency.
   Unpaid invoices, depreciation, inventory valuation and automatic bank matching are not this first pack.
 - **Wave and combinations?** Wave to be decided; optional combinations are report index proposals only.
+
+## Data model
+
+`packages/ui/src/packs/books/model.ts` models a bookkeeper's cash accounts, ledger periods and cash movements.
+`Ledger` shows the period's entries and cash totals; running balances require the host's opening balances.
+The model's `leaves` explain why the other built components need host data. See the ui plan, “Pack models”,
+and the proof in `test/pack-models/reports/books.txt`.

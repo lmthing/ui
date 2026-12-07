@@ -1,0 +1,78 @@
+# mind
+## Entries: satisfied (member; lists entry)
+  entries <- Journal entries
+  entries[].date <- entry.date (date)
+  entries[].mood <- entry.mood (integer)
+  entries[].text <- entry.text (text)
+  entries[].tags <- [entry.tag]
+  entries[].goto <- opens journal_entry
+  root.press -> opens the record
+## Factors: satisfied (member; lists factor)
+  items <- Check-in factors
+  items[].label <- factor.label (text)
+  items[].icon <- factor.icon (enum)
+  items[].on <- factor.on (boolean)
+  root.toggle -> job tag_day (Mark a check-in factor, member)
+## Breathe: satisfied (member; shows one breathing)
+  pattern <- breathing.pattern (enum)
+  rounds <- breathing.rounds (integer)
+  circle.play -> looks only: starts the paced animation on the phone
+  circle.pause -> looks only: pauses the paced animation
+  next.press -> not drawn: the circle routine has no grounding steps
+## SleepLog: satisfied (member; shows one night)
+  bed <- night.bed (time)
+  wake <- night.wake (time)
+  awake <- night.awake (integer)
+  quality <- night.quality (integer)
+  goto <- opens edit_sleep
+  edit.press -> job edit_sleep (Edit last night's sleep, member)
+## Soundscape: satisfied (member; shows one mix)
+  sounds <- Sound layers of the Sound mix
+  sounds[].label <- sound.label (text)
+  sounds[].icon <- sound.icon (enum)
+  sounds[].level <- sound.level (integer)
+  timer <- mix.timer (integer)
+  mix.play -> looks only: starts the on-device audio mix
+  mix.pause -> looks only: pauses the on-device audio
+  timer.set -> looks only: sets when this playback will stop
+  presets.select -> not drawn: no saved presets are supplied
+  level.set -> looks only: changes the volume of a layer in the current mix
+  mix_level.set -> not drawn: these are the ordinary sliders, with no saved presets supplied
+## Feelings: satisfied (member; lists feeling_family)
+  families <- Feeling families
+  families[].label <- feeling_family.label (text)
+  families[].words <- word of each feeling word of the feeling family
+  chosen <- feeling.word of each feeling noted
+  root.select -> looks only: shows another family's words
+  word_1.toggle -> job note_feeling (Note a feeling, member)
+  word_2.toggle -> job note_feeling (Note a feeling, member)
+  word_3.toggle -> job note_feeling (Note a feeling, member)
+  word_4.toggle -> job note_feeling (Note a feeling, member)
+  word_5.toggle -> job note_feeling (Note a feeling, member)
+  word_6.toggle -> job note_feeling (Note a feeling, member)
+  word_7.toggle -> job note_feeling (Note a feeling, member)
+  word_8.toggle -> job note_feeling (Note a feeling, member)
+## ThoughtRecord: satisfied (member; shows one reflection)
+  prompt <- reflection.prompt (text)
+  situation <- reflection.situation (text)
+  thought <- reflection.thought (text)
+  distortions <- Thinking traps of the Thought reflection
+  distortions[].label <- trap.label (text)
+  distortions[].on <- trap.on (boolean)
+  reframe <- reflection.reframe (text)
+  moodBefore <- reflection.mood_before (integer)
+  moodAfter <- reflection.mood_after (integer)
+  situation.type -> input of save_reflection (Save the reflection, member)
+  thought.type -> input of save_reflection (Save the reflection, member)
+  reframe.type -> input of save_reflection (Save the reflection, member)
+  mood_before.select -> input of save_reflection (Save the reflection, member)
+  mood_after.select -> input of save_reflection (Save the reflection, member)
+  save.press -> job save_reflection (Save the reflection, member)
+  root.toggle -> job mark_trap (Mark a thinking trap, member)
+## Patterns: left out (its findings are worked out from the host's journal_entries device data (mood and factors per day); only the factor names are props, so bound from records it shows only its not-enough-days message)
+## jobs
+  tag_day: member updates factor, sets on; by Factors root.toggle (member)
+  edit_sleep: member updates night, sets bed, wake, awake, quality; by SleepLog edit.press (member)
+  note_feeling: member creates felt, sets feeling, day; by Feelings word_1.toggle (member); Feelings word_2.toggle (member); Feelings word_3.toggle (member); Feelings word_4.toggle (member); Feelings word_5.toggle (member); Feelings word_6.toggle (member); Feelings word_7.toggle (member); Feelings word_8.toggle (member)
+  save_reflection: member updates reflection, sets situation, thought, reframe, mood_before, mood_after; by ThoughtRecord save.press (member)
+  mark_trap: member updates trap, sets on; by ThoughtRecord root.toggle (member)

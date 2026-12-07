@@ -38,15 +38,44 @@ function draw(model: PackModel, i: number, currency?: "EUR") {
 const moneyShowing = [
   "booking ServiceMenu",
   "booking Appointment",
+  "books Ledger",
   "commerce ProductGrid",
   "commerce Product",
   "commerce Cart",
   "commerce OrderSummary",
   "commerce SavedList",
+  "community Dues",
+  "customers ClientHistory",
+  "customers Invoice",
+  "customers PaymentStatus",
+  "customers SavedItems",
+  "customers FollowUpQueue",
+  "events Registry",
+  "events Vendors",
+  "invest Holdings",
+  "invest Watchlist",
+  "invest InvestmentActivity",
+  "hiring Offer",
   "inventory Lease",
   "inventory Listing",
   "inventory Wishlist",
   "inventory Warranties",
+  "money AccountCard",
+  "money Transactions",
+  "money Bills",
+  "money Split",
+  "money Loan",
+  "money Payoff",
+  "money PriceChart",
+  "paperwork Receipts",
+  "property Units",
+  "property LeaseRenewal",
+  "property RentRoll",
+  "property RentalApplication",
+  "places StationRates",
+  "team Approval",
+  "team OpenShift",
+  "team PayStub",
 ];
 
 describe("pack models in the app currency", () => {
@@ -70,7 +99,8 @@ describe("pack models in the app currency", () => {
     for (const [model, component, i] of placements) {
       if (moneyShowing.includes(`${model.pack} ${component}`)) expect(draw(model, i, "EUR")).toContain("€");
     }
-  });
+    // Every placement of every pack is drawn twice here; 27 packs do not fit the default five seconds.
+  }, 60_000);
 });
 
 // Components a model leaves out (CartBar, Table, ...), money a model does not place (a reward balance, a work

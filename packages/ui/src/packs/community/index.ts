@@ -2,6 +2,8 @@ export { pack } from "./pack";
 export * from "./components";
 export * from "./archetypes";
 
+export { model } from "./model";
+
 export const example = [
   '{"id":"h1","c":"Header","title":"Patch notices"}',
   '{"id":"c1","c":"Card","title":"Water supply off","body":"The water supply will be off until noon on Saturday."}',

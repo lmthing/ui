@@ -152,3 +152,10 @@ the camera (`ok`). `Seating`, `Vendors` and `Ticket` work on the organiser's pho
 ## Open questions
 
 - **Paid tickets?** Default: the price is a `Choice` with `value`; taking payment is commerce `Checkout`.
+
+## Data model
+
+`packages/ui/src/packs/events/model.ts` is this pack's data model (lmthing decisions 36 and 37): an event with
+invitations, passes, sessions and a gift registry, with separate host and guest roles. Every placed
+component is proved satisfiable from it with no model call (`test/pack-models/reports/events.txt`). The model's
+`leaves` say why Door, FindDate, Seating and Vendors are not placed. See the ui plan, "Pack models".

@@ -3,6 +3,8 @@ export * from "./components";
 export * from "./archetypes";
 
 // Keep the exported text identical to the worked JSONL without a runtime file import.
+export { model } from "./model";
+
 export const example = [
   '{"id":"h1","c":"Header","title":"Three Flats"}',
   '{"id":"s1","c":"Search","hint":"Search units"}',

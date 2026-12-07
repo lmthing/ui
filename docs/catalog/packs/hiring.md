@@ -228,3 +228,10 @@ call links, sending offers and notifying withdrawal are `service` parts; actual 
 - **New action names?** None: navigation/decisions use `press`, edits `type`/`select`, bookmarks `toggle`,
   follow-ups `check`, stages `move`, and outbound messages `send`.
 - **Wave?** To be decided from hiring misses; do not include this planned pack in live prompts.
+
+## Data model
+
+`packages/ui/src/packs/hiring/model.ts` is this pack's data model (lmthing decisions 36 and 37): job openings, applications, review criteria, interviews, offers and résumé records for job seekers and recruiters.
+Every placed component is proved satisfiable from it with no model call (`test/pack-models`, report in
+`test/pack-models/reports/hiring.txt`); left-out components carry their reasons in the model's `leaves`.
+See the ui plan, "Pack models".

@@ -1,6 +1,20 @@
 import type { Definition } from "../probes";
-import { modelFieldSchema, packModelSchema, type ModelField, type PackModel } from "./model-schema";
-import { caseField, clockSlots, dayGap, sampleCaseOf, withinDays, type SampleFixture } from "./sample-records";
+import {
+  modelFieldSchema,
+  packModelSchema,
+  type ModelField,
+  type PackModel,
+  type Source,
+} from "./model-schema";
+import {
+  caseField,
+  clockSlots,
+  dayGap,
+  inSamplePeriod,
+  sampleCaseOf,
+  withinDays,
+  type SampleFixture,
+} from "./sample-records";
 import { checkUse, type ModelReport } from "./satisfy";
 
 function fieldProblems(
@@ -38,7 +52,26 @@ function fieldProblems(
     if (after?.kind !== "date" && after?.kind !== "instant")
       out.push(`${at}: after ${field.sample.after}, not a date`);
   }
+  if (field.kind === "date" || field.kind === "instant") {
+    const { period, previousWeek, after, days, values } = field.sample;
+    if (previousWeek && period !== "week") out.push(`${at}: previousWeek needs a week period`);
+    if (period) {
+      const [min, max] = period === "week" ? [-366, 6] : [0, 30];
+      if (after) out.push(`${at}: a calendar period starts from today, not another field`);
+      if (days[0] < min || days[1] > max || days[0] > days[1])
+        out.push(`${at}: calendar offsets must be in order and between ${min} and ${max}`);
+      if (values?.some((offset) => offset < days[0] || offset > days[1]))
+        out.push(`${at}: a listed calendar offset is outside its days`);
+    }
+  }
   if (field.kind === "ref" && !model.types[field.entity]) out.push(`${at}: no type ${field.entity}`);
+  if (field.kind === "ref" && field.required && at.startsWith(`${field.entity}.`))
+    out.push(`${at}: a ref to its own type is empty on the first record, so it is optional`);
+  if (field.kind === "ref" && field.sample?.earlier) {
+    const later = fields[field.sample.earlier];
+    if (later?.kind !== "ref" || later.entity !== field.entity)
+      out.push(`${at}: earlier than ${field.sample.earlier}, not a ref to ${field.entity}`);
+  }
   for (const [n, entry] of (field.cases ?? []).entries()) {
     const where = `${at}: case ${n + 1}`;
     for (const [key, allowed] of Object.entries(entry.when)) {
@@ -46,21 +79,77 @@ function fieldProblems(
       if (!leader) out.push(`${where}: no field ${key}`);
       else if (leader.kind === "enum") {
         for (const value of allowed)
-          if (!leader.values.some((choice) => choice.value === value)) out.push(`${where}: ${value} is not a value of ${key}`);
+          if (!leader.values.some((choice) => choice.value === value))
+            out.push(`${where}: ${value} is not a value of ${key}`);
       } else if (allowed.some((value) => value !== "set" && value !== "empty"))
         out.push(`${where}: ${key} is not a choice, so set or empty`);
     }
     if (entry.empty && field.required) out.push(`${where}: empty, but the field is required`);
     if (entry.sample) {
-      const merged = modelFieldSchema.safeParse({ ...field, cases: undefined, sample: { ...field.sample, ...entry.sample } });
+      const merged = modelFieldSchema.safeParse({
+        ...field,
+        cases: undefined,
+        sample: { ...field.sample, ...entry.sample },
+      });
       if (!merged.success) out.push(`${where}: its sample is not a ${field.kind} sample`);
       else out.push(...fieldProblems(model, where, merged.data, fields));
     }
     if (entry.parent) {
       const parent = field.kind === "ref" ? model.types[field.entity]?.fields[entry.parent.field] : undefined;
-      if (parent?.kind !== "date" && parent?.kind !== "instant") out.push(`${where}: its parent has no date ${entry.parent.field}`);
+      if (parent?.kind !== "date" && parent?.kind !== "instant")
+        out.push(`${where}: its parent has no date ${entry.parent.field}`);
     }
   }
+  return out;
+}
+
+/** The types a placement shows: its own, the rows, lists and sums it reads, and every type a field path reaches
+ * through refs (a participation's challenge title shows the challenge). */
+function shownTypes(model: PackModel, type: string, props: Readonly<Record<string, Source>>): Set<string> {
+  const out = new Set<string>([type]);
+  const visit = (source: Source, at: string) => {
+    if (typeof source === "string") {
+      let here = at;
+      for (const key of source.split(".").slice(0, -1)) {
+        const field = model.types[here]?.fields[key];
+        if (field?.kind !== "ref") return;
+        here = field.entity;
+        out.add(here);
+      }
+      return;
+    }
+    for (const key of ["label", "map", "index", "one", "month"] as const)
+      if (key in source) visit((source as Record<string, string>)[key]!, at);
+    if ("join" in source) source.join.forEach((part) => visit(part, at));
+    if ("fields" in source) source.fields.forEach((part) => visit(part, at));
+    if ("object" in source) Object.values(source.object).forEach((inner) => visit(inner, at));
+    if ("each" in source && source.on) out.add(source.on);
+    if ("each" in source) Object.values(source.cells).forEach((inner) => visit(inner, at));
+    const inner =
+      "per" in source
+        ? source.rows
+        : "list" in source
+          ? source.list
+          : "sum" in source
+            ? source.sum
+            : "tally" in source
+              ? source.tally
+              : "count" in source
+                ? source.count
+                : "rows" in source
+                  ? source.rows
+                  : undefined;
+    if (inner) out.add(inner);
+    if ("list" in source) visit(source.value, source.list);
+    if ("sum" in source && !("per" in source)) visit(source.field, source.sum);
+    if ("rows" in source && "cells" in source)
+      Object.values(source.cells).forEach((cell) => visit(cell, source.rows));
+    if ("group" in source) {
+      out.add(source.of.rows);
+      Object.values(source.of.cells).forEach((cell) => visit(cell, source.of.rows));
+    }
+  };
+  Object.values(props).forEach((source) => visit(source, type));
   return out;
 }
 
@@ -79,6 +168,22 @@ export function checkModel(
       problems.push(`${id}: its title ${type.title} is not a text field`);
     for (const [key, field] of Object.entries(type.fields))
       problems.push(...fieldProblems(model, `${id}.${key}`, field, type.fields));
+  }
+  for (const [id, role] of Object.entries(model.roles))
+    if (role.identity && !model.types[role.identity])
+      problems.push(`role ${id}: no identity type ${role.identity}`);
+  for (const [id, host] of Object.entries(model.hosts ?? {})) {
+    const kind =
+      typeof host.sample === "number"
+        ? Number.isInteger(host.sample)
+          ? "integer"
+          : "number"
+        : typeof host.sample;
+    const fits =
+      kind === host.kind ||
+      (kind === "integer" && host.kind === "number") ||
+      (kind === "string" && !["number", "integer", "boolean"].includes(host.kind));
+    if (!fits) problems.push(`host ${id}: its sample is not a ${host.kind}`);
   }
   for (const [id, job] of Object.entries(model.jobs)) {
     const type = model.types[job.on];
@@ -126,17 +231,9 @@ export function checkModel(
       if ("job" in action) jobs[action.job]?.push(`${use.component} ${key} (${use.roles.join(", ")})`);
   for (const [id, by] of Object.entries(jobs))
     if (!by.length) problems.push(`job ${id}: no component action performs it`);
+  const shown = new Set(model.uses.flatMap((use) => [...shownTypes(model, use.type, use.props)]));
   for (const id of Object.keys(model.types))
-    if (
-      !model.uses.some(
-        (use) =>
-          use.type === id ||
-          [`"rows":"${id}"`, `"on":"${id}"`, `"tally":"${id}"`].some((key) =>
-            JSON.stringify(use.props).includes(key),
-          ),
-      )
-    )
-      problems.push(`${id}: no component shows it`);
+    if (!shown.has(id)) problems.push(`${id}: no component shows it`);
   return { pack: model.pack, uses, problems, jobs };
 }
 
@@ -154,15 +251,29 @@ export function checkRecords(model: PackModel, fixture: SampleFixture): string[]
         // The rule of the record's state, when one of the field's cases matches it.
         const matched = sampleCaseOf(declared, record.values);
         const field = caseField(declared, record.values);
-        if (matched?.empty && value !== null && value !== undefined) out.push(`${at}: its state leaves it empty`);
+        if (matched?.empty && value !== null && value !== undefined)
+          out.push(`${at}: its state leaves it empty`);
         if (value === null || value === undefined) {
           if (field.required) out.push(`${at}: required and empty`);
           continue;
         }
+        if (field.kind === "ref" && field.entity === typeId) {
+          const own = records.findIndex(({ id }) => id === record.id);
+          if (records.findIndex(({ id }) => id === value) >= own)
+            out.push(`${at}: points at itself or a later record`);
+        }
+        if (field.kind === "ref" && field.sample?.earlier) {
+          const all = fixture.records[field.entity] ?? [];
+          const later = record.values[field.sample.earlier];
+          if (all.findIndex(({ id }) => id === value) >= all.findIndex(({ id }) => id === later))
+            out.push(`${at}: not before ${field.sample.earlier}`);
+        }
         if (field.kind === "ref" && matched?.parent) {
           const parent = fixture.records[field.entity]?.find(({ id }) => id === value);
           if (parent && !withinDays(parent.values[matched.parent.field], matched.parent.days, fixture.today))
-            out.push(`${at}: its state needs ${field.entity}.${matched.parent.field} ${matched.parent.days.join(" to ")} days from today`);
+            out.push(
+              `${at}: its state needs ${field.entity}.${matched.parent.field} ${matched.parent.days.join(" to ")} days from today`,
+            );
         }
         if (field.kind === "text" || field.kind === "photo" || field.kind === "boolean") {
           if (!(field.sample.pool as readonly unknown[]).includes(value))
@@ -181,6 +292,9 @@ export function checkRecords(model: PackModel, fixture: SampleFixture): string[]
             out.push(`${at}: points nowhere`);
         } else if (field.kind === "time") {
           if (!clockSlots(field.sample).includes(String(value))) out.push(`${at}: outside its hours`);
+        } else if (field.sample.period) {
+          if (!inSamplePeriod(field.sample, fixture.today, String(value).slice(0, 10)))
+            out.push(`${at}: outside its sampled ${field.sample.period} days`);
         } else {
           const after = field.sample.after ? record.values[field.sample.after] : undefined;
           const base = typeof after === "string" ? after.slice(0, 10) : fixture.today;
@@ -215,7 +329,9 @@ export function checkRecords(model: PackModel, fixture: SampleFixture): string[]
       if (records.length < parents.length) continue;
       for (const parent of parents)
         if (!records.some(({ values }) => values[key] === parent.id))
-          out.push(`${typeId}.${key}: nothing points at ${parent.id}, the rule says every ${field.entity} has one`);
+          out.push(
+            `${typeId}.${key}: nothing points at ${parent.id}, the rule says every ${field.entity} has one`,
+          );
     }
     for (const [key, field] of Object.entries(type.fields)) {
       if (field.kind !== "ref" || !field.sample?.counts) continue;

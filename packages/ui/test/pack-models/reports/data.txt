@@ -36,10 +36,21 @@
   save.press -> job save_view (Save view, member)
   root.select -> looks only: applies the view
   remove.press -> job delete_view (Remove view, member)
+## LineChart: satisfied (member; shows one chart)
+  title <- chart.title (text)
+  unit <- chart.unit (text)
+  labels <- label of each week by start
+  series <- Metrics of the Chart
+  series[].label <- metric.label (text)
+  series[].values <- value of each weekly figure of the metric by week.start
+  root.select -> looks only: reads out one point
+## Heatmap: satisfied (member; shows one tracker)
+  title <- tracker.title (text)
+  unit <- tracker.unit (text)
+  style <- fixed "weeks": weeks of days, from the orders' dates
+  weeks <- orders per day (count), 28 days
 ## BulkActions: left out (its rows are commands (archive, delete), not records; a command list is a screen's own controls)
-## Heatmap: left out (a matrix of counts per weekday and week or hour is an aggregate over time the model has no source for)
-## LineChart: left out (series of values per label are an aggregate over time the model has no source for)
-## Table: left out (each row's cells are a positional list of mixed values under declared columns, and it runs on host commands; the model binds named fields)
+## Table: left out (each row's cells are a positional list of several fields of one record, of mixed kinds under declared columns; no source builds a list from several fields, and `catalog/needs` states such a cell as `other`)
 ## jobs
   move_card: member updates card, sets status; by Board root.move (member)
   save_view: member creates view, sets label, summary; by SavedViews save.press (member)

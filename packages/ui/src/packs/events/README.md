@@ -6,6 +6,7 @@ Built in step U7 (drafts in U3), wave 4 of the catalog plan. Read `docs/catalog/
 
 Files (exactly these, plus `index.ts` as the folder's door unless it is listed):
 - `pack.ts`, `example.jsonl` (a worked example app as JSON Lines, every line validates)
+- `model.ts` (the event, invitations, programme, passes and gift placements)
 - `components/`: `GuestList.tsx` `RSVP.tsx` `Seating.tsx` `Vendors.tsx` `Ticket.tsx` `Door.tsx` `Registry.tsx` `FindDate.tsx` `Sessions.tsx`
 - `archetypes/`: `plan-event.ts` `guests.ts` `suppliers.ts` `on-the-day.ts`
 

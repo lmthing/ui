@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { checkRecords } from "./check-model";
+import { checkModel, checkRecords } from "./check-model";
 import type { PackModel } from "./model-schema";
 import { dayGap, sampleRecords, sampleValues } from "./sample-records";
-import { tinyModel } from "./tiny-model.test-data";
+import { clubModel, tinyModel } from "./tiny-model.test-data";
 
 it("builds the same records for the same today, obeying every rule", () => {
   const fixture = sampleRecords(tinyModel, "2026-11-21");
@@ -131,7 +131,10 @@ function stateModel(): PackModel {
       lesson: {
         ...lesson,
         count: 4,
-        fields: { ...lesson.fields, date: { kind: "date", label: "Date", required: true, sample: { days: [-3, 3] } } },
+        fields: {
+          ...lesson.fields,
+          date: { kind: "date", label: "Date", required: true, sample: { days: [-3, 3] } },
+        },
       },
       seat: {
         ...seat,
@@ -184,7 +187,9 @@ it("follows a record's state: its parent's date, an empty field, and a sample ru
 it("keeps given values and follows them with the state's rules", () => {
   const model = stateModel();
   const fixture = sampleRecords(model, "2026-11-21");
-  const values = sampleValues(model, "seat", 0, "2026-11-21", (e) => fixture.records[e] ?? [], { state: "out" });
+  const values = sampleValues(model, "seat", 0, "2026-11-21", (e) => fixture.records[e] ?? [], {
+    state: "out",
+  });
   expect(values.state).toBe("out");
   expect(values.note).toBeNull();
   expect(dayGap("2026-11-21", String(values.booked))).toBeLessThanOrEqual(-10);
@@ -225,8 +230,63 @@ it("gives every parent one record first when the rule says every", () => {
     },
   };
   const fixture = sampleRecords(model, "2026-11-21");
-  expect(fixture.records.seat!.slice(0, 2).map(({ values }) => values.lesson)).toEqual(["lesson_1", "lesson_2"]);
+  expect(fixture.records.seat!.slice(0, 2).map(({ values }) => values.lesson)).toEqual([
+    "lesson_1",
+    "lesson_2",
+  ]);
   expect(checkRecords(model, fixture)).toEqual([]);
   for (const record of fixture.records.seat!) record.values.lesson = "lesson_1";
   expect(checkRecords(model, fixture)).toEqual([expect.stringContaining("nothing points at lesson_2")]);
+});
+
+it("points a ref to its own type at an earlier record, and a prerequisite before its task", () => {
+  const fixture = sampleRecords(clubModel, "2026-11-21");
+  expect(checkRecords(clubModel, fixture)).toEqual([]);
+  const places = fixture.records.place!;
+  expect(places[0]!.values.inside).toBeNull();
+  places.forEach(({ values }, i) => {
+    const at = places.findIndex(({ id }) => id === values.inside);
+    expect(at).toBeLessThan(i);
+  });
+  const tasks = fixture.records.task!.map(({ id }) => id);
+  for (const { values } of fixture.records.link!)
+    expect(tasks.indexOf(String(values.after))).toBeLessThan(tasks.indexOf(String(values.task)));
+  places[1]!.values.inside = places[2]!.id;
+  fixture.records.link![0]!.values.after = fixture.records.link![0]!.values.task!;
+  expect(checkRecords(clubModel, fixture)).toEqual([
+    "place_2.inside: points at itself or a later record",
+    "link_1.after: not before task",
+  ]);
+});
+
+it("reports a required ref to its own type, an earlier rule across types and a missing identity", () => {
+  const place = clubModel.types.place!;
+  const broken: PackModel = {
+    ...clubModel,
+    roles: { runner: { name: "Runner", purpose: "Logs runs", identity: "nobody" } },
+    types: {
+      ...clubModel.types,
+      place: {
+        ...place,
+        fields: {
+          ...place.fields,
+          inside: { kind: "ref", label: "Inside", required: true, entity: "place" },
+        },
+      },
+      link: {
+        ...clubModel.types.link!,
+        fields: {
+          ...clubModel.types.link!.fields,
+          after: { kind: "ref", label: "After", required: true, entity: "task", sample: { earlier: "why" } },
+        },
+      },
+    },
+  };
+  expect(checkModel(broken, {}, {}).problems).toEqual(
+    expect.arrayContaining([
+      "role runner: no identity type nobody",
+      "place.inside: a ref to its own type is empty on the first record, so it is optional",
+      "link.after: earlier than why, not a ref to task",
+    ]),
+  );
 });

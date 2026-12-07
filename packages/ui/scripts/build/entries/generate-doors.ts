@@ -150,6 +150,20 @@ export async function generateDoors(root: string, { defs, packs }: Entries) {
   for (const { folder, lines } of await Promise.all([...named, ...components])) {
     if (lines) doors[`${folder}/index.ts`] = lines.length ? lines : ["export {};"];
   }
+  // Root doors can also have pack-specific exports. Generate only the model
+  // export, leaving those exports and the worked example intact.
+  for (const { id, model } of packs) {
+    if (!model) continue;
+    const path = `packs/${id}/index.ts`;
+    const source = await readFile(join(root, "src", path), "utf8");
+    const modelExport = 'export { model } from "./model";';
+    if (source.split("\n").includes(modelExport)) continue;
+    doors[path] = source
+      .trimEnd()
+      .replace(/^(?=export const example\b)/m, `${modelExport}\n\n`)
+      .split("\n");
+    if (!doors[path].includes(modelExport)) doors[path].push(modelExport);
+  }
   const points = await pointTable(root);
   if (points) doors["catalog/points/table.ts"] = points;
   return doors;

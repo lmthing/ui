@@ -221,3 +221,10 @@ Notifications for thresholds need permission (`ok`) as a host feature; no notifi
   leverage, corporate actions, tax advice, staking or broker execution. Hosts may import consistent records;
   unsupported accounting waits for misses rather than being approximated as ordinary buys.
 - **Wave and combinations?** Wave to be decided; optional pack combinations belong in the index report.
+
+## Data model
+
+`packages/ui/src/packs/invest/model.ts` models an investor's portfolio positions, assets with dated quotes and
+watch thresholds, and cash or trade activity. Holdings and Watchlist share the asset's stored quote. `leaves`
+records why performance and dividend entitlement need the host ledger. See the ui plan, “Pack models”, and
+the proof in `test/pack-models/reports/invest.txt`.

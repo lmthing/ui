@@ -1,0 +1,108 @@
+# sports
+## Fixtures: satisfied (captain; lists fixture)
+  matches <- Fixtures
+  matches[].date <- fixture.date (date)
+  matches[].time <- fixture.time (time)
+  matches[].opponent <- fixture.opponent (text)
+  matches[].home <- fixture.home (boolean)
+  matches[].venue <- fixture.venue (text)
+  matches[].goto <- opens fixture
+  root.press -> opens the record
+## Scoreboard: satisfied (supporter; shows one match)
+  home <- match.home (text)
+  away <- match.away (text)
+  homeScore <- count of Match incidents
+  awayScore <- count of Match incidents
+  status <- match.status (enum)
+  home.increment -> not drawn: a completed result is not editable
+  home.decrement -> not drawn: a completed result is not editable
+  away.increment -> not drawn: a completed result is not editable
+  away.decrement -> not drawn: a completed result is not editable
+  clock.start -> not drawn: the archive has no keeper clock control
+  clock.stop -> not drawn: the archive has no keeper clock control
+## Lineup: satisfied (supporter; shows one match)
+  lines <- Formation lines of the Completed match
+  lines[].players <- Starting players of the Formation line
+  lines[].players[].number <- starter.number (integer)
+  lines[].players[].name <- starter.name (text)
+  root.press -> opens the record
+## Squad: satisfied (captain; shows one fixture)
+  needed <- fixture.needed (integer)
+  players <- Squad replies of the Fixture
+  players[].name <- reply.name (text)
+  players[].photo <- reply.photo (photo)
+  players[].answer <- reply.reply (enum)
+  players[].reason <- reply.reason (text)
+  players[].picked <- reply.picked (boolean)
+  coach <- fixed true: draw the captain's selection controls
+  answer.select -> job reply (Reply for this fixture, captain)
+  picked.check -> job pick (Pick a player, captain)
+## Bracket: satisfied (supporter; lists round)
+  rounds <- Cup rounds
+  rounds[].label <- round.label (text)
+  rounds[].ties <- Cup ties of the Cup round
+  rounds[].ties[].a <- tie.a (text)
+  rounds[].ties[].b <- tie.b (text)
+  rounds[].ties[].aScore <- tie.a_score (integer)
+  rounds[].ties[].bScore <- tie.b_score (integer)
+  root.press -> opens the record
+## MatchStats: satisfied (supporter; shows one match)
+  home <- match.home (text)
+  away <- match.away (text)
+  periods <- the words of slices
+  metrics <- Match metrics of the Completed match
+  metrics[].label <- metric.label (text)
+  metrics[].homeValue <- metric.home (integer)
+  metrics[].awayValue <- metric.away (integer)
+  metrics[].periodValues <- Half metrics of the Match metric
+  metrics[].periodValues[].homeValue <- half.home (integer)
+  metrics[].periodValues[].awayValue <- half.away (integer)
+  period.select -> looks only: switches between the match and its two halves
+## MomentumChart: satisfied (supporter; shows one match)
+  home <- match.home (text)
+  away <- match.away (text)
+  points <- Archived probabilities of the Completed match
+  points[].id <- momentum.code (text)
+  points[].clock <- momentum.clock (text)
+  points[].value <- momentum.value (integer)
+  points[].event <- momentum.event (text)
+  root.select -> looks only: inspects the recorded estimate at that point in the match
+## MatchFeed: satisfied (captain; shows one match)
+  events <- Match incidents of the Completed match
+  events[].minute <- incident.minute (integer)
+  events[].side <- incident.side (enum)
+  events[].kind <- incident.kind (enum)
+  events[].text <- incident.text (text)
+  add.press -> job log (Log a match incident, captain)
+## Standings: satisfied (supporter; lists side)
+  rows <- League sides
+  rows[].team <- side.name (text)
+  rows[].won <- count of League results
+  rows[].drawn <- count of League results
+  rows[].lost <- count of League results
+  rows[].for <- the sum of league results' scored
+  rows[].against <- the sum of league results' conceded
+  rows[].form <- outcome of each league result of the league side by date, the last 5
+  root.press -> opens the record
+## BoxScore: satisfied (supporter; shows one match)
+  home <- match.home (text)
+  away <- match.away (text)
+  periods <- Match periods of the Completed match
+  periods[].label <- period.label (text)
+  periods[].home <- period.home (integer)
+  periods[].away <- period.away (integer)
+  columns <- the words of stat_columns
+  homePlayers <- Match players of the Completed match
+  homePlayers[].name <- box_player.name (text)
+  homePlayers[].pos <- box_player.pos (text)
+  homePlayers[].stats <- value of each player stat of the match player by column
+  awayPlayers <- Match players of the Completed match
+  awayPlayers[].name <- box_player.name (text)
+  awayPlayers[].pos <- box_player.pos (text)
+  awayPlayers[].stats <- value of each player stat of the match player by column
+  team.select -> looks only: switches the player table between the two sides
+  root.press -> not drawn: players have no screen of their own here
+## jobs
+  reply: captain updates reply, sets reply; by Squad answer.select (captain)
+  log: captain creates incident, sets minute, side, kind, text; by MatchFeed add.press (captain)
+  pick: captain updates reply, sets picked; by Squad picked.check (captain)
