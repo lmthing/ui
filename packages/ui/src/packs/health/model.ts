@@ -474,6 +474,126 @@ export const model = {
         },
       },
     },
+    metric: {
+      name: "Body measurement",
+      plural: "Body measurements",
+      title: "label",
+      count: 1,
+      fields: {
+        label: {
+          kind: "text",
+          label: "Measurement",
+          required: true,
+          max: 20,
+          names: "words",
+          sample: { pool: ["Body weight"] },
+        },
+        unit: {
+          kind: "text",
+          label: "Unit",
+          required: true,
+          max: 8,
+          names: "words",
+          sample: { pool: ["kg"] },
+        },
+        goal: {
+          kind: "number",
+          label: "Goal",
+          required: false,
+          min: 0,
+          max: 10000,
+          sample: { min: 70, max: 70 },
+        },
+      },
+    },
+    weigh_in: {
+      name: "Weigh-in",
+      plural: "Weigh-ins",
+      title: "note",
+      count: 8,
+      fields: {
+        note: {
+          kind: "text",
+          label: "Note",
+          required: true,
+          max: 20,
+          names: "words",
+          sample: { pool: ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6", "Week 7", "Week 8"] },
+        },
+        metric: { kind: "ref", label: "Measurement", required: true, entity: "metric" },
+        date: {
+          kind: "date",
+          label: "Date",
+          required: true,
+          sample: { days: [-49, 0], values: [-49, -42, -35, -28, -21, -14, -7, 0], with: "note" },
+        },
+        value: {
+          kind: "number",
+          label: "Value",
+          required: true,
+          min: 0,
+          max: 10000,
+          sample: {
+            min: 71,
+            max: 74,
+            values: [73.8, 73.4, 73.5, 72.9, 72.6, 72.7, 72.1, 71.8],
+            with: "note",
+          },
+        },
+      },
+    },
+    habit: {
+      name: "Habit",
+      plural: "Habits",
+      title: "name",
+      count: 3,
+      fields: {
+        name: {
+          kind: "text",
+          label: "Habit",
+          required: true,
+          max: 20,
+          names: "words",
+          sample: { pool: ["Drink water", "Walk 20 min", "Read 10 pages"] },
+        },
+        icon: {
+          kind: "enum",
+          label: "Icon",
+          required: true,
+          values: [
+            { value: "drop", label: "Water" },
+            { value: "footprints", label: "Walk" },
+            { value: "book_open", label: "Read" },
+          ],
+          final: [],
+          sample: { pool: ["drop", "footprints", "book_open"] },
+        },
+      },
+    },
+    check_in: {
+      name: "Habit check-in",
+      plural: "Habit check-ins",
+      title: "note",
+      count: 10,
+      fields: {
+        note: {
+          kind: "text",
+          label: "Note",
+          required: true,
+          max: 20,
+          names: "words",
+          sample: { pool: ["Done"] },
+        },
+        habit: {
+          kind: "ref",
+          label: "Habit",
+          required: true,
+          entity: "habit",
+          sample: { counts: [4, 3, 3] },
+        },
+        date: { kind: "date", label: "Day", required: true, sample: { days: [-5, 0] } },
+      },
+    },
   },
   jobs: {
     add_exercise: {
@@ -526,6 +646,20 @@ export const model = {
       op: "update",
       on: "planned_day",
       sets: ["done"],
+    },
+    log_measurement: {
+      name: "Add a measurement",
+      role: "member",
+      op: "create",
+      on: "weigh_in",
+      sets: ["metric", "date", "value"],
+    },
+    check_habit: {
+      name: "Mark a habit done for a day",
+      role: "member",
+      op: "create",
+      on: "check_in",
+      sets: ["habit", "date"],
     },
   },
   uses: [
@@ -679,13 +813,54 @@ export const model = {
         "root.press": { open: true },
       },
     },
+    {
+      component: "Measurements",
+      roles: ["member"],
+      shows: "one",
+      type: "metric",
+      props: {
+        label: "label",
+        unit: "unit",
+        goal: "goal",
+        points: { list: "weigh_in", via: "metric", order: "date", value: "value" },
+        goto: { goto: "add_measurement" },
+      },
+      actions: {
+        "range.select": { local: "switches the time span drawn" },
+        "add.press": { job: "log_measurement" },
+      },
+    },
+    {
+      component: "HabitGrid",
+      roles: ["member"],
+      shows: "list",
+      type: "habit",
+      props: {
+        habits: {
+          rows: "habit",
+          cells: {
+            name: "name",
+            icon: "icon",
+            days: {
+              per: "day",
+              rows: "check_in",
+              via: "habit",
+              date: "date",
+              from: 0,
+              monday: true,
+              periods: 7,
+              any: true,
+            },
+          },
+        },
+      },
+      actions: Object.fromEntries(
+        Array.from({ length: 7 }, (_, i) => [`day_${i + 1}.check`, { job: "check_habit" }]),
+      ),
+    },
   ],
   leaves: {
     Workout:
-      "The engine can bind exercise and set rows but its action proof cannot map the nested set weight, reps and done controls to set jobs.",
-    Measurements:
-      "The plot requires an ordered scalar array of measurement values over time; the engine can emit record rows, not extract their numeric series.",
-    HabitGrid:
-      "Each habit row requires seven ordered boolean completion values for the current week, including false for unlogged days; the engine cannot project a date-keyed scalar array.",
+      "its set controls (done, weight, reps) are nested item actions that `catalog/needs` does not declare, so no model job can be mapped to them and a logged set would not be saved",
   },
 } satisfies PackModel;
