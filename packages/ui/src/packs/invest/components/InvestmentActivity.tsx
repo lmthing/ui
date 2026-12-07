@@ -53,21 +53,21 @@ const entry = z
     at: dateTime.meta({ kind: "text" }),
     kind: z.enum(["deposit", "withdrawal", "buy", "sell", "fee"]),
     voided: z.boolean().default(false),
-    assetId: key.optional(),
+    asset_id: key.optional(),
     goto: c.screenId.optional(),
     units: z.number().positive().optional(),
-    unitPrice: z.number().nonnegative().optional(),
+    unit_price: z.number().nonnegative().optional(),
     fee: z.number().nonnegative().optional(),
     amount: z.number().positive().optional(),
   })
   .refine(
-    ({ kind, assetId, units, unitPrice, fee, amount }) =>
+    ({ kind, asset_id, units, unit_price, fee, amount }) =>
       kind === "buy" || kind === "sell"
-        ? assetId !== undefined && units !== undefined && unitPrice !== undefined && amount === undefined
+        ? asset_id !== undefined && units !== undefined && unit_price !== undefined && amount === undefined
         : amount !== undefined &&
-          assetId === undefined &&
+          asset_id === undefined &&
           units === undefined &&
-          unitPrice === undefined &&
+          unit_price === undefined &&
           fee === undefined,
     { message: "Use trade fields only for a buy or sell; use amount only for a cash event" },
   );
@@ -121,9 +121,9 @@ export const examples = [
         id: "first_buy",
         at: "2026-01-02T10:00:00Z",
         kind: "buy",
-        assetId: "global_fund",
+        asset_id: "global_fund",
         units: 10,
-        unitPrice: 80,
+        unit_price: 80,
         goto: "trade_details",
       },
     ],
@@ -138,9 +138,9 @@ export const examples = [
         id: "cancelled_sale",
         at: "2026-02-10T12:00:00Z",
         kind: "sell",
-        assetId: "bond_fund",
+        asset_id: "bond_fund",
         units: 0.5,
-        unitPrice: 23,
+        unit_price: 23,
         fee: 1,
         voided: true,
       },
@@ -186,7 +186,11 @@ const exampleStatements: Portfolio[] = [
     since,
     openingCash,
     openingContributed,
-    entries,
+    entries: entries.map((row) =>
+      "asset_id" in row
+        ? (({ asset_id, unit_price, ...trade }) => ({ ...trade, assetId: asset_id, unitPrice: unit_price }))(row)
+        : row,
+    ),
     quotes: fixture.quotes,
     positions: fixture.positions,
     distributions: fixture.distributions,
@@ -206,13 +210,15 @@ function projectActivity(context: c.RecordContext): c.Values {
     ?.map((record) => portfolioRecord.safeParse(record))
     .find((result) => result.success && result.data.portfolioId === context.props.portfolioId)?.data;
   const last = context.journal.at(-1) as { kind?: string; id?: string } | undefined;
-  const rows = (live.entries ?? []) as (ActivityRow & { recordId: string })[];
+  const rows = (live.entries ?? []) as (ActivityRow & { recordId: string; assetId?: string; unitPrice?: number })[];
   return {
     ...live,
     corrected: last?.kind === "void" && rows.some((row) => row.recordId === last.id && row.voided),
-    entries: rows.map((row) => ({
+    entries: rows.map(({ assetId, unitPrice, ...row }) => ({
       ...row,
-      assetName: statement?.positions.find(({ assetId }) => row.assetId === assetId)?.name,
+      asset_id: assetId,
+      unit_price: unitPrice,
+      assetName: statement?.positions.find((position) => position.assetId === assetId)?.name,
     })),
   };
 }

@@ -18,7 +18,7 @@ export const words = {
     event: (kind: string, asset: string) => `${kind} · ${asset}`,
     positive: (amount: string) => `+${amount}`,
     units: (units: string) => `Units: ${units}`,
-    unitPrice: (amount: string) => `${amount} per unit`,
+    unit_price: (amount: string) => `${amount} per unit`,
     fee: (amount: string) => `Fee ${amount}`,
     detailSeparator: " · ",
     earlier: (count: string, single: boolean) => `${count} earlier ${single ? "entry" : "entries"}`,

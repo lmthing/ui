@@ -38,10 +38,10 @@
   entries[].at <- activity.at (instant)
   entries[].kind <- activity.kind (enum)
   entries[].voided <- activity.voided (boolean)
-  entries[].assetId <- activity.asset_code (text)
+  entries[].asset_id <- activity.asset_code (text)
   entries[].goto <- opens activity
   entries[].units <- activity.units (number)
-  entries[].unitPrice <- activity.price (money)
+  entries[].unit_price <- activity.price (money)
   entries[].amount <- activity.amount (money)
   goto <- opens add_entry
   add.press -> job add_entry (Record investment activity, investor)

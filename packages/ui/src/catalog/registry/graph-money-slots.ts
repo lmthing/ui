@@ -17,7 +17,7 @@ export const majorMoneySlots: Paths = {
   InvestmentActivity: [
     "openingCash",
     "openingContributed",
-    "entries[].unitPrice",
+    "entries[].unit_price",
     "entries[].fee",
     "entries[].amount",
   ],

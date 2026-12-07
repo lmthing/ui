@@ -32,14 +32,14 @@ describe("invest model relationships", () => {
     const { positions } = bind("Holdings") as { positions: Position[] };
     const { entries, openingCash } = bind("InvestmentActivity") as {
       openingCash: number;
-      entries: { kind: string; assetId?: string; units?: number; unitPrice?: number; amount?: number }[];
+      entries: { kind: string; asset_id?: string; units?: number; unit_price?: number; amount?: number }[];
     };
     expect(entries.map(({ kind }) => kind)).toEqual(["deposit", "buy", "buy", "fee"]);
     for (const { asset_id, units, unit_cost } of positions) {
       expect(entries.find((row) => row.asset_id === asset_id)).toMatchObject({
         kind: "buy",
         units,
-        unitPrice: unitCost,
+        unit_price: unit_cost,
       });
     }
 
