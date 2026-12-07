@@ -38,14 +38,13 @@
   coach <- fixed true: draw the captain's selection controls
   answer.select -> job reply (Reply for this fixture, captain)
   picked.check -> job pick (Pick a player, captain)
-## Bracket: satisfied (supporter; lists round)
-  rounds <- Cup rounds
-  rounds[].label <- round.label (text)
-  rounds[].ties <- Cup ties of the Cup round
-  rounds[].ties[].a <- tie.a (text)
-  rounds[].ties[].b <- tie.b (text)
-  rounds[].ties[].aScore <- tie.a_score (integer)
-  rounds[].ties[].bScore <- tie.b_score (integer)
+## Bracket: satisfied (supporter; lists tie)
+  ties <- Cup ties
+  ties[].round <- tie.round.label (text)
+  ties[].a <- tie.a (text)
+  ties[].b <- tie.b (text)
+  ties[].a_score <- tie.a_score (integer)
+  ties[].b_score <- tie.b_score (integer)
   root.press -> opens the record
 ## MatchStats: satisfied (supporter; shows one match)
   home <- match.home (text)

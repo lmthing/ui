@@ -160,7 +160,10 @@ export const deviceProbes = [
   read("Apply Leave for a walk, which changes the lock", { address: "d1/r8/secure", action: "press" }, 1),
 ] satisfies Probe[];
 
-export function deviceFallback({ cast, lang }: FallbackInput): z.input<typeof deviceProps> {
+export function deviceFallback({
+  cast,
+  lang,
+}: FallbackInput): z.input<typeof deviceProps> & Required<Pick<z.input<typeof deviceProps>, "rooms">> {
   const thing = thingOf(cast);
   const items = itemsOf(cast, 6);
   return {

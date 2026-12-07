@@ -17,10 +17,12 @@ export const props = home.deviceProps;
 export const fallback = home.deviceFallback;
 export const examples = home.deviceExamples;
 export const probes = home.deviceProbes;
-type DevicePanel = Props<typeof props, typeof meta>;
+type DevicePanel = Omit<Props<typeof props, typeof meta>, "entries"> & {
+  entries: (ReturnType<typeof props.parse>["entries"][number] & { id: string })[];
+};
 type Device = Extract<DevicePanel["entries"][number], { entryKind: "device" }>;
 type Tile = { row: Device; disabled: boolean; focused: boolean };
-type DeviceTileProps = Tile & Pick<DevicePanel, "group">;
+type DeviceTileProps = Tile & Pick<DevicePanel, "group" | "recordPanel">;
 function DeviceText({ children, ...props }: ComponentProps<typeof KitText> & { children: string }) {
   const { role = "label", numberScale, density, align } = props;
   const lines = [{ text: children, role, numberScale, align }];
@@ -132,7 +134,7 @@ function Reading({ row, focused }: Pick<Tile, "row" | "focused">) {
     </kit.KitContent>
   );
 }
-function DeviceTile({ row, disabled, focused, group }: DeviceTileProps) {
+function DeviceTile({ row, disabled, focused, group, recordPanel }: DeviceTileProps) {
   const { words } = useWords(homeWordsFor);
   const { deviceLabels: labels, devicePanel: panel } = words;
   const scope = { ...kit.usePartContext(), item: row.id };
@@ -173,7 +175,7 @@ function DeviceTile({ row, disabled, focused, group }: DeviceTileProps) {
           <KitAction part="lock" kind="secondary" action="toggle" label={lockLabel} disabled={disabled} />
         )}
         {!focused && reading}
-        {row.temp !== undefined ? (
+        {!recordPanel && row.temp !== undefined ? (
           <SetPoint {...{ row, focused, disabled }} reading={focused && reading} />
         ) : (
           focused && reading
@@ -221,7 +223,7 @@ function SavedScenes({
   );
 }
 
-export function Devices({ entries, focus, style, rooms, group }: DevicePanel) {
+export function Devices({ entries, focus, style, rooms, group, recordPanel }: DevicePanel) {
   const state = kit.useComponentState();
   const scope = kit.usePartContext();
   const panel = useWords(homeWordsFor).words.devicePanel;
@@ -230,10 +232,12 @@ export function Devices({ entries, focus, style, rooms, group }: DevicePanel) {
   const focused = style === "focused" ? focusedDevice(devices, focus) : undefined;
   const disabled = state !== "filled";
   const tile = (row: Device) => (
-    <DeviceTile key={row.id} {...{ row, disabled, group }} focused={row === focused} />
+    <DeviceTile key={row.id} {...{ row, disabled, group, recordPanel }} focused={row === focused} />
   );
   if (state === "empty") return <kit.KitCard children={<kit.KitEmpty decorativeIcon />} />;
-  const saved = scenes.length > 0 && <SavedScenes {...{ scenes, disabled }} focused={!!focused} />;
+  const saved = !recordPanel && scenes.length > 0 && (
+    <SavedScenes {...{ scenes, disabled }} focused={!!focused} />
+  );
   const remaining = devices.filter((row) => row !== focused);
   const tiles = (rows: Device[], arrange: "rows" | "grid") => (
     <kit.KitGrid list listRowGap="cards" {...{ arrange }} children={rows.map(tile)} />

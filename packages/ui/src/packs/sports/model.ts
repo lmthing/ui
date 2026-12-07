@@ -812,18 +812,11 @@ export const model = {
       component: "Bracket",
       roles: ["supporter"],
       shows: "list",
-      type: "round",
+      type: "tie",
       props: {
-        rounds: {
-          rows: "round",
-          cells: {
-            label: "label",
-            ties: {
-              rows: "tie",
-              via: "round",
-              cells: { a: "a", b: "b", aScore: "a_score", bScore: "b_score" },
-            },
-          },
+        ties: {
+          rows: "tie",
+          cells: { round: "round.label", a: "a", b: "b", a_score: "a_score", b_score: "b_score" },
         },
       },
       actions: { "root.press": { open: true } },

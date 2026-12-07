@@ -25,7 +25,9 @@ export const model = {
           max: 32,
           names: "thing",
           // One recipe in the pack's own samples; an app with more recipes takes the next, its facts with it.
-          sample: { pool: ["Tomato and lentil soup", "Chickpea curry", "Mushroom risotto", "Salmon traybake"] },
+          sample: {
+            pool: ["Tomato and lentil soup", "Chickpea curry", "Mushroom risotto", "Salmon traybake"],
+          },
         },
         servings: {
           kind: "integer",
@@ -41,7 +43,10 @@ export const model = {
           required: true,
           max: 24,
           names: "words",
-          sample: { pool: ["1 bowl (350 g)", "1 plate (400 g)", "1 plate (380 g)", "1 fillet and veg"], with: "title" },
+          sample: {
+            pool: ["1 bowl (350 g)", "1 plate (400 g)", "1 plate (380 g)", "1 fillet and veg"],
+            with: "title",
+          },
         },
         calories: {
           kind: "integer",
@@ -231,7 +236,9 @@ export const model = {
           max: 3000,
           sample: { min: 50, max: 600, values: [320, 310, 60, 540, 110], with: "name" },
           // A snack is small whatever it is called.
-          cases: [{ when: { meal: ["snack"] }, sample: { min: 50, max: 250, values: [150, 200, 60, 180, 110] } }],
+          cases: [
+            { when: { meal: ["snack"] }, sample: { min: 50, max: 250, values: [150, 200, 60, 180, 110] } },
+          ],
         },
         date: { kind: "date", label: "Day", required: true, sample: { days: [0, 0] } },
       },
@@ -310,7 +317,10 @@ export const model = {
           // A planned meal's calories fit the meal: a snack is small, breakfast lighter than dinner.
           cases: [
             { when: { meal: ["snack"] }, sample: { min: 90, max: 240, values: [150, 120, 200, 240, 90] } },
-            { when: { meal: ["breakfast"] }, sample: { min: 290, max: 450, values: [320, 380, 290, 450, 410] } },
+            {
+              when: { meal: ["breakfast"] },
+              sample: { min: 290, max: 450, values: [320, 380, 290, 450, 410] },
+            },
             { when: { meal: ["lunch"] }, sample: { min: 420, max: 600, values: [480, 550, 420, 600, 510] } },
           ],
         },
@@ -466,11 +476,10 @@ export const model = {
       type: "food",
       props: {
         goto: { goto: "food" },
-        meals: {
-          group: "meal",
-          key: "meal",
-          into: "items",
-          of: { rows: "food", day: { field: "date", today: 0 }, cells: { name: "name", kcal: "kcal" } },
+        rows: {
+          rows: "food",
+          day: { field: "date", today: 0 },
+          cells: { meal: "meal", name: "name", kcal: "kcal" },
         },
       },
       actions: { "add.press": { job: "log_food" }, "root.press": { open: true } },
@@ -481,11 +490,9 @@ export const model = {
       shows: "list",
       type: "grocery",
       props: {
-        aisles: {
-          group: "aisle",
-          key: "label",
-          into: "items",
-          of: { rows: "grocery", cells: { name: "name", qty: "qty", got: "got" } },
+        rows: {
+          rows: "grocery",
+          cells: { aisle: "aisle", name: "name", qty: "qty", got: "got" },
         },
       },
       actions: { "got.check": { job: "tick_grocery" }, "add.type": { job: "add_grocery" } },
@@ -498,7 +505,8 @@ export const model = {
       props: {
         week: { today: 0, monday: true },
         meals: { values: "meal" },
-        cells: {
+        showAdd: { fixed: false, why: "the plan lists known meals; empty cells have no record to open" },
+        rows: {
           rows: "planned",
           cells: {
             day: { index: "day" },

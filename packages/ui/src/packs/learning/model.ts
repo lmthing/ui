@@ -721,15 +721,10 @@ export const model = {
       shows: "list",
       type: "period",
       props: {
-        days: {
-          group: "day",
-          key: "day",
-          into: "periods",
-          of: {
-            rows: "period",
-            order: "time",
-            cells: { time: "time", subject: "subject", room: "room", teacher: "teacher" },
-          },
+        periods: {
+          rows: "period",
+          order: "time",
+          cells: { day: "day", time: "time", subject: "subject", room: "room", teacher: "teacher" },
         },
       },
       actions: { "day.select": { local: "changes the weekday shown" }, "root.press": { open: true } },

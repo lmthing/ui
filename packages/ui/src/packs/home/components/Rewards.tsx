@@ -73,24 +73,34 @@ const kidProps = z.strictObject({
 const prizeProps = z.strictObject({ title: text(24), cost: z.number().min(0), icon });
 const schema = z.strictObject({
   ...variantProps(meta.variants),
-  kids: z.array(kidProps).min(1).max(4),
+  kids: z.array(kidProps).min(1).max(4).optional(),
+  entries: z.array(kidProps).min(1).max(4).optional(),
   prizes: z.array(prizeProps).min(1).max(6),
   money: z.boolean().default(false),
 });
-const withEntries = (value: z.output<typeof schema>) => ({
+const withEntries = (value: z.output<typeof schema>, kids = value.entries ?? value.kids ?? []) => ({
   ...value,
+  kids,
   entries: [
-    ...value.kids.map((kid) => ({ ...kid, entryKind: "kid" as const })),
+    ...kids.map((kid) => ({ ...kid, entryKind: "kid" as const })),
     ...value.prizes.map((prize) => ({
       ...prize,
       entryKind: "prize" as const,
-      claimable: value.kids.some((kid) => kid.points >= prize.cost),
+      claimable: kids.some((kid) => kid.points >= prize.cost),
     })),
   ],
 });
-export const props = schema.overwrite(withEntries) as typeof schema &
-  z.ZodType<ReturnType<typeof withEntries>, z.input<typeof schema>>;
-export function fallback({ cast, lang }: FallbackInput): z.input<typeof props> {
+export const props = schema
+  .refine(({ entries, kids }) => (entries === undefined) !== (kids === undefined), { path: ["entries"] })
+  .overwrite((value) => withEntries(value) as unknown as typeof value) as unknown as z.ZodType<
+  ReturnType<typeof withEntries>,
+  z.input<typeof schema>
+> &
+  typeof schema;
+export function fallback({
+  cast,
+  lang,
+}: FallbackInput): z.input<typeof props> & Required<Pick<z.input<typeof props>, "kids">> {
   const thing = thingOf(cast);
   const items = itemsOf(cast, 4);
   return {

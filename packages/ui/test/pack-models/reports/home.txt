@@ -1,19 +1,20 @@
 # home
 ## Agenda: satisfied (member; lists event)
-  days <- event grouped by date
-  days[].date <- event.date (date)
-  days[].events <- Plans
-  days[].events[].time <- event.time (time)
-  days[].events[].title <- event.title (text)
-  days[].events[].who <- [event.who]
+  entries <- Plans
+  entries[].time <- event.time (time)
+  entries[].title <- event.title (text)
+  entries[].who <- [event.who]
+  entries[].date <- event.date (date)
+  entries[].goto <- opens event
   goto <- opens plan
   add.press -> job add_plan (Add a plan, member)
   root.press -> opens the record
 ## BabyLog: satisfied (member; lists feed)
-  log <- Baby log
-  log[].kind <- feed.kind (enum)
-  log[].time <- feed.time (time)
-  log[].minutes <- feed.minutes (integer)
+  entries <- Baby log
+  entries[].kind <- feed.kind (enum)
+  entries[].time <- feed.time (time)
+  entries[].minutes <- feed.minutes (integer)
+  historyOnly <- fixed true: this list shows recorded entries, not the timer controls
   root.start -> job log_feed (Start, member)
   root.stop -> job end_feed (Stop, member)
   root.press -> opens the record
@@ -55,14 +56,14 @@
   done.check -> job chore_done (Done, member)
   root.press -> opens the record
 ## Devices: satisfied (member; lists device)
-  rooms <- device grouped by room
-  rooms[].label <- device.room (text)
-  rooms[].devices <- Devices
-  rooms[].devices[].key <- device id
-  rooms[].devices[].name <- device.name (text)
-  rooms[].devices[].kind <- device.kind (enum)
-  rooms[].devices[].on <- device.on (boolean)
-  rooms[].devices[].goto <- opens device
+  entries <- Devices
+  entries[].key <- device id
+  entries[].name <- device.name (text)
+  entries[].kind <- device.kind (enum)
+  entries[].on <- device.on (boolean)
+  entries[].goto <- opens device
+  entries[].room <- device.room (text)
+  recordPanel <- fixed true: record rows have switch state but no scene or thermostat settings
   root.toggle -> job switch_device (Switch, member)
   lock.toggle -> job switch_device (Switch, member)
   controls.press -> opens the record
@@ -73,10 +74,10 @@
   apply.press -> not drawn: no scenes are bound
   secure.press -> not drawn: no scenes are bound
 ## Rewards: satisfied (member; lists kid)
-  kids <- Children
-  kids[].name <- kid.name (text)
-  kids[].points <- kid.points (integer)
-  kids[].goto <- opens kid
+  entries <- Children
+  entries[].name <- kid.name (text)
+  entries[].points <- kid.points (integer)
+  entries[].goto <- opens kid
   prizes <- Prizes
   prizes[].title <- prize.title (text)
   prizes[].cost <- prize.cost (integer)

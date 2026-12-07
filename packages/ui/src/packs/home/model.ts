@@ -10,7 +10,11 @@ const family = ["Sam", "Mia", "Alex", "Jo"];
 export const model = {
   pack: "home",
   roles: {
-    member: { name: "Household member", purpose: "Keeps the home running: plans, chores, care and devices.", identity: "member" },
+    member: {
+      name: "Household member",
+      purpose: "Keeps the home running: plans, chores, care and devices.",
+      identity: "member",
+    },
   },
   types: {
     event: {
@@ -547,11 +551,9 @@ export const model = {
       type: "event",
       props: {
         goto: { goto: "plan" },
-        days: {
-          group: "date",
-          key: "date",
-          into: "events",
-          of: { rows: "event", order: "time", cells: { time: "time", title: "title", who: { one: "who" } } },
+        entries: {
+          rows: "event",
+          cells: { date: "date", time: "time", title: "title", who: { one: "who" }, goto: { goto: "event" } },
         },
       },
       actions: { "root.press": { open: true }, "add.press": { job: "add_plan" } },
@@ -562,7 +564,8 @@ export const model = {
       shows: "list",
       type: "feed",
       props: {
-        log: {
+        historyOnly: { fixed: true, why: "this list shows recorded entries, not the timer controls" },
+        entries: {
           rows: "feed",
           day: { field: "date", today: 0 },
           order: "time",
@@ -649,13 +652,19 @@ export const model = {
       shows: "list",
       type: "device",
       props: {
-        rooms: {
-          group: "room",
-          key: "label",
-          into: "devices",
-          of: {
-            rows: "device",
-            cells: { key: { id: true }, name: "name", kind: "kind", on: "on", goto: { goto: "device" } },
+        recordPanel: {
+          fixed: true,
+          why: "record rows have switch state but no scene or thermostat settings",
+        },
+        entries: {
+          rows: "device",
+          cells: {
+            room: "room",
+            key: { id: true },
+            name: "name",
+            kind: "kind",
+            on: "on",
+            goto: { goto: "device" },
           },
         },
       },
@@ -677,7 +686,7 @@ export const model = {
       shows: "list",
       type: "kid",
       props: {
-        kids: { rows: "kid", cells: { name: "name", points: "points", goto: { goto: "kid" } } },
+        entries: { rows: "kid", cells: { name: "name", points: "points", goto: { goto: "kid" } } },
         prizes: {
           rows: "prize",
           cells: {

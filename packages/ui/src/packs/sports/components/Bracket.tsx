@@ -36,26 +36,57 @@ export const meta = {
 
 const score = z.int().nonnegative().optional();
 const tie = z.strictObject({ a: c.text(16), b: c.text(16), aScore: score, bScore: score });
+const flatTie = z.strictObject({
+  round: c.text(16),
+  a: c.text(16),
+  b: c.text(16),
+  a_score: score,
+  b_score: score,
+});
 const schema = z.strictObject({
   ...c.variantProps(meta.variants),
   rounds: z
     .array(z.strictObject({ label: c.text(16), ties: z.array(tie).min(1).max(8) }))
     .min(1)
-    .max(4),
+    .max(4)
+    .optional(),
+  ties: z.array(flatTie).max(32).optional(),
   mine: c.text(16).optional(),
 });
 
 // One addressed item per tie, in round-major order, without a second Writer field.
 function withTies(input: z.output<typeof schema>) {
+  if (input.ties) {
+    const groups = new Map<string, { a: string; b: string }[]>();
+    for (const row of input.ties) {
+      const group = groups.get(row.round) ?? [];
+      group.push(row);
+      groups.set(row.round, group);
+    }
+    return {
+      ...input,
+      rounds: [...groups].map(([label, ties]) => ({ label, ties })),
+      ties: [...groups.keys()].flatMap((round) =>
+        input
+          .ties!.filter((tie) => tie.round === round)
+          .map(({ a_score, b_score, ...tie }) => ({ ...tie, aScore: a_score, bScore: b_score })),
+      ),
+    };
+  }
   return {
     ...input,
-    ties: input.rounds.flatMap(({ label, ties }) => ties.map((row) => ({ ...row, round: label }))),
+    rounds: input.rounds!,
+    ties: input.rounds!.flatMap(({ label, ties }) => ties.map((row) => ({ ...row, round: label }))),
   };
 }
-export const props = schema.overwrite(withTies) as typeof schema &
-  z.ZodType<ReturnType<typeof withTies>, z.input<typeof schema>>;
+export const props = schema
+  .refine(({ rounds, ties }) => (rounds === undefined) !== (ties === undefined), { path: ["ties"] })
+  .overwrite(withTies) as typeof schema & z.ZodType<ReturnType<typeof withTies>, z.input<typeof schema>>;
 
-export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props> {
+export function fallback({
+  cast,
+  lang,
+}: c.FallbackInput): z.input<typeof props> & Required<Pick<z.input<typeof props>, "rounds">> {
   const thing = c.thingOf(cast);
   const entrants = c.itemsOf(cast, 2);
   const label = (index: number) =>
