@@ -5,7 +5,7 @@ export const model = {
   pack: "events",
   roles: {
     host: { name: "Host", purpose: "Manages invitations, gifts and supplier bookings." },
-    guest: { name: "Guest", purpose: "Replies to an invitation, keeps a pass and plans what to attend." },
+    guest: { name: "Guest", purpose: "Replies to an invitation, keeps a pass and plans what to attend.", identity: "invitation" },
   },
   types: {
     event: {

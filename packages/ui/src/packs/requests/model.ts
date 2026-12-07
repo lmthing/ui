@@ -13,13 +13,31 @@ const stages = [
 export const model = {
   pack: "requests",
   roles: {
+    // A requester signs in as one resident and follows their own requests.
     requester: {
       name: "Requester",
       purpose: "Reports a problem, follows it, accepts the fix or reopens it.",
+      identity: "resident",
     },
     staff: { name: "Staff", purpose: "Triages requests, does the work, resolves them." },
   },
   types: {
+    resident: {
+      name: "Resident",
+      plural: "Residents",
+      title: "name",
+      count: 4,
+      fields: {
+        name: {
+          kind: "text",
+          label: "Name",
+          required: true,
+          max: 24,
+          names: "person",
+          sample: { pool: ["Ana Ruiz", "Ben Carter", "Ivy Chen", "Leo Park"] },
+        },
+      },
+    },
     request: {
       name: "Request",
       plural: "Requests",
@@ -60,14 +78,8 @@ export const model = {
             with: "title",
           },
         },
-        reporter: {
-          kind: "text",
-          label: "Reported by",
-          required: true,
-          max: 24,
-          names: "person",
-          sample: { pool: ["Ana Ruiz", "Ben Carter", "Ivy Chen", "Leo Park"] },
-        },
+        // The resident who reported it, so a requester sees their own requests.
+        reporter: { kind: "ref", label: "Reported by", required: true, entity: "resident" },
         status: {
           kind: "enum",
           label: "Status",

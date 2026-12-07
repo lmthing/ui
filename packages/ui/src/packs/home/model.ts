@@ -10,7 +10,7 @@ const family = ["Sam", "Mia", "Alex", "Jo"];
 export const model = {
   pack: "home",
   roles: {
-    member: { name: "Household member", purpose: "Keeps the home running: plans, chores, care and devices." },
+    member: { name: "Household member", purpose: "Keeps the home running: plans, chores, care and devices.", identity: "member" },
   },
   types: {
     event: {

@@ -7,6 +7,7 @@ export const model = {
     employee: {
       name: "Employee",
       purpose: "Checks shifts, requests cover or leave, and reads workplace updates.",
+      identity: "member",
     },
     manager: { name: "Manager", purpose: "Reviews the team rota and makes decisions on staff requests." },
   },
@@ -699,6 +700,8 @@ export const model = {
       op: "update",
       on: "shift",
       sets: ["clock", "clocked_at"],
+      // A shift is clocked on its own day.
+      day: { field: "date", from: 0, to: 0 },
     },
     pause: { name: "Start or end a break", role: "employee", op: "update", on: "shift", sets: ["on_break"] },
     sign: { name: "Approve a timesheet", role: "manager", op: "update", on: "sheet", sets: ["approved"] },

@@ -4,7 +4,7 @@ import type { PackModel } from "../../catalog";
 export const model = {
   pack: "hiring",
   roles: {
-    seeker: { name: "Job seeker", purpose: "Finds openings, tracks applications and maintains a résumé." },
+    seeker: { name: "Job seeker", purpose: "Finds openings, tracks applications and maintains a résumé.", identity: "person" },
     recruiter: {
       name: "Recruiter",
       purpose: "Publishes openings, reviews candidates and arranges interviews and offers.",

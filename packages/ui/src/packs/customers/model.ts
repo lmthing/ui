@@ -5,7 +5,7 @@ export const model = {
   pack: "customers",
   roles: {
     owner: { name: "Business owner", purpose: "Keeps client records, follows up and bills for visits." },
-    client: { name: "Client", purpose: "Gives consent for care." },
+    client: { name: "Client", purpose: "Gives consent for care.", identity: "client" },
   },
   types: {
     client: {

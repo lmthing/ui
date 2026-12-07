@@ -184,6 +184,12 @@ export const modelJobSchema = z.strictObject({
   sets: z.array(ref).optional(),
   /** A repeating job (the graph's `schedule`): `last` is moved to today; the next one is due `interval` later. */
   repeats: z.strictObject({ interval: ref, last: ref, unit: z.enum(["days", "weeks", "months"]) }).optional(),
+  /**
+   * The days the job may run on its record (P2c round 3): only while the date at `field` (a path through references,
+   * `session.date`) is from `from` to `to` days after today. A check-in runs on the day of the session
+   * (`{ field: "session.date", from: 0, to: 0 }`), never for next month's.
+   */
+  day: z.strictObject({ field: z.string().min(1), from: z.int(), to: z.int() }).optional(),
 });
 export type ModelJob = z.infer<typeof modelJobSchema>;
 

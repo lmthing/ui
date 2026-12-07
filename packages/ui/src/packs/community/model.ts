@@ -4,7 +4,7 @@ import type { PackModel } from "../../catalog";
 export const model = {
   pack: "community",
   roles: {
-    member: { name: "Member", purpose: "Finds members and committee contacts." },
+    member: { name: "Member", purpose: "Finds members and committee contacts.", identity: "membership" },
     treasurer: { name: "Treasurer", purpose: "Records and reconciles membership dues." },
     moderator: { name: "Moderator", purpose: "Reviews membership requests and reported posts." },
   },
