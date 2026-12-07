@@ -17,6 +17,7 @@ describe("Agreement schema and boundaries", () => {
       title: "Consent",
       terms: "Terms",
       signed: false,
+      receiptOnly: false,
       detail: "full",
     });
     expect(props.parse({ ...seed, name: "  Ben Carter  " }).name).toBe("Ben Carter");
