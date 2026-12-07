@@ -233,6 +233,158 @@ export const model = {
         },
       },
     },
+    chart: {
+      name: "Chart",
+      plural: "Charts",
+      title: "title",
+      count: 1,
+      fields: {
+        title: {
+          kind: "text",
+          label: "Title",
+          required: true,
+          max: 32,
+          names: "words",
+          sample: { pool: ["Weekly site traffic"] },
+        },
+        unit: {
+          kind: "text",
+          label: "Unit",
+          required: true,
+          max: 8,
+          names: "words",
+          sample: { pool: ["people"] },
+        },
+      },
+    },
+    metric: {
+      name: "Metric",
+      plural: "Metrics",
+      title: "label",
+      count: 2,
+      fields: {
+        label: {
+          kind: "text",
+          label: "Metric",
+          required: true,
+          max: 16,
+          names: "words",
+          sample: { pool: ["New visitors", "Returning"] },
+        },
+        chart: { kind: "ref", label: "Chart", required: true, entity: "chart" },
+      },
+    },
+    week: {
+      name: "Week",
+      plural: "Weeks",
+      title: "label",
+      count: 6,
+      fields: {
+        label: {
+          kind: "text",
+          label: "Week",
+          required: true,
+          max: 6,
+          names: "words",
+          sample: { pool: ["Wk 1", "Wk 2", "Wk 3", "Wk 4", "Wk 5", "Wk 6"] },
+        },
+        start: {
+          kind: "date",
+          label: "Starts",
+          required: true,
+          sample: { days: [-40, -5], values: [-40, -33, -26, -19, -12, -5], with: "label" },
+        },
+      },
+    },
+    figure: {
+      name: "Weekly figure",
+      plural: "Weekly figures",
+      title: "note",
+      count: 12,
+      fields: {
+        note: {
+          kind: "text",
+          label: "Note",
+          required: true,
+          max: 20,
+          names: "words",
+          sample: { pool: ["Counted"] },
+        },
+        metric: {
+          kind: "ref",
+          label: "Metric",
+          required: true,
+          entity: "metric",
+          sample: { counts: [6, 6] },
+        },
+        week: { kind: "ref", label: "Week", required: true, entity: "week", sample: { every: true } },
+        value: {
+          kind: "integer",
+          label: "Value",
+          required: true,
+          min: 0,
+          max: 100000,
+          sample: {
+            min: 150,
+            max: 900,
+            values: [420, 465, 510, 480, 560, 610, 180, 205, 240, 236, 262, 298],
+          },
+        },
+      },
+    },
+    tracker: {
+      name: "Daily tracker",
+      plural: "Daily trackers",
+      title: "title",
+      count: 1,
+      fields: {
+        title: {
+          kind: "text",
+          label: "Title",
+          required: true,
+          max: 32,
+          names: "words",
+          sample: { pool: ["Orders per day"] },
+        },
+        unit: {
+          kind: "text",
+          label: "Unit",
+          required: true,
+          max: 8,
+          names: "words",
+          sample: { pool: ["orders"] },
+        },
+      },
+    },
+    order: {
+      name: "Order",
+      plural: "Orders",
+      title: "ref",
+      count: 30,
+      fields: {
+        ref: {
+          kind: "text",
+          label: "Order",
+          required: true,
+          max: 8,
+          names: "code",
+          sample: { pool: Array.from({ length: 30 }, (_, i) => `#${1040 + i}`) },
+        },
+        placed: {
+          kind: "date",
+          label: "Placed",
+          required: true,
+          sample: {
+            days: [-26, 0],
+            values: [
+              -26, -24, -22, -21, -21, -20, -19, -17, -15, -14, -14, -14, -13, -12, -11, -9, -8, -8, -7, -7,
+              -6, -5, -4, -2, -1, -1, 0, 0, 0, -3,
+            ],
+            with: "ref",
+          },
+        },
+      },
+    },
   },
   jobs: {
     move_card: { name: "Move", role: "member", op: "update", on: "card", sets: ["status"] },
@@ -314,14 +466,44 @@ export const model = {
         "remove.press": { job: "delete_view" },
       },
     },
+    {
+      component: "LineChart",
+      roles: ["member"],
+      shows: "one",
+      type: "chart",
+      props: {
+        title: "title",
+        unit: "unit",
+        labels: { list: "week", order: "start", value: "label" },
+        series: {
+          rows: "metric",
+          via: "chart",
+          cells: {
+            label: "label",
+            values: { list: "figure", via: "metric", order: "week.start", value: "value" },
+          },
+        },
+      },
+      actions: { "root.select": { local: "reads out one point" } },
+    },
+    {
+      component: "Heatmap",
+      roles: ["member"],
+      shows: "one",
+      type: "tracker",
+      props: {
+        title: "title",
+        unit: "unit",
+        style: { fixed: "weeks", why: "weeks of days, from the orders' dates" },
+        weeks: { per: "day", rows: "order", date: "placed", from: -21, monday: true, periods: 28, split: 7 },
+      },
+      actions: {},
+    },
   ],
   leaves: {
     BulkActions:
       "its rows are commands (archive, delete), not records; a command list is a screen's own controls",
-    Heatmap:
-      "a matrix of counts per weekday and week or hour is an aggregate over time the model has no source for",
-    LineChart: "series of values per label are an aggregate over time the model has no source for",
     Table:
-      "each row's cells are a positional list of mixed values under declared columns, and it runs on host commands; the model binds named fields",
+      "each row's cells are a positional list of several fields of one record, of mixed kinds under declared columns; no source builds a list from several fields, and `catalog/needs` states such a cell as `other`",
   },
 } satisfies PackModel;
