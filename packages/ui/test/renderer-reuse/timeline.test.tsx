@@ -43,7 +43,8 @@ it.each(fixtures)("replays $archetype/$layout with its saved $c line and flat Wr
   const schema = writer.find((branch) => branch.properties?.c?.const === c)!;
   expect(Object.keys(schema.properties!).sort()).toEqual(fields);
   expect(schema.additionalProperties).toBe(false);
-  const day = schema.properties!.days!.items!;
+  const days = schema.properties!.days!;
+  const day = (days.items ?? days.anyOf?.find((branch) => branch.type === "array")?.items)!;
   expect(day.additionalProperties).toBe(false);
   const nested = day.properties![c === "Agenda" ? "events" : "stops"]!;
   expect(nested.maxItems).toBe(6);
