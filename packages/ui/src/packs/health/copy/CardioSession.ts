@@ -2,7 +2,7 @@ import { clockLine, localeOf, numberLine, type StateName } from "../../../catalo
 import { healthWordsFor, type HealthWords } from "../lang";
 
 type Words = HealthWords["cardio"];
-type Split = { label: string; seconds: number; elevationDelta?: number | undefined };
+type Split = { label: string; seconds: number; elevation_delta?: number | undefined };
 type Session = {
   activity: keyof Words["activity"];
   elapsedSeconds: number;
@@ -64,9 +64,9 @@ export function cardioSplits<S extends Split>(
     duration: clockLine(Math.round(split.seconds), lang),
     ratio: fastest / split.seconds,
     delta:
-      p.detail === "brief" || split.elevationDelta === undefined
+      p.detail === "brief" || split.elevation_delta === undefined
         ? undefined
-        : w.elevationValue(format.format(split.elevationDelta)),
+        : w.elevationValue(format.format(split.elevation_delta)),
   }));
 }
 

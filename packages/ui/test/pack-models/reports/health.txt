@@ -71,7 +71,7 @@
   splits <- Splits of the Cardio session
   splits[].label <- split.label (text)
   splits[].seconds <- split.seconds (integer)
-  splits[].elevationDelta <- split.climb (integer)
+  splits[].elevation_delta <- split.climb (integer)
   start.start -> not drawn: this is a completed session summary
   pause.pause -> not drawn: this is a completed session summary
   resume.play -> not drawn: this is a completed session summary

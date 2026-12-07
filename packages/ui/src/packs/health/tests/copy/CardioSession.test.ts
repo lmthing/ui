@@ -13,7 +13,7 @@ const session = {
   live: false,
   splits: [
     { label: "Km 1", seconds: 330 },
-    { label: "Km 2", seconds: 300, elevationDelta: -12 },
+    { label: "Km 2", seconds: 300, elevation_delta: -12 },
   ],
 } as const;
 

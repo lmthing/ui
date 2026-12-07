@@ -68,7 +68,7 @@ export const props = z
     hrAvg: z.number().optional(),
     hrZone: z.int().min(1).max(5).optional(),
     splits: z.array(z.strictObject({
-      label: c.text(8), seconds: z.number().positive(), elevationDelta: z.number().optional(),
+      label: c.text(8), seconds: z.number().positive(), elevation_delta: z.number().optional(),
     })).min(0).max(30),
     live: z.boolean().default(false),
     style: z.enum(["summary", "live"]).default("summary"),
@@ -98,11 +98,11 @@ export const examples = [
     hrAvg: 151,
     hrZone: 3,
     splits: [
-      { label: "Km 1", seconds: 326, elevationDelta: 21 },
-      { label: "Km 2", seconds: 309, elevationDelta: 14 },
-      { label: "Km 3", seconds: 313, elevationDelta: 7 },
-      { label: "Km 4", seconds: 304, elevationDelta: -12 },
-      { label: "Km 5", seconds: 298, elevationDelta: 0 },
+      { label: "Km 1", seconds: 326, elevation_delta: 21 },
+      { label: "Km 2", seconds: 309, elevation_delta: 14 },
+      { label: "Km 3", seconds: 313, elevation_delta: 7 },
+      { label: "Km 4", seconds: 304, elevation_delta: -12 },
+      { label: "Km 5", seconds: 298, elevation_delta: 0 },
     ],
   },
   {

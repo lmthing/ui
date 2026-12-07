@@ -913,7 +913,7 @@ export const model = {
         splits: {
           rows: "split",
           via: "session",
-          cells: { label: "label", seconds: "seconds", elevationDelta: "climb" },
+          cells: { label: "label", seconds: "seconds", elevation_delta: "climb" },
         },
       },
       actions: {
