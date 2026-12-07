@@ -102,7 +102,7 @@ describe("paperwork schema limits", () => {
       expect(Receipts.props.safeParse({ items: [{ ...receipt, file }] }).success).toBe(false);
       expect(Signature.props.safeParse({ ...Signature.examples[0], document: file }).success).toBe(false);
     }
-    expect(Renewals.props.safeParse({ items: [{ ...renewal, noticeBy: "2027-04-11" }] }).success).toBe(false);
+    expect(Renewals.props.safeParse({ items: [{ ...renewal, notice_by: "2027-04-11" }] }).success).toBe(false);
     expect(Renewals.props.safeParse({ items: [{ ...renewal, due: "2026-02-30" }] }).success).toBe(false);
     expect(Receipts.props.safeParse({ items: [{ ...receipt, allocation: 101 }] }).success).toBe(false);
     expect(Receipts.props.safeParse({ items: [{ ...receipt, amount: -1 }] }).success).toBe(false);

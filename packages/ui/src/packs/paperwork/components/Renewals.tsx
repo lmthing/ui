@@ -68,18 +68,18 @@ const renewal = z
     title: c.text(32),
     for: c.text(24).optional(),
     due: c.isoDate,
-    noticeBy: c.isoDate.optional(),
-    completedOn: c.isoDate.optional(),
+    notice_by: c.isoDate.optional(),
+    completed_on: c.isoDate.optional(),
     goto: c.screenId.optional(),
   })
-  .refine(({ due, noticeBy }) => !noticeBy || noticeBy <= due, {
-    path: ["noticeBy"],
+  .refine(({ due, notice_by }) => !notice_by || notice_by <= due, {
+    path: ["notice_by"],
     message: "Notice date must be on or before the due date",
   })
-  .overwrite((row) => ({ ...row, complete: Boolean(row.completedOn), can_open: Boolean(row.goto) }));
+  .overwrite((row) => ({ ...row, complete: Boolean(row.completed_on), can_open: Boolean(row.goto) }));
 
 function complete(row: z.output<typeof renewal>) {
-  return (row as typeof row & { complete?: boolean }).complete ?? Boolean(row.completedOn);
+  return (row as typeof row & { complete?: boolean }).complete ?? Boolean(row.completed_on);
 }
 
 export const props = z
@@ -102,7 +102,7 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
 export const examples = [
   {
     items: [
-      { title: "Greenhouse permit", for: "Mina", noticeBy: "2027-03-10", due: "2027-04-10", goto: "permit" },
+      { title: "Greenhouse permit", for: "Mina", notice_by: "2027-03-10", due: "2027-04-10", goto: "permit" },
       { title: "Garden plot agreement", for: "Mina", due: "2027-04-30" },
     ],
   },
@@ -112,9 +112,9 @@ export const examples = [
       {
         title: "Trot liability cover",
         for: "Alex",
-        noticeBy: "2027-01-12",
+        notice_by: "2027-01-12",
         due: "2027-02-01",
-        completedOn: "2027-01-09",
+        completed_on: "2027-01-09",
       },
     ],
   },

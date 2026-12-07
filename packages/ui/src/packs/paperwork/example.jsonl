@@ -5,7 +5,7 @@
 {"id":"b1","c":"Button","label":"Scan a file","goto":"vault_capture"}
 {"id":"h2","c":"Header","title":"Renewals due"}
 {"id":"c2","c":"Calendar","style":"week","month":"January 2027","start":5,"days":31,"selected":12,"marked":[{"day":12}]}
-{"id":"r1","c":"Renewals","items":[{"title":"Liability cover","for":"Alex","due":"2027-02-01","noticeBy":"2027-01-12","goto":"paperwork_renewal"},{"title":"Office access permit","for":"Alex","due":"2026-11-15","completedOn":"2026-11-12"}]}
+{"id":"r1","c":"Renewals","items":[{"title":"Liability cover","for":"Alex","due":"2027-02-01","notice_by":"2027-01-12","goto":"paperwork_renewal"},{"title":"Office access permit","for":"Alex","due":"2026-11-15","completed_on":"2026-11-12"}]}
 {"id":"b2","c":"Button","label":"Renewal details","goto":"paperwork_renewal"}
 {"id":"h3","c":"Header","title":"Trot receipts"}
 {"id":"s2","c":"Search","hint":"Search by payee"}
@@ -36,7 +36,7 @@
 {"id":"n4","c":"Note","text":"Check the edges before saving."}
 {"id":"b7","c":"Button","label":"File scan","goto":"vault_all"}
 {"id":"h10","c":"Header","style":"back","title":"Liability renewal"}
-{"id":"r3","c":"Renewals","style":"cards","items":[{"title":"Liability cover","for":"Alex","noticeBy":"2027-01-12","due":"2027-02-01"}]}
+{"id":"r3","c":"Renewals","style":"cards","items":[{"title":"Liability cover","for":"Alex","notice_by":"2027-01-12","due":"2027-02-01"}]}
 {"id":"f1","c":"Field","kind":"date","label":"Notice date","value":"2027-01-12"}
 {"id":"n5","c":"Note","text":"Renew with your insurer."}
 {"id":"b8","c":"Button","label":"Save date","goto":"paperwork_due"}

@@ -3,8 +3,8 @@ import { paperworkWordsFor } from "../lang";
 
 type Dates = {
   due: string;
-  noticeBy?: string | undefined;
-  completedOn?: string | undefined;
+  notice_by?: string | undefined;
+  completed_on?: string | undefined;
 };
 type Line = {
   part: "due" | "notice_by" | "completed_on" | "warning";
@@ -15,17 +15,17 @@ type Line = {
 const dayMs = 86_400_000;
 const warningDays = 30;
 
-export const actionDate = ({ due, noticeBy }: Dates) => noticeBy ?? due;
+export const actionDate = ({ due, notice_by }: Dates) => notice_by ?? due;
 
 export function renewalDetails(row: Dates & { complete: boolean }, now: Date, lang?: string): Line[] {
   const words = paperworkWordsFor(lang).renewals;
   const lines: Line[] = [];
-  if (row.noticeBy)
-    lines.push({ part: "notice_by", line: words.notice(appointmentDate(row.noticeBy, lang)), tone: "muted" });
+  if (row.notice_by)
+    lines.push({ part: "notice_by", line: words.notice(appointmentDate(row.notice_by, lang)), tone: "muted" });
   lines.push({ part: "due", line: words.due(appointmentDate(row.due, lang)), tone: "muted" });
   if (row.complete) {
-    const line = row.completedOn
-      ? words.completed(appointmentDate(row.completedOn, lang))
+    const line = row.completed_on
+      ? words.completed(appointmentDate(row.completed_on, lang))
       : words.completedUndated;
     return [...lines, { part: "completed_on", line, tone: "good" }];
   }

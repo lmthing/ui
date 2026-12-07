@@ -18,8 +18,8 @@
   items[].title <- renewal.title (text)
   items[].for <- renewal.document.issuer (text)
   items[].due <- renewal.document.expires (date)
-  items[].noticeBy <- renewal.notice (date)
-  items[].completedOn <- renewal.complete (date)
+  items[].notice_by <- renewal.notice (date)
+  items[].completed_on <- renewal.complete (date)
   items[].goto <- opens renewal
   root.press -> opens the record
   done.check -> job mark_complete (Record or clear completion, resident)
