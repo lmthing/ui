@@ -38,3 +38,12 @@ it("uses the viewer's local calendar day and names the optional care subject", (
   expect(careTaskLabel({ title: "Water", for: "Fern" })).toBe("Water · Fern");
   expect(careTaskLabel({ title: "Water" })).toBe("Water");
 });
+
+it("shows a supplied next day, leaves never-watered dates blank, and does not echo the plant name", () => {
+  const plant = { category: "plant", repeat: "weekly", every: 1 } as const;
+  expect(careLines(plant, "2026-12-07")).toMatchObject({ last: undefined, next: "Not watered yet" });
+  expect(careLines({ ...plant, last: "2026-12-01", next: "2026-12-07" }, "2026-12-07").next)
+    .toBe("Next 7\u00a0Dec\u00a026");
+  expect(careTaskLabel({ title: "Boston Fern", for: "Boston Fern", category: "plant" }))
+    .toBe("Boston Fern · Plant care");
+});

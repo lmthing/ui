@@ -223,7 +223,7 @@ export const model = {
         last: {
           kind: "date",
           label: "Last done",
-          required: true,
+          required: false,
           sample: { days: [-6, -1] },
           cases: [
             { when: { repeat: ["daily", "weekdays"] }, sample: { days: [-1, -1] } },

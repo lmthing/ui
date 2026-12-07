@@ -33,7 +33,7 @@ import {
   usePartContext,
   useWords,
 } from "../../../kit";
-import { careCategories, careCategory, careLines, careReading, careTaskLabel, careToday } from "../copy";
+import { careCategories, careCategory, careLines, careReading, careSubject, careTaskLabel, careToday } from "../copy";
 import { homeWordsFor } from "../lang";
 import { prompt } from "../../../entry/prompt-CareSchedule.generated";
 // Core first: Checklist/default cannot advance recurring care from the last completion date.
@@ -76,7 +76,8 @@ export const props = z
           icon,
           repeat: z.enum(repeatOptions),
           every: z.int().min(1).max(12),
-          last: isoDate,
+          last: isoDate.optional(),
+          next: isoDate.optional(),
           // Without a press target the row only shows the task (a screen whose rows log care, decision 39).
           goto: screenId.optional(),
         }),
@@ -189,7 +190,7 @@ function CareTile({
   const category = careCategory(task.category, lang);
   const dates = (
     <KitContent key="dates">
-      {(["repeat", "last", "next"] as const).map((part) => (
+      {(["repeat", "last", "next"] as const).filter((part) => copy[part]).map((part) => (
         <KitText key={part} role="caption" tone={part === "next" ? copy.tone : "muted"} part={part}>
           {copy[part]}
         </KitText>
@@ -213,7 +214,7 @@ function CareTile({
           <KitText role="heading" part="title">
             {task.title}
           </KitText>
-          {task.for && (
+          {careSubject(task) && (
             <KitText role="caption" tone="muted" part="for">
               {task.for}
             </KitText>

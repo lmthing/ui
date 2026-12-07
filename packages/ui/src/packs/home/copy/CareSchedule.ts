@@ -4,7 +4,7 @@ import { homeWordsFor } from "../lang";
 type CareRepeat = (typeof repeatOptions)[number];
 export const careCategories = ["pet", "plant", "car", "house"] as const;
 type CareCategory = (typeof careCategories)[number];
-type CareSeed = { last: string; repeat: CareRepeat; every: number };
+type CareSeed = { last?: string | undefined; next?: string | undefined; repeat: CareRepeat; every: number; category?: CareCategory | undefined };
 
 export const { careLabels } = homeWordsFor();
 
@@ -22,7 +22,7 @@ export function careToday(now = new Date()): string {
 
 /** Add calendar units from the last completion, clamping short months instead of rolling over. */
 export function nextCareDate({ last, repeat, every }: CareSeed): string | undefined {
-  if (repeat === "never") return undefined;
+  if (!last || repeat === "never") return undefined;
   const date = new Date(`${last}T00:00:00Z`);
   if (repeat === "daily" || repeat === "weekly") {
     date.setUTCDate(date.getUTCDate() + every * (repeat === "daily" ? 1 : 7));
@@ -53,14 +53,14 @@ export function careLines(seed: CareSeed, today = careToday(), lang?: string) {
   });
   const format = (label: string, date: string) =>
     words.careDate(label, dates.format(new Date(`${date}T00:00:00Z`)));
-  const next = nextCareDate(seed);
+  const next = seed.next ?? nextCareDate(seed);
   const overdue = next !== undefined && next < today;
   return {
     repeat: words.careRepeat(seed.repeat, numberLine(seed.every, lang), pluralForm(seed.every, lang)),
-    last: format(labels.last, seed.last),
+    last: seed.last ? format(labels.last, seed.last) : undefined,
     next: !next
-      ? labels.noNext
-      : next === today
+      ? !seed.last && seed.category === "plant" ? labels.notWatered : labels.noNext
+      : next === today && !seed.next
         ? labels.today
         : format(overdue ? labels.overdue : labels.next, next),
     tone: overdue ? "bad" : next === today ? "accent" : "muted",
@@ -69,8 +69,13 @@ export function careLines(seed: CareSeed, today = careToday(), lang?: string) {
 
 type NamedTask = { title: string; for?: string | undefined; category?: CareCategory | undefined };
 
+export function careSubject(task: NamedTask) {
+  const normalize = (text: string) => text.trim().toLocaleLowerCase();
+  return task.for && normalize(task.title) !== normalize(task.for) ? task.for : undefined;
+}
+
 export function careTaskLabel(task: NamedTask, lang?: string): string {
-  return [task.title, task.for, careCategory(task.category, lang)]
+  return [task.title, careSubject(task), careCategory(task.category, lang)]
     .filter(Boolean)
     .join(homeWordsFor(lang).careLabels.categorySeparator);
 }
@@ -80,6 +85,6 @@ export function careReading(tasks: readonly (CareSeed & NamedTask)[], lang?: str
   const { careLabels: labels } = homeWordsFor(lang);
   return tasks.map((task) => {
     const { repeat, last, next } = careLines(task, today, lang);
-    return [careTaskLabel(task, lang), repeat, last, next, labels.done].join(" · ");
+    return [careTaskLabel(task, lang), repeat, last, next, labels.done].filter(Boolean).join(" · ");
   });
 }

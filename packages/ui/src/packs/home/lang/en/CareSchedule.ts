@@ -6,6 +6,7 @@ export const words = {
     today: "Due today",
     overdue: "Late",
     noNext: "No next date",
+    notWatered: "Not watered yet",
     done: "Log done",
     success: "Care logged",
   },
