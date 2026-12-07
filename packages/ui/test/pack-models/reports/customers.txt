@@ -84,6 +84,7 @@
   title <- agreement.title (text)
   terms <- agreement.terms (text)
   signed <- agreement.status mapped value by value
+  receiptOnly <- fixed true: only the client signs; the owner reads the record
   name <- agreement.signer (text)
   date <- agreement.date (date)
   agree.check -> not drawn: this agreement has already been signed

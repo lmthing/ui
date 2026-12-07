@@ -581,6 +581,7 @@ export const model = {
       type: "agreement",
       where: { status: ["signed"] },
       props: {
+        receiptOnly: { fixed: true, why: "only the client signs; the owner reads the record" },
         title: "title",
         terms: "terms",
         signed: { map: "status", to: { unsigned: false, signed: true } },

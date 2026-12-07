@@ -53,14 +53,14 @@ export const meta = {
   states: ["filled", "success"],
   actions: {
     parts: { agree: ["check"], name: ["type"] },
-    when: { agree: { signed: false }, name: { signed: false } },
+    when: { agree: { signed: false, receiptOnly: false }, name: { signed: false, receiptOnly: false } },
   },
   read: (input, _state, lang?: string): string[] => {
     const { agreementLabels: copy } = customersWordsFor(lang);
     const value = input as z.infer<typeof props>;
     return [
-      value.signed ? copy.accepted : copy.agree,
-      ...(!value.signed || value.name ? [copy.name] : []),
+      value.signed ? copy.accepted : value.receiptOnly ? copy.unsigned : copy.agree,
+      ...((!value.receiptOnly && !value.signed) || value.name ? [copy.name] : []),
       ...(value.date ? [agreementDateLine(value.date, lang)] : []),
     ];
   },
@@ -71,6 +71,7 @@ export const props = z
     title: text(32),
     terms: text(600).overwrite(balancedLine),
     signed: z.boolean(),
+    receiptOnly: z.boolean().default(false),
     name: text(28).optional(),
     date: isoDate.optional(),
   })
@@ -129,13 +130,14 @@ export const probes = [
 ] satisfies Probe[];
 
 export function Agreement(input: Props<typeof props, typeof meta>) {
-  const { title, terms, signed, name, date } = input;
+  const { title, terms, signed, name, date, receiptOnly } = input;
   const surface = "card";
   const density = useKit().density;
   const { lang, words } = useWords(customersWordsFor);
   const { agreementLabels: copy } = words;
   const state = useComponentState();
   const accepted = signed || state === "success";
+  const status = accepted ? copy.accepted : receiptOnly ? copy.unsigned : copy.agree;
   const emphasis = density === "compact" ? "hero" : "normal";
   return (
     <KitCard padded part="root" {...{ density, surface }}>
@@ -148,24 +150,24 @@ export function Agreement(input: Props<typeof props, typeof meta>) {
       <KitRow
         inline
         {...{ density }}
-        label={accepted ? copy.accepted : copy.agree}
+        label={status}
         leading={
           <KitCheck
             part="agree"
             done={accepted}
-            readonly={accepted}
-            label={accepted ? copy.accepted : copy.agree}
+            readonly={accepted || receiptOnly}
+            label={status}
           />
         }
       >
-        <KitText part={null} {...{ density }} children={accepted ? copy.accepted : copy.agree} />
+        <KitText part={null} {...{ density }} children={status} />
       </KitRow>
-      {(!accepted || name) && (
+      {((!accepted && !receiptOnly) || name) && (
         <KitContent {...{ density }}>
           <KitText role="caption" tone="muted" part={null} {...{ density }}>
             {copy.name}
           </KitText>
-          {accepted ? (
+          {accepted || receiptOnly ? (
             <KitText part="name" lines={1} {...{ density }}>
               {name}
             </KitText>
