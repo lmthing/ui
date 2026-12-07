@@ -150,7 +150,9 @@ export const probes = [
   read("Claim Choose a new plant", { address: "r1/r2/claim", action: "press" }),
 ] satisfies Probe[];
 
-type RewardsProps = Props<typeof props, typeof meta>;
+type RewardsProps = Omit<Props<typeof props, typeof meta>, "entries"> & {
+  entries: (ReturnType<typeof withEntries>["entries"][number] & { id: string })[];
+};
 type Entry<K> = Extract<RewardsProps["entries"][number], { entryKind: K }>;
 
 type Balance = ReturnType<typeof rewardAmount> & ReturnType<typeof rewardBalanceParts>;

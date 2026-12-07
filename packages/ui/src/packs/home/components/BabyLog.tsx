@@ -154,7 +154,9 @@ export const probes = [
   read("Start a left-side feed", { address: "b1/r1", action: "start" }),
   read("Open the feed recorded at 07:30", { address: "b1/r6", action: "press" }),
 ] satisfies Probe[];
-type BabyLogProps = Props<typeof props, typeof meta>;
+type BabyLogProps = Omit<Props<typeof props, typeof meta>, "entries"> & {
+  entries: (ReturnType<typeof withEntries>["entries"][number] & { id: string })[];
+};
 function BabyLogRow(
   row: Extract<BabyLogProps["entries"][number], { entryKind: "log" }> & { density: ThemeDensity },
 ) {

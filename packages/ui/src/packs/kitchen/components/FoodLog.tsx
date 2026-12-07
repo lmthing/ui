@@ -179,7 +179,9 @@ export const probes = [
   read("Add another food to dinner", { address: "f1/r1/add", action: "press" }),
   read("Open the logged lasagne entry", { address: "f1/r2", action: "press" }),
 ] satisfies Probe[];
-type FoodLogProps = Props<typeof props, typeof meta>;
+type FoodLogProps = Omit<Props<typeof props, typeof meta>, "rows"> & {
+  rows: (ReturnType<typeof withRows>["rows"][number] & { id: string })[];
+};
 type Finish = { density: "comfortable" | "compact" };
 function FoodLogRow(
   row: FoodLogProps["rows"][number],
