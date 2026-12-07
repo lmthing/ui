@@ -401,6 +401,63 @@ export const model = {
         },
       },
     },
+    spot: {
+      name: "Storage spot",
+      plural: "Storage spots",
+      title: "name",
+      count: 5,
+      fields: {
+        name: {
+          kind: "text",
+          label: "Spot",
+          required: true,
+          max: 16,
+          names: "place",
+          sample: { pool: ["Garage", "Back shelf", "Tool wall", "Red crate", "Paint box"] },
+        },
+        icon: {
+          kind: "enum",
+          label: "Icon",
+          required: true,
+          values: [
+            { value: "home", label: "Room" },
+            { value: "package", label: "Box or shelf" },
+            { value: "wrench", label: "Tools" },
+          ],
+          final: [],
+          sample: { pool: ["home", "package", "wrench", "package", "package"] },
+        },
+        parent: { kind: "ref", label: "Inside", required: false, entity: "spot" },
+      },
+    },
+    stored: {
+      name: "Stored item",
+      plural: "Stored items",
+      title: "name",
+      count: 8,
+      fields: {
+        name: {
+          kind: "text",
+          label: "Item",
+          required: true,
+          max: 28,
+          names: "thing",
+          sample: {
+            pool: [
+              "Paint brushes",
+              "Bike pump",
+              "Spare bulbs",
+              "Extension lead",
+              "Garden gloves",
+              "Picture hooks",
+              "Tile spacers",
+              "Sandpaper",
+            ],
+          },
+        },
+        spot: { kind: "ref", label: "Spot", required: true, entity: "spot", sample: { spread: true } },
+      },
+    },
   },
   jobs: {
     count_thing: { name: "Count", role: "owner", op: "update", on: "thing", sets: ["qty"] },
@@ -540,9 +597,20 @@ export const model = {
       },
       actions: { "root.press": { open: true } },
     },
+    {
+      component: "Storage",
+      roles: ["owner"],
+      shows: "one",
+      type: "spot",
+      where: { parent: ["set"] },
+      props: {
+        detail: { fixed: "brief", why: "counts inside each spot come from the host's storage_spots data" },
+        path: { one: "parent.name" },
+        spots: { rows: "spot", via: "parent", cells: { name: "name", icon: "icon", goto: { goto: "spot" } } },
+        here: { list: "stored", via: "spot", value: "name" },
+      },
+      actions: { "root.press": { open: true } },
+    },
   ],
-  leaves: {
-    Storage:
-      "a place tree: the path above, the spots inside and the things here are three lists cut from a nesting (a place inside a place) that one record type does not hold; it needs a self-referencing type and a walk the model has no source for",
-  },
+  leaves: {},
 } satisfies PackModel;
