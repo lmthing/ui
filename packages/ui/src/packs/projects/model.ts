@@ -642,7 +642,7 @@ export const model = {
           via: "project",
           order: "start",
           cells: {
-            taskRef: "code",
+            task_ref: "code",
             title: "title",
             start: "start",
             end: "end",

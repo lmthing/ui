@@ -3,7 +3,7 @@ import { projectsWordsFor } from "../lang";
 import { dayMs, dayOf } from "../seeds";
 
 type Entry = { title: string; goto?: string | undefined };
-type Task = Entry & { kind: "task"; taskRef: string; start: string; end: string; after: string[] };
+type Task = Entry & { kind: "task"; task_ref: string; start: string; end: string; after: string[] };
 type Gate = Entry & { kind: "gate"; due: string };
 type Target = Task | Gate;
 type Schedule<T extends Target = Target> = {
@@ -21,7 +21,7 @@ const railTitle = (title: string, words: ReturnType<typeof projectsWordsFor>["ga
   title.length > 11 ? words.clipped(clip(title, 9)) : title;
 const visible = (entry: Target, { from, to }: Schedule) => first(entry) <= to && last(entry) >= from;
 const tasksByRef = <T extends Target>(targets: readonly T[]) =>
-  new Map(targets.flatMap((entry) => (entry.kind === "task" ? [[entry.taskRef, entry] as const] : [])));
+  new Map(targets.flatMap((entry) => (entry.kind === "task" ? [[entry.task_ref, entry] as const] : [])));
 const conflicts = (task: Task, tasks: ReadonlyMap<string, Target>) =>
   task.after.some((ref) => {
     const previous = tasks.get(ref);

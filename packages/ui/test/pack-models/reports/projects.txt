@@ -80,7 +80,7 @@
   from <- project.start (date)
   to <- project.target (date)
   tasks <- Tasks of the Project
-  tasks[].taskRef <- task.code (text)
+  tasks[].task_ref <- task.code (text)
   tasks[].title <- task.title (text)
   tasks[].start <- task.start (date)
   tasks[].end <- task.end (date)

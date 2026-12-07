@@ -100,7 +100,7 @@ it("preserves full scheduled dates while enforcing inclusive range and dependenc
     { to: "2027-02-14" },
     { to: "2026-11-21" },
     { tasks: [{ ...first, end: "2026-11-15" }] },
-    { tasks: [{ ...first, after: [second!.taskRef] }, second] },
+    { tasks: [{ ...first, after: [second!.task_ref] }, second] },
     { gates: Array(7).fill(example.gates[0]) },
   ])
     expect(def.props.safeParse({ ...example, ...updates }).success).toBe(false);

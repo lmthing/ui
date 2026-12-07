@@ -45,7 +45,7 @@ describe("Gantt contract", () => {
   it("accepts exact inclusive limits including single-day tasks, unresolved refs and six gates", () => {
     const tasks = Array.from({ length: 12 }, (_, index) => ({
       ...first,
-      taskRef: `task_${index}`,
+      task_ref: `task_${index}`,
       title: "x".repeat(32),
       end: first.start,
       after: ["external"],
@@ -64,11 +64,11 @@ describe("Gantt contract", () => {
     { tasks: Array(13).fill(first) },
     { gates: Array(7).fill(gate) },
     { tasks: [first, first] },
-    { tasks: [{ ...first, after: [first.taskRef] }] },
+    { tasks: [{ ...first, after: [first.task_ref] }] },
     {
       tasks: [
         { ...first, after: ["next"] },
-        { ...first, taskRef: "next", after: [first.taskRef] },
+        { ...first, task_ref: "next", after: [first.task_ref] },
       ],
     },
     { tasks: [{ ...first, after: ["a", "b", "c", "d"] }] },

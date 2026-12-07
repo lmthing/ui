@@ -38,7 +38,7 @@ export const meta = {
 const ref = c.text(32).meta({ kind: undefined });
 const task = z
   .strictObject({
-    taskRef: ref,
+    task_ref: ref,
     title: c.text(32),
     start: c.isoDate,
     end: c.isoDate,
@@ -62,7 +62,7 @@ const schema = z
     path: ["to"],
     message: "Choose an inclusive range of 7–90 days",
   })
-  .refine(({ tasks }) => unique(tasks.map(({ taskRef }) => taskRef)) && acyclic(tasks), {
+  .refine(({ tasks }) => unique(tasks.map(({ task_ref }) => task_ref)) && acyclic(tasks.map(({ task_ref, after }) => ({ taskRef: task_ref, after }))), {
     path: ["tasks"],
     message: "Use distinct task refs and acyclic dependencies",
   });
@@ -87,7 +87,7 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
     to: seedSunday,
     gates: [],
     tasks: [
-      { taskRef: "item_1", title: seedLabels(input).title, start: seedMonday, end: seedFriday, after: [] },
+      { task_ref: "item_1", title: seedLabels(input).title, start: seedMonday, end: seedFriday, after: [] },
     ],
   };
 }
@@ -98,8 +98,8 @@ const routeGuide = {
   from: "2026-11-01",
   to: "2026-11-30",
   tasks: [
-    { taskRef: "map", title: "Map route", start: "2026-10-29", end: "2026-11-10", after: [] },
-    { taskRef: "test", title: "Test route", start: "2026-11-09", end: "2026-11-14", after: ["map"] },
+    { task_ref: "map", title: "Map route", start: "2026-10-29", end: "2026-11-10", after: [] },
+    { task_ref: "test", title: "Test route", start: "2026-11-09", end: "2026-11-14", after: ["map"] },
   ],
   gates: [{ title: "Guide ready", due: "2026-11-15" }],
 } satisfies z.input<typeof props>;
@@ -111,14 +111,14 @@ export const examples = [
     to: seedSunday,
     tasks: [
       {
-        taskRef: "survey",
+        task_ref: "survey",
         title: "Check light",
         start: seedMonday,
         end: "2026-11-17",
         after: [],
         goto: "survey",
       },
-      { taskRef: "planting", title: "Plan plants", start: "2026-11-18", end: seedFriday, after: ["survey"] },
+      { task_ref: "planting", title: "Plan plants", start: "2026-11-18", end: seedFriday, after: ["survey"] },
     ],
     gates: [{ title: "Plan ready", due: "2026-11-18", goto: "garden_scope" }],
   },
