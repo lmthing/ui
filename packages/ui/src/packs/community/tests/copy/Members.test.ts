@@ -5,7 +5,7 @@ const row = {
   id: "r1",
   memberId: "ana",
   roles: ["Secretary", "Plot steward", "Volunteer"],
-  votingRights: true,
+  voting_rights: true,
   joined: "2024-03-12",
 };
 
@@ -17,7 +17,7 @@ describe("Members copy", () => {
       otherRoles: "Plot steward and Volunteer",
     });
     expect(memberFacts(row, {}, "en-US").joined).toBe("Joined Mar 12, 2024");
-    expect(memberFacts({ ...row, votingRights: false }, {}).voting).toBe("No voting rights");
+    expect(memberFacts({ ...row, voting_rights: false }, {}).voting).toBe("No voting rights");
   });
 
   it("distinguishes absent, paid and outstanding host balances", () => {

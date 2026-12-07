@@ -435,7 +435,7 @@ export const model = {
             name: "name",
             roles: { one: "role" },
             joined: "joined",
-            votingRights: "voting",
+            voting_rights: "voting",
             committee: "committee",
             goto: { goto: "membership" },
           },

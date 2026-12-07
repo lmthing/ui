@@ -5,7 +5,7 @@
   members[].name <- membership.name (text)
   members[].roles <- [membership.role]
   members[].joined <- membership.joined (date)
-  members[].votingRights <- membership.voting (boolean)
+  members[].voting_rights <- membership.voting (boolean)
   members[].goto <- opens membership
   members[].committee <- membership.committee (text)
   root.press -> opens the record

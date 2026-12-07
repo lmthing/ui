@@ -108,7 +108,7 @@ it("validates the worked Patch example and its linked seeds", () => {
   expect(
     ["for", "against", "abstain"].map((choice) => ballots.filter((b) => b.choice === choice).length),
   ).toEqual([7, 3, 1]);
-  expect(ballots.every(({ memberId }) => register.get(memberId)?.votingRights)).toBe(true);
+  expect(ballots.every(({ memberId }) => register.get(memberId)?.voting_rights)).toBe(true);
   expect(claims.every(({ memberId }) => register.has(memberId))).toBe(true);
   expect(register.has(chairId)).toBe(true);
   expect(decisions[0]?.voteId).toBe(voteId);

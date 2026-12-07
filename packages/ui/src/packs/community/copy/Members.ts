@@ -10,7 +10,7 @@ type Member = {
   joined?: string | undefined;
   ended?: string | undefined;
   photo?: string | undefined;
-  votingRights: boolean;
+  voting_rights: boolean;
   badge?: string | undefined;
   committee?: string | undefined;
 };
@@ -52,7 +52,7 @@ export function memberFacts(row: Member, data: c.DeviceData, lang?: string) {
       row.roles.length > 1 ? new Intl.ListFormat(c.localeOf(lang)).format(row.roles.slice(1)) : undefined,
     joined: row.joined && w.joined(c.appointmentDate(row.joined, lang)),
     ended: row.ended && w.ended(c.appointmentDate(row.ended, lang)),
-    voting: row.votingRights ? w.voting.yes : w.voting.no,
+    voting: row.voting_rights ? w.voting.yes : w.voting.no,
     badge: row.badge,
     committee: row.committee && w.committee(row.committee),
     dues: balances.length
