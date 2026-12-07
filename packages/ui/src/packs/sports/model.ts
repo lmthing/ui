@@ -741,6 +741,7 @@ export const model = {
       shows: "list",
       type: "fixture",
       props: {
+        style: { fixed: "list", why: "show every fixture, not just the next match" },
         matches: {
           rows: "fixture",
           order: "date",

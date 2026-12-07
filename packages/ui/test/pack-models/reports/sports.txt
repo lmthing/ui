@@ -7,6 +7,7 @@
   matches[].home <- fixture.home (boolean)
   matches[].venue <- fixture.venue (text)
   matches[].goto <- opens fixture
+  style <- fixed "list": show every fixture, not just the next match
   root.press -> opens the record
 ## Scoreboard: satisfied (supporter; shows one match)
   home <- match.home (text)
