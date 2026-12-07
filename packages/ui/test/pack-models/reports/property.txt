@@ -22,8 +22,8 @@
 ## Viewings: satisfied (manager; lists viewing)
   detail = "full" (look)
   viewings <- Viewings
-  viewings[].viewingRef <- viewing id
-  viewings[].unitRef <- viewing.unit.code (text)
+  viewings[].viewing_ref <- viewing id
+  viewings[].unit_ref <- viewing.unit.code (text)
   viewings[].unit <- viewing.unit.title (text)
   viewings[].prospect <- viewing.prospect (text)
   viewings[].start <- viewing.start (instant)

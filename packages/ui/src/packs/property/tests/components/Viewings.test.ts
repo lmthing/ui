@@ -50,7 +50,7 @@ describe("Viewings contract and boundaries", () => {
   // prettier-ignore
   it.each([
     { unit: " " }, { unit: "a".repeat(33) }, { prospect: "a".repeat(25) }, { note: "a".repeat(37) },
-    { unitRef: "Upper-case" }, { viewingRef: "x".repeat(33) }, { goto: "Bad ID" }, { goto: "x".repeat(65) },
+    { unit_ref: "Upper-case" }, { viewing_ref: "x".repeat(33) }, { goto: "Bad ID" }, { goto: "x".repeat(65) },
     { start: "2028-02-30T10:30:00+01:00" }, { start: "2028-11-21T10:30:00" },
     { minutes: 4 }, { minutes: 181 }, { minutes: 20.2 }, { status: "late" }, { status: "attended" },
     { status: "no_show" }, { id: "r1" }, { end: "" }, { pixels: 12 },
@@ -58,7 +58,7 @@ describe("Viewings contract and boundaries", () => {
   it("requires one to six distinct viewing refs and allows recurring visits to the same unit", () => {
     // prettier-ignore
     const viewings = Array.from({ length: 6 }, (_, i) => ({
-      ...upcoming!, viewingRef: `flat_${i}`, unitRef: "x".repeat(32), unit: "a".repeat(32),
+      ...upcoming!, viewing_ref: `flat_${i}`, unit_ref: "x".repeat(32), unit: "a".repeat(32),
       prospect: "b".repeat(24), note: "c".repeat(36), minutes: i ? 180 : 5, goto: "x".repeat(64),
     }));
     expect(props.safeParse({ viewings }).success).toBe(true);
@@ -223,7 +223,7 @@ describe("Viewings read and act", () => {
 
 it("records only the two attendance outcomes on the right row, at or after the start", () => {
   vi.setSystemTime(new Date(expired.start));
-  const second = { ...expired, viewingRef: "earlier", start: "2026-10-17T12:00:00Z" };
+  const second = { ...expired, viewing_ref: "earlier", start: "2026-10-17T12:00:00Z" };
   const input = { viewings: [expired, second] };
   const outcome = address("outcome");
   expect(read(input)).toContain(words.past);

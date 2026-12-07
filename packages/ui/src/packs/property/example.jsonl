@@ -7,7 +7,7 @@
 {"id":"r1","c":"RentRoll","month":"2026-11","charges":[{"chargeRef":"nov_willow","letRef":"asha_let","unitRef":"flat_a","unit":"Willow Flat","occupant":"Asha","due":"2026-11-01","amount":900},{"chargeRef":"nov_cedar","letRef":"lee_let","unitRef":"flat_b","unit":"Cedar Flat","occupant":"Lee","due":"2026-11-01","amount":1100},{"chargeRef":"oct_cedar","letRef":"lee_let","unitRef":"flat_b","unit":"Cedar Flat","occupant":"Lee","due":"2026-10-01","amount":200}],"receipts":[{"receiptRef":"willow_transfer","chargeRef":"nov_willow","date":"2026-11-05","amount":900,"method":"transfer"},{"receiptRef":"cedar_part","chargeRef":"nov_cedar","date":"2026-11-06","amount":600,"method":"transfer"}]}
 {"id":"n1","c":"Note","text":"Recording a receipt does not move money."}
 {"id":"h3","c":"Header","title":"Viewings"}
-{"id":"v1","c":"Viewings","viewings":[{"viewingRef":"elm_view","unitRef":"flat_c","unit":"Elm Flat","prospect":"Noor","start":"2026-11-21T10:30:00+00:00","minutes":20,"status":"confirmed","goto":"edit_viewing"}]}
+{"id":"v1","c":"Viewings","viewings":[{"viewing_ref":"elm_view","unit_ref":"flat_c","unit":"Elm Flat","prospect":"Noor","start":"2026-11-21T10:30:00+00:00","minutes":20,"status":"confirmed","goto":"edit_viewing"}]}
 {"id":"b1","c":"Button","label":"Add viewing","goto":"edit_viewing"}
 {"id":"h4","c":"Header","style":"back","title":"Willow Flat"}
 {"id":"g1","c":"Gallery","style":"carousel","photos":[{"photo":"local:2","caption":"Front entrance"},{"photo":"local:3","caption":"Kitchen"}]}

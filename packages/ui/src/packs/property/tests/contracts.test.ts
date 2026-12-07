@@ -103,7 +103,7 @@ it("reads viewings in instant order with computed ends and retains the original 
   const example = Viewings.examples[1]!.viewings[0]!;
   const viewings = [
     { ...example, start: "2026-10-17T12:00:00-02:00" },
-    { ...example, viewingRef: "willow_view", unit: "Willow Flat", start: "2026-10-17T14:00:00+02:00" },
+    { ...example, viewing_ref: "willow_view", unit: "Willow Flat", start: "2026-10-17T14:00:00+02:00" },
   ];
   const reading = readComponent(Viewings, { viewings }, "v1").join("\n");
   expect(reading.indexOf("r2 · Willow Flat")).toBeLessThan(reading.indexOf("r1 · North Cabin"));

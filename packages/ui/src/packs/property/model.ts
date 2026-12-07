@@ -928,8 +928,8 @@ export const model = {
           rows: "viewing",
           order: "start",
           cells: {
-            viewingRef: { id: true },
-            unitRef: "unit.code",
+            viewing_ref: { id: true },
+            unit_ref: "unit.code",
             unit: "unit.title",
             prospect: "prospect",
             start: "start",
