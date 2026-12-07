@@ -11,7 +11,7 @@ describe("projects model relationships", () => {
     for (const today of ["2026-12-06", "2026-12-07", "2026-12-08"]) {
       const { week, entries } = bindProps(model, sampleRecords(model, today), use) as {
         week: string;
-        entries: { projectRef: string; start: string; end: string }[];
+        entries: { project_ref: string; start: string; end: string }[];
       };
       const yesterday = shiftDay(today, -1);
       expect(week).toBe(today === "2026-12-08" ? "2026-12-07" : "2026-11-30");
@@ -22,7 +22,7 @@ describe("projects model relationships", () => {
           ["14:00", "14:15"],
         ].map(([start, end]) => [`${yesterday}T${start}:00Z`, `${yesterday}T${end}:00Z`]),
       );
-      expect(new Set(entries.map(({ projectRef }) => projectRef))).toEqual(new Set(["canal_guide"]));
+      expect(new Set(entries.map(({ project_ref }) => project_ref))).toEqual(new Set(["canal_guide"]));
     }
   });
 

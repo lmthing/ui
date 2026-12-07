@@ -1,16 +1,16 @@
 import { localeOf, type DeviceData, type Values } from "../../../catalog";
 
-type Target = { projectRef: string; taskRef?: string; title: string; billable?: boolean };
+type Target = { project_ref: string; task_ref?: string; title: string; billable?: boolean };
 
-function timeTarget({ projectRef, taskRef }: Readonly<Values>, data: DeviceData): Target | undefined {
+function timeTarget({ project_ref, task_ref }: Readonly<Values>, data: DeviceData): Target | undefined {
   // The host exposes eligible projects and unblocked leaf tasks, not Writer-supplied eligibility.
   return data.project_time_targets?.find((row): row is Target => {
     if (!row || typeof row !== "object") return false;
     const target = row as Partial<Target>;
     return (
-      typeof projectRef === "string" &&
-      target.projectRef === projectRef &&
-      target.taskRef === taskRef &&
+      typeof project_ref === "string" &&
+      target.project_ref === project_ref &&
+      target.task_ref === task_ref &&
       typeof target.title === "string"
     );
   });
@@ -64,8 +64,8 @@ export function timedEntry(
     to = localStamp(end, format);
   if (!from || !to) return;
   return {
-    projectRef: target.projectRef,
-    ...(target.taskRef && { taskRef: target.taskRef }),
+    project_ref: target.project_ref,
+    ...(target.task_ref && { task_ref: target.task_ref }),
     title: target.title,
     billable: target.billable === true,
     start: from,

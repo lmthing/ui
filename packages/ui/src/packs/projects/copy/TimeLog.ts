@@ -29,11 +29,11 @@ type Log<T> = {
   weekMs?: number | undefined;
   timerRunning?: boolean | undefined;
   timerSeconds?: number | undefined;
-  projectRef?: string | undefined;
+  project_ref?: string | undefined;
   addGoto?: string | undefined;
   projectTimes?: readonly ProjectTime[] | undefined;
 };
-type ProjectTime = { projectRef: string; billableMs: number; nonBillableMs: number };
+type ProjectTime = { project_ref: string; billableMs: number; nonBillableMs: number };
 const isoDay = (day: number) => new Date(day * dayMs).toISOString().slice(0, 10);
 const elapsed = ({ start, end }: TimeEntry) => Date.parse(end) - Date.parse(start);
 export const weekElapsed = (entries: readonly TimeEntry[]) =>
@@ -95,19 +95,19 @@ function logDuration(ms: number, lang?: string) {
   );
 }
 
-function projectTimes(entries: readonly (TimeEntry & { projectRef: string })[]): ProjectTime[] {
+function projectTimes(entries: readonly (TimeEntry & { project_ref: string })[]): ProjectTime[] {
   const groups = new Map<string, ProjectTime>();
   for (const row of entries) {
-    const { projectRef, billable } = row;
-    const total = groups.get(projectRef) ?? { projectRef, billableMs: 0, nonBillableMs: 0 };
+    const { project_ref, billable } = row;
+    const total = groups.get(project_ref) ?? { project_ref, billableMs: 0, nonBillableMs: 0 };
     total[billable ? "billableMs" : "nonBillableMs"] += elapsed(row);
-    groups.set(projectRef, total);
+    groups.set(project_ref, total);
   }
-  return [...groups.values()].sort((a, b) => a.projectRef.localeCompare(b.projectRef));
+  return [...groups.values()].sort((a, b) => a.project_ref.localeCompare(b.project_ref));
 }
 
 export function timeLogControls(input: Readonly<Values>): Values {
-  const entries = input.entries as (TimeEntry & { projectRef: string })[];
+  const entries = input.entries as (TimeEntry & { project_ref: string })[];
   if (input.style === "summary") return { projectTimes: projectTimes(entries) };
   return input.detail === "brief" ? { entries: entries.map((row) => ({ ...row, note: undefined })) } : {};
 }
@@ -124,9 +124,9 @@ export function timeLogSummary(input: Log<TimeEntry>, lang?: string) {
   const words = projectsWordsFor(lang);
   return {
     ...logHeader(input, lang),
-    projects: (input.projectTimes ?? []).map(({ projectRef, billableMs, nonBillableMs }) => ({
-      projectRef,
-      title: words.tasks.project(projectRef),
+    projects: (input.projectTimes ?? []).map(({ project_ref, billableMs, nonBillableMs }) => ({
+      project_ref,
+      title: words.tasks.project(project_ref),
       billable: logDuration(billableMs, lang),
       nonBillable: logDuration(nonBillableMs, lang),
     })),
@@ -200,7 +200,7 @@ export function timeLogReading(input: unknown, state: StateName, lang?: string, 
   return [
     copy.week,
     `${w.weekTotal}${w.separator}${copy.total}`,
-    ...(copy.timer ? [copy.timer, w.stop, w.discard] : log.projectRef ? [w.start] : []),
+    ...(copy.timer ? [copy.timer, w.stop, w.discard] : log.project_ref ? [w.start] : []),
     ...(log.addGoto ? [w.add] : []),
     ...(log.weekMs ? [w.export] : []),
     ...(state === "success" ? [w.saved] : []),

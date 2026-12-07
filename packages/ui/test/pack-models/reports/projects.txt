@@ -46,7 +46,7 @@
 ## TimeLog: satisfied (lead; shows one project)
   week <- the day shown (today -1)
   entries <- Time entries of the Project
-  entries[].projectRef <- time_entry.project.code (text)
+  entries[].project_ref <- time_entry.project.code (text)
   entries[].title <- time_entry.title (text)
   entries[].start <- time_entry.start (instant)
   entries[].end <- time_entry.end (instant)

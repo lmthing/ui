@@ -46,7 +46,7 @@ export const meta = {
     addressedWhen: { hasEntries: true },
     visibleWhen: { visible: true },
     parts: ["root", "title", "start", "end", "duration", "billable", "note", "remove", "remove_icon"],
-    records: { keys: ["projectRef", "start"], parts: { remove: { action: "press", remove: true } } },
+    records: { keys: ["project_ref", "start"], parts: { remove: { action: "press", remove: true } } },
   },
   confirmParts: ["remove"],
   partTiers: { export: "service" },
@@ -74,7 +74,7 @@ export const meta = {
       commitOnStop: {
         rows: "entries",
         week: "week",
-        selection: ["projectRef", "taskRef", "day"],
+        selection: ["project_ref", "task_ref", "day"],
         timeZone: log.timeLogZone,
         validTarget: log.canTimeLog,
         record: log.timedEntry,
@@ -104,8 +104,8 @@ const timestamp = z
   .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/)
   .refine((value) => isoOffset.safeParse(value).success && Number.isFinite(Date.parse(value)));
 const entry = z.strictObject({
-  projectRef: ref,
-  taskRef: ref.optional(),
+  project_ref: ref,
+  task_ref: ref.optional(),
   title: c.text(32),
   start: timestamp,
   end: timestamp,
@@ -119,8 +119,8 @@ export const props = z
     ...c.variantProps(meta.variants),
     week: c.isoDate,
     entries: z.array(entry).min(0).max(14),
-    projectRef: ref.optional(),
-    taskRef: ref.optional(),
+    project_ref: ref.optional(),
+    task_ref: ref.optional(),
     addGoto: c.screenId.optional(),
     day: c.isoDate.optional(),
     style: z.enum(["days", "single_day", "summary"]).default("days"),
@@ -129,8 +129,8 @@ export const props = z
     path: ["week"],
     message: "The week starts on Monday",
   })
-  .refine(({ taskRef, projectRef }) => !taskRef || !!projectRef, {
-    path: ["projectRef"],
+  .refine(({ task_ref, project_ref }) => !task_ref || !!project_ref, {
+    path: ["project_ref"],
     message: "A task timer needs a project",
   })
   .refine(
@@ -159,10 +159,10 @@ export const props = z
 export function fallback(input: c.FallbackInput): z.input<typeof props> {
   return {
     week: seedMonday,
-    projectRef: "project_1",
+    project_ref: "project_1",
     entries: [
       {
-        projectRef: "project_1",
+        project_ref: "project_1",
         title: seedLabels(input).title,
         billable: false,
         start: `${seedMonday}T09:00:00Z`,
@@ -175,13 +175,13 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
 export const examples = [
   {
     week: seedMonday,
-    projectRef: "garden",
-    taskRef: "survey",
+    project_ref: "garden",
+    task_ref: "survey",
     addGoto: "new_time",
     entries: [
       {
-        projectRef: "garden",
-        taskRef: "survey",
+        project_ref: "garden",
+        task_ref: "survey",
         title: "Check balcony light",
         billable: false,
         start: "2026-11-16T09:00:00+01:00",
@@ -190,7 +190,7 @@ export const examples = [
         goto: "survey_time",
       },
       {
-        projectRef: "garden",
+        project_ref: "garden",
         title: "Draw the pot layout",
         billable: true,
         start: "2026-11-17T11:00:00+01:00",
@@ -203,10 +203,10 @@ export const examples = [
     style: "single_day",
     day: "2026-11-19",
     detail: "brief",
-    projectRef: "route_guide",
+    project_ref: "route_guide",
     entries: [
       {
-        projectRef: "route_guide",
+        project_ref: "route_guide",
         title: "Draw park route",
         billable: true,
         start: "2026-11-19T14:00:00Z",
@@ -221,7 +221,7 @@ export const examples = [
     addGoto: "new_time",
     entries: [
       {
-        projectRef: "route_guide",
+        project_ref: "route_guide",
         title: "Draw park route",
         billable: true,
         start: "2026-11-19T14:00:00Z",
@@ -229,7 +229,7 @@ export const examples = [
         note: "Drafted two route options",
       },
       {
-        projectRef: "route_guide",
+        project_ref: "route_guide",
         title: "Review route notes",
         billable: false,
         start: "2026-11-19T15:15:00Z",
@@ -237,7 +237,7 @@ export const examples = [
         note: "Checked crossing notes",
       },
       {
-        projectRef: "walker_onboarding",
+        project_ref: "walker_onboarding",
         title: "Write safety handout",
         billable: true,
         start: "2026-11-20T09:00:00Z",
@@ -273,8 +273,8 @@ export const probes = [
     expectProps: {
       style: "summary",
       entries: [
-        { projectRef: "route_guide", billable: true },
-        { projectRef: "walker_onboarding", billable: false },
+        { project_ref: "route_guide", billable: true },
+        { project_ref: "walker_onboarding", billable: false },
       ],
     },
   },
@@ -392,7 +392,7 @@ function LoggedProjects(
       <kit.KitRowGroup density={density}>
         {projects.map((project) => (
           <kit.KitRow
-            key={project.projectRef}
+            key={project.project_ref}
             part={null}
             label={project.title}
             inset="none"
@@ -496,10 +496,10 @@ type LogFooterProps = {
 function LogFooter({ input, copy, w, density, empty }: LogFooterProps) {
   const state = kit.useComponentState();
   const exportable = state !== "empty" && input.entries.length > 0;
-  if (!copy.timer && !input.projectRef && !input.addGoto && !exportable) return null;
+  if (!copy.timer && !input.project_ref && !input.addGoto && !exportable) return null;
   const footer = (
     <>
-      {(input.projectRef || copy.timer) && (
+      {(input.project_ref || copy.timer) && (
         <kit.KitAction
           part="timer"
           action={copy.timer ? "stop" : "start"}

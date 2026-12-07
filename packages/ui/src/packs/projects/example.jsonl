@@ -11,7 +11,7 @@
 {"id":"n2","c":"Note","text":"Open a linked bar to review its task."}
 {"id":"b3","c":"Button","label":"See gates","goto":"projects_gates"}
 {"id":"h4","c":"Header","title":"This week"}
-{"id":"t2","c":"TimeLog","week":"2026-11-16","projectRef":"folio","taskRef":"draft_sitemap","addGoto":"projects_time_entry","entries":[{"projectRef":"folio","taskRef":"draft_sitemap","title":"Draft sitemap","start":"2026-11-16T09:00:00Z","end":"2026-11-16T10:30:00Z","billable":true},{"projectRef":"folio","taskRef":"prep_images","title":"Prepare images","start":"2026-11-20T09:00:00Z","end":"2026-11-20T09:30:00Z","billable":false}]}
+{"id":"t2","c":"TimeLog","week":"2026-11-16","project_ref":"folio","task_ref":"draft_sitemap","addGoto":"projects_time_entry","entries":[{"project_ref":"folio","task_ref":"draft_sitemap","title":"Draft sitemap","start":"2026-11-16T09:00:00Z","end":"2026-11-16T10:30:00Z","billable":true},{"project_ref":"folio","task_ref":"prep_images","title":"Prepare images","start":"2026-11-20T09:00:00Z","end":"2026-11-20T09:30:00Z","billable":false}]}
 {"id":"b4","c":"Bars","title":"Hours by day","unit":"h","points":[{"label":"Mon","value":1.5},{"label":"Tue","value":0},{"label":"Wed","value":0},{"label":"Thu","value":0},{"label":"Fri","value":0.5},{"label":"Sat","value":0},{"label":"Sun","value":0}]}
 {"id":"n3","c":"Note","text":"Work time only. This is not a payroll report."}
 {"id":"h5","c":"Header","title":"Delivery gates"}

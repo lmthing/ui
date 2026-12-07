@@ -578,7 +578,7 @@ export const model = {
           via: "project",
           order: "start",
           cells: {
-            projectRef: "project.code",
+            project_ref: "project.code",
             title: "title",
             start: "start",
             end: "end",
