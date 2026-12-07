@@ -102,6 +102,17 @@ describe("Viewings fallback", () => {
 });
 
 describe("Viewings parts and states", () => {
+  it("only shows the attended North Cabin note with explicit full detail", () => {
+    const note = "Met at the east gate.";
+    const input = { viewings: [{ ...examples[1]!.viewings[0]!, status: "attended", note }] };
+    const brief = render(input);
+    const full = render({ ...input, detail: "full" });
+    expect(addressedElements(brief).has("home/v1/r1/note")).toBe(false);
+    expect(brief).not.toContain(note);
+    expect(addressedElements(full).has("home/v1/r1/note")).toBe(true);
+    expect(full).toContain(note);
+  });
+
   it("asks to record a pending outcome and offers to change an already recorded one", () => {
     const pending = render({ viewings: [expired] });
     expect(pending).toContain(`>${words.outcome}<`);
