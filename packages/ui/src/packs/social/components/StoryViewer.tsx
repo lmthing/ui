@@ -153,7 +153,7 @@ type StoryWords = ReturnType<typeof socialWordsFor>["storyViewer"];
 function StoryNavigation({ current, count, position, words, fromRecords }: {
   current: number; count: number; position: string; words: StoryWords; fromRecords: boolean;
 }) {
-  return <kit.KitRow part="story" label={position} inline trailing={<>
+  return <kit.KitRow part={fromRecords ? null : "story"} label={position} inline trailing={<>
       <kit.KitAction part={fromRecords ? "earlier" : "prev"} icon="chevron_left" kind="quiet" action="press" a11y={words.previous} disabled={current === 0} contentParts={{}} />
       <kit.KitAction part={fromRecords ? "later" : "next"} icon="chevron_right" kind="quiet" action="press" contentParts={{}}
         a11y={!fromRecords && current === count - 1 ? words.playback : words.next}
