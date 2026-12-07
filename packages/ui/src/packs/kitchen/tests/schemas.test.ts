@@ -8,7 +8,7 @@ const pantryItem = {
   name: "a".repeat(24),
   qty: "a".repeat(12),
   place: "fridge",
-  useBy: "2026-11-20",
+  use_by: "2026-11-20",
   goto: "details",
 };
 const foodItem = { name: "a".repeat(28), kcal: 10000, amount: "a".repeat(12) };
@@ -147,7 +147,7 @@ const invalid = {
       { name: "a".repeat(25) },
       { qty: "a".repeat(13) },
       { place: "shed" },
-      { useBy: "2026-02-30" },
+      { use_by: "2026-02-30" },
       { tone: "bad" },
     ].map((extra) => ({ items: [{ ...pantryItem, ...extra }] })),
   ],

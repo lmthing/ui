@@ -34,8 +34,8 @@ describe("Pantry contract and boundaries", () => {
       { place: "shelf" },
       { goto: "Bad ID" },
       { goto: "a".repeat(65) },
-      { useBy: "2026-02-29" },
-      { useBy: "20 Nov 2026" },
+      { use_by: "2026-02-29" },
+      { use_by: "20 Nov 2026" },
       { id: "r1" },
       { tone: "warn" },
       { used: true },
@@ -50,10 +50,10 @@ describe("Pantry contract and boundaries", () => {
       name: "a".repeat(24),
       qty: "a".repeat(12),
       goto: "a".repeat(64),
-      useBy: "9999-12-31",
+      use_by: "9999-12-31",
     };
     expect(props.safeParse({ items: Array.from({ length: 20 }, () => max) }).success).toBe(true);
-    expect(props.safeParse({ items: [{ ...item, useBy: "2024-02-29" }] }).success).toBe(true);
+    expect(props.safeParse({ items: [{ ...item, use_by: "2024-02-29" }] }).success).toBe(true);
     expect(props.parse({ items: [{ ...item, name: " Item ", qty: " 2 " }] })).toEqual({
       detail: "full",
       marks: true,
@@ -109,12 +109,12 @@ describe("Pantry parts and read/act", () => {
   it.each(["cupboard", "fridge", "freezer"] as const)(
     "reads stored and derived dates with separate destructive actions in %s",
     (place) => {
-      for (const useBy of [undefined, "2026-11-18", "2026-11-19", "2026-11-22", "2026-11-23"]) {
-        const input = { items: [{ ...item, place, useBy }] };
+      for (const use_by of [undefined, "2026-11-18", "2026-11-19", "2026-11-22", "2026-11-23"]) {
+        const input = { items: [{ ...item, place, use_by }] };
         const html = renderInstance("Pantry", input, "filled", theme);
         for (const part of ["root", "name", "qty", "place", "used"])
           expect(html).toContain(`home/c1/r1/${part}`);
-        expect(html.includes('data-testid="home/c1/r1/use_by"')).toBe(Boolean(useBy));
+        expect(html.includes('data-testid="home/c1/r1/use_by"')).toBe(Boolean(use_by));
         expect(elementAt(html, "home/c1/r1/root").attributes).toContain('role="link"');
         expect(elementAt(html, "home/c1/r1/used").attributes).toContain('role="button"');
         expect(affordancesOf(meta, stampItemIds(meta, props.parse(input)), "p1")).toEqual([
@@ -122,10 +122,10 @@ describe("Pantry parts and read/act", () => {
           { address: "p1/r1/used", part: "used", action: "press", detail: "" },
         ]);
         const reading = readComponent(components.Pantry, input, "p1").join("\n");
-        for (const text of [item.name, item.qty, "Used up", useBy ?? "Not set"])
+        for (const text of [item.name, item.qty, "Used up", use_by ?? "Not set"])
           expect(reading).toContain(text);
         const label = ["Use-by date", "Expired", "Use soon", "Use soon", "Use by"][
-          [undefined, "2026-11-18", "2026-11-19", "2026-11-22", "2026-11-23"].indexOf(useBy)
+          [undefined, "2026-11-18", "2026-11-19", "2026-11-22", "2026-11-23"].indexOf(use_by)
         ]!;
         expect(reading).toContain(label);
         expect(html).toContain(label);
@@ -135,7 +135,7 @@ describe("Pantry parts and read/act", () => {
   it("preserves all twenty validator-owned ids in dense record readings", () => {
     const items = Array.from({ length: 20 }, (_, index) => ({
       ...item,
-      useBy: index % 2 ? "2026-11-18" : undefined,
+      use_by: index % 2 ? "2026-11-18" : undefined,
     }));
     const reading = readComponent(components.Pantry, { items }, "p1").join("\n");
     const html = renderInstance("Pantry", { items }, "filled", theme);
@@ -143,7 +143,7 @@ describe("Pantry parts and read/act", () => {
       html.indexOf('data-testid="home/c1/r1/root"'),
     );
     for (let index = 1; index <= 20; index++) expect(reading).toContain(`p1/r${index}/used`);
-    expect(items[0]?.useBy).toBeUndefined();
+    expect(items[0]?.use_by).toBeUndefined();
   });
   it("reads the empty state without record content", () => {
     const html = renderInstance("Pantry", { items: [item] }, "empty", theme, "plant");
@@ -160,7 +160,7 @@ describe("Pantry confirmation and navigation", () => {
     const runtime = createScreenController({
       screen: {
         id: "home",
-        components: [{ id: "p1", c: "Pantry", items: [item, { ...item, useBy: "2026-11-18" }] }],
+        components: [{ id: "p1", c: "Pantry", items: [item, { ...item, use_by: "2026-11-18" }] }],
       },
       defs: components,
       onAction,

@@ -61,7 +61,7 @@ const lines = [
     id: "p1",
     c: "Pantry",
     items: [
-      { name: "Ricotta", qty: "250 g", place: "fridge", useBy: "2026-11-20", goto: "food_details" },
+      { name: "Ricotta", qty: "250 g", place: "fridge", use_by: "2026-11-20", goto: "food_details" },
       { name: "Lasagne sheets", qty: "1 box", place: "cupboard", goto: "food_details" },
     ],
   },
