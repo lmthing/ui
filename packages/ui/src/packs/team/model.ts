@@ -764,8 +764,9 @@ export const model = {
       shows: "list",
       type: "slot",
       props: {
+        fromRecords: { fixed: true, why: "the graph supplies the roster week and its shifts" },
         week: { today: 7, monday: true },
-        people: { rows: "member", cells: { name: "name", photo: "photo" } },
+        people: { rows: "member", order: "roster_position", cells: { name: "name", photo: "photo" } },
         shifts: {
           rows: "slot",
           cells: {
@@ -831,6 +832,7 @@ export const model = {
       shows: "list",
       type: "request",
       props: {
+        fromRecords: { fixed: true, why: "graph request records are the queue, not a host review sheet" },
         requests: {
           rows: "request",
           cells: {

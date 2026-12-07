@@ -28,14 +28,16 @@
   kind.select -> not drawn: this list shows all changes
   root.press -> opens the record
 ## SavedViews: satisfied (member; lists view)
+  fromRecords <- fixed true: these are saved preset records, not a live query controller
   views <- Saved views
   views[].id <- view id
   views[].label <- view.label (text)
   views[].summary <- view.summary (text)
   views[].layout <- view.layout (enum)
+  canSave <- fixed false: this list has no current query to save
   style <- fixed "list": a list, where a view can be removed
   save.press -> job save_view (Save view, member)
-  root.select -> looks only: applies the view
+  root.select -> not drawn: there is no query attached to this list of saved presets
   remove.press -> job delete_view (Remove view, member)
 ## LineChart: satisfied (member; shows one chart)
   title <- chart.title (text)

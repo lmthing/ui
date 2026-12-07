@@ -4,7 +4,11 @@ import type { PackModel } from "../../catalog";
 export const model = {
   pack: "paperwork",
   roles: {
-    resident: { name: "Resident", purpose: "Files household records, tracks renewals and checks receipts.", identity: "resident" },
+    resident: {
+      name: "Resident",
+      purpose: "Files household records, tracks renewals and checks receipts.",
+      identity: "resident",
+    },
   },
   types: {
     resident: {
@@ -13,7 +17,14 @@ export const model = {
       title: "name",
       count: 1,
       fields: {
-        name: { kind: "text", label: "Name", required: true, max: 24, names: "person", sample: { pool: ["Anna Ruiz"] } },
+        name: {
+          kind: "text",
+          label: "Name",
+          required: true,
+          max: 24,
+          names: "person",
+          sample: { pool: ["Anna Ruiz"] },
+        },
       },
     },
     document: {
@@ -202,6 +213,7 @@ export const model = {
       shows: "list",
       type: "document",
       props: {
+        fromRecords: { fixed: true, why: "these records list documents but do not attach or share files" },
         docs: {
           rows: "document",
           cells: {

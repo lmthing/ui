@@ -37,7 +37,10 @@ export const meta = {
   actions: {
     parts: { refresh: ["press"], refresh_error: ["press"], report: ["press"], report_error: ["press"] },
     items: { root: ["select"] },
-    when: { report: { canReport: true }, report_error: { canReport: true } },
+    when: {
+      report: { canReport: true, fromRecords: false }, report_error: { canReport: true, fromRecords: false },
+      refresh: { fromRecords: false }, refresh_error: { fromRecords: false }, root: { fromRecords: false },
+    },
   },
   select: { prop: "active", value: { field: "tag" }, mode: "flags", runtime: true },
   hostCommands: { parts: { "refresh.press": refreshBags, "refresh_error.press": refreshBags } },
@@ -64,7 +67,6 @@ const bag = z.strictObject({
   carousel: c.text(12).meta({ kind: undefined }).optional(),
   steps: z
     .array(scan)
-    .min(1)
     .max(bagStageOrder.length)
     .refine(
       (steps) =>
@@ -73,18 +75,29 @@ const bag = z.strictObject({
             index === 0 || bagStageOrder.indexOf(stage) > bagStageOrder.indexOf(steps[index - 1]!.stage),
         ),
       "Scan stages must be distinct and in travel order",
-    ),
+    ).default([]),
 });
 
 // prettier-ignore
 export const props = z.strictObject({
   ...c.variantProps(meta.variants),
+  fromRecords: z.boolean().default(false),
+  scans: z.array(scan.extend({ tag: c.text(16) })).max(maxBags * bagStageOrder.length).optional(),
   bags: z.array(bag).min(1).max(maxBags).refine((bags) =>
     new Set(bags.map(({ tag }) => tag)).size === bags.length, "Bag tags must be distinct"),
   reportGoto: c.screenId.optional(),
-}).overwrite((input) => {
+}).refine(({ bags, scans, fromRecords }) => fromRecords
+  ? !!scans && new Set(scans.map(({ tag, stage }) => `${tag}/${stage}`)).size === scans.length
+  : !scans && bags.every(({ steps }) => steps.length > 0),
+  { path: ["scans"], message: "Provide distinct scans per bag, or the original travel steps" },
+).overwrite((input) => {
   const report = input.reportGoto ? { goto: input.reportGoto } : undefined;
-  return { ...input, canReport: !!report, report, report_error: report };
+  const bags = input.scans ? input.bags.map((bag) => ({
+    ...bag,
+    steps: input.scans!.filter(({ tag }) => tag === bag.tag)
+      .sort((a, b) => bagStageOrder.indexOf(a.stage) - bagStageOrder.indexOf(b.stage)),
+  })) : input.bags;
+  return { ...input, bags, canReport: !!report, report, report_error: report };
 });
 
 export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props> {
@@ -237,12 +250,22 @@ function ScanDetails({ bag, density }: { bag: Bag; density: Density }) {
   );
 }
 
-function CompactBag({ bag, selected, density }: { bag: Bag; selected: boolean; density: Density }) {
+function CompactBag({
+  bag,
+  selected,
+  density,
+  fromRecords,
+}: {
+  bag: Bag;
+  selected: boolean;
+  density: Density;
+  fromRecords: boolean;
+}) {
   const { lang } = kit.useWords(tripsWordsFor);
   const state = kit.useComponentState();
   const loading = state === "loading";
   const view = bagView(bag, lang);
-  const interactive = state === "filled" || state === "success";
+  const interactive = !fromRecords && (state === "filled" || state === "success");
   return (
     <kit.KitRow
       item={bag.id}
@@ -311,14 +334,20 @@ export function BagTracker(input: BagProps) {
   const selected = activeBag(bags);
   const failed = state === "error";
   const loading = state === "loading";
-  const footer = BagActions(input.reportGoto, state, bagTracker, density);
+  const footer = !input.fromRecords && BagActions(input.reportGoto, state, bagTracker, density);
   const body = (
     <>
       <kit.KitHeader title={{ text: bagTracker.heading, part: "heading" }} density={density} />
       {detail === "brief" ? (
         <kit.KitRowGroup density={density}>
           {bags.map((bag) => (
-            <CompactBag key={bag.id} bag={bag} selected={bag.id === selected.id} density={density} />
+            <CompactBag
+              key={bag.id}
+              bag={bag}
+              selected={bag.id === selected.id}
+              density={density}
+              fromRecords={input.fromRecords}
+            />
           ))}
         </kit.KitRowGroup>
       ) : (

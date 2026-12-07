@@ -47,21 +47,24 @@
   places[].label <- clock.name (text)
   places[].zone <- clock.zone mapped value by value
 ## BagTracker: satisfied (traveller; lists bag)
+  detail = "brief" (look)
+  fromRecords <- fixed true: the screen reads recorded scans without a carrier service
+  scans <- Baggage scans
+  scans[].stage <- scan.stage (enum)
+  scans[].at <- scan.at (text)
+  scans[].location <- scan.location (text)
+  scans[].done <- scan.done (boolean)
+  scans[].tag <- scan.bag.tag (text)
   bags <- Checked bags
   bags[].tag <- bag.tag (text)
   bags[].label <- bag.label (text)
   bags[].weight <- bag.weight (text)
   bags[].flight <- bag.flight (text)
-  bags[].steps <- Baggage scans of the Checked bag
-  bags[].steps[].stage <- scan.stage (enum)
-  bags[].steps[].at <- scan.at (text)
-  bags[].steps[].location <- scan.location (text)
-  bags[].steps[].done <- scan.done (boolean)
   refresh.press -> job refresh_bag (Refresh the baggage scans, traveller)
   refresh_error.press -> job refresh_bag (Refresh the baggage scans, traveller)
   report.press -> not drawn: no lost-bag report route is bound
   report_error.press -> not drawn: no lost-bag report route is bound
-  root.select -> looks only: selects which checked bag to read
+  root.select -> not drawn: the recorded summary shows all bags at once
 ## Reservation: satisfied (traveller; shows one booking)
   kind <- booking.kind (enum)
   title <- booking.title (text)

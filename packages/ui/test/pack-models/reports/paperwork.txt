@@ -1,5 +1,6 @@
 # paperwork
 ## Documents: satisfied (resident; lists document)
+  fromRecords <- fixed true: these records list documents but do not attach or share files
   docs <- Documents
   docs[].title <- document.title (text)
   docs[].kind <- document.kind (enum)

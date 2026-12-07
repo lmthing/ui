@@ -457,6 +457,8 @@ export const model = {
       shows: "list",
       type: "view",
       props: {
+        fromRecords: { fixed: true, why: "these are saved preset records, not a live query controller" },
+        canSave: { fixed: false, why: "this list has no current query to save" },
         style: { fixed: "list", why: "a list, where a view can be removed" },
         views: {
           rows: "view",
@@ -465,7 +467,7 @@ export const model = {
       },
       actions: {
         "save.press": { job: "save_view" },
-        "root.select": { local: "applies the view" },
+        "root.select": { hidden: "there is no query attached to this list of saved presets" },
         "remove.press": { job: "delete_view" },
       },
     },
