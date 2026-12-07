@@ -1,5 +1,5 @@
 import { useContext, type ReactNode } from "react";
-import { ImageOff } from "@tamagui/lucide-icons";
+import { Image as ImageIcon, ImageOff } from "@tamagui/lucide-icons";
 import { YStack, isWeb, styled, useThemeName } from "tamagui";
 import {
   component,
@@ -123,8 +123,11 @@ export function KitPhoto(props: PhotoProps) {
   const { layer, failed } = useAddressedPhotoLayer(loading ? undefined : photo, part);
   const generated = typeof photo === "object";
   const mode = useThemeName().includes("_dark_") ? "dark" : "light";
+  // A generated picture still on its way (or never made, as in a preview without images) shows the item's monogram
+  // or a quiet picture mark, never a blank tile that reads as broken (coordinator, 2026-12-07).
+  const pending = generated && !layer && !failed && !loading;
   const fallback =
-    !generated && !layer && !loading && props.monogram ? monogramOf(props.monogram) : undefined;
+    (!generated || pending) && !layer && !loading && props.monogram ? monogramOf(props.monogram) : undefined;
   const initials = fallback?.initials ?? props.initials;
   const ks = useKitStyle();
   const address = usePart(part ?? undefined, part !== null);
@@ -162,7 +165,12 @@ export function KitPhoto(props: PhotoProps) {
           <ImageOff size={size.icon.md} color="$muted" />
         </YStack>
       )}
-      {!loading && !layer && !(generated && failed) && initials && (!photo || circle || decorative) && (
+      {pending && !initials && (
+        <YStack aria-hidden accessibilityElementsHidden data-kit-photo-pending="">
+          <ImageIcon size={size.icon.md} color="$muted" />
+        </YStack>
+      )}
+      {!loading && !layer && !(generated && failed) && initials && (!photo || circle || decorative || pending) && (
         <PhotoInitials
           value={initials}
           avatar={shape === "avatar"}
