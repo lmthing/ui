@@ -20,8 +20,12 @@ const seed = {
   Post: components.Post.examples[0]!,
 };
 
-function postInput(id: "Feed" | "Post", extra: object) {
-  return id === "Feed" ? { posts: [{ ...seed.Feed.posts[0], ...extra }] } : { ...seed.Post, ...extra };
+function feedExtras({ radiusKm, alertTag, ...extra }: { radiusKm?: unknown; alertTag?: unknown }) {
+  return { ...extra, radius_km: radiusKm, alert_tag: alertTag };
+}
+
+function postInput(id: "Feed" | "Post", extra: Record<string, unknown>) {
+  return id === "Feed" ? { posts: [{ ...seed.Feed.posts[0], ...feedExtras(extra) }] } : { ...seed.Post, ...extra };
 }
 
 it.each(["Feed", "Post"] as const)("%s draws and reads only the authored extras", (id) => {
@@ -71,7 +75,7 @@ it.each(["Feed", "Post"] as const)("%s keeps addressed toggles and video separat
   const stem = id === "Feed" ? "c1/r1" : "c1";
   const current =
     id === "Feed"
-      ? { posts: [{ ...seed.Feed.posts[0], ...extras }, seed.Feed.posts[1]] }
+      ? { posts: [{ ...seed.Feed.posts[0], ...feedExtras(extras) }, seed.Feed.posts[1]] }
       : postInput(id, extras);
   const inactive = id === "Feed" ? "c1/r2" : "c2";
   const runtime = createScreenController({

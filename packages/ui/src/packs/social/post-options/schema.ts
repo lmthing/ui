@@ -63,6 +63,8 @@ export function postOptionProbes(id: "Feed" | "Post"): WriteProbe[] {
     kind: "write",
     expect: id,
     brief: `${subject} ${request}`,
-    expectProps: id === "Feed" ? { posts: [expected] } : expected,
+    expectProps: id === "Feed"
+      ? { posts: ["radiusKm" in expected ? { radius_km: expected.radiusKm } : "alertTag" in expected ? { alert_tag: expected.alertTag } : expected] }
+      : expected,
   }));
 }
