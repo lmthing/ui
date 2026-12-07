@@ -12,19 +12,19 @@ const bind = (component: string) =>
     uses.find((use) => use.component === component)!,
   );
 
-type Quote = { assetId: string; name: string; symbol: string; price: number; quotedAt: string };
-type Position = Quote & { units: number; unitCost: number };
+type Quote = { asset_id: string; name: string; symbol: string; price: number; quoted_at: string };
+type Position = Quote & { units: number; unit_cost: number };
 
 describe("invest model relationships", () => {
   it("shows the same stored quote for a watched holding and keeps unowned assets on the watchlist", () => {
     const { asOf, positions } = bind("Holdings") as { asOf: string; positions: Position[] };
     const { items } = bind("Watchlist") as { items: Quote[] };
-    const { name, symbol, price, quotedAt } = items.find(({ assetId }) => assetId === positions[0]!.assetId)!;
+    const { name, symbol, price, quoted_at } = items.find(({ asset_id }) => asset_id === positions[0]!.asset_id)!;
 
-    expect(positions[0]).toMatchObject({ name, symbol, price, quotedAt });
-    expect(positions.every(({ quotedAt }) => quotedAt < asOf)).toBe(true);
+    expect(positions[0]).toMatchObject({ name, symbol, price, quoted_at });
+    expect(positions.every(({ quoted_at }) => quoted_at < asOf)).toBe(true);
     expect(
-      items.filter(({ assetId }) => !positions.some((position) => position.assetId === assetId)),
+      items.filter(({ asset_id }) => !positions.some((position) => position.asset_id === asset_id)),
     ).toHaveLength(2);
   });
 
@@ -35,8 +35,8 @@ describe("invest model relationships", () => {
       entries: { kind: string; assetId?: string; units?: number; unitPrice?: number; amount?: number }[];
     };
     expect(entries.map(({ kind }) => kind)).toEqual(["deposit", "buy", "buy", "fee"]);
-    for (const { assetId, units, unitCost } of positions) {
-      expect(entries.find((row) => row.assetId === assetId)).toMatchObject({
+    for (const { asset_id, units, unit_cost } of positions) {
+      expect(entries.find((row) => row.asset_id === asset_id)).toMatchObject({
         kind: "buy",
         units,
         unitPrice: unitCost,
@@ -45,7 +45,7 @@ describe("invest model relationships", () => {
 
     const funded = openingCash + entries[0]!.amount!;
     const spent = positions.reduce(
-      (total, { units, unitCost }) => total + units * unitCost,
+      (total, { units, unit_cost }) => total + units * unit_cost,
       entries[3]!.amount!,
     );
     expect(funded - spent).toBeCloseTo(1138, 2);

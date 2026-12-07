@@ -3,14 +3,14 @@
   portfolioId <- portfolio id
   asOf <- portfolio.as_of (instant)
   positions <- Positions of the Portfolio
-  positions[].assetId <- position.asset.code (text)
+  positions[].asset_id <- position.asset.code (text)
   positions[].name <- position.asset.name (text)
   positions[].symbol <- position.asset.symbol (text)
   positions[].class <- position.asset.class (enum)
   positions[].units <- position.units (number)
-  positions[].unitCost <- position.cost (money)
+  positions[].unit_cost <- position.cost (money)
   positions[].price <- position.asset.price (money)
-  positions[].quotedAt <- position.asset.quoted (instant)
+  positions[].quoted_at <- position.asset.quoted (instant)
   positions[].goto <- opens holding
   refresh.press -> not drawn: no market data service is attached
   root.press -> opens the record

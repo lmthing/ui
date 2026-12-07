@@ -13,7 +13,7 @@ export const majorMoneySlots: Paths = {
   ClientHistory: ["entries[].amount"],
   Dues: ["assessments[].amount", "receipts[].amount"],
   FollowUpQueue: ["items[].amount"],
-  Holdings: ["positions[].unitCost", "positions[].price"],
+  Holdings: ["positions[].unit_cost", "positions[].price"],
   InvestmentActivity: [
     "openingCash",
     "openingContributed",

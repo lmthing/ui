@@ -22,7 +22,7 @@ type Input = ReturnType<typeof fallback>;
 const book: Input = examples[0]!;
 const seed: Input = {
   ...book,
-  positions: [book.positions[0]!, { ...book.positions[1]!, units: 0, unitCost: 0, goto: "income_fund" }],
+  positions: [book.positions[0]!, { ...book.positions[1]!, units: 0, unit_cost: 0, goto: "income_fund" }],
 };
 const row = seed.positions[0]!;
 const words = investWordsFor().holdings;
@@ -41,7 +41,7 @@ const statement: Portfolio = {
   since: seed.asOf,
   openingCash: 100,
   openingContributed: 900,
-  positions: seed.positions.map(({ price: _price, quotedAt: _date, ...position }) => position),
+  positions: seed.positions.map(({ price: _price, quoted_at: _date, asset_id, unit_cost, ...position }) => ({ ...position, assetId: asset_id, unitCost: unit_cost })),
   entries: [],
   quotes: [],
   distributions: [],
@@ -55,13 +55,13 @@ describe("Holdings schema and fallback", () => {
     // prettier-ignore
     for (const patch of [
       { name: "x".repeat(33) }, { symbol: "x".repeat(13) }, { class: "cash" },
-      { units: -1 }, { unitCost: -1 }, { quotedAt: "2026-03-01T16:00:00" }, { goto: "Bad ID" },
+      { units: -1 }, { unit_cost: -1 }, { quoted_at: "2026-03-01T16:00:00" }, { goto: "Bad ID" },
       { value: 900 }, { gain: 100 }, { id: "r1" }, { color: "red" },
     ])
       expect(props.safeParse({ ...seed, positions: [{ ...row, ...patch }] }).success).toBe(false);
-    const positions = Array.from({ length: 6 }, (_, i) => ({ ...row, assetId: `p_${i}` }));
+    const positions = Array.from({ length: 6 }, (_, i) => ({ ...row, asset_id: `p_${i}` }));
     expect(props.parse({ ...seed, positions }).positions).toHaveLength(6);
-    expect(props.safeParse({ ...seed, positions: [...positions, { ...row, assetId: "p_6" }] }).success).toBe(
+    expect(props.safeParse({ ...seed, positions: [...positions, { ...row, asset_id: "p_6" }] }).success).toBe(
       false,
     );
     expect(props.safeParse({ ...seed, positions: [row, row] }).success).toBe(false);
@@ -106,8 +106,8 @@ describe("Holdings parts, states and actions", () => {
     expect(parts().filter((key) => !/\/(?:unit_cost|price|quoted_at|gain)$/.test(key))).toEqual(parts(brief));
     expect(parts()).not.toContain("home/h1/r2/root");
     expect(read()).toContain("Gain +$100");
-    expect(read()).toContain(row.quotedAt);
-    expect(read(brief)).not.toContain(row.quotedAt);
+    expect(read()).toContain(row.quoted_at);
+    expect(read(brief)).not.toContain(row.quoted_at);
     expect(read(brief)).toContain("Value $900");
     expect(read()).toContain("[h1/r1 press→global_fund]");
     expect(read()).not.toContain("Income Fund");
@@ -159,7 +159,7 @@ describe("Holdings ledger projections", () => {
     const host = data({
       ...statement,
       entries: [{ id: "buy_income", kind: "buy", assetId: "income_fund", units: 1, unitPrice: 10, at: "2026-03-01T08:00:00Z" }],
-      quotes: [{ assetId: row.assetId, price: 0, quotedAt: "2026-03-03T16:00:00Z" }],
+      quotes: [{ assetId: row.asset_id, price: 0, quotedAt: "2026-03-03T16:00:00Z" }],
     });
     const text = visibleTexts(render(seed, "filled", host));
     for (const line of ["$0", "Gain -$800", "Income Fund", "1 unit", "Unknown", "No saved quote"])

@@ -1,6 +1,6 @@
 {"id":"h1","c":"Header","title":"Nest","sub":"Education portfolio"}
 {"id":"a1","c":"Amount","emphasis":"hero","label":"Portfolio value","value":1100}
-{"id":"h2","c":"Holdings","portfolioId":"education","asOf":"2026-01-01T00:00:00Z","positions":[{"assetId":"global_fund","name":"Global Equity Fund","symbol":"GEF","class":"fund","units":0,"unitCost":0,"price":90,"quotedAt":"2026-03-01T16:00:00Z","goto":"global_fund"}]}
+{"id":"h2","c":"Holdings","portfolioId":"education","asOf":"2026-01-01T00:00:00Z","positions":[{"asset_id":"global_fund","name":"Global Equity Fund","symbol":"GEF","class":"fund","units":0,"unit_cost":0,"price":90,"quoted_at":"2026-03-01T16:00:00Z","goto":"global_fund"}]}
 {"id":"b1","c":"Bars","style":"share","title":"Allocation","points":[{"label":"Fund","value":900},{"label":"Cash","value":200}]}
 {"id":"p1","c":"Performance","portfolioId":"education","title":"Value and contributions","samples":[{"at":"2026-01-01T00:00:00Z","quotes":[]},{"at":"2026-03-01T16:00:00Z","quotes":[{"assetId":"global_fund","price":90}]},{"at":"2026-03-10T16:00:00Z","quotes":[{"assetId":"global_fund","price":90}]}]}
 {"id":"d1","c":"Dividends","portfolioId":"education","distributions":[{"id":"mar_distribution","assetId":"global_fund","entitledAt":"2026-03-01T00:00:00Z","payOn":"2026-03-10","perUnit":1,"withheld":2,"receivedAt":"2026-03-10T09:00:00Z"}]}

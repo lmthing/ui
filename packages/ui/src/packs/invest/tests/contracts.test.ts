@@ -56,14 +56,14 @@ describe("investment seed boundaries", () => {
     const input = Holdings.examples[0]!,
       row = input.positions[0]!;
     for (const patch of [
-      { assetId: "Invalid ID" },
+      { asset_id: "Invalid ID" },
       { name: "a".repeat(33) },
       { symbol: "a".repeat(13) },
       { units: -1 },
       { price: -1 },
       { class: "cash" },
-      { quotedAt: "2026-02-29T00:00:00Z" },
-      { quotedAt: "2026-02-01T00:00:00" },
+      { quoted_at: "2026-02-29T00:00:00Z" },
+      { quoted_at: "2026-02-01T00:00:00" },
       { gain: 10 },
       { color: "red" },
     ])
@@ -145,7 +145,7 @@ describe("investment cash record boundaries", () => {
 describe("invest affordances", () => {
   it("keeps the quote timestamp in the full read and out of the brief read", () => {
     const input = Holdings.examples[0]!;
-    const timestamp = input.positions[0]!.quotedAt;
+    const timestamp = input.positions[0]!.quoted_at;
     expect(readComponent(Holdings, input, "h1").join("\n")).toContain(timestamp);
     expect(readComponent(Holdings, { ...input, detail: "brief" }, "h1").join("\n")).not.toContain(timestamp);
   });
