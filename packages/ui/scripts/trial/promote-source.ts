@@ -144,7 +144,13 @@ export function exampleLiteral(jsonl: string) {
 
 /** Append one id to a `const ids = [...]` list (the pack test's component list). */
 export function appendId(test: string, id: string) {
-  return replaceOnce(test, /(const ids = \[[\s\S]*?)(\n?\];)/u, `$1\n  ${quote(id)},$2`, "ids list");
+  // The list ends at its own `]`, on its line or the next (`] as const;` too): ids are plain strings, so no `]`
+  // inside. T8, live: a one-line `[...] as const;` list made the old pattern run on to a later `];`.
+  const find = /(const ids = \[[^\]]*?),?(\s*\])/u;
+  if (!find.test(test)) throw new Error("The trial source has no ids list.");
+  return test.replace(find, (_, items: string, close: string) =>
+    close.includes("\n") ? `${items},\n  ${quote(id)},${close}` : `${items}, ${quote(id)}${close}`,
+  );
 }
 
 /**

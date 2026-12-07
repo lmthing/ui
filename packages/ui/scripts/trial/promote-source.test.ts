@@ -77,6 +77,12 @@ describe("wiring", () => {
     expect(out).toContain("[Turns, StatusStrip].map((def)");
     expect(out).toContain("toHaveLength(2)");
     expect(out).toContain("if (def.meta.actions) expect(");
+    const oneLine = packTestEdits(
+      'const ids = ["Things", "Loans"] as const;\nconst x = path.split("/") as [string, string];',
+      "LoanTiles",
+    );
+    expect(oneLine).toContain('const ids = ["Things", "Loans", "LoanTiles"] as const;');
+    expect(oneLine).toContain("as [string, string];");
   });
   it("lists a file and folds the list into one line past twenty lines", () => {
     expect(listFile("Files:\n- `A.tsx`\n\nRules.\n", "B.tsx")).toBe(
