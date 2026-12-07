@@ -26,12 +26,15 @@ export const meta = {
   selections: { day: { prop: "selected_day", choices: { prop: "scheduled_days" } } },
   actions: { parts: { day: ["select"] }, items: { root: ["press"] } },
   localState: c.defineLocalState({
-    schema: z.strictObject({ selected: z.enum(weekdays).optional() }),
-    initial: (input) => ({ selected: z.enum(weekdays).safeParse(input.selected_day).data }),
+    schema: z.strictObject({ selected: z.enum(weekdays).optional(), days: z.array(z.enum(weekdays)).max(7) }),
+    initial: (input) => ({
+      selected: z.enum(weekdays).safeParse(input.selected_day).data,
+      days: z.array(z.enum(weekdays)).safeParse(input.scheduled_days).data ?? [],
+    }),
     events: ["day.select"],
     reduce: (state, { value }) => {
       const day = z.enum(weekdays).safeParse(value);
-      return { state: day.success ? { selected: day.data } : state };
+      return { state: day.success && state.days.includes(day.data) ? { ...state, selected: day.data } : state };
     },
     project: ({ selected }) => ({ selected_day: selected }),
   }),
