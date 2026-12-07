@@ -198,6 +198,7 @@ export type Source =
   | { today: number; monday?: true | undefined; month?: true | undefined }
   | { join: readonly [string, string] }
   | { one: string }
+  | { fields: readonly string[] }
   | { values: string }
   | { labels: string }
   | { fixed: string | number | boolean; why: string }
@@ -321,6 +322,8 @@ export const sourceSchema: z.ZodType<Source> = z.lazy(() =>
     z.strictObject({ join: z.tuple([path, path]) }),
     /** A list holding the one value of a field (an event's one person, where the input takes several). */
     z.strictObject({ one: path }),
+    /** A list of fields in order, skipping empty values (a place breadcrumb). */
+    z.strictObject({ fields: z.array(path).min(1) }),
     z.strictObject({ values: path }),
     z.strictObject({ labels: path }),
     z.strictObject({ fixed: literal, why: z.string().min(1) }),

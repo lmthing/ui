@@ -121,6 +121,7 @@ function shownTypes(model: PackModel, type: string, props: Readonly<Record<strin
     for (const key of ["label", "map", "index", "one", "month"] as const)
       if (key in source) visit((source as Record<string, string>)[key]!, at);
     if ("join" in source) source.join.forEach((part) => visit(part, at));
+    if ("fields" in source) source.fields.forEach((part) => visit(part, at));
     if ("object" in source) Object.values(source.object).forEach((inner) => visit(inner, at));
     if ("each" in source && source.on) out.add(source.on);
     if ("each" in source) Object.values(source.cells).forEach((inner) => visit(inner, at));

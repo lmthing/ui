@@ -605,7 +605,7 @@ export const model = {
       where: { parent: ["set"] },
       props: {
         detail: { fixed: "brief", why: "counts inside each spot come from the host's storage_spots data" },
-        path: { one: "parent.name" },
+        path: { fields: ["parent.name", "name"] },
         spots: { rows: "spot", via: "parent", cells: { name: "name", icon: "icon", goto: { goto: "spot" } } },
         here: { list: "stored", via: "spot", value: "name" },
       },

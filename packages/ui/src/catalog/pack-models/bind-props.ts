@@ -196,6 +196,8 @@ export function evaluate(model: PackModel, fixture: SampleFixture, scope: Scope,
     const value = read(model, fixture, scope, source.one);
     return value === undefined || value === null ? undefined : [value];
   }
+  if ("fields" in source)
+    return source.fields.map((path) => read(model, fixture, scope, path)).filter((value) => value != null);
   if ("join" in source) {
     const [date, time] = source.join.map((part) => read(model, fixture, scope, part));
     return typeof date === "string" && typeof time === "string" ? `${date}T${time}:00Z` : undefined;

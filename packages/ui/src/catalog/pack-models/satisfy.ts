@@ -170,6 +170,28 @@ function checkNode(
     return;
   }
   if (need.node === "list" || need.node === "grid") {
+    if (typeof source === "object" && "fields" in source) {
+      if (need.node === "grid") return walk.problems.push(`${name}: fields give a flat list`);
+      const start = walk.problems.length;
+      let required = 0;
+      for (const path of source.fields) {
+        const info = sourceInfo(walk.model, type, path, each, where);
+        if (typeof info === "string") {
+          walk.problems.push(`${name}: ${info}`);
+          continue;
+        }
+        if (info.required) required += 1;
+        const wrong = misfits({ ...need.item, required: false }, info);
+        if (wrong.length) walk.problems.push(`${name} <- ${info.says}: ${wrong.join("; ")}`);
+      }
+      if (required < need.min || source.fields.length > need.max)
+        walk.problems.push(
+          `${name}: ${required} to ${source.fields.length} fields, needs ${need.min} to ${need.max}`,
+        );
+      if (walk.problems.length === start)
+        walk.lines.push(`${name} <- [${source.fields.map((path) => `${type}.${path}`).join(", ")}]`);
+      return;
+    }
     const info = listInfo(walk.model, type, source, each);
     if (typeof info === "string") return walk.problems.push(`${name}: ${info}`);
     if (typeof source === "object" && ("list" in source || "per" in source))

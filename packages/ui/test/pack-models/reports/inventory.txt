@@ -72,7 +72,7 @@
   root.press -> opens the record
 ## Storage: satisfied (owner; shows one spot)
   detail = "brief" (look)
-  path <- [spot.parent.name]
+  path <- [spot.parent.name, spot.name]
   spots <- Storage spots of the Storage spot
   spots[].name <- spot.name (text)
   spots[].icon <- spot.icon (enum)
