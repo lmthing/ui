@@ -289,6 +289,103 @@ export const model = {
           final: [],
           sample: { pool: ["confirmed"] },
         },
+        clock: {
+          kind: "enum",
+          label: "Clocked",
+          required: true,
+          values: [
+            { value: "out", label: "Clocked out" },
+            { value: "in", label: "Clocked in" },
+          ],
+          final: [],
+          sample: { pool: ["in"] },
+        },
+        clocked_at: {
+          kind: "time",
+          label: "Clocked in at",
+          required: false,
+          sample: { from: "07:25", to: "07:35", step: 5 },
+          cases: [{ when: { clock: ["out"] }, empty: true }],
+        },
+        on_break: { kind: "boolean", label: "On a break", required: true, sample: { pool: [false] } },
+      },
+    },
+    week: {
+      name: "Pay week",
+      plural: "Pay weeks",
+      title: "label",
+      count: 1,
+      fields: {
+        label: {
+          kind: "text",
+          label: "Week",
+          required: true,
+          max: 20,
+          names: "words",
+          sample: { pool: ["This week"] },
+        },
+      },
+    },
+    sheet: {
+      name: "Timesheet",
+      plural: "Timesheets",
+      title: "note",
+      count: 3,
+      fields: {
+        week: { kind: "ref", label: "Week", required: true, entity: "week" },
+        member: {
+          kind: "ref",
+          label: "Employee",
+          entity: "member",
+          required: true,
+          sample: { counts: [1, 1, 1] },
+        },
+        approved: {
+          kind: "boolean",
+          label: "Approved",
+          required: true,
+          sample: { pool: [true, false, false] },
+        },
+        note: {
+          kind: "text",
+          label: "Note",
+          required: true,
+          max: 40,
+          names: "words",
+          sample: { pool: ["Hours as clocked"] },
+        },
+      },
+    },
+    entry: {
+      name: "Time entry",
+      plural: "Time entries",
+      title: "task",
+      count: 12,
+      fields: {
+        sheet: {
+          kind: "ref",
+          label: "Timesheet",
+          required: true,
+          entity: "sheet",
+          sample: { counts: [4, 4, 4] },
+        },
+        task: {
+          kind: "text",
+          label: "Work",
+          required: true,
+          max: 28,
+          names: "thing",
+          sample: { pool: ["Seedling house", "Potting bench", "Deliveries", "Watering round"] },
+        },
+        date: { kind: "date", label: "Day", required: true, sample: { days: [-5, 0] } },
+        hours: {
+          kind: "number",
+          label: "Hours",
+          required: true,
+          min: 0,
+          max: 12,
+          sample: { min: 3.5, max: 8, step: 0.5 },
+        },
       },
     },
     vacancy: {
@@ -591,6 +688,15 @@ export const model = {
     },
   },
   jobs: {
+    punch: {
+      name: "Clock in or out",
+      role: "employee",
+      op: "update",
+      on: "shift",
+      sets: ["clock", "clocked_at"],
+    },
+    pause: { name: "Start or end a break", role: "employee", op: "update", on: "shift", sets: ["on_break"] },
+    sign: { name: "Approve a timesheet", role: "manager", op: "update", on: "sheet", sets: ["approved"] },
     swap: {
       name: "Request a swap",
       role: "employee",
@@ -823,11 +929,51 @@ export const model = {
       },
       actions: { "export.press": { local: "exports the issued statement without changing its records" } },
     },
+    {
+      component: "TimeClock",
+      roles: ["employee"],
+      shows: "one",
+      type: "shift",
+      props: {
+        on: { map: "clock", to: { out: false, in: true } },
+        since: "clocked_at",
+        shift: "title",
+      },
+      actions: { "clock.press": { job: "punch" }, "break.press": { job: "pause" } },
+    },
+    {
+      component: "Timesheet",
+      roles: ["manager"],
+      shows: "one",
+      type: "week",
+      props: {
+        style: { fixed: "team", why: "the manager reviews every employee's week" },
+        period: "label",
+        rows: {
+          rows: "sheet",
+          via: "week",
+          cells: {
+            name: "member.name",
+            hours: {
+              per: "day",
+              rows: "entry",
+              via: "sheet",
+              date: "date",
+              from: 0,
+              monday: true,
+              periods: 7,
+              sum: "hours",
+              max: 24,
+            },
+            approved: "approved",
+          },
+        },
+      },
+      actions: {
+        "submit.press": { hidden: "the team view has no submit; each employee submits their own" },
+        "approve.press": { job: "sign" },
+      },
+    },
   ],
-  leaves: {
-    Timesheet:
-      "Every employee row requires exactly seven numeric hour totals by weekday. The model cannot aggregate clock events by day or project a positional numeric list per row.",
-    TimeClock:
-      "Elapsed time, break history and the current break come from the host's shiftClock timestamps, not from component props; the model cannot supply device data.",
-  },
+  leaves: {},
 } satisfies PackModel;

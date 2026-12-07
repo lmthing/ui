@@ -101,9 +101,25 @@
   deductions[].label <- deduction.label (text)
   deductions[].amount <- deduction.amount (money)
   export.press -> looks only: exports the issued statement without changing its records
-## Timesheet: left out (Every employee row requires exactly seven numeric hour totals by weekday. The model cannot aggregate clock events by day or project a positional numeric list per row.)
-## TimeClock: left out (Elapsed time, break history and the current break come from the host's shiftClock timestamps, not from component props; the model cannot supply device data.)
+## TimeClock: satisfied (employee; shows one shift)
+  on <- shift.clock mapped value by value
+  since <- shift.clocked_at (time)
+  shift <- shift.title (text)
+  clock.press -> job punch (Clock in or out, employee)
+  break.press -> job pause (Start or end a break, employee)
+## Timesheet: satisfied (manager; shows one week)
+  style <- fixed "team": the manager reviews every employee's week
+  period <- week.label (text)
+  rows <- Timesheets of the Pay week
+  rows[].name <- sheet.member.name (text)
+  rows[].hours <- time entries per day (hours summed), 7 days
+  rows[].approved <- sheet.approved (boolean)
+  submit.press -> not drawn: the team view has no submit; each employee submits their own
+  approve.press -> job sign (Approve a timesheet, manager)
 ## jobs
+  punch: employee updates shift, sets clock, clocked_at; by TimeClock clock.press (employee)
+  pause: employee updates shift, sets on_break; by TimeClock break.press (employee)
+  sign: manager updates sheet, sets approved; by Timesheet approve.press (manager)
   swap: employee updates shift, status -> swap_requested; by Shift swap.press (employee)
   offer: employee updates shift, status -> offered; by Shift offer.press (employee)
   claim: employee updates vacancy, status -> claimed; by OpenShift claim.press (employee)
