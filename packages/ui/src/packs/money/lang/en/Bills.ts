@@ -4,7 +4,7 @@ export const words = {
     year: "Yearly total",
     separator: "\u00a0· ",
     due: (date: string) => `Due ${date}`,
-    trialEnds: (date: string) => `Trial ends ${date}`,
+    trial_ends: (date: string) => `Trial ends ${date}`,
     manage: "Manage",
     manageBill: (name: string) => `Manage ${name}`,
     overdue: (name: string) => `${name}, overdue`,

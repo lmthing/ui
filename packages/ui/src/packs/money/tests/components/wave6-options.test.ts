@@ -61,7 +61,7 @@ it("stacks the same addressed account cards and only adds supplied amounts, incl
 it("keeps subscription management separate from the bill and paid actions after sorting", () => {
   const def = components.Bills;
   const plain = { ...bill, name: "Insurance", amount: 96 };
-  const managed = { ...bill, trialEnds: "2090-12-01", manage: { goto: "manage_phone" } };
+  const managed = { ...bill, trial_ends: "2090-12-01", manage: { goto: "manage_phone" } };
   const input = { bills: [managed, plain], style: "subscriptions" } as const;
   const manage = "home/c1/r1/manage";
   const html = renderInstance("Bills", input, "filled", theme);
@@ -90,7 +90,7 @@ it("keeps subscription management separate from the bill and paid actions after 
   expect(def.props.safeParse(due).success).toBe(false);
   expect(def.props.safeParse({ bills: [{ ...managed, manage: { goto: "sheet" } }] }).success).toBe(false);
   expect(renderInstance("Bills", input, "empty", theme)).not.toContain(manage);
-  expect(def.props.safeParse({ bills: [{ ...bill, trialEnds: "2090-02-29" }] }).success).toBe(false);
+  expect(def.props.safeParse({ bills: [{ ...bill, trial_ends: "2090-02-29" }] }).success).toBe(false);
   expect(def.props.safeParse({ bills: [{ ...bill, manage: { goto: "https://example.com" } }] }).success).toBe(
     false,
   );

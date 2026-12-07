@@ -38,7 +38,7 @@ export const props = z.strictObject({
   bills: z.array(z.strictObject({
     ...c.itemVariantProps(meta.items.variants),
     name: c.text(24), amount: z.number().min(0).max(999_999_999.99),
-    due: c.isoDate.optional(), trialEnds: c.isoDate.optional(),
+    due: c.isoDate.optional(), trial_ends: c.isoDate.optional(),
     manage: z.strictObject({ goto: c.screenId }).optional(),
     repeat: z.enum(["never", "weekly", "monthly", "yearly"]),
     paid: z.boolean(), icon: c.icon,
@@ -100,7 +100,7 @@ export const examples = [
         repeat: "monthly",
         paid: false,
         icon: "map",
-        trialEnds: "2026-12-01",
+        trial_ends: "2026-12-01",
         manage: { goto: "route_plan" },
       },
       { name: "Trot phone plan", amount: 12, repeat: "monthly", paid: true, icon: "phone" },
@@ -129,7 +129,7 @@ export const probes = [
     ...write(
       "In my subscriptions list, Trot route planner costs 24 every month, is unpaid and has a map icon. Its free trial ends 2026-12-01; show the trial end date.",
     ),
-    expectProps: { bills: [{ trialEnds: "2026-12-01" }] },
+    expectProps: { bills: [{ trial_ends: "2026-12-01" }] },
   },
   {
     ...write(

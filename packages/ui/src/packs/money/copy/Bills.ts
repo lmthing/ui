@@ -5,7 +5,7 @@ type Bill = {
   name: string;
   amount: number;
   due?: string | undefined;
-  trialEnds?: string | undefined;
+  trial_ends?: string | undefined;
   manage?: { goto: string } | undefined;
   repeat: "never" | "weekly" | "monthly" | "yearly";
   paid: boolean;
@@ -43,7 +43,7 @@ export function billLines(bill: Bill, today: string, lang?: string, detail = "fu
     amount: compactMoneyLine(bill.amount, currency, lang),
     due,
     shortDue,
-    trial: bill.trialEnds && words.trialEnds(appointmentDate(bill.trialEnds, lang)),
+    trial: bill.trial_ends && words.trial_ends(appointmentDate(bill.trial_ends, lang)),
     repeat: detail === "brief" || bill.repeat === "never" ? undefined : words.repeat[bill.repeat],
     overdue: !bill.paid && bill.due !== undefined && bill.due < today,
   };
