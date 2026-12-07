@@ -1,3 +1,4 @@
+import { componentNeeds } from "@lmthing/ui/catalog";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import {
   components,
@@ -245,4 +246,10 @@ describe("RequestThread read and act", () => {
     for (const hidden of ["t/field", "t/audience", "t/send", "replacement grow light"])
       expect(denied).not.toContain(hidden);
   });
+});
+
+it("binds the request number as record text", () => {
+  expect(componentNeeds(components.RequestThread).props).toContainEqual(
+    expect.objectContaining({ name: "number", required: true, kind: "text" }),
+  );
 });
