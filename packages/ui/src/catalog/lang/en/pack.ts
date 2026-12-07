@@ -1,7 +1,9 @@
 import type { LDMLPluralRule } from "../plural";
 
 function pluralThing(word: string) {
-  if (/(s|x|z|ch|sh)$/.test(word)) return `${word}es`;
+  if (/\b(?:series|species)$/iu.test(word)) return word;
+  if (/(?:ss|us|x|z|ch|sh)$/iu.test(word)) return `${word}es`;
+  if (/s$/iu.test(word)) return word;
   if (/[^aeiou]y$/.test(word)) return `${word.slice(0, -1)}ies`;
   return `${word}s`;
 }
