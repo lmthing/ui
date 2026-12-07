@@ -652,19 +652,13 @@ export const model = {
       shows: "list",
       type: "device",
       props: {
-        recordPanel: {
-          fixed: true,
-          why: "record rows have switch state but no scene or thermostat settings",
-        },
-        entries: {
-          rows: "device",
-          cells: {
-            room: "room",
-            key: { id: true },
-            name: "name",
-            kind: "kind",
-            on: "on",
-            goto: { goto: "device" },
+        rooms: {
+          group: "room",
+          key: "label",
+          into: "devices",
+          of: {
+            rows: "device",
+            cells: { key: { id: true }, name: "name", kind: "kind", on: "on", goto: { goto: "device" } },
           },
         },
       },

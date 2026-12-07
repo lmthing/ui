@@ -56,14 +56,14 @@
   done.check -> job chore_done (Done, member)
   root.press -> opens the record
 ## Devices: satisfied (member; lists device)
-  entries <- Devices
-  entries[].key <- device id
-  entries[].name <- device.name (text)
-  entries[].kind <- device.kind (enum)
-  entries[].on <- device.on (boolean)
-  entries[].goto <- opens device
-  entries[].room <- device.room (text)
-  recordPanel <- fixed true: record rows have switch state but no scene or thermostat settings
+  rooms <- device grouped by room
+  rooms[].label <- device.room (text)
+  rooms[].devices <- Devices
+  rooms[].devices[].key <- device id
+  rooms[].devices[].name <- device.name (text)
+  rooms[].devices[].kind <- device.kind (enum)
+  rooms[].devices[].on <- device.on (boolean)
+  rooms[].devices[].goto <- opens device
   root.toggle -> job switch_device (Switch, member)
   lock.toggle -> job switch_device (Switch, member)
   controls.press -> opens the record

@@ -87,7 +87,7 @@ function readEntry(row: Entry, enlarged: boolean, grouped: boolean, lang?: strin
 /** Keep each projected device or scene beside its validator-owned addressed row. */
 export function readDevices(input: unknown, state: StateName, lang?: string): string[] {
   if (state !== "filled") return [];
-  const { entries, focus, style, group } = input as Omit<Input, "entries"> & { entries: Entry[] };
+  const { entries, focus, style, group } = input as Input & { entries: Entry[] };
   const words = homeWordsFor(lang);
   const focused =
     style === "focused" &&

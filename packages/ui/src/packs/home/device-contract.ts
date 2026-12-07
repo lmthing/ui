@@ -6,7 +6,7 @@ const variants = { group: ["sections", "none"] } as const;
 
 const switchKinds = ["light", "heat", "plug", "lock", "fan"];
 const levelKinds = ["light", "fan", "blind"];
-const deviceKey = z.string().trim().min(1).max(24).meta({ kind: "id" });
+const deviceKey = z.string().trim().min(1).max(24);
 export const thermostatBounds = { min: 5, max: 30 } as const;
 const thermostatTemp = z.number().min(thermostatBounds.min).max(thermostatBounds.max);
 const settings = {
@@ -49,14 +49,6 @@ const target = z
 const schema = z
   .strictObject({
     ...variantProps(variants),
-    entries: z
-      .array(z.strictObject({
-        key: device.shape.key, name: device.shape.name, kind: device.shape.kind,
-        on: device.shape.on, goto: device.shape.goto, room: text(16),
-      }))
-      .max(24)
-      .optional(),
-    recordPanel: z.boolean().default(false),
     rooms: z
       .array(
         z.strictObject({
@@ -65,8 +57,7 @@ const schema = z
         }),
       )
       .min(1)
-      .max(4)
-      .optional(),
+      .max(4),
     scenes: z
       .array(
         z.strictObject({
@@ -80,9 +71,8 @@ const schema = z
     focus: deviceKey.optional(),
     style: z.literal("focused").optional(),
   })
-  .refine(({ rooms, entries, scenes, focus }) => {
-    if ((rooms === undefined) === (entries === undefined)) return false;
-    const devices = entries ?? rooms!.flatMap((room) => room.devices);
+  .refine(({ rooms, scenes, focus }) => {
+    const devices = rooms.flatMap((room) => room.devices);
     const keys = new Map(devices.map((row) => [row.key, row]));
     return (
       keys.size === devices.length &&
@@ -105,15 +95,7 @@ const schema = z
   }, "Device keys must be unique; focus and distinct scene targets must reference supported devices");
 
 function withEntries(value: z.output<typeof schema>) {
-  const grouped = new Map<string, NonNullable<typeof value.entries>>();
-  for (const row of value.entries ?? []) {
-    const rows = grouped.get(row.room) ?? [];
-    rows.push(row);
-    grouped.set(row.room, rows);
-  }
-  const rooms: { label: string; devices: z.output<typeof device>[] }[] =
-    value.rooms ?? [...grouped].map(([label, devices]) => ({ label, devices }));
-  const devices = rooms.flatMap((room, roomIndex) =>
+  const devices = value.rooms.flatMap((room, roomIndex) =>
     room.devices.map((row) => ({
       ...row,
       level: row.level,
@@ -128,7 +110,6 @@ function withEntries(value: z.output<typeof schema>) {
   const lockedKeys = new Set(devices.filter((row) => row.kind === "lock").map((row) => row.key));
   return {
     ...value,
-    rooms,
     entries: [
       ...devices,
       ...value.scenes.map((scene) => ({
@@ -140,9 +121,8 @@ function withEntries(value: z.output<typeof schema>) {
   };
 }
 
-export const deviceProps = schema.overwrite(
-  (value) => withEntries(value) as unknown as typeof value,
-) as unknown as z.ZodType<ReturnType<typeof withEntries>, z.input<typeof schema>> & typeof schema;
+export const deviceProps = schema.overwrite(withEntries) as typeof schema &
+  z.ZodType<ReturnType<typeof withEntries>, z.input<typeof schema>>;
 
 export type DeviceEntry = Extract<ReturnType<typeof withEntries>["entries"][number], { entryKind: "device" }>;
 
@@ -180,11 +160,11 @@ const deviceActions = {
     lock: { kind: "lock" },
     controls: { entryKind: "device", linked: true },
     level: { entryKind: "device", adjustable: true },
-    temp: { kind: "heat", recordPanel: false },
-    minus: { kind: "heat", recordPanel: false },
-    plus: { kind: "heat", recordPanel: false },
-    apply: { entryKind: "scene", secure: false, recordPanel: false },
-    secure: { entryKind: "scene", secure: true, recordPanel: false },
+    temp: { kind: "heat" },
+    minus: { kind: "heat" },
+    plus: { kind: "heat" },
+    apply: { entryKind: "scene", secure: false },
+    secure: { entryKind: "scene", secure: true },
   },
 } as const;
 
