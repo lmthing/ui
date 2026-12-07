@@ -1,6 +1,6 @@
 import type { PackModel } from "../../catalog";
 
-/** Media's data model: saved podcast series, episodes, chapter markers and highlights. */
+/** Media's data model: saved podcast series, episodes, chapter markers, transcript lines and highlights. */
 export const model = {
   pack: "media",
   roles: {
@@ -37,6 +37,28 @@ export const model = {
             pool: ["lib:fern_shelf", "lib:window_pots", "lib:slow_walk", "lib:clover_walk"],
             with: "title",
           },
+        },
+        about: {
+          kind: "text",
+          label: "About",
+          required: false,
+          max: 200,
+          names: "words",
+          sample: {
+            pool: [
+              "Short weekly visits to one shelf of ferns: light, water and the small fixes that keep fronds green.",
+              "Growing herbs and flowers in window boxes, one sill at a time, through the seasons.",
+              "Unhurried walks with a dog and a microphone, and what the neighbourhood sounds like at dawn.",
+              "Weekend trails with Clover, the spaniel who decides where the episode goes.",
+            ],
+            with: "title",
+          },
+        },
+        followed: {
+          kind: "boolean",
+          label: "Following",
+          required: true,
+          sample: { pool: [true, false, true, false] },
         },
         progress: {
           kind: "number",
@@ -141,6 +163,17 @@ export const model = {
           final: [],
           sample: { pool: ["indexed", "none", "none", "none", "none", "none", "none", "none", "none"] },
         },
+        captions: {
+          kind: "enum",
+          label: "Transcript",
+          required: true,
+          values: [
+            { value: "ready", label: "Transcript ready" },
+            { value: "none", label: "No transcript" },
+          ],
+          final: [],
+          sample: { pool: ["ready", "none", "none", "none", "none", "none", "none", "none", "none"] },
+        },
         download: {
           kind: "enum",
           label: "Offline request",
@@ -193,6 +226,54 @@ export const model = {
         },
       },
     },
+    line: {
+      name: "Transcript line",
+      plural: "Transcript lines",
+      title: "text",
+      count: 6,
+      fields: {
+        episode: {
+          kind: "ref",
+          label: "Episode",
+          required: true,
+          entity: "episode",
+          sample: { counts: [6] },
+        },
+        at: {
+          kind: "integer",
+          label: "Starts at (seconds)",
+          required: true,
+          min: 0,
+          max: 36000,
+          sample: { min: 0, max: 600, values: [4, 31, 77, 118, 164, 209] },
+        },
+        speaker: {
+          kind: "text",
+          label: "Speaker",
+          required: false,
+          max: 20,
+          names: "person",
+          sample: { pool: ["Noor Martin", "Ella Price"] },
+        },
+        text: {
+          kind: "text",
+          label: "Line",
+          required: true,
+          max: 160,
+          names: "words",
+          sample: {
+            pool: [
+              "Welcome back to the fern shelf. Today we start with the light.",
+              "Mine sit a metre from an east window, and they love it.",
+              "If the shadow has a hard edge, move the pot a little farther from the glass.",
+              "And the soil? I press a finger in before I water.",
+              "Check below the surface before reaching for the watering can.",
+              "That one habit saved more fronds than any spray bottle.",
+            ],
+          },
+        },
+      },
+    },
     highlight: {
       name: "Saved highlight",
       plural: "Saved highlights",
@@ -222,7 +303,7 @@ export const model = {
         note: {
           kind: "text",
           label: "Listener note",
-          required: true,
+          required: false,
           max: 120,
           names: "words",
           sample: {
@@ -245,6 +326,20 @@ export const model = {
     },
   },
   jobs: {
+    follow: {
+      name: "Follow or unfollow a show",
+      role: "listener",
+      op: "update",
+      on: "show",
+      sets: ["followed"],
+    },
+    save_line: {
+      name: "Save a transcript line as a highlight",
+      role: "listener",
+      op: "create",
+      on: "highlight",
+      sets: ["episode", "quote", "at_label"],
+    },
     download: {
       name: "Queue an offline download",
       role: "listener",
@@ -325,14 +420,51 @@ export const model = {
       },
       actions: { "root.press": { open: true } },
     },
+    {
+      component: "Collection",
+      roles: ["listener"],
+      shows: "one",
+      type: "show",
+      props: {
+        style: { fixed: "show", why: "a podcast series overview" },
+        title: "title",
+        by: "author",
+        photo: "cover",
+        about: "about",
+        followed: "followed",
+      },
+      actions: {
+        "follow.toggle": { job: "follow" },
+        "play.press": {
+          local: "starts the same-screen Playlist's episodes on the device player; no record changes",
+        },
+      },
+    },
+    {
+      component: "Transcript",
+      roles: ["listener"],
+      shows: "one",
+      type: "episode",
+      where: { captions: ["ready"] },
+      props: {
+        style: { fixed: "spoken", why: "a podcast is narration and dialogue" },
+        lines: {
+          rows: "line",
+          via: "episode",
+          order: "at",
+          cells: { at: "at", speaker: "speaker", text: "text" },
+        },
+      },
+      actions: {
+        "follow.toggle": { local: "keeps the active line in view while the same-screen Player plays" },
+        "root.press": { local: "seeks the same-screen Player to the line without editing the recording" },
+        "save.press": { job: "save_line" },
+      },
+    },
   ],
   leaves: {
-    Collection:
-      "The series summary (item count and total running time) and play-all queue read the host's playlist device data. Record-bound Collection props cannot supply this data.",
     MiniPlayer:
-      "This code-owned transport draws the host's current recording, playhead and play/pause state across screens; static library records are not that state.",
-    Transcript:
-      "Caption rows can come from records, but Save uses the highlights.saveLine host command and the active line follows the current Player playhead.",
+      "Code-owned: the host draws it over every screen for whatever the device is playing, so which episode, its playhead and play or pause are device state; no screen places it.",
     AudioMatch:
       "The recognition state and history are projected from host audioRecognition data; starting and stopping use host commands for microphone capture and recognition.",
   },
