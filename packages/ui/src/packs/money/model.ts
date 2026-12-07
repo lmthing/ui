@@ -554,7 +554,7 @@ export const model = {
             principal: "principal",
             rate: "rate",
             payment: "payment",
-            firstDue: "first_due",
+            first_due: "first_due",
             payments: {
               rows: "repayment",
               via: "loan",

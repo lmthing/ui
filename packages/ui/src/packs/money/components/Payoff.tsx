@@ -32,7 +32,7 @@ export const meta = {
 } as const satisfies c.Meta;
 export const props = z
   .strictObject({
-    debts: z.array(loanSource).min(1).max(6),
+    debts: z.array(loanSource.omit({ firstDue: true }).extend({ first_due: c.isoDate })).min(1).max(6),
     extra: z.number().nonnegative().default(0),
     strategy: z.enum(payoffStrategies).default("high_rate"),
     strategyChoice: z.enum(payoffChoices).optional(),
@@ -46,10 +46,13 @@ export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props>
     .itemsOf(cast, 3)
     .map((item, index) => c.titleOf(item, 24, thing) || c.placeholderTitle(index, lang));
   if (!names.length) names.push(c.placeholderTitle(0, lang));
-  const neutral = { principal: 1, rate: 0, payment: 1, firstDue: "2026-12-01", payments: [] };
+  const neutral = { principal: 1, rate: 0, payment: 1, first_due: "2026-12-01", payments: [] };
   return { debts: names.map((name) => ({ name, ...neutral })) };
 }
-const [ledge, trot, mortgage, friend] = loanExamples.map((loan) => loanSource.strip().parse(loan));
+const [ledge, trot, mortgage, friend] = loanExamples.map((loan) => {
+  const { firstDue, ...terms } = loanSource.strip().parse(loan);
+  return { ...terms, first_due: firstDue };
+});
 const card = { ...ledge!, name: "Ledge card" };
 const ledgePlan = { debts: [card, mortgage!], extra: 50, strategy: "high_rate", goto: "debts" } as const;
 export const examples = [

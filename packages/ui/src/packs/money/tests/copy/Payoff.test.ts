@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { payoffCopy, payoffReading, payoffSelection, projectPayoff } from "../../copy";
 import { moneyWordsFor, registerMoneyWords } from "../../lang";
 
-const debt = { principal: 100, rate: 0, payment: 20, firstDue: "2026-12-01", payments: [] };
+const debt = { principal: 100, rate: 0, payment: 20, first_due: "2026-12-01", payments: [] };
 const input = { debts: [debt], extra: 0, strategy: "high_rate" as const };
 
 describe("Payoff projection", () => {
@@ -43,7 +43,7 @@ describe("Payoff projection", () => {
             { due: "2026-12-20", amount: 20 },
           ],
         },
-        { ...debt, firstDue: "2027-03-01" },
+        { ...debt, first_due: "2027-03-01" },
       ],
     });
     expect(plan.accounts.map(({ opening }) => opening)).toEqual([61.81, 100]);
@@ -52,7 +52,7 @@ describe("Payoff projection", () => {
   it("recognizes debts already cleared and budgets that cannot reduce debt", () => {
     const paid = projectPayoff({
       ...input,
-      debts: [{ ...debt, payments: [{ due: debt.firstDue, amount: 100 }] }],
+      debts: [{ ...debt, payments: [{ due: debt.first_due, amount: 100 }] }],
     });
     expect(paid).toMatchObject({ cleared: true, total: 0, points: [0], finish: paid.asOf });
     const stuck = { ...input, debts: [{ ...debt, rate: 12, payment: 1 }] };

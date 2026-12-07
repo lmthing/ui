@@ -146,8 +146,11 @@ it("accepts exact maxima, zero-rate debts and schema defaults", () => {
     payments: Array(6).fill({ due: "2026-12-01", amount: 1 }),
   };
   expect(components.Loan.props.safeParse(maxDebt).success).toBe(true);
-  expect(components.Payoff.props.safeParse({ debts: Array(6).fill(maxDebt) }).success).toBe(true);
-  expect(components.Payoff.props.parse({ debts: [debt] })).toMatchObject({
+  const { firstDue, ...terms } = debt;
+  const payoffDebt = { ...terms, first_due: firstDue };
+  const { firstDue: maxDue, ...maxTerms } = maxDebt;
+  expect(components.Payoff.props.safeParse({ debts: Array(6).fill({ ...maxTerms, first_due: maxDue }) }).success).toBe(true);
+  expect(components.Payoff.props.parse({ debts: [payoffDebt] })).toMatchObject({
     extra: 0,
     strategy: "high_rate",
     detail: "full",

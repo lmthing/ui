@@ -65,10 +65,10 @@
   debts[].principal <- loan.principal (money)
   debts[].rate <- loan.rate (number)
   debts[].payment <- loan.payment (money)
-  debts[].firstDue <- loan.first_due (date)
   debts[].payments <- Loan payments of the Loan
   debts[].payments[].due <- repayment.due (date)
   debts[].payments[].amount <- repayment.amount (money)
+  debts[].first_due <- loan.first_due (date)
   goto <- opens edit_loan
   strategy.select -> looks only: tries the other payoff order without changing a debt
   extra.set -> looks only: tries an extra monthly amount without saving it

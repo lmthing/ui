@@ -3,7 +3,7 @@ type Debt = {
   principal: number;
   rate: number;
   payment: number;
-  firstDue: string;
+  first_due: string;
   payments: readonly Payment[];
 };
 export type PayoffStrategy = "high_rate" | "small_balance";
@@ -31,7 +31,7 @@ const sum = (values: number[]) => cents(values.reduce((total, value) => finite(t
 const interest = (balance: number, rate: number) => cents(balance + cents(balance * rate));
 
 function replayDebt(debt: Debt, index: number, asOf: number): Account {
-  const start = monthOf(debt.firstDue);
+  const start = monthOf(debt.first_due);
   const rate = debt.rate / (MONTHS_PER_YEAR * CENTS);
   let next = start;
   let balance = debt.principal;
@@ -88,7 +88,7 @@ function payMonth(accounts: Account[], month: number, extra: number): boolean {
 
 /** Replays recorded payments, then forecasts without using the device clock. */
 export function projectPayoff({ debts, strategy, extra }: PayoffSource) {
-  const first = Math.min(...debts.map((debt) => monthOf(debt.firstDue)));
+  const first = Math.min(...debts.map((debt) => monthOf(debt.first_due)));
   const asOf = Math.max(first - 1, ...debts.flatMap((debt) => debt.payments.map(({ due }) => monthOf(due))));
   const accounts = orderAccounts(
     debts.map((debt, index) => replayDebt(debt, index, asOf)),
