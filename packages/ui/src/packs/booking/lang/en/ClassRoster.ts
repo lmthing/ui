@@ -2,15 +2,15 @@ import type { LDMLPluralRule } from "../../../../catalog";
 
 export const words = {
   roster: {
-    status: { booked: "Booked", checked_in: "Checked in", no_show: "No-show" },
+    status: { booked: "Booked", checked_in: "Checked in", no_show: "Missed" },
     paid: "Paid",
     unpaid: "Unpaid",
-    walkin: "Add walk-in",
+    walkin: "Book on the spot",
     promote: "Promote next",
     here: "Here",
-    noshow: "No-show",
+    noshow: "Mark missed",
     checkin: (name: string) => `Check-in for ${name}`,
-    noShowFor: (name: string) => `Mark ${name} as a no-show`,
+    noShowFor: (name: string) => `Mark ${name} as absent`,
     attendance: "checked in",
     spaces: (form: LDMLPluralRule) => `${form === "one" ? "spot" : "spots"} left`,
     waiting: "waiting",
@@ -18,7 +18,7 @@ export const words = {
     dateTime: (date: string, time: string) => `${date} · ${time}`,
     empty: "No attendees yet",
     success: "Attendance updated",
-    full: "Class is full",
+    full: "No spots left",
     error: "Couldn’t save attendance",
   },
 };

@@ -6,7 +6,7 @@ export const words = {
     confirmed: "Confirmed",
     pending: "Pending",
     checked_in: "Checked in",
-    no_show: "No-show",
+    no_show: "Missed",
     cancelled: "Cancelled",
     done: "Done",
   },

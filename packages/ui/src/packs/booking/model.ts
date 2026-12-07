@@ -151,7 +151,7 @@ export const model = {
     session: {
       name: "Session",
       plural: "Sessions",
-      title: "place",
+      title: "service",
       count: 18,
       fields: {
         service: { kind: "ref", label: "Service", required: true, entity: "service" },
@@ -209,7 +209,7 @@ export const model = {
     booking: {
       name: "Booking",
       plural: "Bookings",
-      title: "client",
+      title: "session",
       count: 30,
       fields: {
         // Bookings per session in the sessions' order (some requested or cancelled, which take no place): today's
