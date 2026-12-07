@@ -9,5 +9,5 @@ A business's dated cash book with amounts in and out, account and category refer
 ## Writer
 
 - Write positive net amounts, direction and snake_case references. Do not write VAT amounts, gross, totals or running balances.
-- A visible transfer pair uses the same transferRef, opposite directions, equal net, distinct accounts and no vatCode. A counterpart outside this seed may resolve from the host ledger.
+- A visible transfer pair uses the same transfer_ref, opposite directions, equal net, distinct accounts and no vat_code. A counterpart outside this seed may resolve from the host ledger.
 - Periods are ordered and at most 366 days inclusive. For account headings write group sections. Use group null when not grouping.

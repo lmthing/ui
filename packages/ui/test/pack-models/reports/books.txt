@@ -3,11 +3,11 @@
   from <- period.from (date)
   to <- period.to (date)
   entries <- Cash movements of the Ledger period
-  entries[].entryRef <- movement id
+  entries[].entry_ref <- movement id
   entries[].date <- movement.date (date)
   entries[].payee <- movement.payee (text)
-  entries[].accountRef <- movement.account (text)
-  entries[].categoryRef <- movement.category (text)
+  entries[].account_ref <- movement.account (text)
+  entries[].category_ref <- movement.category (text)
   entries[].direction <- movement.direction (enum)
   entries[].net <- movement.net (money)
   entries[].goto <- opens movement

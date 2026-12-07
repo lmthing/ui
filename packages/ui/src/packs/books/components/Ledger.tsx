@@ -58,16 +58,16 @@ export const meta = {
 
 const recordRef = ref.meta({ kind: "ref" });
 const entry = z.strictObject({
-  entryRef: recordRef,
+  entry_ref: recordRef,
   date: c.isoDate,
   payee: c.text(32),
-  accountRef: recordRef,
-  categoryRef: recordRef,
+  account_ref: recordRef,
+  category_ref: recordRef,
   direction: z.enum(["in", "out"]),
   net: z.number().positive(),
-  vatCode: recordRef.optional(),
-  sourceRef: recordRef.optional(),
-  transferRef: recordRef.optional(),
+  vat_code: recordRef.optional(),
+  source_ref: recordRef.optional(),
+  transfer_ref: recordRef.optional(),
   goto: c.screenId.optional(),
 });
 
@@ -80,7 +80,7 @@ export const props = z
   .refine(validPeriod, { path: ["to"], message: "Use an ordered period of at most 366 days" })
   .refine(
     ({ from, to, entries }) =>
-      distinct(entries, ({ entryRef }) => entryRef) &&
+      distinct(entries, ({ entry_ref }) => entry_ref) &&
       entries.every(({ date }) => from <= date && date <= to) &&
       validTransfers(entries),
     { path: ["entries"], message: "Use unique entries in the period and matching transfer legs" },
@@ -95,11 +95,11 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
     ...seedPeriod,
     entries: [
       {
-        entryRef: "item_1",
+        entry_ref: "item_1",
         date: seedPeriod.from,
         payee: seedTitle(input, 32),
-        accountRef: "item_2",
-        categoryRef: "item_3",
+        account_ref: "item_2",
+        category_ref: "item_3",
         direction: "in",
         net: 1,
       },
@@ -113,26 +113,26 @@ export const examples = [
     to: "2026-11-30",
     entries: [
       {
-        entryRef: "fern_visit",
+        entry_ref: "fern_visit",
         date: "2026-11-12",
         payee: "Fern care visit",
-        accountRef: "cash",
-        categoryRef: "services",
+        account_ref: "cash",
+        category_ref: "services",
         direction: "in",
         net: 150,
-        vatCode: "standard",
-        sourceRef: "visit_receipt",
+        vat_code: "standard",
+        source_ref: "visit_receipt",
         goto: "visit_receipt",
       },
       {
-        entryRef: "nursery_supplies",
+        entry_ref: "nursery_supplies",
         date: "2026-11-16",
         payee: "Nursery supplies",
-        accountRef: "cash",
-        categoryRef: "supplies",
+        account_ref: "cash",
+        category_ref: "supplies",
         direction: "out",
         net: 24,
-        vatCode: "standard",
+        vat_code: "standard",
       },
     ],
   },
@@ -142,34 +142,34 @@ export const examples = [
     group: "sections",
     entries: [
       {
-        entryRef: "reserve_out",
+        entry_ref: "reserve_out",
         date: "2026-11-20",
         payee: "Tax reserve",
-        accountRef: "cash",
-        categoryRef: "transfer",
+        account_ref: "cash",
+        category_ref: "transfer",
         direction: "out",
         net: 40,
-        transferRef: "reserve_move",
+        transfer_ref: "reserve_move",
       },
       {
-        entryRef: "reserve_in",
+        entry_ref: "reserve_in",
         date: "2026-11-20",
         payee: "Tax reserve",
-        accountRef: "reserve",
-        categoryRef: "transfer",
+        account_ref: "reserve",
+        category_ref: "transfer",
         direction: "in",
         net: 40,
-        transferRef: "reserve_move",
+        transfer_ref: "reserve_move",
       },
       {
-        entryRef: "park_walks",
+        entry_ref: "park_walks",
         date: "2026-11-24",
         payee: "Park walks",
-        accountRef: "cash",
-        categoryRef: "services",
+        account_ref: "cash",
+        category_ref: "services",
         direction: "in",
         net: 54,
-        sourceRef: "walk_receipt",
+        source_ref: "walk_receipt",
         goto: "walk_receipt",
       },
     ],
@@ -346,7 +346,7 @@ export function Ledger(input: LedgerProps) {
   const { rows, ...figures } = ledgerDisplay(input, data, lang, kit.useAppCurrency());
   const display =
     group === "sections"
-      ? [...rows].sort((a, b) => a.entry.accountRef.localeCompare(b.entry.accountRef))
+      ? [...rows].sort((a, b) => a.entry.account_ref.localeCompare(b.entry.account_ref))
       : rows;
   const loading = state === "loading";
   return (
@@ -365,7 +365,7 @@ export function Ledger(input: LedgerProps) {
                   key={row.entry.id}
                   {...{ row, density }}
                   heading={
-                    group === "sections" && display[index - 1]?.entry.accountRef !== row.entry.accountRef
+                    group === "sections" && display[index - 1]?.entry.account_ref !== row.entry.account_ref
                   }
                 />
               ))}
