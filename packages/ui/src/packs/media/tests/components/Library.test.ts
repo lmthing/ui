@@ -66,7 +66,7 @@ describe("Library schema boundaries", () => {
       { progress: "42%" },
       { badge: "n".repeat(9) },
       { status: "loaned" },
-      { dueLabel: "d".repeat(25) },
+      { due_label: "d".repeat(25) },
       { goto: "Bad ID" },
       { goto: undefined },
       { id: "r1" },

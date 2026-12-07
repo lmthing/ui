@@ -16,7 +16,7 @@ it("reads a status and due label independently", () => {
   expect(
     libraryReading([
       { title: "First", status: "hold" },
-      { title: "Second", dueLabel: "Due Friday" },
+      { title: "Second", due_label: "Due Friday" },
     ]),
   ).toEqual(["First · On hold", "Second · Due Friday"]);
 });
