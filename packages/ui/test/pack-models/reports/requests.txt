@@ -112,9 +112,10 @@
   templates[].title <- reply.title (text)
   templates[].category <- the word for reply.category
   templates[].body <- reply.body (text)
-  category.select -> looks only: filters the replies by group
-  insert.press -> looks only: puts the reply's text into the message box; Send runs send_message
-  root.press -> opens the record
+  previewOnly <- fixed true: a library of replies, with no message draft to insert into
+  category.select -> not drawn: this library lists all replies
+  insert.press -> not drawn: no message draft is on this screen
+  root.press -> looks only: opens the template's local preview
 ## jobs
   send_message: staff creates message, sets text, audience; by RequestThread send.send (staff)
   triage: staff updates request, status -> queued; by RequestTriage priority.select (staff); RequestTriage apply.press (staff)

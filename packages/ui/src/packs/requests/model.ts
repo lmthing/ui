@@ -732,6 +732,7 @@ export const model = {
       shows: "list",
       type: "reply",
       props: {
+        previewOnly: { fixed: true, why: "a library of replies, with no message draft to insert into" },
         categories: { labels: "category" },
         templates: {
           rows: "reply",
@@ -739,9 +740,9 @@ export const model = {
         },
       },
       actions: {
-        "category.select": { local: "filters the replies by group" },
-        "insert.press": { local: "puts the reply's text into the message box; Send runs send_message" },
-        "root.press": { open: true },
+        "category.select": { hidden: "this library lists all replies" },
+        "insert.press": { hidden: "no message draft is on this screen" },
+        "root.press": { local: "opens the template's local preview" },
       },
     },
   ],

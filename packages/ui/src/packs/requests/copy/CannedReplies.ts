@@ -12,11 +12,14 @@ export function validReplyCategories({
   categories,
   activeCategory,
   templates,
+  previewOnly,
 }: {
   categories: string[];
   activeCategory?: string | undefined;
   templates: { category?: string | undefined }[];
+  previewOnly?: boolean | undefined;
 }) {
+  if (previewOnly) return true;
   const names = new Set(categories);
   return (
     !names.has(allReplyCategories()) &&
@@ -28,7 +31,7 @@ export function validReplyCategories({
 }
 
 export const cannedReplyPreview = defineLocalState({
-  schema: z.strictObject({ preview: z.string().max(3) }),
+  schema: z.strictObject({ preview: z.string().max(64) }),
   initial: () => ({ preview: "" }),
   events: [],
   itemEvents: ["root.press"],
@@ -61,7 +64,7 @@ export function projectCannedReplies(input: Readonly<Values>): Values {
     ],
     templates: templates.map((row) => ({
       ...row,
-      visible: !input.activeCategory || input.activeCategory === row.category,
+      visible: !!input.previewOnly || !input.activeCategory || input.activeCategory === row.category,
       previewOpen: input.preview === row.id,
     })),
   };
@@ -74,18 +77,19 @@ export function readCannedReplies(raw: unknown, state: StateName, lang?: string)
     templates: (Template & { visible: boolean; previewOpen: boolean })[];
     activeCategory?: string;
     detail: "full" | "brief";
+    previewOnly?: boolean;
   };
   const words = requestsWordsFor(lang).cannedReplies;
   const rows = input.templates.filter(({ visible }) => visible);
-  const brief = input.detail === "brief";
+  const brief = !input.previewOnly && input.detail === "brief";
   const lines = rows.flatMap(({ id, previewOpen, body, title }) => {
     const text = previewOpen ? body : brief ? undefined : cannedReplySnippet(body, lang);
     return [...(brief ? [words.insertReply(title)] : []), ...(text ? [`${id}: ${text}`] : [])];
   });
   return [
     words.title,
-    ...(input.categories.length ? [words.all, ...input.categories] : []),
-    ...(rows.length ? [brief ? words.preview : words.insert] : []),
+    ...(!input.previewOnly && input.categories.length ? [words.all, ...input.categories] : []),
+    ...(rows.length ? [brief || input.previewOnly ? words.preview : words.insert] : []),
     ...(rows.length ? lines : [words.noMatches]),
   ];
 }
