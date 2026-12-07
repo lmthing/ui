@@ -32,7 +32,6 @@ describe("Pantry contract and boundaries", () => {
       { qty: "" },
       { qty: "a".repeat(13) },
       { place: "shelf" },
-      { goto: undefined },
       { goto: "Bad ID" },
       { goto: "a".repeat(65) },
       { useBy: "2026-02-29" },
@@ -57,6 +56,7 @@ describe("Pantry contract and boundaries", () => {
     expect(props.safeParse({ items: [{ ...item, useBy: "2024-02-29" }] }).success).toBe(true);
     expect(props.parse({ items: [{ ...item, name: " Item ", qty: " 2 " }] })).toEqual({
       detail: "full",
+      marks: true,
       items: [{ ...item, mark: "none", use_by: undefined, used: {} }],
     });
     expectTypeOf<Props<typeof props, typeof meta>["items"][number]["id"]>().toEqualTypeOf<string>();
@@ -196,4 +196,11 @@ describe("Pantry confirmation and navigation", () => {
     expect(onAction).not.toHaveBeenCalled();
     runtime.dispose();
   });
+});
+
+it("leaves Used off and the row unlinked where a screen runs neither (lmthing decision 39)", () => {
+  const item = examples[0]!.items[0]!;
+  const read = readComponent(components.Pantry, { items: [{ ...item, goto: undefined }], marks: false }, "q1").join("\n");
+  expect(read).not.toContain("used press");
+  expect(read).not.toContain("press→");
 });

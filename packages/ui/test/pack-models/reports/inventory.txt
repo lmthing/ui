@@ -18,7 +18,7 @@
   loans[].way <- loan.way (enum)
   loans[].since <- loan.since (date)
   loans[].due <- loan.due (date)
-  loans[].returnedOn <- loan.returned (date)
+  loans[].returned_on <- loan.returned (date)
   returned.press -> job return_loan (Mark returned, owner)
   remind.press -> job remind (Remind, owner)
 ## Request: satisfied (owner; shows one repair)

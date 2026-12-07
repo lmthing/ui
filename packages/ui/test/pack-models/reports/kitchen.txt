@@ -76,7 +76,7 @@
   items[].name <- stock.name (text)
   items[].qty <- stock.qty (text)
   items[].place <- stock.place (enum)
-  items[].useBy <- stock.use_by (date)
+  items[].use_by <- stock.use_by (date)
   items[].goto <- opens stock
   root.press -> opens the record
   used.press -> job use_up (Used up, cook)

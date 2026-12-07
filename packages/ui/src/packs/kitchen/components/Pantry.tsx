@@ -55,7 +55,8 @@ export const meta = {
   parts: ["root"],
   states: ["filled", "empty"],
   confirmParts: ["used"],
-  actions: { items: { root: ["press"], used: ["press"] } },
+  // A screen whose rows open the item, not mark it used, leaves Used off (lmthing decision 39).
+  actions: { items: { root: ["press"], used: ["press"] }, when: { used: { marks: true } } },
   read: (input, state, lang?: string): string[] =>
     state === "filled" ? pantryReading(input as z.output<typeof props>, lang) : [],
 } as const satisfies Meta;
@@ -70,18 +71,25 @@ export const props = z
           qty: text(12),
           place: z.enum(["cupboard", "fridge", "freezer"]),
           useBy: isoDate.optional(),
+          // The same date by its snake-case name: a screen binds row cells by field id (lmthing decision 39).
+          use_by: isoDate.optional(),
           lowAt: z.number().min(0).optional(),
           openedOn: isoDate.optional(),
-          goto: screenId,
+          // Without a press target the row only shows the item (a screen whose rows mark it used, decision 39).
+          goto: screenId.optional(),
         }),
       )
       .min(1)
       .max(20),
+    marks: z.boolean().default(true),
   })
   .overwrite((value) => ({
     ...value,
     // The destructive part must not inherit the item's details navigation.
-    items: value.items.map((item) => ({ ...item, use_by: item.useBy, used: {} })),
+    items: value.items.map((item) => {
+      const useBy = item.useBy ?? item.use_by;
+      return { ...item, useBy, use_by: useBy, used: {} };
+    }),
   }));
 export function fallback({ cast, lang }: FallbackInput): z.input<typeof props> {
   const { placeholderValue } = wordsFor(lang);
@@ -177,7 +185,7 @@ function PantryFood({ item, detail }: { item: PantryProps["items"][number]; deta
       inline
       lineRole="label"
       density="compact"
-      trailing={<KitIcon name="chevron_right" scale="sm" decorative />}
+      {...(item.goto && { trailing: <KitIcon name="chevron_right" scale="sm" decorative /> })}
     >
       <KitText
         part="name"
@@ -198,7 +206,7 @@ function PantryFood({ item, detail }: { item: PantryProps["items"][number]; deta
   );
 }
 
-export function Pantry({ items, detail: choice }: PantryProps) {
+export function Pantry({ items, detail: choice, marks }: PantryProps) {
   const state = useComponentState();
   const detail = useVariant("detail", meta.variants.detail, choice);
   const {
@@ -228,18 +236,20 @@ export function Pantry({ items, detail: choice }: PantryProps) {
             </KitContent>
           )}
         </KitRow>
-        <KitRow
-          part="used"
-          label={pantryLabels.used}
-          role="button"
-          inline
-          lineRole="label"
-          leading={<KitIcon name="trash" scale="sm" tone="bad" decorative />}
-        >
-          <KitText part={null} role="label" tone="muted">
-            {pantryLabels.used}
-          </KitText>
-        </KitRow>
+        {marks !== false && (
+          <KitRow
+            part="used"
+            label={pantryLabels.used}
+            role="button"
+            inline
+            lineRole="label"
+            leading={<KitIcon name="trash" scale="sm" tone="bad" decorative />}
+          >
+            <KitText part={null} role="label" tone="muted">
+              {pantryLabels.used}
+            </KitText>
+          </KitRow>
+        )}
       </KitContent>
     </KitRow>
   ));

@@ -198,3 +198,10 @@ describe("Cart read and act", () => {
     expect(onLink).not.toHaveBeenCalled();
   });
 });
+
+it("shows the basket as it is where a screen changes nothing (lmthing decision 39)", () => {
+  const line = examples[0]!.lines[0]!;
+  const read = readComponent(def, { lines: [line], edits: false, promos: false }, "k1").join("\n");
+  expect(read).not.toMatch(/increment|decrement|remove press|promo type/);
+  expect(read).toContain("Qty 2");
+});

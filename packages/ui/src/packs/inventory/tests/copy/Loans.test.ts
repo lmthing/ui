@@ -36,7 +36,7 @@ describe("loan dates", () => {
 describe("a returned loan (packs are used, round 4)", () => {
   const out = { since, due: "2024-03-01", way: "lent", person: "Ana" } as const;
   it("reads as returned, never overdue, with no return or reminder offered", () => {
-    const [returned] = loanReading({ loans: [{ ...out, returnedOn: "2024-03-02" }], detail: "full" }, "en", today);
+    const [returned] = loanReading({ loans: [{ ...out, returned_on: "2024-03-02" }], detail: "full" }, "en", today);
     expect(returned).toContain("Returned");
     expect(returned).not.toContain("Overdue");
     expect(returned).not.toContain("Mark returned");

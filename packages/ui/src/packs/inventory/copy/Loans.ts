@@ -7,12 +7,12 @@ type Loan = Condition & {
   due?: string | undefined;
   way: "lent" | "borrowed";
   person: string;
-  returnedOn?: string | undefined;
+  returned_on?: string | undefined;
 };
 
 /** "Returned 3 Dec 2026" for a loan that came back; undefined while it is out. */
-export function loanReturned({ returnedOn }: Pick<Loan, "returnedOn">, lang?: string) {
-  return returnedOn ? inventoryWordsFor(lang).loans.returnedOn(appointmentDate(returnedOn, lang)) : undefined;
+export function loanReturned({ returned_on }: Pick<Loan, "returned_on">, lang?: string) {
+  return returned_on ? inventoryWordsFor(lang).loans.returnedOn(appointmentDate(returned_on, lang)) : undefined;
 }
 
 export function loanCondition({ conditionOut, conditionIn }: Condition, lang?: string) {

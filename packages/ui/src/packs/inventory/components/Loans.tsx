@@ -43,7 +43,11 @@ export const meta = {
   partTiers: { remind: "service" },
   confirmParts: ["returned"],
   states: ["filled", "empty"],
-  actions: { items: { returned: ["press"], remind: ["press"] } },
+  actions: {
+    items: { returned: ["press"], remind: ["press"] },
+    // A screen that runs only one of the two jobs draws only its button (lmthing decision 39).
+    when: { returned: { returns: true }, remind: { reminds: true } },
+  },
   read: (input, state, lang): string[] =>
     state === "filled" ? loanReading(input as z.output<typeof props>, lang) : [],
 } as const satisfies c.Meta;
@@ -59,11 +63,18 @@ const loan = z
     conditionOut: c.text(48).optional(),
     conditionIn: c.text(48).optional(),
     // The day it came back: a returned loan reads so and offers no return or reminder.
-    returnedOn: c.isoDate.optional(),
+    // Snake case: a screen binds row cells by field id (lmthing decision 39).
+    returned_on: c.isoDate.optional(),
   })
   .refine(({ since, due }) => !due || since <= due, { path: ["due"] })
-  .refine(({ since, returnedOn }) => !returnedOn || since <= returnedOn, { path: ["returnedOn"] });
-export const props = z.strictObject({ ...c.variantProps(meta.variants), loans: z.array(loan).min(1).max(6) });
+  .refine(({ since, returned_on }) => !returned_on || since <= returned_on, { path: ["returned_on"] });
+export const props = z.strictObject({
+  ...c.variantProps(meta.variants),
+  loans: z.array(loan).min(1).max(6),
+  /** Whether each open loan offers "returned" and the reminder; a screen without that job leaves it off. */
+  returns: z.boolean().default(true),
+  reminds: z.boolean().default(true),
+});
 
 export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props> {
   const type = c.thingOf(cast);
@@ -141,7 +152,7 @@ export const probes = [
 ] satisfies c.Probe[];
 
 type LoansProps = c.Props<typeof props, typeof meta>;
-type LoanRowProps = Pick<LoansProps, "detail"> & { surface: c.SurfaceFinish } & {
+type LoanRowProps = Pick<LoansProps, "detail" | "returns" | "reminds"> & { surface: c.SurfaceFinish } & {
   density: c.ThemeDensity;
   row: LoansProps["loans"][number];
   today: string;
@@ -176,14 +187,14 @@ function LoanDateLines(
   );
 }
 
-function LoanRow({ row, today, density, surface, detail }: LoanRowProps) {
+function LoanRow({ row, today, density, surface, detail, returns, reminds }: LoanRowProps) {
   const scope = kit.usePartContext();
   const {
     lang,
     words: { loans: words },
   } = kit.useWords(inventoryWordsFor);
   // A loan that came back is never overdue.
-  const dates = { ...loanDates(row, detail, lang, today), ...(row.returnedOn && { overdue: undefined }) };
+  const dates = { ...loanDates(row, detail, lang, today), ...(row.returned_on && { overdue: undefined }) };
   const returnedOn = loanReturned(row, lang);
   const [out, back] = loanCondition(row, lang);
   const thumbnail = row.photo && <kit.KitPhoto part="photo" photo={row.photo} label={row.thing} />;
@@ -217,10 +228,16 @@ function LoanRow({ row, today, density, surface, detail }: LoanRowProps) {
             {returnedOn}
           </kit.KitText>
         ) : (
-          <kit.KitGrid density={density}>
-            <kit.KitAction part="returned" label={words.returned} kind="secondary" full />
-            <kit.KitAction part="remind" label={words.remind[row.way](row.person)} kind="quiet" full />
-          </kit.KitGrid>
+          (returns !== false || reminds !== false) && (
+            <kit.KitGrid density={density}>
+              {returns !== false && (
+                <kit.KitAction part="returned" label={words.returned} kind="secondary" full />
+              )}
+              {reminds !== false && (
+                <kit.KitAction part="remind" label={words.remind[row.way](row.person)} kind="quiet" full />
+              )}
+            </kit.KitGrid>
+          )
         )}
       </kit.KitCard>
     </kit.PartScope>
@@ -242,7 +259,10 @@ export function Loans(input: LoansProps) {
   return (
     <kit.KitCard part="root" style="cards" density={density}>
       {input.loans.map((row) => (
-        <LoanRow key={row.id} {...{ row, density, surface, detail, today }} />
+        <LoanRow
+          key={row.id}
+          {...{ row, density, surface, detail, today, returns: input.returns, reminds: input.reminds }}
+        />
       ))}
     </kit.KitCard>
   );

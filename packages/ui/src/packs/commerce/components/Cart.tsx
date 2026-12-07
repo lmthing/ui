@@ -31,7 +31,12 @@ export const meta = {
   },
   confirmParts: ["remove"],
   states: ["filled", "empty", "loading"],
-  actions: { parts: { promo: ["type"] }, items: { qty: ["increment", "decrement"], remove: ["press"] } },
+  actions: {
+    parts: { promo: ["type"] },
+    items: { qty: ["increment", "decrement"], remove: ["press"] },
+    // A screen that does not change the basket shows it as it is (lmthing decision 39).
+    when: { qty: { edits: true }, remove: { edits: true }, promo: { promos: true } },
+  },
   read: (input, state, lang): string[] => cartReading(input as z.output<typeof props>, state, lang),
 } as const satisfies c.Meta;
 
@@ -46,6 +51,9 @@ export const props = z
   .strictObject({
     lines: z.array(lineProps).min(1).max(8),
     delivery: z.number().min(0).multipleOf(0.01).optional(),
+    /** Whether lines change here (quantity and remove) and a promo code is taken; off, the basket is read only. */
+    edits: z.boolean().default(true),
+    promos: z.boolean().default(true),
     ...c.variantProps(meta.variants),
   })
   .overwrite((input) =>
@@ -107,7 +115,13 @@ export const probes = [
 
 type CartProps = c.Props<typeof props, typeof meta>;
 type CartLine = CartProps["lines"][number];
-type LineView = { line: CartLine; density: c.ThemeDensity; detail: CartProps["detail"]; loading: boolean };
+type LineView = {
+  line: CartLine;
+  density: c.ThemeDensity;
+  detail: CartProps["detail"];
+  loading: boolean;
+  edits?: boolean;
+};
 
 function BasketLineDetails({ line, density, detail, loading }: LineView) {
   const { lang, words } = kit.useWords(commerceWordsFor);
@@ -189,10 +203,22 @@ function QuantitySkeleton({ qty }: { qty: number }) {
   );
 }
 
-function BasketLine({ line, density, detail, loading }: LineView) {
+function BasketLine({ line, density, detail, loading, edits = true }: LineView) {
   const {
+    lang,
     words: { cart },
   } = kit.useWords(commerceWordsFor);
+  if (!edits && !loading)
+    return (
+      <kit.KitRow item={line.id} label={line.name} inset="none" {...{ density }}>
+        <kit.KitContent {...{ density }}>
+          <BasketLineDetails {...{ line, density, detail, loading }} />
+          <kit.KitText role="caption" tone="muted" part="qty" {...{ density }}>
+            {`${cart.quantity} ${c.numberLine(line.qty, lang)}`}
+          </kit.KitText>
+        </kit.KitContent>
+      </kit.KitRow>
+    );
   return (
     <kit.KitRow {...(loading ? {} : { item: line.id })} label={line.name} inset="none" {...{ density }}>
       <kit.KitContent {...{ density }}>
@@ -292,17 +318,23 @@ export function Cart(input: CartProps) {
         <>
           <kit.KitGrid arrange="rows" list {...{ density }}>
             {input.lines.map((line) => (
-              <BasketLine key={line.id} {...{ line, density, detail, loading }} />
+              <BasketLine
+                key={line.id}
+                {...{ line, density, detail, loading }}
+                edits={input.edits !== false}
+              />
             ))}
           </kit.KitGrid>
-          <kit.KitContent group={density === "compact" ? "content" : "response"} {...{ density }}>
-            <kit.KitLayoutText line={{ text: cart.promo, role: "meta", tone: "muted" }} {...{ density }} />
-            {loading ? (
-              <kit.KitSkeleton shape="control" kind="secondary" label={cart.promo} full inset="none" />
-            ) : (
-              <kit.KitInput part="promo" label={cart.promo} hint="" compact />
-            )}
-          </kit.KitContent>
+          {input.promos !== false && (
+            <kit.KitContent group={density === "compact" ? "content" : "response"} {...{ density }}>
+              <kit.KitLayoutText line={{ text: cart.promo, role: "meta", tone: "muted" }} {...{ density }} />
+              {loading ? (
+                <kit.KitSkeleton shape="control" kind="secondary" label={cart.promo} full inset="none" />
+              ) : (
+                <kit.KitInput part="promo" label={cart.promo} hint="" compact />
+              )}
+            </kit.KitContent>
+          )}
           <BasketTotals {...{ input, density, loading }} />
         </>
       )}

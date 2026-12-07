@@ -531,7 +531,7 @@ export const model = {
       props: {
         items: {
           rows: "stock",
-          cells: { name: "name", qty: "qty", place: "place", useBy: "use_by", goto: { goto: "stock" } },
+          cells: { name: "name", qty: "qty", place: "place", use_by: "use_by", goto: { goto: "stock" } },
         },
       },
       actions: { "root.press": { open: true }, "used.press": { job: "use_up" } },
