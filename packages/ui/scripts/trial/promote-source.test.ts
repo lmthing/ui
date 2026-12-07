@@ -3,6 +3,7 @@ import { fileURLToPath, URL } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   componentPath,
+  exampleDoor,
   exampleLine,
   exampleLiteral,
   listFile,
@@ -37,6 +38,14 @@ describe("promoteSource", async () => {
     expect(out).toContain('choose("Show the steps of setting up", "Steps")');
     expect(out).toContain('write("Show my milestones")');
     expect(out).toContain('return {"plants":[]};');
+  });
+  it("draws a list's fallback from the cast's records, else placeholder titles (T8)", () => {
+    const example = { plants: [{ name: "Fern", status: "Due" }, { name: "Aloe", status: "Fine" }] };
+    const out = promoteSource(sample, "PlantStatusStrip", target, texts, example, shape);
+    expect(out).toContain("export function fallback({ cast, lang }: FallbackInput)");
+    expect(out).toContain('"name": (item && titleOf(item, cellMax(cells["name"], 20), type)) ?? placeholderTitle(i, lang)');
+    expect(out).toContain('"status": detailOf(item, cellMax(cells["status"], 20), type)!');
+    expect(out).toMatch(/import \{[^}]*itemsOf[^}]*\} from "\.\.\/\.\.\/\.\.\/catalog";/u);
   });
   it("keeps core paths and leaves status out in the core", () => {
     const out = promoteSource(sample, "PlantStatusStrip", { ...target, pack: "core" }, texts, {}, shape);
@@ -92,5 +101,15 @@ describe("wiring", () => {
     const folded = listFile(long, "D.tsx").split("\n");
     expect(folded).toHaveLength(3);
     expect(folded[1]).toMatch(/^- `C0\.tsx` .* `D\.tsx`$/u);
+  });
+  it("replaces a pack door's example in each form packs write it (T8)", () => {
+    const declaration = "export const example =\n  'new';";
+    for (const door of [
+      "x\nexport const example =\n  'old';\ny",
+      "x\nexport const example = `old`;\ny",
+      "x\nexport const example = [\n  'a',\n  \"\",\n].join(\"\\n\");\ny",
+    ])
+      expect(exampleDoor(door, declaration)).toBe(`x\n${declaration}\ny`);
+    expect(() => exampleDoor("nothing", declaration)).toThrow(/no example declaration/u);
   });
 });

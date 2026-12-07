@@ -6,6 +6,7 @@ import { z } from "zod";
 import { partData } from "./build-part";
 import {
   componentPath,
+  exampleDoor,
   exampleLine,
   exampleLiteral,
   listFile,
@@ -95,12 +96,7 @@ async function wirePack(target: PromoteTarget, example: Record<string, unknown>)
     .map((line) => (JSON.parse(line) as { id: string }).id);
   const next = `${jsonl.trimEnd()}\n${exampleLine(target.id, example, taken)}\n`;
   await writeFile(jsonlPath, next);
-  await edit(join(root, "index.ts"), (door) =>
-    door.replace(
-      /export const example =\s*'(?:[^'\\]|\\.)*';/u,
-      `export const example =\n  ${exampleLiteral(next)};`,
-    ),
-  );
+  await edit(join(root, "index.ts"), (door) => exampleDoor(door, `export const example =\n  ${exampleLiteral(next)};`));
   for (const name of ["pack.test.ts", "contracts.test.ts"])
     await edit(join(root, "tests", name), (test) => packTestEdits(test, target.id)).catch(() => undefined);
   await edit(join(root, "components/README.md"), (readme) => listFile(readme, `${target.id}.tsx`));
