@@ -39,8 +39,8 @@ export const meta = {
 } as const satisfies c.Meta;
 const meal = z.enum(["breakfast", "lunch", "dinner", "snack"]).meta({ kind: "text" });
 const mealCell = z.strictObject({
-  day: z.int().min(0).max(6),
-  meal,
+  day: z.int().min(0).max(6).meta({ read: false }),
+  meal: meal.meta({ read: false }),
   title: c.text(24),
   photo: c.photoOrImage(["dish"]).optional(),
   goto: c.screenId.optional(),
