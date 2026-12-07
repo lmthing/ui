@@ -482,6 +482,7 @@ export const model = {
       shows: "list",
       type: "thing",
       props: {
+        arrange: { fixed: "rows", why: "an inventory list, one row per thing" },
         items: {
           rows: "thing",
           cells: {

@@ -51,16 +51,19 @@ export const meta = {
       "qty.increment": { prop: "qty", delta: 1, min: 0, max: maxQuantity },
       "qty.decrement": { prop: "qty", delta: -1, min: 0, max: maxQuantity },
     },
-    visibleWhen: { visible: true },
   },
   states: ["filled", "empty", "loading"],
   actions: {
     parts: { scan: ["press"] },
     items: { root: ["press"], qty: ["increment", "decrement"] },
-    when: { scan: { canScan: true } },
+    when: { scan: { canScan: true }, root: { visible: true, linked: true }, qty: { visible: true, edits: true } },
   },
-  read: (input, state, lang?, _data?, currency?): string[] =>
-    state === "filled" ? thingsReading(input as z.output<typeof props>, lang, currency) : [],
+  read: (input, state, lang?, _data?, currency?): string[] => {
+    const view = input as z.output<typeof props>;
+    return state === "filled"
+      ? thingsReading({ ...view, items: view.items.filter((row) => matchesThingFilter(row, view.filter)) }, lang, currency)
+      : [];
+  },
 } as const satisfies c.Meta;
 
 const item = z.strictObject({
@@ -73,12 +76,13 @@ const item = z.strictObject({
   serial: c.text(24).optional(),
   condition: z.enum(["new", "good", "worn", "damaged"]).optional(),
   expected: z.int().nonnegative().optional(),
-  goto: c.screenId,
+  goto: c.screenId.optional(),
 });
 export const props = z
   .strictObject({
     ...c.variantProps(meta.variants),
     items: z.array(item).min(1).max(12),
+    edits: z.boolean().default(true),
     filter: z.enum(["all", "low", "missing"]).default("all"),
     style: z.enum(["audit"]).optional(),
     scan: z.strictObject({ goto: c.screenId }).optional(),
@@ -88,6 +92,7 @@ export const props = z
     canScan: value.scan !== undefined,
     items: value.items.map((row) => ({
       ...row,
+      linked: Boolean(row.goto),
       visible: matchesThingFilter(row, value.filter),
     })),
   }));
@@ -201,6 +206,7 @@ type TileProps = {
   audit: boolean;
   stackControls: boolean;
   maxQuantity: number;
+  edits: boolean;
 };
 
 function ThingDetails({ item, peer, density }: Pick<TileProps, "item" | "peer" | "density">) {
@@ -346,7 +352,7 @@ function ThingTileDetails(
   );
 }
 
-function ThingTile({ item, peer, layout, density, audit, maxQuantity, stackControls }: TileProps) {
+function ThingTile({ item, peer, layout, density, audit, maxQuantity, stackControls, edits }: TileProps) {
   const rows = layout === "rows";
   const { lang, words } = kit.useWords(inventoryWordsFor);
   const { value, low, initials } = thingCopy(item, lang, kit.useAppCurrency());
@@ -360,7 +366,11 @@ function ThingTile({ item, peer, layout, density, audit, maxQuantity, stackContr
     />
   );
   const labels = { less: words.things.less(item.name), more: words.things.more(item.name) };
-  const stepper = <kit.KitStepper part="qty" value={item.qty} min={0} max={maxQuantity} labels={labels} />;
+  const stepper = edits ? (
+    <kit.KitStepper part="qty" value={item.qty} min={0} max={maxQuantity} labels={labels} />
+  ) : (
+    <kit.KitLayoutText line={{ part: "qty", text: words.things.quantity(c.numberLine(item.qty, lang)), role: "meta" }} />
+  );
   const detail = ThingTileDetails(
     { item, peer, density },
     { rows, audit, photo },
@@ -421,7 +431,7 @@ function ThingCountLoading(quantity: ReturnType<typeof thingCopy>["quantity"]) {
   );
 }
 
-function ThingLoading({ item, peer, layout, density, audit, stackControls }: TileProps) {
+function ThingLoading({ item, peer, layout, density, audit, stackControls, edits }: TileProps) {
   const rows = layout === "rows";
   const { lang, words } = kit.useWords(inventoryWordsFor);
   const { value, low, quantity } = thingCopy(item, lang, kit.useAppCurrency());
@@ -443,7 +453,9 @@ function ThingLoading({ item, peer, layout, density, audit, stackControls }: Til
       ]}
     />
   );
-  const controls = ThingCountLoading(quantity);
+  const controls = edits ? ThingCountLoading(quantity) : (
+    <kit.KitSkeleton shape="figure" inset="none" content={[["caption", words.things.quantity(quantity)]]} />
+  );
   if (audit)
     return (
       <>
@@ -498,7 +510,7 @@ export function Things(input: ThingsProps) {
   const density = kit.useKit().density;
   const surface = "card";
   const arrange = kit.useVariant("arrange", meta.variants.arrange, input.arrange);
-  const visible = c.visibleItems<Item>(meta, input);
+  const visible = input.items.filter((row) => matchesThingFilter(row, input.filter));
   const items = visible.length === 0 && context.state === "loading" ? input.items : visible;
   const audit = input.style === "audit";
   const { layout, stackControls } = thingsLayout(items, arrange, audit);
@@ -533,6 +545,7 @@ export function Things(input: ThingsProps) {
           <kit.KitCard part="tile" padded {...{ surface, density }}>
             <Tile
               {...{ item, density, layout, audit, maxQuantity, stackControls }}
+              edits={input.edits !== false}
               peer={layout === "grid" ? items[index % 2 ? index - 1 : index + 1] : undefined}
             />
           </kit.KitCard>

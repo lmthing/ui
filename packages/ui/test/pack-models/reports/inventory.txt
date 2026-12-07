@@ -1,5 +1,6 @@
 # inventory
 ## Things: satisfied (owner; lists thing)
+  arrange = "rows" (look)
   items <- Things
   items[].name <- thing.name (text)
   items[].qty <- thing.qty (integer)
