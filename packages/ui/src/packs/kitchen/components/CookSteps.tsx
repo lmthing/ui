@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   useWords,
   KitAction,
@@ -6,12 +7,14 @@ import {
   KitGrid,
   KitText,
   useComponentState,
+  useLiveControls,
   useVariant,
 } from "../../../kit";
 import {
   wordsFor,
   itemsOf,
   clockLine,
+  defineLocalState,
   probesFor,
   stepLine,
   text,
@@ -27,6 +30,8 @@ import { kitchenWordsFor } from "../lang";
 import { z } from "zod";
 import { cookStepText, cookStepUses, cookStepsReading } from "../copy";
 import { prompt } from "../../../entry/prompt-CookSteps.generated";
+
+type TimedStep = { minutes?: number | undefined };
 
 // Core first: Steps/numbered cannot show one cooking instruction with ingredients and an optional timer.
 export const meta = {
@@ -49,6 +54,26 @@ export const meta = {
     parts: { timer: ["start"], timer_stop: ["stop"], next: ["press"], back: ["press"] },
     when: { next: { canNext: true }, back: { canBack: true } },
   },
+  localState: defineLocalState({
+    schema: z.strictObject({ at: z.int().min(1), count: z.int().min(1), timerRunning: z.boolean() }),
+    initial: (input) => ({
+      at: Number(input.at),
+      count: Array.isArray(input.steps) ? input.steps.length : 1,
+      timerRunning: input.timerRunning === true,
+    }),
+    events: ["next.press", "back.press", "timer.start", "timer_stop.stop"],
+    reduce: (state, { part }) => {
+      if (part === "timer" || part === "timer_stop")
+        return { state: { ...state, timerRunning: part === "timer" } };
+      const at = Math.max(1, Math.min(state.count, state.at + (part === "next" ? 1 : -1)));
+      return { state: { ...state, at, timerRunning: false } };
+    },
+    project: ({ at, timerRunning }) => ({ at, timerRunning }),
+  }),
+  live: {
+    derive: (value) =>
+      stepControls(Array.isArray(value.steps) ? (value.steps as TimedStep[]) : [], Number(value.at)),
+  },
   read: (input, state, lang?: string): string[] => {
     if (state !== "filled") return [];
     const value = input as z.output<typeof props>;
@@ -69,22 +94,19 @@ export const props = z
       .min(1)
       .max(20),
     at: z.int().min(1).max(20).default(1),
+    timerRunning: z.boolean().default(false),
   })
   .refine((value) => value.at <= value.steps.length, {
     path: ["at"],
     message: "at must name an existing step",
   })
-  .overwrite((value) => {
-    const minutes = value.steps[value.at - 1]?.minutes;
-    const timer = minutes === undefined ? undefined : { minutes };
-    return {
-      ...value,
-      canNext: value.at < value.steps.length,
-      canBack: value.at > 1,
-      timer,
-      timer_stop: timer,
-    };
-  });
+  .overwrite((value) => ({ ...value, ...stepControls(value.steps, value.at) }));
+
+function stepControls(steps: readonly TimedStep[], at: number) {
+  const minutes = steps[at - 1]?.minutes;
+  const timer = minutes === undefined ? undefined : { minutes };
+  return { canNext: at < steps.length, canBack: at > 1, timer, timer_stop: timer };
+}
 export function fallback({ cast, lang }: FallbackInput): z.input<typeof props> {
   const { placeholderDetail } = wordsFor(lang);
 
@@ -134,12 +156,25 @@ export const probes = [
   read("Start the sauce's cooking timer", { address: "c1/timer", action: "start" }),
 ] satisfies Probe[];
 
-function CookStepTimer({ minutes, brief }: { minutes: number; brief: boolean }) {
+function CookStepTimer({ minutes, brief, running }: { minutes: number; brief: boolean; running: boolean }) {
   const {
     lang,
     words: { timerLabels },
   } = useWords();
   const { cookStepsLabels } = kitchenWordsFor(lang);
+  const duration = minutes * 60;
+  const [remaining, setRemaining] = useState(duration);
+  useEffect(() => {
+    setRemaining(duration);
+    if (!running) return;
+    const ends = Date.now() + duration * 1000;
+    const tick = setInterval(() => {
+      const seconds = Math.max(0, Math.ceil((ends - Date.now()) / 1000));
+      setRemaining(seconds);
+      if (!seconds) clearInterval(tick);
+    }, 250);
+    return () => clearInterval(tick);
+  }, [duration, running]);
   return (
     <KitContent group="response">
       <KitText role="label" tone="muted" part={null}>
@@ -151,17 +186,25 @@ function CookStepTimer({ minutes, brief }: { minutes: number; brief: boolean }) 
         part={null}
         {...(brief ? ({ numberScale: "compact", emphasis: "hero" } as const) : {})}
       >
-        {clockLine(minutes * 60, lang)}
+        {clockLine(remaining, lang)}
       </KitText>
       <KitGrid columns={2}>
-        <KitAction label={timerLabels.start} kind="secondary" part="timer" action="start" full />
+        <KitAction
+          label={timerLabels.start}
+          kind="secondary"
+          part="timer"
+          action="start"
+          disabled={running}
+          full
+        />
         <KitAction label={timerLabels.stop} kind="quiet" part="timer_stop" action="stop" full />
       </KitGrid>
     </KitContent>
   );
 }
 
-export function CookSteps({ steps, at, detail: choice }: Props<typeof props, typeof meta>) {
+export function CookSteps(input: Props<typeof props, typeof meta>) {
+  const { steps, at, timerRunning, detail: choice } = useLiveControls(meta, input) as typeof input;
   const detail = useVariant("detail", meta.variants.detail, choice);
   const { lang } = useWords();
   const { cookStepsLabels } = kitchenWordsFor(lang);
@@ -187,7 +230,7 @@ export function CookSteps({ steps, at, detail: choice }: Props<typeof props, typ
         </KitContent>
       )}
       {!done && step.minutes !== undefined && (
-        <CookStepTimer minutes={step.minutes} brief={detail === "brief"} />
+        <CookStepTimer key={at} minutes={step.minutes} brief={detail === "brief"} running={timerRunning} />
       )}
       {!done && (
         <KitContent group="response">

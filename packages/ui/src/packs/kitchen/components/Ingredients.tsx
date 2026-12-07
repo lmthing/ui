@@ -30,11 +30,51 @@ export const meta = {
   actions: {
     parts: { servings: ["increment"], servings_less: ["decrement"], system: ["select"], shop: ["press"] },
     items: { have: ["check"] },
+    when: { shop: { canShop: true } },
   },
   adjust: {
     "servings.increment": { prop: "servingsShown", delta: 1, max: 24 },
     "servings_less.decrement": { prop: "servingsShown", delta: -1, min: 1 },
   },
+  localState: catalog.defineLocalState({
+    schema: z.strictObject({
+      servingsShown: z.int().min(1).max(24),
+      system: z.enum(["metric", "us"]),
+      checkedIngredients: z.array(catalog.text(64)).max(48),
+    }),
+    initial: (input) => ({
+      servingsShown: Number(input.servingsShown ?? input.servings),
+      system: input.system === "us" ? ("us" as const) : ("metric" as const),
+      checkedIngredients: Array.isArray(input.checkedIngredients)
+        ? (input.checkedIngredients as string[])
+        : [],
+    }),
+    events: ["servings.increment", "servings_less.decrement", "system.select"],
+    itemEvents: ["have.check"],
+    reduce: (state, { part, value, item }) => {
+      if (part === "system") {
+        if (value === "us" || value === copy.ingredientsLabels.us)
+          return { state: { ...state, system: "us" as const } };
+        if (value === "metric" || value === copy.ingredientsLabels.metric)
+          return { state: { ...state, system: "metric" as const } };
+        return { error: "Unknown measurement system" };
+      }
+      if (part === "have" && item) {
+        const checked = state.checkedIngredients.includes(item);
+        return {
+          state: {
+            ...state,
+            checkedIngredients: checked
+              ? state.checkedIngredients.filter((id) => id !== item)
+              : [...state.checkedIngredients, item],
+          },
+        };
+      }
+      const servingsShown = Math.max(1, Math.min(24, state.servingsShown + (part === "servings" ? 1 : -1)));
+      return { state: { ...state, servingsShown } };
+    },
+    project: (state) => state,
+  }),
   read: (input, _state, lang?: string): string[] =>
     copy.ingredientsReading(input as Parameters<typeof copy.ingredientsReading>[0], lang),
 } as const satisfies catalog.Meta;
@@ -52,12 +92,15 @@ export const props = z
     ...catalog.variantProps(meta.variants),
     style: z.enum(["list", "prep"]).default("list"),
     servings: z.int().min(1).max(24),
+    servingsShown: z.int().min(1).max(24).optional(),
+    checkedIngredients: z.array(catalog.text(64)).max(48).default([]),
+    canShop: z.boolean().default(true),
     groups: z.array(z.strictObject({ label: catalog.text(20).optional(), items: z.array(ingredient).min(1).max(16) })).min(1).max(3),
     system: z.enum(["metric", "us"]).default("metric"),
   })
   .overwrite((value) => ({
     ...value,
-    servingsShown: value.servings,
+    servingsShown: value.servingsShown ?? value.servings,
     rows: value.groups.flatMap((group) => group.items.map((item) => ({ ...item, have: false }))),
   }));
 export function fallback({ cast, lang }: catalog.FallbackInput): z.input<typeof props> {
@@ -299,24 +342,24 @@ function IngredientSystem({ system }: Pick<ViewProps, "system">) {
   );
 }
 
-export function Ingredients({
-  servings: seed,
-  servingsShown = seed,
-  system: initial,
-  groups,
-  rows,
-  detail: choice,
-  style,
-}: ViewProps) {
+export function Ingredients(input: ViewProps) {
+  const live = kit.useLiveControls(meta, input) as ViewProps;
+  const {
+    servings: seed,
+    servingsShown = seed,
+    system,
+    groups,
+    rows,
+    detail: choice,
+    style,
+    canShop,
+    checkedIngredients,
+  } = live;
   const detail = kit.useVariant("detail", meta.variants.detail, choice);
   const {
     words: { ingredientsLabels },
   } = kit.useWords(kitchenWordsFor);
-  const { screen, component } = kit.usePartContext();
-  const address = `${screen}/${component}`;
-  const servings = kit.useControlValue(`${address}/$adjust/servingsShown`, servingsShown);
-  const selected = kit.useControlValue<string>(`${address}/system`, initial);
-  const system = selected === "us" || selected === copy.ingredientsLabels.us ? "us" : "metric";
+  const servings = servingsShown;
   let index = 0;
   return (
     <kit.KitCard style="inset" part="root">
@@ -331,7 +374,7 @@ export function Ingredients({
               return (
                 <IngredientRow
                   key={row.id}
-                  row={row}
+                  row={{ ...row, have: checkedIngredients.includes(row.id) }}
                   scale={servings / seed}
                   {...{ system, detail, style }}
                 />
@@ -340,9 +383,11 @@ export function Ingredients({
           </kit.KitGrid>
         </kit.KitContent>
       ))}
-      <kit.KitRow label={ingredientsLabels.shop}>
-        <kit.KitAction part="shop" label={ingredientsLabels.shop} kind="secondary" full />
-      </kit.KitRow>
+      {canShop && (
+        <kit.KitRow label={ingredientsLabels.shop}>
+          <kit.KitAction part="shop" label={ingredientsLabels.shop} kind="secondary" full />
+        </kit.KitRow>
+      )}
     </kit.KitCard>
   );
 }

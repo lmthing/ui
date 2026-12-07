@@ -20,7 +20,7 @@ function countWorkouts(days: readonly Day[]): Count {
   );
 }
 
-export function planView<D extends Day>(p: Omit<Plan, "days" | "title"> & { days: D[] }) {
+export function planView<D extends Day>(p: Omit<Plan, "days" | "title"> & { days: readonly D[] }) {
   const allWeeks = Array.from({ length: p.weeks }, (_, index) => index + 1);
   const days = p.days.map((day) => ({ ...day, visible: p.style === "list" || day.week === p.currentWeek }));
   return {

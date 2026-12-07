@@ -22,10 +22,24 @@ export const meta = {
     addressedWhen: { hasVisibleDays: true }, visibleWhen: { visible: true } },
   states: ["filled", "empty", "loading", "success", "error"],
   selections: { week: { prop: "currentWeek", choices: { prop: "weekChoices" } } },
+  localState: c.defineLocalState({
+    schema: z.strictObject({ currentWeek: z.int().min(1).max(12), weeks: z.int().min(1).max(12) }),
+    initial: (input) => ({ currentWeek: Number(input.currentWeek), weeks: Number(input.weeks) }),
+    events: ["week.select"],
+    reduce: (state, { value }) => {
+      const currentWeek = Number(value);
+      return { state: Number.isInteger(currentWeek) && currentWeek >= 1 && currentWeek <= state.weeks
+        ? { ...state, currentWeek } : state };
+    },
+    project: ({ currentWeek }) => ({ currentWeek }),
+  }),
   live: { checks: { done: "done" }, derive: (p) => planView(p as Parameters<typeof planView>[0]) },
   readSuccess: true,
   successActions: ["week.select", "done.check", "root.press"],
-  read: (p, state, lang) => planReading(p as Parameters<typeof planReading>[0], state, lang),
+  read: (input, state, lang) => {
+    const p = input as Parameters<typeof planReading>[0];
+    return planReading({ ...p, ...planView(p) }, state, lang);
+  },
   actions: { parts: { week: ["select"] }, items: { done: ["check"], root: ["press"] },
     when: { week: { canSelectWeek: true }, done: { rest: false }, root: { opens: true } } },
 } as const satisfies c.Meta;
@@ -292,7 +306,8 @@ function ScheduleDay({
 }
 
 export function TrainingPlan(input: Seed) {
-  const p = kit.useLiveControls(meta, input) as Plan;
+  const live = kit.useLiveControls(meta, input) as Plan;
+  const p = { ...live, ...planView(live) };
   const state = kit.useComponentState();
   const {
     lang,

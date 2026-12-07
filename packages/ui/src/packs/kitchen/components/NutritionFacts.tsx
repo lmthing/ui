@@ -28,7 +28,19 @@ export const meta = {
   parts: ["root", "title", "serving_label", "servings", "calories", "macros", "nutrients", "allergens",
     ...allergenParts, "log", "success"],
   states: ["filled", "empty", "loading", "success"],
-  actions: { parts: { servings: ["increment", "decrement"], log: ["press"] } },
+  actions: {
+    parts: { servings: ["increment", "decrement"], log: ["press"] },
+    when: { log: { canLog: true } },
+  },
+  localState: c.defineLocalState({
+    schema: z.strictObject({ servings: z.number().min(min).max(max) }),
+    initial: (input) => ({ servings: Number(input.servings ?? 1) }),
+    events: ["servings.increment", "servings.decrement"],
+    reduce: ({ servings }, { action }) => ({
+      state: { servings: Math.max(min, Math.min(max, servings + (action === "increment" ? step : -step))) },
+    }),
+    project: ({ servings }) => ({ servings }),
+  }),
   adjust: {
     "servings.increment": { prop: "servings", delta: step, min, max },
     "servings.decrement": { prop: "servings", delta: -step, min, max },
@@ -50,6 +62,7 @@ export const props = z.strictObject({
   title: c.text(32),
   servingLabel: c.text(24),
   servings: z.number().min(min).max(max).default(1),
+  canLog: z.boolean().default(true),
   calories: amount, protein: amount, carbs: amount, fat: amount,
   nutrients: z.array(nutrient).min(0).max(8),
   allergens: z.array(c.text(16)).min(0).max(allergenParts.length),
@@ -269,9 +282,11 @@ function NutritionBody({ input, display, servings, density, detail }: NutritionB
         <kit.KitShare points={points} percentOf={display.percent} />
       </kit.KitContent>
       {extras}
-      <kit.KitContent group="response" density={density}>
-        <kit.KitAction part="log" label={words.log} full />
-      </kit.KitContent>
+      {input.canLog && (
+        <kit.KitContent group="response" density={density}>
+          <kit.KitAction part="log" label={words.log} full />
+        </kit.KitContent>
+      )}
     </>
   );
 }
@@ -285,8 +300,7 @@ export function NutritionFacts(input: ViewProps) {
   const density = kit.useKit().density;
   const surface = "card";
   const detail = kit.useVariant("detail", meta.variants.detail, input.detail);
-  const { screen, component } = kit.usePartContext();
-  const servings = kit.useControlValue(`${screen}/${component}/$adjust/servings`, input.servings);
+  const { servings } = kit.useLiveControls(meta, input) as ViewProps;
   const display = copy.nutritionDisplay({ ...input, servings }, lang);
   const basis = words.servingBasis(input.servingLabel);
   const servingLabel = (
