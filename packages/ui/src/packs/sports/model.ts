@@ -1,5 +1,39 @@
 import type { PackModel } from "../../catalog";
 
+// The two sides of each result agree. Rows are in side order; columns are the same five matchdays.
+const leagueScores = (
+  [
+    [
+      [2, 0],
+      [1, 1],
+      [0, 1],
+      [3, 1],
+      [2, 2],
+    ], // Oakfield
+    [
+      [0, 2],
+      [0, 2],
+      [2, 0],
+      [1, 3],
+      [1, 0],
+    ], // Fern House
+    [
+      [1, 1],
+      [1, 1],
+      [0, 2],
+      [0, 2],
+      [2, 2],
+    ], // Mill Rovers
+    [
+      [1, 1],
+      [2, 0],
+      [1, 0],
+      [2, 0],
+      [0, 1],
+    ], // Westbank
+  ] as const
+).flat();
+
 /** Sports' data model: a five-a-side club's fixtures, squad and archived matches. */
 export const model = {
   pack: "sports",
@@ -405,7 +439,12 @@ export const model = {
           names: "place",
           sample: { pool: ["Oakfield Rec", "Mill Lane Courts"] },
         },
-        date: { kind: "date", label: "Played on", required: true, sample: { days: [-35, -7], dayStep: 7 } },
+        date: {
+          kind: "date",
+          label: "Played on",
+          required: true,
+          sample: { days: [-35, -7], dayStep: 7, values: [-35, -28, -21, -14, -7] },
+        },
         outcome: {
           kind: "enum",
           label: "Result",
@@ -417,28 +456,9 @@ export const model = {
           ],
           final: [],
           sample: {
-            pool: [
-              "w",
-              "w",
-              "d",
-              "w",
-              "l",
-              "w",
-              "l",
-              "w",
-              "d",
-              "w",
-              "l",
-              "w",
-              "l",
-              "l",
-              "d",
-              "l",
-              "l",
-              "w",
-              "l",
-              "d",
-            ],
+            pool: leagueScores.map(([scored, conceded]) =>
+              scored > conceded ? "w" : scored < conceded ? "l" : "d",
+            ),
           },
         },
         scored: {
@@ -447,11 +467,7 @@ export const model = {
           required: true,
           min: 0,
           max: 99,
-          sample: { min: 0, max: 1 },
-          cases: [
-            { when: { outcome: ["w"] }, sample: { min: 2, max: 4 } },
-            { when: { outcome: ["d"] }, sample: { min: 1, max: 1 } },
-          ],
+          sample: { min: 0, max: 3, values: leagueScores.map(([scored]) => scored) },
         },
         conceded: {
           kind: "integer",
@@ -459,11 +475,7 @@ export const model = {
           required: true,
           min: 0,
           max: 99,
-          sample: { min: 0, max: 1 },
-          cases: [
-            { when: { outcome: ["l"] }, sample: { min: 2, max: 3 } },
-            { when: { outcome: ["d"] }, sample: { min: 1, max: 1 } },
-          ],
+          sample: { min: 0, max: 3, values: leagueScores.map(([, conceded]) => conceded) },
         },
       },
     },
