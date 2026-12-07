@@ -355,6 +355,13 @@ export const model = {
           names: "code",
           sample: { pool: ["40", "50", "45"] },
           cases: [
+            // Each player has three stat rows in column order. Moss came on in the 20th minute.
+            {
+              when: { column: ["minutes"] },
+              sample: {
+                pool: ["50", "50", "30", "50", "48", "50"].flatMap((minutes) => [minutes, minutes, minutes]),
+              },
+            },
             { when: { column: ["passes"] }, sample: { pool: ["12", "21", "17", "9", "26"] } },
             { when: { column: ["shots"] }, sample: { pool: ["3", "2", "4", "2", "5"] } },
           ],
