@@ -141,7 +141,7 @@ it("round-trips picker payloads when a value collides with another visible label
           kind: "join",
           author: "Applicant",
           summary: "Join request",
-          submittedAt: "2026-11-29T00:00:00Z",
+          submitted_at: "2026-11-29T00:00:00Z",
           status: "pending",
         },
       ],
