@@ -10,7 +10,7 @@ import {
   type SurfaceFinish,
 } from "../../../catalog";
 import { useKit, useKitStyle, useVariantDensity, useWords } from "../../provider";
-import { PartContext, usePart, usePartContext } from "../../part";
+import { PartContext, usePart, usePartContext, usePartLabel } from "../../part";
 import { minimumTouchSize, RowLabelContext, webActivation } from "../../a11y";
 import {
   CardStyleContext,
@@ -122,6 +122,7 @@ export function Row(props: RowProps) {
   const status = useRowStatus(semanticTone, !inline && inset === "md", surface);
   const dimmed = !selected && mark === "muted";
   const address = usePart(part ?? "root", addressed && part !== null);
+  usePartLabel(addressed && part !== null ? address.testID : undefined, label);
   const actionRole = goto ? "link" : role === "button" ? role : undefined;
   const id = useId();
   // Prefer the rendered text order for web actions; keep the caller's label as the fallback.
