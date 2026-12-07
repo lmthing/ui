@@ -609,8 +609,8 @@ export const model = {
           rows: "task",
           order: "end",
           cells: {
-            taskRef: "code",
-            projectRef: "project.code",
+            task_ref: "code",
+            project_ref: "project.code",
             title: "title",
             assignee: "assignee",
             due: "end",

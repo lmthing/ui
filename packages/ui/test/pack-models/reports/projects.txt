@@ -63,8 +63,8 @@
   remove.press -> job remove_time (Remove time entry, lead)
 ## Tasks: satisfied (lead; lists task)
   items <- Tasks
-  items[].taskRef <- task.code (text)
-  items[].projectRef <- task.project.code (text)
+  items[].task_ref <- task.code (text)
+  items[].project_ref <- task.project.code (text)
   items[].title <- task.title (text)
   items[].assignee <- task.assignee (text)
   items[].due <- task.end (date)

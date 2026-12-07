@@ -29,7 +29,7 @@ describe("Tasks contract and fallback", () => {
 
   it("rejects unknown presentation and runtime fields and bounds tasks to six", () => {
     expect(props.safeParse({ ...first, color: "red" }).success).toBe(false);
-    const rows = Array.from({ length: 7 }, (_, i) => ({ ...first.items[0]!, taskRef: `task_${i}` }));
+    const rows = Array.from({ length: 7 }, (_, i) => ({ ...first.items[0]!, task_ref: `task_${i}` }));
     expect(props.safeParse({ items: rows }).success).toBe(false);
     expect(props.safeParse({ items: rows.slice(0, 6) }).success).toBe(true);
     expect(props.safeParse({ items: [{ ...rows[0], canAssign: true }] }).success).toBe(false);
@@ -154,7 +154,7 @@ it("shows today's due rows at their original addresses without ignoring hidden b
       items: [
         first.items[0]!,
         { ...first.items[1]!, due: "2026-11-21", repeat: "weekly", tags: ["Balcony", "Planning"] },
-        { ...first.items[0]!, taskRef: "ready", due: "2026-11-21", state: "done", goto: "ready" },
+        { ...first.items[0]!, task_ref: "ready", due: "2026-11-21", state: "done", goto: "ready" },
       ],
     };
     const parsed = props.parse(input);

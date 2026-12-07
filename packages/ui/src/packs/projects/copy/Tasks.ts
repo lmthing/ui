@@ -3,8 +3,8 @@ import { projectsWordsFor } from "../lang";
 
 type Progress = "todo" | "doing" | "done";
 type Task = {
-  taskRef: string;
-  projectRef: string;
+  task_ref: string;
+  project_ref: string;
   title: string;
   assignee?: string | undefined;
   due?: string | undefined;
@@ -12,20 +12,20 @@ type Task = {
   tags?: readonly string[] | undefined;
   priority: "normal" | "low" | "high";
   state?: Progress | undefined;
-  parentRef?: string | undefined;
+  parent_ref?: string | undefined;
   after: readonly string[];
   goto?: string | undefined;
   checked?: boolean | undefined;
 };
 
 function taskGraph(tasks: readonly Task[]) {
-  const byRef = new Map(tasks.map((row) => [row.taskRef, row]));
+  const byRef = new Map(tasks.map((row) => [row.task_ref, row]));
   function progress(row: Task, reopened?: string): Progress {
     if (row.state !== undefined) {
-      if (row.taskRef === reopened) return "todo";
+      if (row.task_ref === reopened) return "todo";
       return (row.checked ?? row.state === "done") ? "done" : row.state === "doing" ? "doing" : "todo";
     }
-    const children = tasks.filter(({ parentRef }) => parentRef === row.taskRef);
+    const children = tasks.filter(({ parent_ref }) => parent_ref === row.task_ref);
     if (children.every((child) => progress(child, reopened) === "done")) return "done";
     return children.some((child) => progress(child, reopened) !== "todo") ? "doing" : "todo";
   }
@@ -46,7 +46,7 @@ export function projectTasks<T extends Task>(
     const locked =
       checked &&
       items.some(
-        (other) => progress(other) === "done" && blocked(other, row.taskRef).length > blocked(other).length,
+        (other) => progress(other) === "done" && blocked(other, row.task_ref).length > blocked(other).length,
       );
     return {
       ...row,
@@ -102,20 +102,20 @@ export function bindTaskChoices(
   };
 }
 
-export function taskGroups<T extends { taskRef: string; projectRef: string; parentRef?: string | undefined }>(
+export function taskGroups<T extends { task_ref: string; project_ref: string; parent_ref?: string | undefined }>(
   rows: readonly T[],
 ) {
   const groups = new Map<string, T[]>();
   for (const row of rows) {
-    if (!groups.has(row.projectRef)) groups.set(row.projectRef, []);
-    groups.get(row.projectRef)!.push(row);
+    if (!groups.has(row.project_ref)) groups.set(row.project_ref, []);
+    groups.get(row.project_ref)!.push(row);
   }
   return [...groups].map(([project, tasks]) => ({
     project,
     tasks: tasks.flatMap((row) =>
-      row.parentRef && tasks.some((parent) => parent.taskRef === row.parentRef)
+      row.parent_ref && tasks.some((parent) => parent.task_ref === row.parent_ref)
         ? []
-        : [row, ...tasks.filter((child) => child.parentRef === row.taskRef)],
+        : [row, ...tasks.filter((child) => child.parent_ref === row.task_ref)],
     ),
   }));
 }
@@ -143,7 +143,7 @@ export function taskCopy(row: ProjectedTask, lang?: string, now = new Date()) {
 
 // Standalone success previews have no controller to check their example tasks.
 export function taskPreviewComplete<T extends ProjectedTask>(rows: readonly T[]) {
-  const refs = new Set(rows.map(({ taskRef }) => taskRef));
+  const refs = new Set(rows.map(({ task_ref }) => task_ref));
   if (rows.some(({ after }) => after.some((ref) => !refs.has(ref)))) return rows;
   return projectTasks(
     rows.map((row) => ({ ...row, checked: row.state === undefined ? undefined : true })),

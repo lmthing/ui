@@ -57,9 +57,9 @@ it("rejects task cycles, multi-level subtasks and completion written onto parent
     [],
     Array.from({ length: 7 }, (_, i) => ({ ...first, taskRef: `task_${i}` })),
     [{ ...first, title: "a".repeat(33) }],
-    [{ ...first, after: [second!.taskRef] }, second],
+    [{ ...first, after: [second!.task_ref] }, second],
     [{ ...parent, state: "done" }, childA, childB],
-    [parent, childA, { ...childB, parentRef: childA!.taskRef }],
+    [parent, childA, { ...childB, parentRef: childA!.task_ref }],
   ])
     expect(def.props.safeParse({ items }).success).toBe(false);
   const read = readComponent(def, def.examples[0], "t1").join("\n");
