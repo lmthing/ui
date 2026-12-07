@@ -528,7 +528,7 @@ export const model = {
             kind: "kind",
             author: "author",
             summary: "summary",
-            submittedAt: "submitted",
+            submitted_at: "submitted",
             status: "status",
             goto: { goto: "review" },
           },

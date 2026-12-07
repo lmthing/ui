@@ -55,7 +55,7 @@
   items[].kind <- review.kind (enum)
   items[].author <- review.author (text)
   items[].summary <- review.summary (text)
-  items[].submittedAt <- review.submitted (instant)
+  items[].submitted_at <- review.submitted (instant)
   items[].status <- review.status (enum)
   items[].goto <- opens review
   rules <- the words of rule

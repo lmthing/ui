@@ -28,7 +28,7 @@ describe("ModQueue contract", () => {
 
   it("accepts exact bounds and rejects invalid values and runtime fields", () => {
     const item = { ...join, author: "a".repeat(24), summary: "s".repeat(120),
-      detail: "d".repeat(200), reason: "r".repeat(32), submittedAt: "2024-02-29T09:00:00+01:00" };
+      detail: "d".repeat(200), reason: "r".repeat(32), submitted_at: "2024-02-29T09:00:00+01:00" };
     const items = Array.from({ length: 12 }, (_, i) => ({ ...item, id: `${"x".repeat(22)}${i.toString().padStart(2, "0")}` }));
     const rules = Array.from({ length: 6 }, (_, i) => `${"x".repeat(31)}${i}`);
     expect(props.parse({ items, rules })).toMatchObject({ style: "mixed", detail: "full" });
@@ -39,8 +39,8 @@ describe("ModQueue contract", () => {
       { pending: 3 }, { density: "compact" }, { surface: "outlined" }, { color: "#fff" },
       ...[
         { id: "bad-id" }, { id: "x".repeat(25) }, { author: "x".repeat(25) }, { summary: "x".repeat(121) },
-        { detail: "x".repeat(201) }, { reason: "x".repeat(33) }, { submittedAt: "2026-11-21T09:00:00" },
-        { submittedAt: "2026-02-29T09:00:00Z" }, { submittedAt: "2026-11-21T09:00:00+28:30" },
+        { detail: "x".repeat(201) }, { reason: "x".repeat(33) }, { submitted_at: "2026-11-21T09:00:00" },
+        { submitted_at: "2026-02-29T09:00:00Z" }, { submitted_at: "2026-11-21T09:00:00+28:30" },
         { kind: "report" }, { status: "done" }, { photo: "https://example.org/photo.png" },
         { goto: "Bad ID" }, { linked: true }, { selectedRule: "No advertising" },
       ].map((field) => ({ items: [{ ...join, ...field }] })),

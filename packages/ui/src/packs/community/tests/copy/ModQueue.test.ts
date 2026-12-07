@@ -7,7 +7,7 @@ const join = {
   status: "pending",
   author: "Ana Reed",
   summary: "Wants to join",
-  submittedAt: "2026-11-21T23:30:00-05:00",
+  submitted_at: "2026-11-21T23:30:00-05:00",
   detail: "Lives nearby",
 } as const;
 

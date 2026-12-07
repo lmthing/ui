@@ -10,7 +10,7 @@ type Seed = {
   summary: string;
   detail?: string | undefined;
   reason?: string | undefined;
-  submittedAt: string;
+  submitted_at: string;
   status: keyof Words["status"];
   goto?: string | undefined;
 };
@@ -40,8 +40,8 @@ export function modQueueCount(rows: readonly Seed[], lang?: string) {
 
 export function modQueueRowMeta(row: Seed, lang?: string) {
   const words = communityWordsFor(lang).modQueue;
-  const date = appointmentDate(row.submittedAt.slice(0, 10), lang);
-  const time = timeOfDayLine(row.submittedAt.slice(11, 16), lang);
+  const date = appointmentDate(row.submitted_at.slice(0, 10), lang);
+  const time = timeOfDayLine(row.submitted_at.slice(11, 16), lang);
   const kind =
     row.status === "pending"
       ? words.kind[row.kind]
