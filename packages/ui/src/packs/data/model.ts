@@ -435,6 +435,7 @@ export const model = {
       shows: "list",
       type: "change",
       props: {
+        filters: { fixed: false, why: "show all changes without a separate filter control" },
         entries: {
           rows: "change",
           order: "time",
@@ -448,7 +449,7 @@ export const model = {
           },
         },
       },
-      actions: { "kind.select": { local: "filters the log by kind" }, "root.press": { open: true } },
+      actions: { "kind.select": { hidden: "this list shows all changes" }, "root.press": { open: true } },
     },
     {
       component: "SavedViews",

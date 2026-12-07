@@ -17,6 +17,7 @@
   stages[].count <- count of Deals
   root.press -> not drawn: stages link nowhere
 ## ActivityLog: satisfied (member; lists change)
+  filters <- fixed false: show all changes without a separate filter control
   entries <- Changes
   entries[].who <- change.who (text)
   entries[].photo <- change.photo (photo)
@@ -24,7 +25,7 @@
   entries[].time <- change.time (text)
   entries[].goto <- opens change
   entries[].kind <- change.kind (enum)
-  kind.select -> looks only: filters the log by kind
+  kind.select -> not drawn: this list shows all changes
   root.press -> opens the record
 ## SavedViews: satisfied (member; lists view)
   views <- Saved views
