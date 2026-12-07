@@ -35,7 +35,7 @@ describe("JobFeed contract and bounds", () => {
   it("accepts six unique jobs and the exact text bounds", () => {
     const jobs = Array.from({ length: 6 }, (_, i) => ({
       ...first,
-      jobId: `${i}${"x".repeat(31)}`,
+      job_id: `${i}${"x".repeat(31)}`,
       title: "x".repeat(32),
       employer: "x".repeat(32),
       place: "x".repeat(28),
@@ -48,7 +48,7 @@ describe("JobFeed contract and bounds", () => {
 
   it.each([
     { title: "x".repeat(33) },
-    { jobId: "x".repeat(33) },
+    { job_id: "x".repeat(33) },
     { employer: "x".repeat(33) },
     { place: "x".repeat(29) },
     { workplace: "field" },
@@ -75,7 +75,7 @@ describe("JobFeed contract and bounds", () => {
     });
     expect(props.parse(fallback({ cast: empty })).jobs[0]).toMatchObject({
       title: placeholderTitle(0),
-      easyApply: false,
+      easy_apply: false,
       saved: false,
     });
   });

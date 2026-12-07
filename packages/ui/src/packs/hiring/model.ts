@@ -763,13 +763,13 @@ export const model = {
         jobs: {
           rows: "opening",
           cells: {
-            jobId: "code",
+            job_id: "code",
             title: "title",
             employer: "employer",
             place: "place",
             workplace: "workplace",
             posted: "posted",
-            easyApply: "easy_apply",
+            easy_apply: "easy_apply",
             saved: "saved",
             goto: { goto: "opening" },
           },

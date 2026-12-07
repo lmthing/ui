@@ -1,12 +1,12 @@
 # hiring
 ## JobFeed: satisfied (seeker; lists opening)
   jobs <- Job openings
-  jobs[].jobId <- opening.code (text)
+  jobs[].job_id <- opening.code (text)
   jobs[].title <- opening.title (text)
   jobs[].employer <- opening.employer (text)
   jobs[].place <- opening.place (text)
   jobs[].workplace <- opening.workplace (enum)
-  jobs[].easyApply <- opening.easy_apply (boolean)
+  jobs[].easy_apply <- opening.easy_apply (boolean)
   jobs[].saved <- opening.saved (boolean)
   jobs[].posted <- opening.posted (date)
   jobs[].goto <- opens opening

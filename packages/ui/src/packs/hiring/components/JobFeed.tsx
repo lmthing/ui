@@ -44,7 +44,7 @@ export const meta = {
   partTiers: { apply: "service" },
   actions: {
     items: { root: ["press"], save: ["toggle"], apply: ["press"] },
-    when: { apply: { easyApply: true } },
+    when: { apply: { easy_apply: true } },
     noGoto: { items: ["apply"] },
   },
   states: ["filled", "empty", "loading", "success", "error"],
@@ -70,7 +70,7 @@ export const meta = {
 } as const satisfies c.Meta;
 
 const job = z.strictObject({
-  jobId: c.text(32).meta({ kind: "id" }),
+  job_id: c.text(32).meta({ kind: "id" }),
   title: c.text(32),
   employer: c.text(32),
   place: c.text(28).optional(),
@@ -83,7 +83,7 @@ const job = z.strictObject({
     })
     .refine(({ min, max }) => min <= max, { path: ["max"] })
     .optional(),
-  easyApply: z.boolean(),
+  easy_apply: z.boolean(),
   saved: z.boolean(),
   posted: c.isoDate,
   goto: c.screenId,
@@ -94,18 +94,18 @@ export const props = z.strictObject({
     .array(job)
     .min(1)
     .max(6)
-    .refine((rows) => new Set(rows.map(({ jobId }) => jobId)).size === rows.length, "Use unique job IDs"),
+    .refine((rows) => new Set(rows.map(({ job_id }) => job_id)).size === rows.length, "Use unique job IDs"),
   style: z.literal("cards").optional(),
 });
 
 export function fallback(input: c.FallbackInput): z.input<typeof props> {
   return {
     jobs: seedRows(input, 6).map(({ title, detail }, index) => ({
-      jobId: `job_${index + 1}`,
+      job_id: `job_${index + 1}`,
       title: title(32),
       employer: detail(32),
       workplace: "onsite",
-      easyApply: false,
+      easy_apply: false,
       saved: false,
       posted: seedDate,
       goto: seedGoto,
@@ -115,23 +115,23 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
 
 const openings = [
   {
-    jobId: "walker",
+    job_id: "walker",
     title: "Summer dog walker",
     employer: "Trot",
     place: "North Park",
     workplace: "onsite",
     pay: { min: 18, max: 22, per: "hour" },
-    easyApply: true,
+    easy_apply: true,
     saved: false,
     posted: "2026-11-20",
     goto: "walker_post",
   },
   {
-    jobId: "editor",
+    job_id: "editor",
     title: "Copy editor",
     employer: "Harbour Press",
     workplace: "remote",
-    easyApply: false,
+    easy_apply: false,
     saved: true,
     posted: "2026-11-17",
     goto: "editor_post",
@@ -189,8 +189,8 @@ function JobBadges({ copy, density }: { copy: Copy; density: c.ThemeDensity }) {
   return (
     <kit.KitContent density={density} rhythm="flush">
       <kit.KitTrail kind="badge" part="workplace" value={copy.workplace} tone="muted" density={density} />
-      {copy.easyApply && (
-        <kit.KitTrail kind="badge" part="easy_apply" value={copy.easyApply} tone="muted" density={density} />
+      {copy.easy_apply && (
+        <kit.KitTrail kind="badge" part="easy_apply" value={copy.easy_apply} tone="muted" density={density} />
       )}
     </kit.KitContent>
   );
