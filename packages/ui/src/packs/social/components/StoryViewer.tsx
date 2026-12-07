@@ -103,7 +103,8 @@ const storyProps = z.strictObject({
 
 export const props = storyProps
   .extend(c.variantProps(meta.variants))
-  .refine(({ slides, current }) => current < slides.length, { path: ["current"] });
+  .refine(({ slides, current }) => current < slides.length, { path: ["current"] })
+  .overwrite((value) => value.fromRecords ? { ...value, paused: true } : value);
 
 export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props> {
   const thing = c.thingOf(cast);
