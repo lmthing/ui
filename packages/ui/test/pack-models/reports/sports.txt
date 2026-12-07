@@ -11,8 +11,8 @@
 ## Scoreboard: satisfied (supporter; shows one match)
   home <- match.home (text)
   away <- match.away (text)
-  homeScore <- match.home_score (integer)
-  awayScore <- match.away_score (integer)
+  homeScore <- count of Match incidents
+  awayScore <- count of Match incidents
   status <- match.status (enum)
   home.increment -> not drawn: a completed result is not editable
   home.decrement -> not drawn: a completed result is not editable
@@ -67,9 +67,25 @@
   points[].value <- momentum.value (integer)
   points[].event <- momentum.event (text)
   root.select -> looks only: inspects the recorded estimate at that point in the match
-## Standings: left out (Season tallies and recent form need match history per side, including the last several results as an ordered scalar array. The engine cannot aggregate or project those values.)
-## MatchFeed: left out (The add flow and shared goal timeline need the host's match record and journal; static event rows cannot drive the same score updates as the keeper.)
-## BoxScore: left out (Both player lists require an ordered scalar stat array per player with one value per declared column. The engine cannot bind those positional cells, even in the line-score style.)
+## MatchFeed: satisfied (captain; shows one match)
+  events <- Match incidents of the Completed match
+  events[].minute <- incident.minute (integer)
+  events[].side <- incident.side (enum)
+  events[].kind <- incident.kind (enum)
+  events[].text <- incident.text (text)
+  add.press -> job log (Log a match incident, captain)
+## Standings: satisfied (supporter; lists side)
+  rows <- League sides
+  rows[].team <- side.name (text)
+  rows[].won <- count of League results
+  rows[].drawn <- count of League results
+  rows[].lost <- count of League results
+  rows[].for <- the sum of league results' scored
+  rows[].against <- the sum of league results' conceded
+  rows[].form <- outcome of each league result of the league side by date, the last 5
+  root.press -> opens the record
+## BoxScore: left out (Its period labels ("Q1", "1st") are read by the engine's need tree as clock times, because a six-character text that rejects "Example" passes the clock probe; no time field can honestly fill a period name.)
 ## jobs
   reply: captain updates reply, sets reply; by Squad answer.select (captain)
+  log: captain creates incident, sets minute, side, kind, text; by MatchFeed add.press (captain)
   pick: captain updates reply, sets picked; by Squad picked.check (captain)
