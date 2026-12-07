@@ -279,8 +279,10 @@ export const promotedLeaveReason =
  */
 export function modelLeave(model: string, id: string, reason = promotedLeaveReason) {
   const entry = `    ${id}: ${quote(reason)},`;
-  if (/\n {2}leaves: \{\},/u.test(model)) return model.replace(/\n {2}leaves: \{\},/u, () => `\n  leaves: {\n${entry}\n  },`);
-  if (/\n {2}leaves: \{\n/u.test(model)) return model.replace(/\n {2}leaves: \{\n/u, () => `\n  leaves: {\n${entry}\n`);
+  if (/\n {2}leaves: \{\},/u.test(model))
+    return model.replace(/\n {2}leaves: \{\},/u, () => `\n  leaves: {\n${entry}\n  },`);
+  if (/\n {2}leaves: \{\n/u.test(model))
+    return model.replace(/\n {2}leaves: \{\n/u, () => `\n  leaves: {\n${entry}\n`);
   return model;
 }
 

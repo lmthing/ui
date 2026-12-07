@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL, URL } from "node:url";
@@ -98,11 +99,18 @@ async function wirePack(target: PromoteTarget, example: Record<string, unknown>)
     .map((line) => (JSON.parse(line) as { id: string }).id);
   const next = `${jsonl.trimEnd()}\n${exampleLine(target.id, example, taken)}\n`;
   await writeFile(jsonlPath, next);
-  await edit(join(root, "index.ts"), (door) => exampleDoor(door, `export const example =\n  ${exampleLiteral(next)};`));
+  await edit(join(root, "index.ts"), (door) =>
+    exampleDoor(door, `export const example =\n  ${exampleLiteral(next)};`),
+  );
   for (const name of ["pack.test.ts", "contracts.test.ts"])
     await edit(join(root, "tests", name), (test) => packTestEdits(test, target.id)).catch(() => undefined);
   // A pack with a model lists every component as placed or left out (packs bring their own records and jobs).
-  if (await readFile(join(root, "model.ts"), "utf8").then((text) => /\n {2}leaves: \{/u.test(text), () => false)) {
+  if (
+    await readFile(join(root, "model.ts"), "utf8").then(
+      (text) => /\n {2}leaves: \{/u.test(text),
+      () => false,
+    )
+  ) {
     await edit(join(root, "model.ts"), (model) => modelLeave(model, target.id));
     await edit(join(src, "..", "test", "pack-models", "reports", `${target.pack}.txt`), (report) =>
       reportLeave(report, target.id),
@@ -147,10 +155,18 @@ export async function promotePart(
   await rm(trialFile);
   await rm(trialFile.replace(/\.tsx$/u, ".prompt.md"));
   // The repo's formatter, on everything the promotion wrote (the trial's own text was never formatted).
+  // Only the files it wrote: formatting the whole tests folder rewrote other components' tests it never touched.
+  const pack = join(src, "packs", target.pack);
   const touched =
     target.pack === "core"
       ? [file, test]
-      : [file, test, join(src, "packs", target.pack, "index.ts"), join(src, "packs", target.pack, "tests")];
+      : [
+          file,
+          test,
+          ...["index.ts", "model.ts", "tests/pack.test.ts", "tests/contracts.test.ts"].map((name) =>
+            join(pack, name),
+          ),
+        ].filter((path) => existsSync(path));
   const formatted = spawnSync(join(pkg, "../../node_modules/.bin/prettier"), ["--write", ...touched], {
     cwd: pkg,
     encoding: "utf8",
