@@ -32,11 +32,11 @@
   projectRef <- project.code (text)
   revision <- project.revision (integer)
   deliverables <- Deliverables of the Project
-  deliverables[].deliverableRef <- deliverable.code (text)
+  deliverables[].deliverable_ref <- deliverable.code (text)
   deliverables[].title <- deliverable.title (text)
   deliverables[].acceptance <- deliverable.acceptance (text)
   deliverables[].due <- deliverable.due (date)
-  deliverables[].acceptedAt <- deliverable.accepted (date)
+  deliverables[].accepted_at <- deliverable.accepted (date)
   deliverables[].goto <- opens deliverable
   excluded <- [project.excluded]
   style <- fixed "baseline": show the agreed deliverables alongside the exclusions

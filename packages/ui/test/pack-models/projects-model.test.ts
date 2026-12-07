@@ -34,7 +34,7 @@ describe("projects model relationships", () => {
       uses.find(({ component }) => component === "Scope")!,
     ) as {
       projectRef: string;
-      deliverables: { title: string; due: string; acceptedAt?: string }[];
+      deliverables: { title: string; due: string; accepted_at?: string }[];
     };
     const brief = bindProps(
       model,
@@ -49,10 +49,10 @@ describe("projects model relationships", () => {
     expect(scope.projectRef).toBe(brief.projectRef);
     expect(scope.projectRef).toBe(status.projectRef);
     expect(scope.deliverables).toMatchObject([
-      { title: "Route map", due: shiftDay(modelToday, -2), acceptedAt: shiftDay(modelToday, -3) },
+      { title: "Route map", due: shiftDay(modelToday, -2), accepted_at: shiftDay(modelToday, -3) },
       { title: "Volunteer guide", due: brief.target },
     ]);
-    expect(scope.deliverables[1]).not.toHaveProperty("acceptedAt");
+    expect(scope.deliverables[1]).not.toHaveProperty("accepted_at");
     expect(status.updatedAt).toBe(shiftDay(modelToday, -1));
   });
 });

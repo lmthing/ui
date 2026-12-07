@@ -26,22 +26,22 @@ export const meta = {
     key: "deliverables",
     parts: ["root", "title", "acceptance", "due", "accepted_at", "accept", "remove", "remove_icon"],
     records: {
-      keys: ["deliverableRef"],
+      keys: ["deliverable_ref"],
       scope: ["projectRef"],
       revision: "revision",
-      parts: { accept: { action: "check", date: "acceptedAt" }, remove: { action: "press", remove: true } },
+      parts: { accept: { action: "check", date: "accepted_at" }, remove: { action: "press", remove: true } },
       canRemove: scopeCanRemove,
       localDate: scopeLocalDate,
       snapshot: {
         kind: "project_deliverables",
         keys: ["projectRef", "deliverableRef"],
-        record: ({ deliverableRef, title, acceptedAt }, { projectRef }) => ({
+        record: ({ deliverable_ref, title, accepted_at }, { projectRef }) => ({
           projectRef,
-          deliverableRef,
+          deliverableRef: deliverable_ref,
           title,
-          acceptedAt,
+          acceptedAt: accepted_at,
         }),
-        include: ({ acceptedAt }) => acceptedAt !== undefined,
+        include: ({ accepted_at }) => accepted_at !== undefined,
       },
     },
   },
@@ -70,11 +70,11 @@ export const props = z
     deliverables: z
       .array(
         z.strictObject({
-          deliverableRef: ref,
+          deliverable_ref: ref,
           title: c.text(32),
           acceptance: c.text(100),
           due: c.isoDate.optional(),
-          acceptedAt: c.isoDate.optional(),
+          accepted_at: c.isoDate.optional(),
           goto: c.screenId.optional(),
         }),
       )
@@ -83,14 +83,14 @@ export const props = z
     excluded: z.array(c.text(60)).min(0).max(6),
     style: z.enum(["deliverables", "baseline"]).default("deliverables"),
   })
-  .refine(({ deliverables }) => unique(deliverables.map(({ deliverableRef }) => deliverableRef)), {
+  .refine(({ deliverables }) => unique(deliverables.map(({ deliverable_ref }) => deliverable_ref)), {
     path: ["deliverables"],
     message: "Deliverable refs must be distinct",
   })
   .overwrite((value) => ({
     ...value,
     editable: value.revision < 99,
-    deliverables: value.deliverables.map((row) => ({ ...row, accept: !!row.acceptedAt, root: row.goto })),
+    deliverables: value.deliverables.map((row) => ({ ...row, accept: !!row.accepted_at, root: row.goto })),
   }));
 
 export function fallback(input: c.FallbackInput): z.input<typeof props> {
@@ -99,7 +99,7 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
     projectRef: "project_1",
     revision: 1,
     excluded: [],
-    deliverables: [{ deliverableRef: "item_1", title, acceptance: detail }],
+    deliverables: [{ deliverable_ref: "item_1", title, acceptance: detail }],
   };
 }
 
@@ -109,24 +109,24 @@ const garden = {
   excluded: [],
   deliverables: [
     {
-      deliverableRef: "light_plan",
+      deliverable_ref: "light_plan",
       title: "Balcony light map",
       acceptance: "Marks the hours of direct sun for each pot.",
       due: seedFriday,
       goto: "light_map",
     },
     {
-      deliverableRef: "pot_layout",
+      deliverable_ref: "pot_layout",
       title: "Container layout",
       acceptance: "Leaves enough space to open the balcony door.",
-      acceptedAt: "2026-11-18",
+      accepted_at: "2026-11-18",
     },
   ],
 };
 export const examples = [
   {
     ...garden,
-    deliverables: garden.deliverables.map((row) => ({ ...row, acceptedAt: row.acceptedAt ?? seedFriday })),
+    deliverables: garden.deliverables.map((row) => ({ ...row, accepted_at: row.accepted_at ?? seedFriday })),
   },
   {
     projectRef: "route_guide",
@@ -135,10 +135,10 @@ export const examples = [
     excluded: ["Printing and binding"],
     deliverables: [
       {
-        deliverableRef: "route_map",
+        deliverable_ref: "route_map",
         title: "Park route map",
         acceptance: "Maps crossings and pickup points.",
-        acceptedAt: "2026-11-18",
+        accepted_at: "2026-11-18",
       },
     ],
   },
@@ -171,7 +171,7 @@ type Row = ReturnType<typeof scopeCopy<View["deliverables"][number]>>["rows"][nu
 type Words = ReturnType<typeof projectsWordsFor>["scope"];
 
 function DeliverableDetails(
-  { row, due, acceptedAt, overdue }: Row,
+  { row, due, accepted_at, overdue }: Row,
   density: c.ThemeDensity,
   loading: boolean,
 ) {
@@ -184,7 +184,7 @@ function DeliverableDetails(
         ["body", row.title],
         ["body", row.acceptance],
         ["label", due],
-        ["label", acceptedAt],
+        ["label", accepted_at],
       ]}
     />
   ) : (
@@ -200,9 +200,9 @@ function DeliverableDetails(
           {due}
         </kit.KitText>
       )}
-      {acceptedAt && (
+      {accepted_at && (
         <kit.KitText part="accepted_at" role="label" density={density} tone="good">
-          {acceptedAt}
+          {accepted_at}
         </kit.KitText>
       )}
     </kit.KitContent>
@@ -232,8 +232,8 @@ function Deliverable({
     <kit.PartScope {...scope} item={row.id}>
       <kit.KitCheck
         part="accept"
-        label={row.acceptedAt ? w.clear(row.title) : w.accept(row.title)}
-        done={!!row.acceptedAt}
+        label={row.accepted_at ? w.clear(row.title) : w.accept(row.title)}
+        done={!!row.accepted_at}
         disabled={!editable}
       />
     </kit.PartScope>

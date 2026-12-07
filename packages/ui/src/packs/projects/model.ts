@@ -551,11 +551,11 @@ export const model = {
           rows: "deliverable",
           via: "project",
           cells: {
-            deliverableRef: "code",
+            deliverable_ref: "code",
             title: "title",
             acceptance: "acceptance",
             due: "due",
-            acceptedAt: "accepted",
+            accepted_at: "accepted",
             goto: { goto: "deliverable" },
           },
         },
