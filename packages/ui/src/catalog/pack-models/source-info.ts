@@ -244,7 +244,12 @@ export function listInfo(
       };
     const summed = sourceInfo(model, type, { sum: source.rows, field: source.sum }, each);
     if (typeof summed === "string") return summed;
-    return { item: { ...summed, says }, says, type: source.rows };
+    const max = source.max === undefined ? summed.max : Math.min(source.max, summed.max ?? source.max);
+    return {
+      item: { ...summed, max, says: source.max === undefined ? says : `${says}, at most ${source.max}` },
+      says,
+      type: source.rows,
+    };
   }
   return "a list needs one, values, labels, list or per";
 }

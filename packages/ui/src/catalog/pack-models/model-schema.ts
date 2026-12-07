@@ -255,6 +255,9 @@ export type Per = Filter & {
   sum?: string | undefined;
   any?: true | undefined;
   split?: number | undefined;
+  /** A cap on each period's sum that the app keeps (a day holds at most 24 hours): the proof uses it as the bound,
+   * and the built input's parse checks the samples against it. */
+  max?: number | undefined;
 };
 export type Group = {
   group: string;
@@ -305,6 +308,7 @@ export const sourceSchema: z.ZodType<Source> = z.lazy(() =>
       sum: path.optional(),
       any: z.literal(true).optional(),
       split: z.int().min(2).optional(),
+      max: z.number().positive().optional(),
       via: ref.optional(),
       where: where.optional(),
     }),
