@@ -10,6 +10,7 @@ import {
   caseField,
   clockSlots,
   dayGap,
+  inSamplePeriod,
   sampleCaseOf,
   withinDays,
   type SampleFixture,
@@ -50,6 +51,18 @@ function fieldProblems(
     const after = fields[field.sample.after];
     if (after?.kind !== "date" && after?.kind !== "instant")
       out.push(`${at}: after ${field.sample.after}, not a date`);
+  }
+  if (field.kind === "date" || field.kind === "instant") {
+    const { period, previousWeek, after, days, values } = field.sample;
+    if (previousWeek && period !== "week") out.push(`${at}: previousWeek needs a week period`);
+    if (period) {
+      const [min, max] = period === "week" ? [-366, 6] : [0, 30];
+      if (after) out.push(`${at}: a calendar period starts from today, not another field`);
+      if (days[0] < min || days[1] > max || days[0] > days[1])
+        out.push(`${at}: calendar offsets must be in order and between ${min} and ${max}`);
+      if (values?.some((offset) => offset < days[0] || offset > days[1]))
+        out.push(`${at}: a listed calendar offset is outside its days`);
+    }
   }
   if (field.kind === "ref" && !model.types[field.entity]) out.push(`${at}: no type ${field.entity}`);
   if (field.kind === "ref" && field.required && at.startsWith(`${field.entity}.`))
@@ -278,6 +291,9 @@ export function checkRecords(model: PackModel, fixture: SampleFixture): string[]
             out.push(`${at}: points nowhere`);
         } else if (field.kind === "time") {
           if (!clockSlots(field.sample).includes(String(value))) out.push(`${at}: outside its hours`);
+        } else if (field.sample.period) {
+          if (!inSamplePeriod(field.sample, fixture.today, String(value).slice(0, 10)))
+            out.push(`${at}: outside its sampled ${field.sample.period} days`);
         } else {
           const after = field.sample.after ? record.values[field.sample.after] : undefined;
           const base = typeof after === "string" ? after.slice(0, 10) : fixture.today;

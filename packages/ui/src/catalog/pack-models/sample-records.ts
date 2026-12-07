@@ -1,4 +1,4 @@
-import type { ModelField, PackModel, SampleCase } from "./model-schema";
+import type { DateSample, ModelField, PackModel, SampleCase } from "./model-schema";
 
 /** One sample record: a ref field holds the id of the record it points to; an empty optional field is null. */
 export type SampleRecord = { id: string; values: Record<string, string | number | boolean | null> };
@@ -11,6 +11,7 @@ export function shiftDay(day: string, n: number): string {
 }
 export const dayGap = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / dayMs);
+export const mondayOf = (day: string) => shiftDay(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7));
 const minutesOf = (clock: string) => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5));
 const clockOf = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
@@ -47,15 +48,20 @@ function numberSample(
   return Math.round((field.sample.min + spread(n, i, salt) * step) * 1000) / 1000;
 }
 
-function dateSample(
-  sample: { days: [number, number]; dayStep?: number | undefined },
-  base: string,
-  i: number,
-  salt: number,
-) {
+function periodDay(sample: DateSample, today: string, offset: number): string {
+  const start = sample.period === "week" ? mondayOf(today) : `${today.slice(0, 7)}-01`;
+  const day = shiftDay(start, offset);
+  if (day <= today) return day;
+  return sample.previousWeek ? shiftDay(day, -7) : today;
+}
+
+/** Whether a day can be picked by this calendar-aligned sample rule. */
+export function inSamplePeriod(sample: DateSample, today: string, day: string): boolean {
   const [from, to] = sample.days;
   const step = sample.dayStep ?? 1;
-  return shiftDay(base, from + spread(Math.floor((to - from) / step) + 1, i, salt) * step);
+  const offsets =
+    sample.values ?? Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
+  return offsets.some((offset) => periodDay(sample, today, offset) === day);
 }
 
 /** The i-th pick from n choices: the first n records take every choice once (titles differ); later rounds and
@@ -141,14 +147,17 @@ function fieldSample(
     }
     case "date":
     case "instant": {
-      const after = field.sample.after ? values[field.sample.after] : undefined;
+      const { sample } = field;
+      const after = sample.after ? values[sample.after] : undefined;
       const base = typeof after === "string" ? after.slice(0, 10) : today;
-      const at = field.sample.with !== undefined ? positions[field.sample.with] : undefined;
-      const listed = field.sample.values;
-      const day =
-        listed && at !== undefined
-          ? shiftDay(base, listed[at % listed.length]!)
-          : dateSample(field.sample, base, i, salt);
+      const at = sample.with !== undefined ? positions[sample.with] : undefined;
+      const listed = sample.values;
+      const [from, to] = sample.days;
+      const step = sample.dayStep ?? 1;
+      const offset = listed
+        ? listed[(at ?? i) % listed.length]!
+        : from + spread(Math.floor((to - from) / step) + 1, i, salt) * step;
+      const day = sample.period ? periodDay(sample, today, offset) : shiftDay(base, offset);
       if (field.kind === "date") return day;
       if (field.sample.at && at !== undefined)
         return `${day}T${field.sample.at[at % field.sample.at.length]!}:00Z`;

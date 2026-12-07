@@ -591,7 +591,17 @@ export const model = {
           entity: "habit",
           sample: { counts: [4, 3, 3] },
         },
-        date: { kind: "date", label: "Day", required: true, sample: { days: [-5, 0] } },
+        date: {
+          kind: "date",
+          label: "Day",
+          required: true,
+          sample: {
+            period: "week",
+            previousWeek: true,
+            days: [0, 6],
+            values: [0, 1, 3, 5, 0, 2, 4, 0, 2, 6],
+          },
+        },
       },
     },
   },

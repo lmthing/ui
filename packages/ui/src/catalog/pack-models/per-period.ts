@@ -1,5 +1,5 @@
 import type { Per } from "./model-schema";
-import { dayGap, shiftDay, type SampleRecord } from "./sample-records";
+import { dayGap, mondayOf, shiftDay, type SampleRecord } from "./sample-records";
 
 /** The first day of each of a `per` source's periods, and the day after the last one. */
 export function periodStarts(
@@ -7,8 +7,7 @@ export function periodStarts(
   today: string,
 ): string[] {
   let start = shiftDay(today, source.from);
-  if (source.monday || source.per === "week")
-    start = shiftDay(start, -((new Date(`${start}T00:00:00Z`).getUTCDay() + 6) % 7));
+  if (source.monday || source.per === "week") start = mondayOf(start);
   if (source.per === "month") start = `${start.slice(0, 7)}-01`;
   return Array.from({ length: source.periods + 1 }, (_, i) => {
     if (source.per === "day") return shiftDay(start, i);
