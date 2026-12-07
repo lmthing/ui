@@ -591,7 +591,7 @@ export const model = {
       shows: "one",
       type: "spot",
       where: { status: ["waiting"] },
-      props: { ahead: "ahead", joined: { map: "status", to: { waiting: true } } },
+      props: { ahead: "ahead", joined: { map: "status", to: { waiting: true, offered: true, left: false } } },
       actions: {
         "join.press": { job: "join_waitlist" },
         "leave.press": { job: "leave_waitlist" },
