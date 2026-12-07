@@ -548,6 +548,7 @@ export const model = {
       shows: "list",
       type: "request",
       props: {
+        tabs: { fixed: false, why: "the bound query chooses which requests to list" },
         rows: {
           rows: "request",
           cells: {
@@ -557,13 +558,13 @@ export const model = {
             status: "status",
             urgency: "urgency",
             opened: "opened",
-            openedAt: "at",
+            opened_at: "at",
             goto: { goto: "request" },
           },
         },
       },
       actions: {
-        "view.select": { local: "switches between open and finished requests" },
+        "view.select": { hidden: "the query chooses which requests to list" },
         "retry.press": { hidden: "only drawn in the error state" },
         "root.press": { open: true },
       },

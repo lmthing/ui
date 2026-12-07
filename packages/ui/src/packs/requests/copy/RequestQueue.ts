@@ -22,9 +22,9 @@ export type QueueRecord = {
   place?: string | undefined;
   who?: string | undefined;
   opened: string;
-  openedAt: string;
+  opened_at: string;
   due?: string | undefined;
-  dueAt?: string | undefined;
+  due_at?: string | undefined;
   sla?: Parameters<typeof slaProgress>[0] | undefined;
 };
 
@@ -54,24 +54,26 @@ export function queueSnapshot(data: DeviceData | undefined, view: QueueView, per
 }
 
 export function queueVisibility(input: Readonly<Values>, _id: string, data: DeviceData): Values {
-  const { style, view, addressed_rows } = input as {
+  const { style, view, rows, tabs } = input as {
     style?: string;
+    tabs?: boolean;
     view: QueueView;
-    addressed_rows: (QueueRecord & Values)[];
+    rows: (QueueRecord & Values)[];
   };
   const { mine } = (data.requestQueue?.[0] as QueueData | undefined) ?? {};
   const assigned = Array.isArray(mine) ? mine : [];
   return {
-    addressed_rows: addressed_rows.map((row) => ({
+    rows: rows.map((row) => ({
       ...row,
+      linked: Boolean(row.goto),
       inView:
-        isCompletedRequest(row.status) === (view === "completed") &&
+        (tabs === false || isCompletedRequest(row.status) === (view === "completed")) &&
         (style !== "mine" || assigned.includes(row.number)),
     })),
   };
 }
 
-const deadlineKey = ({ due, dueAt }: QueueRecord) => (due ? `${due}T${dueAt ?? endOfDay}` : "\uffff");
+const deadlineKey = ({ due, due_at }: QueueRecord) => (due ? `${due}T${due_at ?? endOfDay}` : "\uffff");
 
 export function orderedRequests<T extends QueueRecord>(rows: readonly T[], grouped: boolean): T[] {
   return [...rows].sort(
@@ -93,7 +95,7 @@ export function requestGroups<T extends QueueRecord>(rows: readonly T[], grouped
 
 function ageLine(row: QueueRecord, now: number, lang?: string) {
   const words = requestsWordsFor(lang).queue;
-  const minutes = Math.floor((now - new Date(`${row.opened}T${row.openedAt}`).getTime()) / minuteMs);
+  const minutes = Math.floor((now - new Date(`${row.opened}T${row.opened_at}`).getTime()) / minuteMs);
   if (minutes < 1) return words.justOpened;
   const hours = Math.floor(minutes / minutesPerHour);
   const days = Math.floor(hours / hoursPerDay);
@@ -111,7 +113,7 @@ export function requestLines(row: QueueRecord, now: number, lang?: string) {
     row.due && !isCompletedRequest(row.status) && now > new Date(deadlineKey(row)).getTime(),
   );
   const date =
-    row.due && words.deadline(appointmentDate(row.due, lang), row.dueAt && timeOfDayLine(row.dueAt, lang));
+    row.due && words.deadline(appointmentDate(row.due, lang), row.due_at && timeOfDayLine(row.due_at, lang));
   return {
     status: words.status[row.status],
     urgency: words.urgency[row.urgency],
@@ -165,6 +167,7 @@ export function requestQueueReading(
   data: DeviceData | undefined,
   lang?: string,
   personal = false,
+  tabs = true,
 ): string[] {
   const words = requestsWordsFor(lang).queue;
   const { more, now } = queueSnapshot(
@@ -176,7 +179,7 @@ export function requestQueueReading(
   const counts = queueCounts(rows.length, more, lang);
   return [
     ...(personal ? [words.mine] : []),
-    ...Object.values(words.views),
+    ...(tabs ? Object.values(words.views) : []),
     counts.count,
     ...(rows.length ? [] : [(personal ? words.mineEmpty : words.empty)[view]]),
     ...requestGroups(rows, grouped).flatMap(({ status, rows }) => [

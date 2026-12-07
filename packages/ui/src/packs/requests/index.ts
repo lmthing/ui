@@ -22,7 +22,7 @@ export const example = [
   '{"id":"h4","c":"Header","title":"Spoke repair desk"}',
   '{"id":"s2","c":"Search","hint":"Search repair reports"}',
   '{"id":"c2","c":"Chips","items":[{"label":"All repairs","on":true},{"label":"Urgent"}]}',
-  '{"id":"q1","c":"RequestQueue","rows":[{"number":"SR-41","title":"Slipping chain","place":"Bench two","status":"new","urgency":"urgent","opened":"2026-11-19","openedAt":"09:00","due":"2026-11-20","dueAt":"16:00","goto":"requests_triage"},{"number":"SR-42","title":"Rear brake rubbing","status":"queued","urgency":"normal","opened":"2026-11-19","openedAt":"09:00","who":"Noor","goto":"brake"}]}',
+  '{"id":"q1","c":"RequestQueue","rows":[{"number":"SR-41","title":"Slipping chain","place":"Bench two","status":"new","urgency":"urgent","opened":"2026-11-19","opened_at":"09:00","due":"2026-11-20","due_at":"16:00","goto":"requests_triage"},{"number":"SR-42","title":"Rear brake rubbing","status":"queued","urgency":"normal","opened":"2026-11-19","opened_at":"09:00","who":"Noor","goto":"brake"}]}',
   '{"id":"b4","c":"Button","label":"Report a problem","goto":"requests_intake"}',
   '{"id":"h5","c":"Header","style":"back","title":"Triage SR-41"}',
   '{"id":"d2","c":"Card","title":"Slipping chain","meta":"SR-41 · Spoke","body":"The chain slips when I pedal uphill."}',

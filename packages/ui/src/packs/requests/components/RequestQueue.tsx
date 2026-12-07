@@ -2,7 +2,6 @@ import { z } from "zod";
 import * as c from "../../../catalog";
 import * as kit from "../../../kit";
 import {
-  isCompletedRequest,
   queueCounts,
   queueSnapshot,
   queueVisibility,
@@ -35,15 +34,14 @@ export const meta = {
   variantParts: { "group.none": { hides: ["status_heading"], adds: ["status"] } },
   parts: ["root", "view", "count", "status_heading", "retry", "empty", "error", "more", "mine"],
   items: {
-    key: "addressed_rows",
+    key: "rows",
     parts: ["root", "number", "title", "place", "status", "urgency", "who", "age", "due", "sla_breached"],
-    visibleWhen: { inView: true },
   },
   states: ["filled", "empty", "loading", "error"],
   actions: {
     parts: { view: ["select"], retry: ["press"] },
     items: { root: ["press"] },
-    when: { root: { inView: true }, retry: { state: "error" } },
+    when: { view: { tabs: true }, root: { inView: true, linked: true }, retry: { state: "error" } },
   },
   emptyActions: ["view.select"],
   errorActions: ["retry.press"],
@@ -66,20 +64,20 @@ const sla = z
   .refine(validSlaTimes, { path: ["responseDueAt"] });
 const row = z
   .strictObject({
-    number: c.text(12),
-    title: c.text(32),
-    place: c.text(36).optional(),
+    number: c.text(12).meta({ read: false }),
+    title: c.text(32).meta({ read: false }),
+    place: c.text(36).meta({ read: false }).optional(),
     status: requestStatus,
     urgency,
-    who: c.text(24).optional(),
+    who: c.text(24).meta({ read: false }).optional(),
     opened: c.isoDate,
-    openedAt: c.clock,
+    opened_at: c.clock,
     due: c.isoDate.optional(),
-    dueAt: c.clock.optional(),
+    due_at: c.clock.optional(),
     sla: sla.optional(),
-    goto: c.screenId,
+    goto: c.screenId.optional(),
   })
-  .refine(({ due, dueAt }) => !dueAt || due !== undefined, { path: ["dueAt"] });
+  .refine(({ due, due_at }) => !due_at || due !== undefined, { path: ["due_at"] });
 
 // prettier-ignore
 export const props = z.strictObject({
@@ -87,11 +85,8 @@ export const props = z.strictObject({
   rows: z.array(row).min(1).max(6),
   view: z.enum(meta.selections.view.choices).default("active"),
   style: z.literal("mine").optional(),
-}).overwrite((value) => ({
-  ...value,
-  // Keep every address slot when switching views.
-  addressed_rows: value.rows.map((row) => ({ ...row, inView: value.style !== "mine" && isCompletedRequest(row.status) === (value.view === "completed") })),
-}));
+  tabs: z.boolean().default(true),
+}).overwrite((value) => ({ ...value, ...queueVisibility(value, "", {}) }));
 
 export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props> {
   const thing = c.thingOf(cast),
@@ -104,7 +99,7 @@ export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props>
       status: "new",
       urgency: "normal",
       opened: "2026-11-20",
-      openedAt: "00:00",
+      opened_at: "00:00",
       goto: "details",
     })),
   };
@@ -126,9 +121,9 @@ const standardExamples = [
         urgency: "urgent",
         who: "Noor",
         opened: "2026-11-18",
-        openedAt: "09:00",
+        opened_at: "09:00",
         due: "2026-11-20",
-        dueAt: "16:00",
+        due_at: "16:00",
         goto: "grow_light",
       },
       {
@@ -137,7 +132,7 @@ const standardExamples = [
         status: "new",
         urgency: "normal",
         opened: "2026-11-19",
-        openedAt: "10:00",
+        opened_at: "10:00",
         goto: "mister",
       },
     ],
@@ -151,7 +146,7 @@ const standardExamples = [
         status: "closed",
         urgency: "low",
         opened: "2026-11-17",
-        openedAt: "13:30",
+        opened_at: "13:30",
         goto: "kennel_gate",
       },
       {
@@ -160,7 +155,7 @@ const standardExamples = [
         status: "resolved",
         urgency: "urgent",
         opened: "2026-11-19",
-        openedAt: "11:30",
+        opened_at: "11:30",
         goto: "spare_lead",
       },
     ],
@@ -207,7 +202,7 @@ export const probes = [
   }),
 ] satisfies c.Probe[];
 
-type QueueRowProps = QueueRecord & { id: string; goto: string };
+type QueueRowProps = QueueRecord & { id: string; goto?: string | undefined };
 
 type QueueLine = ReturnType<typeof requestLines>;
 type QueueWords = ReturnType<typeof requestsWordsFor>["queue"];
@@ -225,7 +220,7 @@ function QueuePlaceholder(
     lang,
     density,
     trailing,
-  }: QueuePlaceholderOptions & { trailing: ReturnType<typeof kit.KitIcon> },
+  }: QueuePlaceholderOptions & { trailing: ReturnType<typeof kit.KitIcon> | undefined },
 ) {
   return (
     <kit.KitRow
@@ -298,7 +293,9 @@ function QueueRow({ row, now, density, grouped, loading }: QueueItemOptions & { 
   const line = requestLines(row, now, lang);
   const sub = { role: "caption", tone: "muted", density } as const,
     compact = density === "compact";
-  const trailing = <kit.KitIcon name="chevron_right" tone="muted" decorative scale="sm" loading={loading} />;
+  const trailing = row.goto ? (
+    <kit.KitIcon name="chevron_right" tone="muted" decorative scale="sm" loading={loading} />
+  ) : undefined;
   if (loading) return QueuePlaceholder(row, line, { grouped, compact, lang, density, trailing });
   return (
     <kit.KitRow
@@ -447,12 +444,12 @@ function QueueRows({
   );
 }
 
-type QueueProps = c.Props<typeof props, typeof meta>;
+type QueueProps = Omit<c.Props<typeof props, typeof meta>, "rows"> & { rows: (QueueRowProps & { inView?: boolean })[] };
 function readQueue(input: unknown, state: c.StateName, lang?: string, data?: c.DeviceData): string[] {
-  const { view, group, style } = input as QueueProps;
-  const rows = c.visibleItems<QueueRowProps>(meta, input as c.Values);
+  const { view, group, style, tabs } = input as QueueProps;
+  const rows = (input as QueueProps).rows.filter((row) => row.inView);
   return state === "filled"
-    ? requestQueueReading(rows, view, group === "sections", data, lang, style === "mine")
+    ? requestQueueReading(rows, view, group === "sections", data, lang, style === "mine", tabs !== false)
     : [];
 }
 
@@ -464,11 +461,12 @@ function QueueHeader(
   loading: boolean,
   filled: boolean,
   count: string,
+  tabs: boolean,
 ) {
   return (
     <kit.KitContent inset="md">
       {personal && <kit.KitHeader title={{ text: queue.mine, part: "mine" }} density={density} />}
-      <kit.KitTrack look="segments" role="radiogroup" label={queue.viewLabel} part="view">
+      {tabs && <kit.KitTrack look="segments" role="radiogroup" label={queue.viewLabel} part="view">
         {meta.selections.view.choices.map((key) => (
           <kit.KitChip
             key={key}
@@ -481,7 +479,7 @@ function QueueHeader(
             disabled={loading || undefined}
           />
         ))}
-      </kit.KitTrack>
+      </kit.KitTrack>}
       {(filled || loading) && (
         <kit.KitLayoutText line={{ text: count, part: "count", role: "caption", tone: "muted" }} />
       )}
@@ -498,9 +496,9 @@ export function RequestQueue(input: QueueProps) {
   } = kit.useWords(requestsWordsFor);
   const density = kit.useKit().density;
   const grouped = kit.useVariant("group", meta.variants.group, input.group) === "sections";
-  const { view, style } = input,
+  const { view, style, tabs } = input,
     personal = style === "mine";
-  const rows = c.visibleItems<QueueRowProps>(meta, kit.useLiveControls(meta, input));
+  const rows = (kit.useLiveControls(meta, input) as QueueProps).rows.filter((row) => row.inView);
   const { more, now } = queueSnapshot(
     kit.useDeviceData(),
     view,
@@ -519,7 +517,7 @@ export function RequestQueue(input: QueueProps) {
         </kit.KitContent>
       ) : (
         <>
-          {QueueHeader(view, personal, density, queue, loading, state === "filled", counts.count)}
+          {QueueHeader(view, personal, density, queue, loading, state === "filled", counts.count, tabs !== false)}
           {loading && !rows.length ? (
             <kit.KitSkeleton rows={1} lead="none" density={density} />
           ) : state === "empty" || !rows.length ? (

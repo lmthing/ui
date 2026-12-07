@@ -7,9 +7,10 @@
   rows[].status <- request.status (enum)
   rows[].urgency <- request.urgency (enum)
   rows[].opened <- request.opened (date)
-  rows[].openedAt <- request.at (time)
+  rows[].opened_at <- request.at (time)
   rows[].goto <- opens request
-  view.select -> looks only: switches between open and finished requests
+  tabs <- fixed false: the bound query chooses which requests to list
+  view.select -> not drawn: the query chooses which requests to list
   retry.press -> not drawn: only drawn in the error state
   root.press -> opens the record
 ## RequestTriage: satisfied (staff; shows one request)
