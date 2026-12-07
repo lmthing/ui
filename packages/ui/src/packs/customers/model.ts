@@ -535,7 +535,7 @@ export const model = {
           rows: "follow_up",
           cells: {
             id: { id: true },
-            clientName: "client.name",
+            client_name: "client.name",
             kind: "kind",
             due: "due",
             note: "note",

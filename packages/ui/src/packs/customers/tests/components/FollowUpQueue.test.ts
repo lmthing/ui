@@ -13,13 +13,13 @@ import { addressedElements, renderInstance } from "../../../../../test/render";
 const def = components.FollowUpQueue;
 const { examples, fallback, meta, props, probes } = def;
 const theme = { preset: "calm", mode: "light", accent: "moss" } as const;
-const row = { id: "first", clientName: "Alpha", kind: "quote", due: "2026-11-20", done: false } as const;
+const row = { id: "first", client_name: "Alpha", kind: "quote", due: "2026-11-20", done: false } as const;
 const input = {
   items: [
-    { ...row, id: "later", clientName: "Later", due: "2026-11-22" },
+    { ...row, id: "later", client_name: "Later", due: "2026-11-22" },
     { ...row, goto: "client", note: "Open quote", amount: 0 },
-    { ...row, id: "today", clientName: "Today", due: "2026-11-21" },
-    { ...row, id: "finished", clientName: "Finished", due: "2026-11-19", done: true },
+    { ...row, id: "today", client_name: "Today", due: "2026-11-21" },
+    { ...row, id: "finished", client_name: "Finished", due: "2026-11-19", done: true },
   ],
 };
 const prefix = "home/c1/";
@@ -36,7 +36,7 @@ describe("FollowUpQueue contract and fallback", () => {
     { items: Array.from({ length: 7 }, (_, i) => ({ ...row, id: `row_${i}` })) },
     { items: [row, row] },
     { items: [{ ...row, id: "x".repeat(25) }] },
-    { items: [{ ...row, clientName: "x".repeat(25) }] },
+    { items: [{ ...row, client_name: "x".repeat(25) }] },
     { items: [{ ...row, note: "x".repeat(49) }] },
     { items: [{ ...row, due: "2026-02-31" }] },
     { items: [{ ...row, done: "false" }] },
@@ -50,7 +50,7 @@ describe("FollowUpQueue contract and fallback", () => {
     const items = Array.from({ length: 6 }, (_, i) => ({
       ...row,
       id: "a".repeat(23) + i,
-      clientName: "a".repeat(24),
+      client_name: "a".repeat(24),
       note: "b".repeat(48),
     }));
     expect(props.parse({ items }).items).toHaveLength(6);
@@ -67,8 +67,8 @@ describe("FollowUpQueue contract and fallback", () => {
       { things: [], items: [] },
     ])
       expect(props.safeParse(fallback({ cast: seed })).success).toBe(true);
-    expect(fallback({ cast }).items[0]).toMatchObject({ clientName: "Alpha", note: "Detail" });
-    expect(fallback({ cast: { things: [], items: [] } }).items[0]?.clientName).toBe("Item one");
+    expect(fallback({ cast }).items[0]).toMatchObject({ client_name: "Alpha", note: "Detail" });
+    expect(fallback({ cast: { things: [], items: [] } }).items[0]?.client_name).toBe("Item one");
   });
   it("gates registry access and declares all probe kinds with a core near miss", () => {
     expect(createRegistry({ packs: ["customers"] }).ids.includes(meta.id)).toBe(packReady("customers"));

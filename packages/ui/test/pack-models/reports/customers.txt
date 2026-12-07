@@ -55,7 +55,7 @@
 ## FollowUpQueue: satisfied (owner; lists follow_up)
   items <- Follow-ups
   items[].id <- follow_up id
-  items[].clientName <- follow_up.client.name (text)
+  items[].client_name <- follow_up.client.name (text)
   items[].kind <- follow_up.kind (enum)
   items[].due <- follow_up.due (date)
   items[].note <- follow_up.note (text)
