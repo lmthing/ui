@@ -1,5 +1,11 @@
 import type { Definition } from "../probes";
-import { modelFieldSchema, packModelSchema, type ModelField, type PackModel } from "./model-schema";
+import {
+  modelFieldSchema,
+  packModelSchema,
+  type ModelField,
+  type PackModel,
+  type Source,
+} from "./model-schema";
 import {
   caseField,
   clockSlots,
@@ -84,6 +90,55 @@ function fieldProblems(
   return out;
 }
 
+/** The types a placement shows: its own, the rows, lists and sums it reads, and every type a field path reaches
+ * through refs (a participation's challenge title shows the challenge). */
+function shownTypes(model: PackModel, type: string, props: Readonly<Record<string, Source>>): Set<string> {
+  const out = new Set<string>([type]);
+  const visit = (source: Source, at: string) => {
+    if (typeof source === "string") {
+      let here = at;
+      for (const key of source.split(".").slice(0, -1)) {
+        const field = model.types[here]?.fields[key];
+        if (field?.kind !== "ref") return;
+        here = field.entity;
+        out.add(here);
+      }
+      return;
+    }
+    for (const key of ["label", "map", "index", "one", "month"] as const)
+      if (key in source) visit((source as Record<string, string>)[key]!, at);
+    if ("join" in source) source.join.forEach((part) => visit(part, at));
+    if ("object" in source) Object.values(source.object).forEach((inner) => visit(inner, at));
+    if ("each" in source && source.on) out.add(source.on);
+    if ("each" in source) Object.values(source.cells).forEach((inner) => visit(inner, at));
+    const inner =
+      "per" in source
+        ? source.rows
+        : "list" in source
+          ? source.list
+          : "sum" in source
+            ? source.sum
+            : "tally" in source
+              ? source.tally
+              : "count" in source
+                ? source.count
+                : "rows" in source
+                  ? source.rows
+                  : undefined;
+    if (inner) out.add(inner);
+    if ("list" in source) visit(source.value, source.list);
+    if ("sum" in source && !("per" in source)) visit(source.field, source.sum);
+    if ("rows" in source && "cells" in source)
+      Object.values(source.cells).forEach((cell) => visit(cell, source.rows));
+    if ("group" in source) {
+      out.add(source.of.rows);
+      Object.values(source.of.cells).forEach((cell) => visit(cell, source.of.rows));
+    }
+  };
+  Object.values(props).forEach((source) => visit(source, type));
+  return out;
+}
+
 /** The whole model against the pack's components: the schema, each type and job, and every placement. */
 export function checkModel(
   model: PackModel,
@@ -162,17 +217,9 @@ export function checkModel(
       if ("job" in action) jobs[action.job]?.push(`${use.component} ${key} (${use.roles.join(", ")})`);
   for (const [id, by] of Object.entries(jobs))
     if (!by.length) problems.push(`job ${id}: no component action performs it`);
+  const shown = new Set(model.uses.flatMap((use) => [...shownTypes(model, use.type, use.props)]));
   for (const id of Object.keys(model.types))
-    if (
-      !model.uses.some(
-        (use) =>
-          use.type === id ||
-          [`"rows":"${id}"`, `"on":"${id}"`, `"tally":"${id}"`, `"list":"${id}"`, `"sum":"${id}"`].some(
-            (key) => JSON.stringify(use.props).includes(key),
-          ),
-      )
-    )
-      problems.push(`${id}: no component shows it`);
+    if (!shown.has(id)) problems.push(`${id}: no component shows it`);
   return { pack: model.pack, uses, problems, jobs };
 }
 
