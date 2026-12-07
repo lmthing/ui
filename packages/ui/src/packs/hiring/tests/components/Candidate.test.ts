@@ -87,10 +87,10 @@ describe("Candidate panel and résumé options", () => {
   });
   it("bounds panel findings without allowing numeric scores", () => {
     const entry = { interviewer: "Jo Ellis", finding: "meets" };
-    const panelFindings = Array(4).fill({ ...entry, interviewer: "x".repeat(24), evidence: "x".repeat(80) });
-    expect(props.safeParse({ ...full, criteria: [{ label: "Sample", panelFindings }] }).success).toBe(true);
-    for (const panelFindings of [[entry], Array(5).fill(entry), [entry, { ...entry, score: 8 }]])
-      expect(props.safeParse({ ...full, criteria: [{ label: "Sample", panelFindings }] }).success).toBe(
+    const panel_findings = Array(4).fill({ ...entry, interviewer: "x".repeat(24), evidence: "x".repeat(80) });
+    expect(props.safeParse({ ...full, criteria: [{ label: "Sample", panel_findings }] }).success).toBe(true);
+    for (const panel_findings of [[entry], Array(5).fill(entry), [entry, { ...entry, score: 8 }]])
+      expect(props.safeParse({ ...full, criteria: [{ label: "Sample", panel_findings }] }).success).toBe(
         false,
       );
   });

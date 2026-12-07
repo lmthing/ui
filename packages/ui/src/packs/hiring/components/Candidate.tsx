@@ -69,7 +69,7 @@ export const props = z.strictObject({
   stage: z.enum(activeStages), outcome: z.enum(outcomes),
   criteria: z.array(z.strictObject({
     label: c.text(32), finding: z.enum(findings).default("unreviewed"), evidence: c.text(80).optional(),
-    panelFindings: z.array(z.strictObject({
+    panel_findings: z.array(z.strictObject({
       interviewer: c.text(24), finding: z.enum(findings), evidence: c.text(80).optional(),
     })).min(2).max(4).optional(),
   })).min(1).max(6),
@@ -139,7 +139,7 @@ export const examples = [
     criteria: [
       {
         label: "Group handling",
-        panelFindings: [
+        panel_findings: [
           { interviewer: "Jo Ellis", finding: "meets", evidence: "Led the practice walk." },
           { interviewer: "Ari Lane", finding: "needs_evidence", evidence: "Ask about larger groups." },
         ],
@@ -175,10 +175,10 @@ export const probes: c.Probe[] = [
     ),
     expectProps: { style: "panel" },
     fields: {
-      "criteria.0.panelFindings.0.interviewer": "Jo Ellis",
-      "criteria.0.panelFindings.0.finding": "meets",
-      "criteria.0.panelFindings.1.interviewer": "Ari Lane",
-      "criteria.0.panelFindings.1.finding": "needs_evidence",
+      "criteria.0.panel_findings.0.interviewer": "Jo Ellis",
+      "criteria.0.panel_findings.0.finding": "meets",
+      "criteria.0.panel_findings.1.interviewer": "Ari Lane",
+      "criteria.0.panel_findings.1.finding": "needs_evidence",
     },
   },
   {
@@ -206,7 +206,7 @@ function PanelFindings({
   lang: string;
 }) {
   const loading = kit.useComponentState() === "loading";
-  if (!row.panelFindings) return null;
+  if (!row.panel_findings) return null;
   const { candidate: words } = hiringWordsFor(lang);
   return (
     <kit.KitRow
@@ -219,7 +219,7 @@ function PanelFindings({
     >
       <kit.KitLayoutText line={{ text: words.panel, role: "meta", tone: "muted" }} density={density} />
       <kit.KitGrid density={density}>
-        {row.panelFindings.map((review, index) => {
+        {row.panel_findings.map((review, index) => {
           const { interviewer, finding, evidence } = panelFindingCopy(review, detail, lang);
           return (
             <kit.KitMetaLine
@@ -251,7 +251,7 @@ function Criterion({
     words: { candidate: words },
   } = kit.useWords(hiringWordsFor);
   const loading = kit.useComponentState() === "loading";
-  const comparison = panel && row.panelFindings;
+  const comparison = panel && row.panel_findings;
   return (
     <kit.KitRow
       item={row.id}
