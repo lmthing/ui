@@ -105,8 +105,21 @@
   qr <- invite.qr (boolean)
   copy.press -> looks only: copies the invite code without mutating the invitation
   share.press -> looks only: opens the host share sheet without mutating the invitation
-## Challenge: left out (Group total, my contribution and the rankings require sums of contribution amounts across members' related log entries. The model supports counts and enum tallies, not numeric sums or rankings by a sum.)
-## LiveRoom: left out (The room's actual connection, speaker and moderation eligibility, live audio, and listener changes come from the host room record and commands; seed speakers and a listener count cannot supply that runtime.)
+## Challenge: satisfied (member; shows one participation)
+  title <- participation.challenge.title (text)
+  goal <- participation.challenge.goal (number)
+  unit <- participation.challenge.unit (text)
+  total <- the sum of logged distances' km
+  mine <- the sum of logged distances' km
+  ends <- participation.challenge.ends (date)
+  top <- Participations
+  top[].name <- participation.neighbour.name (text)
+  top[].value <- the sum of logged distances' km
+  joined <- participation.status mapped value by value
+  goto <- opens challenge
+  join.press -> not drawn: the person signed in has already joined
+  log.press -> job log (Log a distance, member)
+## LiveRoom: left out (Connection, who may speak or moderate, live audio and the changing listener count are the host's live room runtime and commands (room.connect, room.microphone); records hold no live session.)
 ## jobs
   like_post: member updates post, sets liked, likes; by Feed like.toggle (member); Post like.toggle (member)
   repost_post: member updates post, sets reposted, reposts; by Feed repost.toggle (member); Post repost.toggle (member)
@@ -116,4 +129,5 @@
   add_story: member creates story, sets circle, author, avatar; by Stories add.press (member)
   going: member updates event, status -> going; by EventCard going.press (member)
   interested: member updates event, status -> interested; by EventCard interested.press (member)
+  log: member creates contribution, sets km, route, date; by Challenge log.press (member)
   vote: member updates poll, sets voted; by Poll root.select (member)
