@@ -75,8 +75,8 @@ export const props = z
           on: z.boolean(),
           from: clock,
           to: clock,
-          breakFrom: clock.optional(),
-          breakTo: clock.optional(),
+          break_from: clock.optional(),
+          break_to: clock.optional(),
         }),
       )
       .min(7)
@@ -88,20 +88,20 @@ export const props = z
       days.every(
         (day) =>
           (!day.on || day.from < day.to) &&
-          ((day.breakFrom === undefined && day.breakTo === undefined) ||
+          ((day.break_from === undefined && day.break_to === undefined) ||
             !!(
-              day.breakFrom &&
-              day.breakTo &&
-              day.from <= day.breakFrom &&
-              day.breakFrom < day.breakTo &&
-              day.breakTo <= day.to
+              day.break_from &&
+              day.break_to &&
+              day.from <= day.break_from &&
+              day.break_from < day.break_to &&
+              day.break_to <= day.to
             )),
       ),
     { path: ["days"] },
   )
   .overwrite((value) =>
     value.detail === "brief"
-      ? { ...value, days: value.days.map((day) => ({ ...day, breakFrom: undefined, breakTo: undefined })) }
+      ? { ...value, days: value.days.map((day) => ({ ...day, break_from: undefined, break_to: undefined })) }
       : value,
   );
 export function fallback(_input: { cast: CastLike }): z.input<typeof props> {
@@ -114,7 +114,7 @@ const plantCareWeek = {
     on: !["sat", "sun"].includes(day),
     from: "09:00",
     to: "17:00",
-    ...(!["sat", "sun"].includes(day) ? { breakFrom: "12:00", breakTo: "13:00" } : {}),
+    ...(!["sat", "sun"].includes(day) ? { break_from: "12:00", break_to: "13:00" } : {}),
   })),
 };
 export const examples = [
@@ -126,7 +126,7 @@ export const examples = [
       on: ["mon", "wed", "fri"].includes(day),
       from: "08:00",
       to: "16:00",
-      ...(day === "mon" ? { breakFrom: "12:00", breakTo: "13:00" } : {}),
+      ...(day === "mon" ? { break_from: "12:00", break_to: "13:00" } : {}),
     })),
   },
   { ...plantCareWeek },
@@ -215,11 +215,11 @@ function DayFields({ day }: { day: Props<typeof props, typeof meta>["days"][numb
         {AvailabilityTimeField("from", availabilityLabels.from, day.from, on)}
         {AvailabilityTimeField("to", availabilityLabels.to, day.to, on)}
       </KitGrid>
-      {day.breakFrom && day.breakTo && (
+      {day.break_from && day.break_to && (
         <KitContent group="response">
           <KitLayoutText
             line={{
-              text: breakLine(day.breakFrom, day.breakTo, lang),
+              text: breakLine(day.break_from, day.break_to, lang),
               part: "break",
               role: "caption",
               tone: "muted",

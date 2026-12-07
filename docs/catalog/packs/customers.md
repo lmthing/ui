@@ -158,3 +158,10 @@ everything else works on the business's phone.
 ## Open questions
 
 - **Several businesses' clients in one app?** Default: no; one business per app.
+
+## Data model
+
+`packages/ui/src/packs/customers/model.ts` is this pack's data model (lmthing decisions 36 and 37): clients, their
+history and agreements, invoices and their lines, saved rates, follow-ups and rewards. Business owners keep
+the records and bill for visits; clients sign care agreements. Every placed component is proved satisfiable
+with no model call (`test/pack-models`, report in `test/pack-models/reports/customers.txt`). See the ui plan, "Pack models".

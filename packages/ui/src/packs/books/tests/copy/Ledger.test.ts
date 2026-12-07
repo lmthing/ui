@@ -32,8 +32,8 @@ it("does not invent tax or balances without the host's inputs", () => {
 
 it("includes trusted period records outside the displayed set in totals and running balances", () => {
   const seed = ledger.props.parse(ledger.examples[0]);
-  const earlier = { ...seed.entries[0], entryRef: "earlier", date: seed.from, net: 20 };
-  const outside = { ...earlier, entryRef: "before_period", date: "2026-10-31" };
+  const earlier = { ...seed.entries[0], entry_ref: "earlier", date: seed.from, net: 20 };
+  const outside = { ...earlier, entry_ref: "before_period", date: "2026-10-31" };
   const result = ledgerDisplay(seed, { ...data, books_ledger_entries: [outside, earlier, ...seed.entries] });
   expect(result.totalIn).toBe("£204");
   expect(result.rows).toHaveLength(seed.entries.length);

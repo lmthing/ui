@@ -60,7 +60,7 @@ const member = z
     roles: z.array(c.text(24)).min(0).max(3),
     joined: c.isoDate,
     ended: c.isoDate.optional(),
-    votingRights: z.boolean(),
+    voting_rights: z.boolean(),
     photo: c.photo.optional(),
     goto: c.screenId.optional(),
     badge: c.text(16).optional(),
@@ -82,7 +82,7 @@ export const props = z
 
 export function fallback(input: c.FallbackInput): z.input<typeof props> {
   return {
-    members: [{ id: "item_1", name: seedTitle(input, 24), roles: [], joined: seedDate, votingRights: false }],
+    members: [{ id: "item_1", name: seedTitle(input, 24), roles: [], joined: seedDate, voting_rights: false }],
   };
 }
 
@@ -94,7 +94,7 @@ export const examples: z.input<typeof props>[] = [
         name: "Ana Reed",
         roles: ["Secretary", "Plot steward"],
         joined: "2024-03-12",
-        votingRights: true,
+        voting_rights: true,
         photo: "lib:people",
         goto: "ana",
       },
@@ -104,7 +104,7 @@ export const examples: z.input<typeof props>[] = [
         roles: ["Volunteer"],
         joined: "2024-06-05",
         ended: "2026-10-01",
-        votingRights: false,
+        voting_rights: false,
       },
     ],
   },
@@ -116,11 +116,11 @@ export const examples: z.input<typeof props>[] = [
         name: "Lee Ortiz",
         roles: ["Walk leader", "Treasurer"],
         joined: "2025-02-09",
-        votingRights: true,
+        voting_rights: true,
         badge: "Keyholder",
         committee: "Events",
       },
-      { id: "jo", name: "Jo Bell", roles: ["Route steward"], joined: "2025-04-07", votingRights: false },
+      { id: "jo", name: "Jo Bell", roles: ["Route steward"], joined: "2025-04-07", voting_rights: false },
     ],
   },
 ] satisfies z.input<typeof props>[];

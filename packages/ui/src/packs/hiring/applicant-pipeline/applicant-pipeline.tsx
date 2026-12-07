@@ -26,7 +26,7 @@ function applicantCard(
   words: Words,
   moves: Moves | undefined,
 ): StageCard {
-  const { applied, id, goto, name, next, nextAt, stage } = applicant;
+  const { applied, id, goto, name, next, next_at, stage } = applicant;
   const lines: StageCard["lines"][number][] = [
     { part: "name", role: "body", density, text: name },
     {
@@ -37,12 +37,12 @@ function applicantCard(
     },
   ];
   if (next) lines.push({ part: "next", role: "caption", text: next });
-  if (nextAt)
+  if (next_at)
     lines.push({
       part: "next_at",
       role: "caption",
       tone: "muted",
-      text: words.applications.nextAt(appointmentDate(nextAt, lang)),
+      text: words.applications.next_at(appointmentDate(next_at, lang)),
     });
   return { id, goto, label: name, column: activeStages.indexOf(stage), lines, destinations: moves?.[id] };
 }

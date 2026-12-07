@@ -1,5 +1,12 @@
 import { bookingWordsFor, type BookingWords } from "../lang";
-import { appointmentDate, wordsFor, compactMoneyLine, durationLine, timeOfDayLine } from "../../../catalog";
+import {
+  appointmentDate,
+  wordsFor,
+  compactMoneyLine,
+  durationLine,
+  timeOfDayLine,
+  type AppCurrency,
+} from "../../../catalog";
 
 export const { appointmentLabels } = bookingWordsFor();
 
@@ -9,7 +16,7 @@ export function appointmentCanJoin(status: string, locationKind?: string, meetin
   );
 }
 
-/** Optional record details, in the same order on screen and in an agent's reading. */
+/** Optional record details, in the same order on screen and in an agent's reading; the price in the app currency. */
 export function appointmentDetails(
   input: {
     with?: string | undefined;
@@ -20,13 +27,14 @@ export function appointmentDetails(
     policy?: string | undefined;
   },
   lang?: string,
+  currency?: AppCurrency,
 ) {
   return Object.entries({
     with: input.with,
     minutes: durationLine(input.minutes, lang),
     place: input.place,
     location: input.locationKind && bookingWordsFor(lang).appointmentLocation[input.locationKind],
-    price: input.price !== undefined ? compactMoneyLine(input.price, undefined, lang) : undefined,
+    price: input.price !== undefined ? compactMoneyLine(input.price, currency, lang) : undefined,
     policy: input.policy,
   }).flatMap(([part, text]) => (text ? [{ part, text }] : []));
 }

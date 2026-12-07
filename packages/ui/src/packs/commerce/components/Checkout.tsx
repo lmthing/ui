@@ -36,8 +36,8 @@ export const meta = {
   deviceData: ["basket"],
   previewDeviceData: () => ({ basket: [{ total: 24.5 }] }),
   readSuccess: true,
-  read: (input, state, lang, data): string[] =>
-    checkoutReading(input as z.output<typeof props>, state, data?.basket, lang),
+  read: (input, state, lang, data, currency): string[] =>
+    checkoutReading(input as z.output<typeof props>, state, data?.basket, lang, currency),
 } as const satisfies c.Meta;
 
 export const props = z
@@ -206,6 +206,7 @@ export function Checkout(input: CheckoutProps) {
   const surface = "card";
   const success = kit.useComponentState() === "success";
   const { basket } = kit.useDeviceData();
+  const currency = kit.useAppCurrency();
   const {
     lang,
     words: { checkout: words },
@@ -248,7 +249,7 @@ export function Checkout(input: CheckoutProps) {
           {...{ density }}
           {...(success ? { tone: "muted", emphasis: "quiet" } : {})}
         >
-          {checkoutAmount(basket, lang)}
+          {checkoutAmount(basket, lang, currency)}
         </kit.KitText>
       </kit.KitContent>
       {!success && <kit.KitAction part="place" action="press" label={words.place} full />}

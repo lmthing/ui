@@ -250,7 +250,8 @@ function StatementLoading({
   categories: Row[];
 }) {
   const { lang } = kit.useWords();
-  const money = display?.amounts.profit ?? c.moneyLine(0, c.defaultCurrency, undefined, lang);
+  const currency = kit.useAppCurrency();
+  const money = display?.amounts.profit ?? c.moneyLine(0, currency, undefined, lang);
   const { bar, line } = StatementSkeleton(density);
   return (
     <>

@@ -8,4 +8,4 @@ A job seeker's own applications to multiple employers with dated next actions, f
 
 ## Writer
 
-- Leave applied absent for saved roles. Supply next when nextAt is present. Do not write calculated due notices, day counts, urgency or totals.
+- Leave applied absent for saved roles. Supply next when next_at is present. Do not write calculated due notices, day counts, urgency or totals.

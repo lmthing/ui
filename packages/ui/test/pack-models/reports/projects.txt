@@ -1,0 +1,111 @@
+# projects
+## ProjectBrief: satisfied (lead; shows one project)
+  projectRef <- project.code (text)
+  title <- project.title (text)
+  objective <- project.objective (text)
+  owner <- project.owner (text)
+  start <- project.start (date)
+  target <- project.target (date)
+  sections <- Brief sections of the Project
+  sections[].heading <- section.heading (text)
+  sections[].body <- section.body (text)
+  links <- Project resources of the Project
+  links[].label <- resource.label (text)
+  links[].kind <- resource.kind (enum)
+  links[].goto <- resource.route (text)
+  editGoto <- opens edit_brief
+  edit.press -> job edit_brief (Edit project brief, lead)
+  root.press -> opens the record
+  open.press -> not drawn: the brief links only to internal project resources
+## ProjectStatus: satisfied (lead; shows one check_in)
+  projectRef <- check_in.project.code (text)
+  status <- check_in.status (enum)
+  headline <- check_in.headline (text)
+  author <- check_in.project.owner (text)
+  updatedAt <- check_in.date (date)
+  wins <- [check_in.win]
+  blockers <- [check_in.blocker]
+  postGoto <- opens post_check_in
+  milestone.press -> not drawn: this check-in has no milestone card
+  update.press -> job post_check_in (Post a check-in, lead)
+## Scope: satisfied (lead; shows one project)
+  projectRef <- project.code (text)
+  revision <- project.revision (integer)
+  deliverables <- Deliverables of the Project
+  deliverables[].deliverable_ref <- deliverable.code (text)
+  deliverables[].title <- deliverable.title (text)
+  deliverables[].acceptance <- deliverable.acceptance (text)
+  deliverables[].due <- deliverable.due (date)
+  deliverables[].accepted_at <- deliverable.accepted (date)
+  deliverables[].goto <- opens deliverable
+  excluded <- [project.excluded]
+  style <- fixed "baseline": show the agreed deliverables alongside the exclusions
+  root.press -> opens the record
+  accept.check -> job accept (Accept a deliverable, lead)
+  remove.press -> job remove (Remove a deliverable, lead)
+## TimeLog: satisfied (lead; shows one project)
+  week <- the day shown (today -1)
+  entries <- Time entries of the Project
+  entries[].project_ref <- time_entry.project.code (text)
+  entries[].title <- time_entry.title (text)
+  entries[].start <- time_entry.start (instant)
+  entries[].end <- time_entry.end (instant)
+  entries[].billable <- time_entry.billable (boolean)
+  entries[].note <- time_entry.note (text)
+  entries[].goto <- opens time_entry
+  addGoto <- opens log_time
+  timer.start -> not drawn: no host timer target is selected in this manual log
+  timer.stop -> not drawn: no timer has been started in this manual log
+  discard.press -> not drawn: there is no running timer to discard
+  add.press -> job log_time (Add time manually, lead)
+  export.press -> looks only: opens the sharing sheet without changing logged entries
+  root.press -> opens the record
+  remove.press -> job remove_time (Remove time entry, lead)
+## Tasks: satisfied (lead; lists task)
+  items <- Tasks
+  items[].task_ref <- task.code (text)
+  items[].project_ref <- task.project.code (text)
+  items[].title <- task.title (text)
+  items[].assignee <- task.assignee (text)
+  items[].due <- task.end (date)
+  items[].priority <- task.priority (enum)
+  items[].state <- task.state (enum)
+  items[].after <- after.code of each dependency of the task
+  items[].goto <- opens task
+  root.press -> opens the record
+  done.check -> job complete_task (Complete a task, lead)
+  assign.select -> not drawn: assignee choices are the host's people; none are offered here
+## Gantt: satisfied (lead; shows one project)
+  projectRef <- project.code (text)
+  from <- project.start (date)
+  to <- project.target (date)
+  tasks <- Tasks of the Project
+  tasks[].task_ref <- task.code (text)
+  tasks[].title <- task.title (text)
+  tasks[].start <- task.start (date)
+  tasks[].end <- task.end (date)
+  tasks[].after <- after.code of each dependency of the task
+  tasks[].goto <- opens task
+  gates <- Milestones of the Project
+  gates[].title <- milestone.title (text)
+  gates[].due <- milestone.due (date)
+  gates[].goto <- opens milestone
+  style <- fixed "month": week columns fit the six-week project on one screen
+  range.select -> looks only: switches between day and week columns
+  root.press -> opens the record
+## Milestones: satisfied (lead; shows one project)
+  projectRef <- project.code (text)
+  gates <- Milestones of the Project
+  gates[].title <- milestone.title (text)
+  gates[].due <- milestone.due (date)
+  gates[].requires <- deliverable.code of each milestone requirement of the milestone
+  gates[].goto <- opens milestone
+  root.press -> opens the record
+## jobs
+  complete_task: lead updates task, state -> done; by Tasks done.check (lead)
+  edit_brief: lead updates project, sets objective, target; by ProjectBrief edit.press (lead)
+  post_check_in: lead creates check_in, sets project, headline, status, date, win, blocker; by ProjectStatus update.press (lead)
+  accept: lead updates deliverable, sets accepted; by Scope accept.check (lead)
+  remove: lead deletes deliverable; by Scope remove.press (lead)
+  log_time: lead creates time_entry, sets project, title, start, end, billable, note; by TimeLog add.press (lead)
+  remove_time: lead deletes time_entry; by TimeLog remove.press (lead)

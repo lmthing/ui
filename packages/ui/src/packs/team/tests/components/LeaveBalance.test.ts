@@ -19,7 +19,7 @@ it("bounds balances, dates, caps and links, and derives rather than accepts avai
     { label: "x".repeat(21) },
     { pending: -1 },
     { cap: 0 },
-    { expiresOn: "2026-02-30" },
+    { expires_on: "2026-02-30" },
     { goto: "Bad ID" },
     { available: 0 },
   ])

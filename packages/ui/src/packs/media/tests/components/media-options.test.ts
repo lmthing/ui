@@ -27,7 +27,7 @@ it("shows only authored extras and retains controls when the book layout puts th
 
 // prettier-ignore
 it.each([{ arrange: "grid" }, { arrange: "rows" }, { arrange: "strip" }, { style: "loans" }] as const)("keeps item roots and shows only supplied loan details in %j", (layout) => {
-  const input = { ...layout, items: [{ ...item, status: "borrowed", dueLabel: "Due Friday" }, grid.items[1]!] };
+  const input = { ...layout, items: [{ ...item, status: "borrowed", due_label: "Due Friday" }, grid.items[1]!] };
   const addresses = addressedElements(renderInstance("Library", input, "filled", theme));
   expect(addresses.get(`${prefix}r1/status`)?.text).toEqual(["Borrowed"]);
   expect(addresses.get(`${prefix}r1/due_label`)?.text).toEqual(["Due Friday"]);

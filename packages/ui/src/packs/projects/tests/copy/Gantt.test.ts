@@ -5,7 +5,7 @@ const task = {
   kind: "task",
   id: "r1",
   title: "Check site",
-  taskRef: "check",
+  task_ref: "check",
   after: [],
   start: "2026-11-13",
   end: "2026-11-16",
@@ -16,7 +16,7 @@ const second = {
   ...first,
   id: "r2",
   title: "Set layout",
-  taskRef: "layout",
+  task_ref: "layout",
   after: ["check", "external"],
   start: "2026-11-16",
   end: "2026-11-19",
@@ -31,7 +31,7 @@ const input = {
   targets: [
     first,
     second,
-    { ...first, id: "r3", taskRef: "later", start: "2026-11-23", end: "2026-11-24" },
+    { ...first, id: "r3", task_ref: "later", start: "2026-11-23", end: "2026-11-24" },
     gate,
   ],
 } as const;

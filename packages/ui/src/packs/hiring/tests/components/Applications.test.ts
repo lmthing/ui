@@ -32,7 +32,7 @@ describe("Applications contract and fallback", () => {
   it("bounds rows, labels and dates, and never takes authored derived data", () => {
     const six = Array.from({ length: 6 }, (_, i) => ({
       ...first,
-      applicationId: `app_${i}`,
+      application_id: `app_${i}`,
       role: "x".repeat(32),
     }));
     expect(props.safeParse({ applications: six }).success).toBe(true);
@@ -88,7 +88,7 @@ it("shows the outcome first and labels a closed record's stage as history", () =
 
 describe("Applications parts, states, read and act", () => {
   it("draws and reads urgent rows first without changing the original addresses", () => {
-    const input = { applications: [second!, { ...first!, nextAt: "2001-01-01" }] };
+    const input = { applications: [second!, { ...first!, next_at: "2001-01-01" }] };
     const drawn = [...parts(input).keys()];
     expect(drawn.indexOf("home/a1/r2/root")).toBeLessThan(drawn.indexOf("home/a1/r1/root"));
     expect(reading(input).indexOf('r2 "Summer dog walker"')).toBeLessThan(
@@ -114,7 +114,7 @@ describe("Applications parts, states, read and act", () => {
     });
     expect(current.store.get("home/a1/r1/followup")).toBe(true);
     expect(current.actionsAt("home/a1/r2/followup")).not.toContain("check");
-    const updated = { applications: [{ ...first!, next: undefined, nextAt: undefined }, second!] };
+    const updated = { applications: [{ ...first!, next: undefined, next_at: undefined }, second!] };
     expect(parts(updated).has("home/a1/r1/followup")).toBe(false);
     expect(parts(updated).has("home/a1/r1/next_at")).toBe(false);
     expect(controller(updated).actionsAt("home/a1/r1/followup")).not.toContain("check");

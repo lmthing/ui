@@ -40,7 +40,7 @@ const stepProps = z.strictObject({ label: c.text(16), time: c.clock.optional() }
 // prettier-ignore
 export const props = z
   .strictObject({
-    steps: z.array(stepProps).min(3).max(5),
+    steps: z.array(stepProps).min(2).max(5),
     at: z.int().min(0).max(4),
     line: c.text(48).optional(),
     seller: z.boolean(),

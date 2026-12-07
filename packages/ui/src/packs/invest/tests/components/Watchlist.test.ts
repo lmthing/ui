@@ -46,11 +46,11 @@ describe("Watchlist schema and fallback", () => {
     for (const items of [
       [],
       [row, row],
-      Array.from({ length: 7 }, (_, i) => ({ ...row, assetId: `a_${i}` })),
+      Array.from({ length: 7 }, (_, i) => ({ ...row, asset_id: `a_${i}` })),
     ])
       expect(props.safeParse({ items }).success).toBe(false);
     const { items } = props.parse({
-      items: Array.from({ length: 6 }, (_, i) => ({ ...row, assetId: `a_${i}`, price: 0 })),
+      items: Array.from({ length: 6 }, (_, i) => ({ ...row, asset_id: `a_${i}`, price: 0 })),
     });
     expect(items[5]?.price).toBe(0);
     expect(props.safeParse({ ...seed, density: "tiny" }).success).toBe(false);

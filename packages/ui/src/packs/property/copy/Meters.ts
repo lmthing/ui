@@ -2,8 +2,8 @@ import { appointmentDate, localeOf, numberLine, timeOfDayLine, type StateName } 
 import { propertyWordsFor, type PropertyWords } from "../lang";
 
 type MeterUnit = keyof PropertyWords["meters"]["units"];
-type Meter = { meterRef: string; title: string; unit: MeterUnit };
-type Reading = { meterRef: string; at: string; value: number; photo?: string | undefined };
+type Meter = { meter_ref: string; title: string; unit: MeterUnit };
+type Reading = { meter_ref: string; at: string; value: number; photo?: string | undefined };
 type Wire = { meters: readonly Meter[]; readings: readonly Reading[] };
 type Register = "register" | "history";
 type ReadInput = Wire & {
@@ -15,7 +15,7 @@ type ReadInput = Wire & {
 export function meterEntries<M extends Meter, R extends Reading>(
   { meters, readings }: { meters: readonly M[]; readings: readonly R[] },
   style: Register,
-  selected = meters[0]?.meterRef,
+  selected = meters[0]?.meter_ref,
 ) {
   const register = meters.map((row) => ({ ...row, entryKind: "meter", visible: true }) as const);
   if (style === "register") return register;
@@ -26,16 +26,16 @@ export function meterEntries<M extends Meter, R extends Reading>(
         ({
           ...row,
           entryKind: "reading",
-          visible: row.meterRef === selected,
+          visible: row.meter_ref === selected,
           hasPhoto: Boolean(row.photo),
         }) as const,
     ),
   ];
 }
 
-export function meterSeries<T extends Reading>(readings: readonly T[], meterRef: string): T[] {
+export function meterSeries<T extends Reading>(readings: readonly T[], meter_ref: string): T[] {
   return readings
-    .filter((reading) => reading.meterRef === meterRef)
+    .filter((reading) => reading.meter_ref === meter_ref)
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }
 
@@ -109,9 +109,9 @@ export function historyRows(input: ReadInput, lang?: string) {
   const rows = input.entries.filter(
     (row): row is Extract<typeof row, DatedEntry> => row.entryKind === "reading" && row.visible,
   );
-  const unit = input.meters.find((meter) => meter.meterRef === rows[0]?.meterRef)?.unit;
+  const unit = input.meters.find((meter) => meter.meter_ref === rows[0]?.meter_ref)?.unit;
   if (!unit) return [];
-  return meterSeries(rows, rows[0]!.meterRef)
+  return meterSeries(rows, rows[0]!.meter_ref)
     .map((row, index, series) => ({
       ...row,
       date: meterDate(row.at, lang),
@@ -129,7 +129,7 @@ export function readMeters(raw: unknown, state: StateName, lang?: string): strin
     return [
       words.register,
       ...input.meters.map((meter, index) => {
-        const series = meterSeries(input.readings, meter.meterRef);
+        const series = meterSeries(input.readings, meter.meter_ref);
         const { latest, previous, usage } = meterSummary(series, meter.unit, lang);
         return [
           `r${index + 1}`,

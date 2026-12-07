@@ -1,13 +1,14 @@
-import { compactMoneyLine, localeOf, numberLine, pluralForm } from "../../../catalog";
+import { compactMoneyLine, localeOf, numberLine, pluralForm, type AppCurrency } from "../../../catalog";
 import { homeWordsFor } from "../lang";
 
 type RewardEntry = { id?: string } & (
   { entryKind: "kid"; name: string; points: number } | { entryKind: "prize"; title: string; cost: number }
 );
 
-export function rewardAmount(amount: number, money: boolean, lang?: string) {
+/** Points, or money in the app's currency when the host has one. */
+export function rewardAmount(amount: number, money: boolean, lang?: string, currency?: AppCurrency) {
   if (money) {
-    const value = compactMoneyLine(amount, undefined, lang);
+    const value = compactMoneyLine(amount, currency, lang);
     return { value, unit: undefined, label: value };
   }
   const words = homeWordsFor(lang);
@@ -37,13 +38,19 @@ export function rewardBalanceParts(value: string, money: boolean, lang?: string)
   return { major, minor, compact: major.length + (minor ? 1 : 0) > 4 };
 }
 
-export function rewardShortfall(cost: number, best: number, money: boolean, lang?: string) {
+export function rewardShortfall(
+  cost: number,
+  best: number,
+  money: boolean,
+  lang?: string,
+  currency?: AppCurrency,
+) {
   if (cost <= best) return undefined;
   const { rewardNeeds } = homeWordsFor(lang);
   const difference = cost - best;
   if (money && difference < 0.005) return rewardNeeds();
   const rounded = difference < Number.MAX_SAFE_INTEGER ? Number(difference.toPrecision(15)) : difference;
-  return rewardNeeds(rewardAmount(rounded, money, lang).value);
+  return rewardNeeds(rewardAmount(rounded, money, lang, currency).value);
 }
 
 export function rewardReading(
@@ -52,6 +59,7 @@ export function rewardReading(
   state: string,
   lang?: string,
   brief = false,
+  currency?: AppCurrency,
 ) {
   const words = homeWordsFor(lang);
   if (state === "success") return [words.rewardLabels.success];
@@ -62,13 +70,13 @@ export function rewardReading(
     ...entries.map((entry) => {
       const name = entry.entryKind === "kid" ? entry.name : entry.title;
       const amount = entry.entryKind === "kid" ? entry.points : entry.cost;
-      const line = words.rewardEntry(name, rewardAmount(amount, money, lang).label);
+      const line = words.rewardEntry(name, rewardAmount(amount, money, lang, currency).label);
       const reason =
         entry.entryKind !== "prize" || amount <= best
           ? undefined
           : brief
             ? words.rewardLabels.unavailable
-            : rewardShortfall(amount, best, money, lang);
+            : rewardShortfall(amount, best, money, lang, currency);
       const copy = reason ? words.rewardPrizeStatus(line, reason) : line;
       return entry.id ? `${entry.id} ${copy}` : copy;
     }),

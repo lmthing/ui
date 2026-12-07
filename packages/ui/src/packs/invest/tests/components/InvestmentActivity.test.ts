@@ -47,7 +47,7 @@ describe("InvestmentActivity contract", () => {
       [{ ...first, units: 3 }],
       [{ ...first, kind: "dividend" }],
       [{ ...next, fee: -1 }],
-      [{ ...next, unitPrice: undefined }],
+      [{ ...next, unit_price: undefined }],
       [{ ...next, movement: -800 }],
       [{ ...next, at: "2025-12-31T23:00:00Z" }],
     ])

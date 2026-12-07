@@ -1,0 +1,101 @@
+# customers
+## ClientCard: satisfied (owner; shows one client)
+  name <- client.name (text)
+  photo <- client.photo (photo)
+  since <- client.since (date)
+  tags <- [client.tag]
+  phone <- client.phone (boolean)
+  address <- client.address (boolean)
+  call.press -> looks only: hands off to the dialer without changing the client record
+  message.press -> looks only: opens a composer without changing the client record
+  directions.press -> looks only: opens directions without changing the client record
+  email.press -> not drawn: no email is offered on this contact card
+## ClientHistory: satisfied (owner; shows one client)
+  entries <- Client history of the Client
+  entries[].date <- history.date (date)
+  entries[].kind <- history.kind (enum)
+  entries[].title <- history.title (text)
+  entries[].amount <- history.amount (money)
+  entries[].goto <- opens history
+  root.press -> opens the record
+## Invoice: satisfied (owner; shows one invoice)
+  number <- invoice.number (text)
+  to <- invoice.client.name (text)
+  date <- invoice.issued (date)
+  due <- invoice.due (date)
+  lines <- Invoice lines of the Invoice
+  lines[].item <- line.title (text)
+  lines[].qty <- line.quantity (integer)
+  lines[].price <- line.price (money)
+  status <- invoice.status (enum)
+  send.press -> job send_invoice (Send invoice, owner)
+  accept.press -> not drawn: only a quote can be accepted
+  decline.press -> not drawn: only a quote can be declined
+  download.press -> not drawn: no download was requested for the invoice
+## PaymentStatus: satisfied (owner; shows one invoice)
+  amount <- invoice.amount (money)
+  paid <- invoice.paid (money)
+  date <- invoice.issued (date)
+  due <- invoice.due (date)
+  mark.press -> job mark_paid (Record payment, owner)
+  remind.press -> job remind_invoice (Schedule a payment reminder, owner)
+  copy.copy -> not drawn: no payment link is bound
+  share.press -> not drawn: no payment link is bound
+## SavedItems: satisfied (owner; lists rate)
+  group = "sections" (look)
+  items <- Saved rates
+  items[].id <- rate id
+  items[].title <- rate.title (text)
+  items[].rate <- rate.price (money)
+  items[].unit <- rate.unit (text)
+  items[].category <- rate.category (text)
+  root.press -> opens the record
+  add.press -> job add_line (Add a billed line, owner)
+  remove.press -> job remove_rate (Remove saved rate, owner)
+## FollowUpQueue: satisfied (owner; lists follow_up)
+  items <- Follow-ups
+  items[].id <- follow_up id
+  items[].client_name <- follow_up.client.name (text)
+  items[].kind <- follow_up.kind (enum)
+  items[].due <- follow_up.due (date)
+  items[].note <- follow_up.note (text)
+  items[].amount <- follow_up.amount (money)
+  items[].done <- follow_up.done (boolean)
+  items[].goto <- opens client
+  root.press -> opens the record
+  done.check -> job complete (Complete follow-up, owner)
+  snooze.press -> job snooze (Snooze follow-up, owner)
+  remind.press -> looks only: hands off to the messaging service without changing the follow-up
+## Agreement: satisfied (client; shows one agreement)
+  title <- agreement.title (text)
+  terms <- agreement.terms (text)
+  signed <- agreement.status mapped value by value
+  name <- agreement.signer (text)
+  agree.check -> job sign (Sign care agreement, client)
+  name.type -> input of sign (Sign care agreement, client)
+## Loyalty: satisfied (owner; shows one loyalty)
+  stamps <- loyalty.stamps (integer)
+  of <- loyalty.target (integer)
+  reward <- loyalty.reward (text)
+  name <- loyalty.client.name (text)
+  stamp.press -> job stamp (Stamp after a walk, owner)
+  redeem.press -> job redeem (Redeem and reset the card, owner)
+## Agreement: satisfied (owner; shows one agreement)
+  title <- agreement.title (text)
+  terms <- agreement.terms (text)
+  signed <- agreement.status mapped value by value
+  name <- agreement.signer (text)
+  date <- agreement.date (date)
+  agree.check -> not drawn: this agreement has already been signed
+  name.type -> not drawn: the receipt shows the recorded signature
+## jobs
+  send_invoice: owner updates invoice, status -> sent; by Invoice send.press (owner)
+  mark_paid: owner updates invoice, status -> paid; by PaymentStatus mark.press (owner)
+  remind_invoice: owner updates invoice, sets reminder_due; by PaymentStatus remind.press (owner)
+  add_line: owner creates line, sets invoice, rate, title, quantity, price; by SavedItems add.press (owner)
+  remove_rate: owner deletes rate; by SavedItems remove.press (owner)
+  complete: owner updates follow_up, sets done; by FollowUpQueue done.check (owner)
+  snooze: owner updates follow_up, sets due; by FollowUpQueue snooze.press (owner)
+  sign: client updates agreement, status -> signed; by Agreement agree.check (client)
+  stamp: owner updates loyalty, sets stamps; by Loyalty stamp.press (owner)
+  redeem: owner updates loyalty, sets stamps; by Loyalty redeem.press (owner)

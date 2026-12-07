@@ -1,0 +1,133 @@
+# social
+## Feed: satisfied (member; lists post)
+  posts <- Posts
+  posts[].reposts <- post.reposts (integer)
+  posts[].reposted <- post.reposted (boolean)
+  posts[].saved <- post.saved (boolean)
+  posts[].name <- post.name (text)
+  posts[].photo <- post.photo (photo)
+  posts[].time <- post.time (text)
+  posts[].text <- post.body (text)
+  posts[].image <- post.image (photo)
+  posts[].likes <- post.likes (integer)
+  posts[].comments <- count of Comments
+  posts[].liked <- post.liked (boolean)
+  posts[].goto <- opens post
+  root.press -> opens the record
+  like.toggle -> job like_post (Toggle post like, member)
+  video.play -> not drawn: this post has a still image, not a video
+  video.pause -> not drawn: this post has a still image, not a video
+  repost.toggle -> job repost_post (Toggle repost, member)
+  save.toggle -> job save_post (Toggle bookmark, member)
+## Post: satisfied (member; shows one post)
+  reposts <- post.reposts (integer)
+  reposted <- post.reposted (boolean)
+  saved <- post.saved (boolean)
+  name <- post.name (text)
+  photo <- post.photo (photo)
+  time <- post.time (text)
+  text <- post.body (text)
+  images <- [post.image]
+  likes <- post.likes (integer)
+  comments <- count of Comments
+  liked <- post.liked (boolean)
+  like.toggle -> job like_post (Toggle post like, member)
+  comment.press -> job comment (Write a top-level comment, member)
+  share.press -> looks only: opens the share sheet without changing the post
+  more.press -> looks only: opens the post action menu
+  video.play -> not drawn: this post has a still image, not a video
+  video.pause -> not drawn: this post has a still image, not a video
+  repost.toggle -> job repost_post (Toggle repost, member)
+  save.toggle -> job save_post (Toggle bookmark, member)
+## Comments: satisfied (member; shows one post)
+  comments <- Comments of the Post
+  comments[].name <- comment.name (text)
+  comments[].photo <- comment.photo (photo)
+  comments[].time <- comment.time (text)
+  comments[].text <- comment.body (text)
+  comments[].likes <- comment.likes (integer)
+  comments[].reply <- comment.reply (boolean)
+  like.toggle -> job like_comment (Toggle comment like, member)
+  reply.press -> looks only: opens the response composer for the selected comment; threaded reply records are not modelled
+  more.press -> looks only: opens the comment action menu
+## Stories: satisfied (member; shows one circle)
+  people <- Stories of the Social circle
+  people[].name <- story.author (text)
+  people[].photo <- story.avatar (photo)
+  people[].seen <- story.seen (boolean)
+  people[].goto <- opens story
+  mine <- circle.can_add_story (boolean)
+  add.press -> job add_story (Add a story, member)
+  root.press -> opens the record
+## StoryViewer: satisfied (member; shows one story)
+  detail = "brief" (look)
+  aspect = "square" (look)
+  author <- story.author (text)
+  avatar <- story.avatar (photo)
+  slides <- Story slides of the Story
+  slides[].photo <- slide.photo (photo)
+  slides[].time <- slide.time (text)
+  slides[].caption <- slide.caption (text)
+  prev.press -> looks only: steps back one slide
+  next.press -> looks only: advances the slideshow
+  story.pause -> looks only: pauses the slideshow
+  story.play -> looks only: resumes the slideshow
+  sticker.press -> not drawn: the slides have no stickers
+  reply.type -> not drawn: the brief viewer omits the host reply composer
+  send.send -> not drawn: the brief viewer omits the host reply composer
+  react.press -> not drawn: the brief viewer omits host reactions
+  close.dismiss -> looks only: closes the story viewer
+## EventCard: satisfied (member; shows one event)
+  title <- event.title (text)
+  date <- event.date (date)
+  time <- event.time (time)
+  place <- event.place (text)
+  photo <- event.photo (photo)
+  going <- event.going (integer)
+  status <- event.status (enum)
+  goto <- opens event
+  attendees <- [event.attendee]
+  root.press -> opens the record
+  going.press -> job going (RSVP going, member)
+  interested.press -> job interested (RSVP interested, member)
+## Poll: satisfied (member; shows one poll)
+  question <- poll.question (text)
+  options <- Poll options of the Group poll
+  options[].label <- option.label (text)
+  options[].votes <- option.votes (integer)
+  voted <- poll.voted (integer)
+  closes <- poll.closes (date)
+  root.select -> job vote (Vote for an option, member)
+## Invite: satisfied (organiser; shows one invite)
+  title <- invite.circle.name (text)
+  code <- invite.code (text)
+  joined <- invite.joined (integer)
+  qr <- invite.qr (boolean)
+  copy.press -> looks only: copies the invite code without mutating the invitation
+  share.press -> looks only: opens the host share sheet without mutating the invitation
+## Challenge: satisfied (member; shows one participation)
+  title <- participation.challenge.title (text)
+  goal <- participation.challenge.goal (number)
+  unit <- participation.challenge.unit (text)
+  total <- the sum of logged distances' km
+  mine <- the sum of logged distances' km
+  ends <- participation.challenge.ends (date)
+  top <- Participations
+  top[].name <- participation.neighbour.name (text)
+  top[].value <- the sum of logged distances' km
+  joined <- participation.status mapped value by value
+  goto <- opens challenge
+  join.press -> not drawn: the person signed in has already joined
+  log.press -> job log (Log a distance, member)
+## LiveRoom: left out (Connection, who may speak or moderate, live audio and the changing listener count are the host's live room runtime and commands (room.connect, room.microphone); records hold no live session.)
+## jobs
+  like_post: member updates post, sets liked, likes; by Feed like.toggle (member); Post like.toggle (member)
+  repost_post: member updates post, sets reposted, reposts; by Feed repost.toggle (member); Post repost.toggle (member)
+  save_post: member updates post, sets saved; by Feed save.toggle (member); Post save.toggle (member)
+  like_comment: member updates comment, sets liked, likes; by Comments like.toggle (member)
+  comment: member creates comment, sets post, name, body; by Post comment.press (member)
+  add_story: member creates story, sets circle, author, avatar; by Stories add.press (member)
+  going: member updates event, status -> going; by EventCard going.press (member)
+  interested: member updates event, status -> interested; by EventCard interested.press (member)
+  log: member creates contribution, sets km, route, date; by Challenge log.press (member)
+  vote: member updates poll, sets voted; by Poll root.select (member)

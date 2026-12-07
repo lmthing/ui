@@ -8,7 +8,13 @@ const fixtureArrays = new Set([
   // Investment projectors use these arrays only to recognize their own preview records by identity.
   "exampleStatements",
 ]);
-const modelMaps = new Set(["packArchetypes", "packArchetypeOverrides", "packComposeProbes", "packExamples"]);
+const modelMaps = new Set([
+  "packArchetypes",
+  "packArchetypeOverrides",
+  "packComposeProbes",
+  "packExamples",
+  "packModels",
+]);
 const prose = new Set(["purpose", "pick", "realPath"]);
 const printer = ts.createPrinter();
 

@@ -11,6 +11,7 @@ import {
   PartContext,
   useComponentState,
   usePartContext,
+  useAppCurrency,
   useKit,
   useWords,
 } from "../../../kit";
@@ -59,8 +60,8 @@ export const meta = {
   parts: ["root", "empty"],
   states: ["filled", "empty", "loading"],
   actions: { items: { root: ["press"], portfolio: ["press"] } },
-  read: (input, state, lang?: string): string[] =>
-    state === "filled" ? serviceReading((input as z.output<typeof props>).services, lang) : [],
+  read: (input, state, lang?, _data?, currency?): string[] =>
+    state === "filled" ? serviceReading((input as z.output<typeof props>).services, lang, currency) : [],
 } as const satisfies Meta;
 // prettier-ignore
 export const props = z
@@ -189,8 +190,9 @@ type Service = MenuProps["services"][number];
 const supporting = { role: "caption", tone: "muted" } as const;
 
 function Deposit({ deposit, density, lang }: { deposit: number; density: ThemeDensity; lang: string }) {
-  const amount = serviceDepositAmount(deposit, lang);
-  const [before, after] = serviceDeposit(deposit, lang).split(amount, 2);
+  const currency = useAppCurrency();
+  const amount = serviceDepositAmount(deposit, lang, currency);
+  const [before, after] = serviceDeposit(deposit, lang, currency).split(amount, 2);
   return (
     <KitText {...supporting} part="deposit" density={density}>
       {before}
@@ -211,6 +213,7 @@ function ServiceDetails({
   density: ThemeDensity;
   lang: string;
 }) {
+  const currency = useAppCurrency();
   const duration = (
     <KitLayoutText
       line={{ ...supporting, tabular: true, text: durationLine(service.minutes, lang), part: "minutes" }}
@@ -226,7 +229,7 @@ function ServiceDetails({
         <KitGrid fitLast density={density}>
           {duration}
           <KitLayoutText
-            line={{ ...supporting, tabular: true, text: servicePrice(service.price, lang), part: "price" }}
+            line={{ ...supporting, tabular: true, text: servicePrice(service.price, lang, currency), part: "price" }}
             align="end"
             density={density}
           />

@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import {
   components,
+  componentNeeds,
   createRegistry,
   packReady,
   planAct,
@@ -49,7 +50,7 @@ describe("RequestQueue contract", () => {
       { status: "lost" },
       { urgency: "critical" },
       { opened: "2026-02-30" },
-      { openedAt: "25:00" },
+      { opened_at: "25:00" },
       { due: undefined },
       { goto: "Invalid link" },
       { id: "r1" },
@@ -127,6 +128,18 @@ describe("RequestQueue states and parts", () => {
     expect(parts.has(address("retry"))).toBe(state === "error");
     if (state === "loading") expect(html).not.toContain('role="radio"');
     if (state !== "loading") expect(html).not.toContain(ticket.title);
+  });
+
+  it("binds a query directly, keeps all its statuses and needs no row link", () => {
+    const input = { rows: mixed.rows.map(({ goto: _goto, ...row }) => row), tabs: false };
+    expect(componentNeeds(def)).toMatchObject({ key: "rows", blocked: [] });
+    const parts = addressedElements(draw(input));
+    expect(parts.has(address("view"))).toBe(false);
+    for (const id of ["r1", "r2", "r3"]) {
+      expect(parts.has(address(`${id}/title`))).toBe(true);
+      expect(parts.get(address(`${id}/root`))?.attributes).not.toMatch(/role="(?:link|button)"/);
+    }
+    expect(readComponent(def, input, "q1").join("\n")).not.toContain("[q1/view select");
   });
 
   it("shows a view-specific empty message after filtering out every row", () => {

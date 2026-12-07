@@ -58,27 +58,27 @@ export const meta = {
 const per = z.enum(["night", "week", "month"]);
 const unit = z
   .strictObject({
-    unitRef: ref.meta({ kind: "ref" }),
+    unit_ref: ref.meta({ kind: "ref" }),
     title: c.text(32),
     address: c.text(36).optional(),
     photo: c.photoOrImage(["room", "place"]).optional(),
-    askingRent: z.number().nonnegative().optional(),
-    askingPer: per.optional(),
+    asking_rent: z.number().nonnegative().optional(),
+    asking_per: per.optional(),
     goto: c.screenId.optional(),
   })
-  .refine(({ askingRent, askingPer }) => (askingRent === undefined) === (askingPer === undefined), {
-    path: ["askingPer"],
+  .refine(({ asking_rent, asking_per }) => (asking_rent === undefined) === (asking_per === undefined), {
+    path: ["asking_per"],
     message: "Provide asking rent and its period together",
   });
 const letRecord = z
   .strictObject({
-    letRef: ref,
-    unitRef: ref,
+    let_ref: ref,
+    unit_ref: ref,
     occupant: c.text(24),
     kind: z.enum(["tenancy", "stay"]),
     start: c.isoDate,
     end: c.isoDate.optional(),
-    noticeGivenOn: c.isoDate.optional(),
+    notice_given_on: c.isoDate.optional(),
     rent: z.number().nonnegative(),
     per,
     cancelled: z.boolean().default(false),
@@ -89,8 +89,8 @@ const letRecord = z
     { path: ["end"], message: "Use a later end; stays also need nightly rent and a required end" },
   )
   .refine(
-    ({ kind, end, noticeGivenOn }) => !noticeGivenOn || (kind === "tenancy" && !!end && noticeGivenOn < end),
-    { path: ["noticeGivenOn"], message: "Notice needs a tenancy with a later end date" },
+    ({ kind, end, notice_given_on }) => !notice_given_on || (kind === "tenancy" && !!end && notice_given_on < end),
+    { path: ["notice_given_on"], message: "Notice needs a tenancy with a later end date" },
   );
 
 export const props = z
@@ -101,11 +101,11 @@ export const props = z
     on: c.isoDate,
     style: z.enum(["register", "vacancies"]).optional(),
   })
-  .refine(({ units }) => distinct(units, (unit) => unit.unitRef), { path: ["units"] })
+  .refine(({ units }) => distinct(units, (unit) => unit.unit_ref), { path: ["units"] })
   .refine(
     ({ units, lets }) =>
-      distinct(lets, (record) => record.letRef) &&
-      lets.every((record) => units.some((unit) => unit.unitRef === record.unitRef)),
+      distinct(lets, (record) => record.let_ref) &&
+      lets.every((record) => units.some((unit) => unit.unit_ref === record.unit_ref)),
     { path: ["lets"] },
   )
   .refine(({ lets }) => exclusiveLets(lets), { path: ["lets"], message: "Non-cancelled lets cannot overlap" })
@@ -120,7 +120,7 @@ export const props = z
 
 export function fallback(input: c.FallbackInput): z.input<typeof props> {
   return {
-    units: seedLabels(input, 3).map(({ ref, title, detail }) => ({ unitRef: ref, title, address: detail })),
+    units: seedLabels(input, 3).map(({ ref, title, detail }) => ({ unit_ref: ref, title, address: detail })),
     lets: [],
     on: seedDate,
   };
@@ -130,18 +130,18 @@ export const examples = [
   {
     units: [
       {
-        unitRef: "flat_a",
+        unit_ref: "flat_a",
         title: "Willow Flat",
         address: "14 Mill Lane",
         photo: "lib:home",
         goto: "property_unit_detail",
       },
-      { unitRef: "flat_b", title: "Cedar Flat", askingRent: 1050, askingPer: "month" },
+      { unit_ref: "flat_b", title: "Cedar Flat", asking_rent: 1050, asking_per: "month" },
     ],
     lets: [
       {
-        letRef: "asha_let",
-        unitRef: "flat_a",
+        let_ref: "asha_let",
+        unit_ref: "flat_a",
         occupant: "Asha",
         kind: "tenancy",
         start: "2026-10-01",
@@ -152,11 +152,11 @@ export const examples = [
     on: "2026-11-18",
   },
   {
-    units: [{ unitRef: "north_cabin", title: "North Cabin", address: "8 Pine Track", photo: "lib:home" }],
+    units: [{ unit_ref: "north_cabin", title: "North Cabin", address: "8 Pine Track", photo: "lib:home" }],
     lets: [
       {
-        letRef: "lee_stay",
-        unitRef: "north_cabin",
+        let_ref: "lee_stay",
+        unit_ref: "north_cabin",
         occupant: "Lee",
         kind: "stay",
         start: "2026-11-19",
@@ -165,8 +165,8 @@ export const examples = [
         per: "night",
       },
       {
-        letRef: "ivy_stay",
-        unitRef: "north_cabin",
+        let_ref: "ivy_stay",
+        unit_ref: "north_cabin",
         occupant: "Ivy",
         kind: "stay",
         start: "2026-11-21",
@@ -183,18 +183,18 @@ export const examples = [
     style: "vacancies",
     on: "2026-11-18",
     units: [
-      { unitRef: "flat_a", title: "Willow Flat" },
-      { unitRef: "flat_b", title: "Cedar Flat" },
+      { unit_ref: "flat_a", title: "Willow Flat" },
+      { unit_ref: "flat_b", title: "Cedar Flat" },
     ],
     lets: [
       {
-        letRef: "asha_let",
-        unitRef: "flat_a",
+        let_ref: "asha_let",
+        unit_ref: "flat_a",
         occupant: "Asha",
         kind: "tenancy",
         start: "2026-10-01",
         end: "2026-12-01",
-        noticeGivenOn: "2026-11-10",
+        notice_given_on: "2026-11-10",
         rent: 900,
         per: "month",
       },
@@ -231,8 +231,8 @@ export const probes = [
     ),
     expectProps: {
       style: "vacancies",
-      units: [{ unitRef: "flat_a" }, { unitRef: "flat_b" }],
-      lets: [{ letRef: "asha_let", noticeGivenOn: "2026-11-10" }],
+      units: [{ unit_ref: "flat_a" }, { unit_ref: "flat_b" }],
+      lets: [{ let_ref: "asha_let", notice_given_on: "2026-11-10" }],
     },
   },
 ] satisfies c.Probe[];

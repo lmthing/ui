@@ -1,0 +1,160 @@
+# property
+## Units: satisfied (manager; lists unit)
+  units <- Units
+  units[].unit_ref <- unit.code (text)
+  units[].title <- unit.title (text)
+  units[].address <- unit.address (text)
+  units[].asking_rent <- unit.rent (money)
+  units[].asking_per <- unit.per (enum)
+  units[].goto <- opens unit
+  lets <- Tenancies
+  lets[].let_ref <- tenancy.code (text)
+  lets[].unit_ref <- tenancy.unit.code (text)
+  lets[].occupant <- tenancy.occupant (text)
+  lets[].kind <- tenancy.kind (enum)
+  lets[].start <- tenancy.start (date)
+  lets[].end <- tenancy.end (date)
+  lets[].rent <- tenancy.rent (money)
+  lets[].per <- tenancy.unit.per (enum)
+  on <- the day shown (today +0)
+  date.set -> looks only: checks occupancy on another day without changing a let
+  root.press -> opens the record
+## Viewings: satisfied (manager; lists viewing)
+  detail = "full" (look)
+  viewings <- Viewings
+  viewings[].viewing_ref <- viewing id
+  viewings[].unit_ref <- viewing.unit.code (text)
+  viewings[].unit <- viewing.unit.title (text)
+  viewings[].prospect <- viewing.prospect (text)
+  viewings[].start <- viewing.start (instant)
+  viewings[].minutes <- viewing.minutes (integer)
+  viewings[].status <- viewing.status (enum)
+  viewings[].note <- viewing.note (text)
+  viewings[].goto <- opens viewing
+  retry.press -> looks only: reloads the viewing list after an error
+  edit.press -> job edit_viewing (Edit viewing, manager)
+  confirm.press -> job confirm_viewing (Confirm viewing, manager)
+  cancel.press -> job cancel_viewing (Cancel viewing, manager)
+  outcome.select -> job record_outcome (Record attendance or no-show, manager)
+  invite.send -> job send_invite (Send viewing invitation, manager)
+## Inspections: satisfied (manager; shows one inspection)
+  inspectionRef <- inspection id
+  unitRef <- inspection.tenancy.unit.code (text)
+  unit <- inspection.tenancy.unit.title (text)
+  date <- inspection.date (date)
+  kind <- inspection.kind (move_out)
+  rooms <- Inspection rooms of the Inspection
+  rooms[].room_ref <- room.code (text)
+  rooms[].title <- room.title (text)
+  rooms[].checks <- Condition checks of the Inspection room
+  rooms[].checks[].check_ref <- condition.code (text)
+  rooms[].checks[].title <- condition.title (text)
+  rooms[].checks[].condition <- condition.condition (enum)
+  rooms[].checks[].note <- condition.note (text)
+  rooms[].checks[].photos <- [condition.photo]
+  finalisedAt <- inspection.finalised (instant)
+  finalise.press -> job finalise (Finalise inspection, manager)
+  root.select -> looks only: switches the room under review
+  condition.select -> job edit_condition (Record condition, manager)
+  note.type -> job edit_note (Record condition note, manager)
+  photo.press -> job change_photo (Change check evidence, manager)
+  remove_photo.press -> job change_photo (Change check evidence, manager)
+  sign.press -> not drawn: this is the manager's draft without a tenant sign-off requested
+  dispute.type -> not drawn: this is the manager's draft without a tenant sign-off requested
+## Meters: satisfied (manager; shows one unit)
+  unitRef <- unit.code (text)
+  meters <- Meters of the Unit
+  meters[].meter_ref <- meter.code (text)
+  meters[].title <- meter.title (text)
+  meters[].utility <- meter.utility (enum)
+  meters[].unit <- meter.utility mapped value by value
+  readings <- Meter readings of the Unit
+  readings[].reading_ref <- reading.code (text)
+  readings[].meter_ref <- reading.meter.code (text)
+  readings[].at <- reading.at (instant)
+  readings[].value <- reading.value (number)
+  addGoto <- opens add_reading
+  add.press -> job add_reading (Add reading, manager)
+  root.select -> looks only: selects the meter for display
+  photo.press -> not drawn: the register does not show reading photos
+## LeaseRenewal: satisfied (tenant; shows one renewal)
+  renewalRef <- renewal id
+  unitRef <- renewal.tenancy.unit.code (text)
+  unit <- renewal.tenancy.unit.title (text)
+  tenant <- renewal.tenancy.occupant (text)
+  currentRent <- renewal.tenancy.rent (money)
+  proposedRent <- renewal.rent (money)
+  options <- Renewal terms of the Renewal offer
+  options[].label <- term.title (text)
+  options[].months <- term.months (integer)
+  options[].rent <- term.rent (money)
+  selectedOption <- renewal.selected_option (integer)
+  deadline <- renewal.deadline (date)
+  status <- renewal.status (enum)
+  counterNote <- renewal.counter_note (text)
+  accept.press -> job accept_offer (Accept renewal term, tenant)
+  counter.press -> job counter_offer (Send counter-offer, tenant)
+  decline.press -> job decline_offer (Decline renewal, tenant)
+  note.type -> input of counter_offer (Send counter-offer, tenant)
+  root.select -> input of accept_offer (Accept renewal term, tenant)
+## RentRoll: satisfied (manager; shows one charge)
+  month <- the month of charge.due
+  charges <- Rent charges
+  charges[].charge_ref <- charge.code (text)
+  charges[].let_ref <- charge.tenancy.code (text)
+  charges[].unit_ref <- charge.tenancy.unit.code (text)
+  charges[].unit <- charge.tenancy.unit.title (text)
+  charges[].occupant <- charge.tenancy.occupant (text)
+  charges[].due <- charge.due (date)
+  charges[].amount <- charge.amount (money)
+  receipts <- Rent receipts
+  receipts[].receipt_ref <- rent_receipt.code (text)
+  receipts[].charge_ref <- rent_receipt.charge.code (text)
+  receipts[].date <- rent_receipt.date (date)
+  receipts[].amount <- rent_receipt.amount (money)
+  receipts[].method <- rent_receipt.method (enum)
+  receipts[].voided <- rent_receipt.voided (boolean)
+  record.press -> job record_receipt (Record rent received, manager)
+  remind.press -> job remind_rent (Remind the tenant, manager)
+  void.press -> job void_receipt (Void a receipt, manager)
+  pay.press -> not drawn: the manager's ledger never draws the tenant's pay control
+## RentalApplication: satisfied (manager; shows one application)
+  applicationRef <- application.code (text)
+  unitRef <- application.unit.code (text)
+  unit <- application.unit.title (text)
+  monthlyRent <- application.unit.rent (money)
+  applicants <- Applicants of the Rental application
+  applicants[].name <- applicant.name (text)
+  applicants[].monthly_income <- applicant.income (money)
+  moveIn <- application.move_in (date)
+  checks <- Screening checks of the Rental application
+  checks[].kind <- screening.kind (enum)
+  checks[].status <- screening.status (enum)
+  checks[].note <- screening.note (text)
+  decision <- application.decision (pending)
+  note <- application.note (text)
+  waitlist.press -> job waitlist_application (Waitlist the application, manager)
+  approve.press -> job approve_application (Approve the application, manager)
+  decline.press -> job decline_application (Decline the application, manager)
+  note.type -> input of approve_application (Approve the application, manager)
+  root.press -> not drawn: screening checks carry no linked screen here
+## jobs
+  record_receipt: manager creates rent_receipt, sets charge, date, amount, method; by RentRoll record.press (manager)
+  remind_rent: manager updates charge, sets reminded_on; by RentRoll remind.press (manager)
+  void_receipt: manager updates rent_receipt, sets voided; by RentRoll void.press (manager)
+  waitlist_application: manager updates application, decision -> waitlisted; by RentalApplication waitlist.press (manager)
+  approve_application: manager updates application, decision -> approved; by RentalApplication approve.press (manager)
+  decline_application: manager updates application, decision -> declined; by RentalApplication decline.press (manager)
+  edit_viewing: manager updates viewing, sets start, minutes, note; by Viewings edit.press (manager)
+  confirm_viewing: manager updates viewing, status -> confirmed; by Viewings confirm.press (manager)
+  cancel_viewing: manager updates viewing, status -> cancelled; by Viewings cancel.press (manager)
+  record_outcome: manager updates viewing, sets status; by Viewings outcome.select (manager)
+  send_invite: manager updates viewing, sets invited_on; by Viewings invite.send (manager)
+  edit_condition: manager updates condition, sets condition; by Inspections condition.select (manager)
+  edit_note: manager updates condition, sets note; by Inspections note.type (manager)
+  change_photo: manager updates condition, sets photo; by Inspections photo.press (manager); Inspections remove_photo.press (manager)
+  finalise: manager updates inspection, sets finalised; by Inspections finalise.press (manager)
+  add_reading: manager creates reading, sets unit, meter, at, value; by Meters add.press (manager)
+  accept_offer: tenant updates renewal, status -> accepted; by LeaseRenewal accept.press (tenant)
+  counter_offer: tenant updates renewal, status -> countered; by LeaseRenewal counter.press (tenant)
+  decline_offer: tenant updates renewal, status -> declined; by LeaseRenewal decline.press (tenant)

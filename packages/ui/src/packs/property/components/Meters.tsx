@@ -33,7 +33,7 @@ export const meta = {
       photo: { entryKind: "reading", style: "history", visible: true, hasPhoto: true },
     },
   },
-  select: { prop: "meterRef", value: { field: "meterRef" } },
+  select: { prop: "meterRef", value: { field: "meter_ref" } },
   emptyActions: ["add.press"],
   read: readMeters,
   live: { derive: (input): c.Values => meterDisplay(input as MetersProps, input.meterRef) },
@@ -41,12 +41,12 @@ export const meta = {
 
 // prettier-ignore
 const meter = z.strictObject({
-  meterRef: ref, title: c.text(32),
+  meter_ref: ref, title: c.text(32),
   utility: z.enum(["electricity", "gas", "water"]), unit: z.enum(["kWh", "m3", "litre"]),
 });
 // prettier-ignore
 const reading = z.strictObject({
-  readingRef: ref, meterRef: ref, at: dateTime, value: z.number().nonnegative(), photo: c.photo.optional(),
+  reading_ref: ref, meter_ref: ref, at: dateTime, value: z.number().nonnegative(), photo: c.photo.optional(),
 });
 // prettier-ignore
 const schema = z
@@ -55,12 +55,12 @@ const schema = z
     meters: z.array(meter).min(1).max(6), readings: z.array(reading).min(0).max(24),
     addGoto: c.screenId, style: z.enum(["register", "history"]).default("register"),
   })
-  .refine(({ meters }) => distinct(meters, ({ meterRef }) => meterRef), { path: ["meters"] })
+  .refine(({ meters }) => distinct(meters, ({ meter_ref }) => meter_ref), { path: ["meters"] })
   .refine(
     ({ meters, readings }) =>
-      distinct(readings, ({ readingRef }) => readingRef) &&
-      readings.every((reading) => meters.some((meter) => meter.meterRef === reading.meterRef)) &&
-      meters.every(({ meterRef }) => validMeterSeries(meterSeries(readings, meterRef), Date.now())),
+      distinct(readings, ({ reading_ref }) => reading_ref) &&
+      readings.every((reading) => meters.some((meter) => meter.meter_ref === reading.meter_ref)) &&
+      meters.every(({ meter_ref }) => validMeterSeries(meterSeries(readings, meter_ref), Date.now())),
     { path: ["readings"], message: "Use known meters, distinct past instants and nondecreasing readings" },
   );
 // prettier-ignore
@@ -72,7 +72,7 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
   const { ref, title } = seedLabels(input)[0]!;
   return {
     unitRef: ref,
-    meters: [{ meterRef: `${ref}_meter`, title, utility: "electricity", unit: "kWh" }],
+    meters: [{ meter_ref: `${ref}_meter`, title, utility: "electricity", unit: "kWh" }],
     readings: [],
     addGoto: "details",
   };
@@ -80,14 +80,14 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
 const historyExample = {
   unitRef: "north_cabin",
   meters: [
-    { meterRef: "cabin_water", title: "Water", utility: "water", unit: "m3" },
-    { meterRef: "cabin_gas", title: "Gas", utility: "gas", unit: "m3" },
+    { meter_ref: "cabin_water", title: "Water", utility: "water", unit: "m3" },
+    { meter_ref: "cabin_gas", title: "Gas", utility: "gas", unit: "m3" },
   ],
   readings: [
-    { readingRef: "cabin_oct", meterRef: "cabin_water", at: "2026-10-17T10:00:00Z", value: 14 },
+    { reading_ref: "cabin_oct", meter_ref: "cabin_water", at: "2026-10-17T10:00:00Z", value: 14 },
     {
-      readingRef: "cabin_nov",
-      meterRef: "cabin_water",
+      reading_ref: "cabin_nov",
+      meter_ref: "cabin_water",
       at: "2026-11-17T10:00:00Z",
       value: 17.5,
       photo: "local:2",
@@ -100,13 +100,13 @@ export const examples = [
   {
     unitRef: "flat_a",
     meters: [
-      { meterRef: "willow_electric", title: "Electricity", utility: "electricity", unit: "kWh" },
-      { meterRef: "willow_water", title: "Water", utility: "water", unit: "m3" },
+      { meter_ref: "willow_electric", title: "Electricity", utility: "electricity", unit: "kWh" },
+      { meter_ref: "willow_water", title: "Water", utility: "water", unit: "m3" },
     ],
     readings: [
-      { readingRef: "willow_oct", meterRef: "willow_electric", at: "2026-10-18T08:00:00Z", value: 1200 },
-      { readingRef: "willow_nov", meterRef: "willow_electric", at: "2026-11-18T08:00:00Z", value: 1246 },
-      { readingRef: "willow_water_nov", meterRef: "willow_water", at: "2026-11-18T08:00:00Z", value: 17.5 },
+      { reading_ref: "willow_oct", meter_ref: "willow_electric", at: "2026-10-18T08:00:00Z", value: 1200 },
+      { reading_ref: "willow_nov", meter_ref: "willow_electric", at: "2026-11-18T08:00:00Z", value: 1246 },
+      { reading_ref: "willow_water_nov", meter_ref: "willow_water", at: "2026-11-18T08:00:00Z", value: 17.5 },
     ],
     addGoto: "add_reading",
   },
@@ -136,7 +136,7 @@ type MetersProps = c.Props<typeof props, typeof meta>;
 type Density = c.ThemeDensity;
 // prettier-ignore
 function meterDisplay(input: MetersProps, selection: unknown): Pick<MetersProps, "style" | "entries"> {
-  const selected = input.meters.find((meter) => meter.meterRef === selection)?.meterRef;
+  const selected = input.meters.find((meter) => meter.meter_ref === selection)?.meter_ref;
   if (!selected) return { style: input.style, entries: input.entries };
   // Reuse the wire order so switching meters never renumbers an evidence address.
   return c.stampItemIds(meta, { style: "history", entries: meterEntries(input, "history", selected) }) as Pick<MetersProps, "style" | "entries">;
@@ -210,7 +210,7 @@ function MeterRegister({
   return input.entries.map((row) => {
     if (row.entryKind !== "meter") return null;
     const { latest, previous, usage } = meterSummary(
-      meterSeries(input.readings, row.meterRef),
+      meterSeries(input.readings, row.meter_ref),
       row.unit,
       lang,
     );
@@ -299,7 +299,7 @@ function MeterHistory({
                 look="segment"
                 labelPart="title"
                 label={row.title}
-                on={row.meterRef === (selection ?? input.meters[0]!.meterRef)}
+                on={row.meter_ref === (selection ?? input.meters[0]!.meter_ref)}
               />
             ),
         )}

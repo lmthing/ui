@@ -1,5 +1,8 @@
 import {
   components,
+  bindProps,
+  packModels,
+  sampleRecords,
   createRegistry,
   packReady,
   planAct,
@@ -23,6 +26,26 @@ const screen = (input: object, state: "filled" | "empty" = "filled") => ({
   components: [{ ...input, id: "s1", c: "Board", state }],
 });
 const move = (value?: unknown) => ({ address: "s1/r1", action: "move", value });
+
+it("uses the same names for Board owners and ActivityLog actors in the data samples", () => {
+  const model = packModels.data;
+  const fixture = sampleRecords(model, "2026-12-06");
+  const board = props.parse(
+    bindProps(
+      model,
+      fixture,
+      model.uses.find(({ component }) => component === "Board")!,
+    ),
+  );
+  const activity = components.ActivityLog.props.parse(
+    bindProps(
+      model,
+      fixture,
+      model.uses.find(({ component }) => component === "ActivityLog")!,
+    ),
+  );
+  expect(new Set(board.cards.map(({ who }) => who))).toEqual(new Set(activity.entries.map(({ who }) => who)));
+});
 
 describe("Board contract and boundaries", () => {
   it.each(examples)("accepts a domain example", (example) => {

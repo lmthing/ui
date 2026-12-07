@@ -5,6 +5,7 @@ import { filterDeviceDataScreen, resolveDataViews, type Issue } from "../../cata
 import { KitAction, KitSheet } from "../base";
 import { PartScope } from "../part";
 import { DeviceDataContext, type ScreenController } from "../interact";
+import { confirmationNames } from "./confirmation-names";
 import { RenderReportContext, useReport } from "../report";
 import { ScreenContent, ScreenSheet, type BodyScrollHandle } from "./screen-parts";
 import { filterVisibleContent } from "./visible-content";
@@ -105,17 +106,18 @@ function useLayer({
   const dismiss = useDismiss(controller);
   const confirmation = navigationOverlay === undefined ? controller.confirmationFor(data) : undefined;
   if (confirmation) {
+    const named = confirmationNames(controller, confirmation, confirmLabel);
     return {
       key: `${screen.id}:confirm`,
       kind: "modal",
-      label: confirmation.message,
+      label: named.title,
       returnTo: confirmation.source,
       dismiss,
       content: (
         <PartScope screen={screen.id} component="confirm" rev={1} state="filled">
-          <KitSheet title={confirmation.message} closeLabel={cancelLabel}>
+          <KitSheet title={named.title} closeLabel={cancelLabel}>
             <KitAction
-              label={confirmation.label ?? confirmLabel}
+              label={named.action}
               kind={confirmation.kind}
               part="confirm"
               full

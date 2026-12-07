@@ -1,4 +1,4 @@
-import { changeLine, compactMoneyLine } from "../../../catalog";
+import { changeLine, compactMoneyLine, type AppCurrency } from "../../../catalog";
 import { moneyWordsFor } from "../lang";
 
 export const priceChartRanges = ["day", "week", "month", "year", "all"] as const;
@@ -9,15 +9,16 @@ export function priceChartRange(value: unknown, fallback: PriceChartRange, lang?
   return priceChartRanges.find((range) => value === range || value === options[range]) ?? fallback;
 }
 
-export function priceChartCopy(points: readonly number[], lang?: string) {
+/** Price and change in the app's currency when the host has one. */
+export function priceChartCopy(points: readonly number[], lang?: string, currency?: AppCurrency) {
   const latest = points.at(-1)!;
   const delta = latest - points[0]!;
   const { change, compactChange } = moneyWordsFor(lang).priceChart;
   const amount =
     Math.abs(delta) < 10000
-      ? changeLine(delta, "money", undefined, lang)
-      : compactChange(compactMoneyLine(Math.abs(delta), undefined, lang), delta < 0);
-  return { price: compactMoneyLine(latest, undefined, lang), change: change(amount) };
+      ? changeLine(delta, "money", currency, lang)
+      : compactChange(compactMoneyLine(Math.abs(delta), currency, lang), delta < 0);
+  return { price: compactMoneyLine(latest, currency, lang), change: change(amount) };
 }
 
 /** These are the samples for the supplied range, not dated points or data for the other ranges. */
@@ -34,8 +35,13 @@ export function priceChartPoints(points: readonly number[], lang?: string) {
   }));
 }
 
-export function priceChartReading(points: readonly number[], lang?: string, detail = "full"): string[] {
-  const { price, change } = priceChartCopy(points, lang);
+export function priceChartReading(
+  points: readonly number[],
+  lang?: string,
+  detail = "full",
+  currency?: AppCurrency,
+): string[] {
+  const { price, change } = priceChartCopy(points, lang, currency);
   const { start, latest, series, options } = moneyWordsFor(lang).priceChart;
   return [
     price,

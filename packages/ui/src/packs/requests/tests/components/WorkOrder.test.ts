@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   components,
+  bindProps,
+  packModels,
+  sampleRecords,
   createRegistry,
   packReady,
   planAct,
@@ -18,6 +21,27 @@ const { meta, props, fallback, examples, probes } = def;
 const blocked = examples[0]!;
 const summary = examples[1]!;
 const ready = { ...blocked, status: "ready", blockedBy: undefined, note: undefined } as const;
+
+it("assigns the sample tap work order to the person who promises to visit", () => {
+  const model = packModels.requests;
+  const fixture = sampleRecords(model, "2026-12-06");
+  const order = props.parse(
+    bindProps(
+      model,
+      fixture,
+      model.uses.find(({ component }) => component === "WorkOrder")!,
+    ),
+  );
+  const thread = components.RequestThread.props.parse(
+    bindProps(
+      model,
+      fixture,
+      model.uses.find(({ component }) => component === "RequestThread")!,
+    ),
+  );
+  expect(order).toMatchObject({ number: "WO-88", request: thread.number });
+  expect(order.who).toBe(thread.entries.find(({ text }) => text === "Yes, I will be there at 9.")?.by);
+});
 
 describe("WorkOrder contract and boundaries", () => {
   it.each(examples)("accepts each example", (example) => expect(props.safeParse(example).success).toBe(true));
@@ -41,7 +65,7 @@ describe("WorkOrder contract and boundaries", () => {
     { tasks: [{ ...blocked.tasks[0], id: "r1" }] },
     { parts: Array(9).fill(blocked.parts[0]) },
     { parts: [{ ...blocked.parts[0], qty: 0 }] },
-    { parts: [{ ...blocked.parts[0], unitCost: -1 }] },
+    { parts: [{ ...blocked.parts[0], unit_cost: -1 }] },
     { parts: [{ ...blocked.parts[0], name: "x".repeat(33) }] },
     { minutes: -1 },
     { elapsed: 60 },
@@ -54,7 +78,7 @@ describe("WorkOrder contract and boundaries", () => {
 
   it("accepts inclusive bounds and adds no Writer fields for runtime data", () => {
     const tasks = Array(6).fill({ text: "x".repeat(36), required: false, done: false });
-    const parts = Array(8).fill({ name: "x".repeat(32), qty: Number.MIN_VALUE, unitCost: 0 });
+    const parts = Array(8).fill({ name: "x".repeat(32), qty: Number.MIN_VALUE, unit_cost: 0 });
     expect(props.parse({ ...blocked, tasks, parts, note: "x".repeat(120) })).toMatchObject({
       style: "worksheet",
       detail: "full",

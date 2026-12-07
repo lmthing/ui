@@ -4,7 +4,7 @@ import { jobFeedCopy } from "../../copy";
 const job = {
   workplace: "hybrid",
   pay: { min: 18, max: 22, per: "hour" },
-  easyApply: true,
+  easy_apply: true,
   saved: false,
   posted: "2026-11-20",
 } as const;
@@ -14,14 +14,14 @@ it("formats the workplace and the brief's pay currency, not a currency stored pe
     workplace: "Hybrid",
     pay: "€18–€22 / hr",
     save: "Save",
-    easyApply: "Easy apply",
+    easy_apply: "Easy apply",
     apply: "Apply",
   });
   expect(jobFeedCopy({ ...job, pay: { min: 0, max: 0, per: "month" } }, "GBP").pay).toBe("£0 / month");
-  expect(jobFeedCopy({ ...job, pay: undefined, easyApply: false, saved: true })).toMatchObject({
+  expect(jobFeedCopy({ ...job, pay: undefined, easy_apply: false, saved: true })).toMatchObject({
     pay: undefined,
     save: "Saved",
-    easyApply: undefined,
+    easy_apply: undefined,
     apply: undefined,
   });
 });

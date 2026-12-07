@@ -1,0 +1,101 @@
+# trips
+## Itinerary: satisfied (traveller; shows one trip)
+  days <- Trip days of the Trip
+  days[].date <- day.date (date)
+  days[].place <- day.place (text)
+  days[].stops <- Itinerary stops of the Trip day
+  days[].stops[].time <- stop.time (time)
+  days[].stops[].title <- stop.title (text)
+  days[].stops[].kind <- stop.kind (enum)
+  days[].stops[].minutes <- stop.minutes (integer)
+  days[].stops[].goto <- opens stop
+  root.toggle -> looks only: opens or folds a day without changing the itinerary
+  stop_1.press -> opens the record
+  stop_2.press -> opens the record
+  stop_3.press -> opens the record
+  stop_4.press -> opens the record
+  stop_5.press -> opens the record
+  stop_6.press -> opens the record
+## PackingList: satisfied (traveller; lists packing)
+  groups <- packing grouped by group
+  groups[].label <- the word for packing.group
+  groups[].items <- Packing items
+  groups[].items[].name <- packing.name (text)
+  groups[].items[].qty <- packing.quantity (integer)
+  groups[].items[].packed <- packing.packed (boolean)
+  add.type -> job add_item (Add packing item, traveller)
+  packed_1.check -> job pack_item (Mark packing item, traveller)
+  packed_2.check -> job pack_item (Mark packing item, traveller)
+  packed_3.check -> job pack_item (Mark packing item, traveller)
+  packed_4.check -> job pack_item (Mark packing item, traveller)
+  packed_5.check -> job pack_item (Mark packing item, traveller)
+  packed_6.check -> job pack_item (Mark packing item, traveller)
+  packed_7.check -> job pack_item (Mark packing item, traveller)
+  packed_8.check -> job pack_item (Mark packing item, traveller)
+  packed_9.check -> job pack_item (Mark packing item, traveller)
+  packed_10.check -> job pack_item (Mark packing item, traveller)
+## TravelDocs: satisfied (traveller; shows one trip)
+  docs <- Travel documents of the Trip
+  docs[].kind <- document.kind (enum)
+  docs[].who <- document.who (text)
+  docs[].number <- document.number (text)
+  docs[].expires <- document.expires (date)
+  tripEnds <- trip.ends (date)
+  root.press -> opens the record
+## Clocks: satisfied (traveller; lists clock)
+  places <- Clock cities
+  places[].label <- clock.name (text)
+  places[].zone <- clock.zone mapped value by value
+## BagTracker: satisfied (traveller; lists bag)
+  bags <- Checked bags
+  bags[].tag <- bag.tag (text)
+  bags[].label <- bag.label (text)
+  bags[].weight <- bag.weight (text)
+  bags[].flight <- bag.flight (text)
+  bags[].steps <- Baggage scans of the Checked bag
+  bags[].steps[].stage <- scan.stage (enum)
+  bags[].steps[].at <- scan.at (text)
+  bags[].steps[].location <- scan.location (text)
+  bags[].steps[].done <- scan.done (boolean)
+  refresh.press -> job refresh_bag (Refresh the baggage scans, traveller)
+  refresh_error.press -> job refresh_bag (Refresh the baggage scans, traveller)
+  report.press -> not drawn: no lost-bag report route is bound
+  report_error.press -> not drawn: no lost-bag report route is bound
+  root.select -> looks only: selects which checked bag to read
+## Reservation: satisfied (traveller; shows one booking)
+  kind <- booking.kind (enum)
+  title <- booking.title (text)
+  from <- booking.from (text)
+  to <- booking.to (text)
+  start <- built field by field
+  start.date <- booking.start_date (date)
+  start.time <- booking.start_time (time)
+  end <- built field by field
+  end.date <- booking.end_date (date)
+  end.time <- booking.end_time (time)
+  ref <- booking.ref (text)
+  seat <- booking.seat (text)
+  ref.press -> looks only: copies the booking reference
+  root.press -> opens the record
+## FlightStatus: satisfied (traveller; shows one flight)
+  flight <- flight.number (text)
+  airline <- flight.airline (text)
+  origin <- flight.origin (text)
+  originCity <- flight.origin_city (text)
+  destination <- flight.destination (text)
+  destinationCity <- flight.destination_city (text)
+  scheduledDep <- flight.departs (time)
+  scheduledArr <- flight.arrives (time)
+  status <- flight.status (enum)
+  terminal <- flight.terminal (text)
+  refresh.press -> job refresh_flight (Refresh the flight status, traveller)
+  refresh_error.press -> job refresh_flight (Refresh the flight status, traveller)
+  inbound.press -> not drawn: no inbound flight is linked
+## Weather: left out (Temperatures, conditions and forecast days come only from the host's weather feed; the props name a place and dates, so with records alone it draws no forecast.)
+## Converter: left out (The currencies, the rate and its date all come from the host's exchange_rates quote; an app never stores a live rate as a record, and the seed amount alone converts nothing.)
+## CabinSeats: left out (Which seats are open is the carrier's live cabin_inventory and choosing one runs the carrier's reserve_seat command; a seat map from records would offer seats that may be gone.)
+## jobs
+  refresh_flight: traveller updates flight, sets status, terminal; by FlightStatus refresh.press (traveller); FlightStatus refresh_error.press (traveller)
+  pack_item: traveller updates packing, sets packed; by PackingList packed_1.check (traveller); PackingList packed_2.check (traveller); PackingList packed_3.check (traveller); PackingList packed_4.check (traveller); PackingList packed_5.check (traveller); PackingList packed_6.check (traveller); PackingList packed_7.check (traveller); PackingList packed_8.check (traveller); PackingList packed_9.check (traveller); PackingList packed_10.check (traveller)
+  add_item: traveller creates packing, sets name, group, quantity, packed; by PackingList add.type (traveller)
+  refresh_bag: traveller updates scan, sets at, location, done; by BagTracker refresh.press (traveller); BagTracker refresh_error.press (traveller)

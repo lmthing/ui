@@ -54,20 +54,20 @@ export const props = z.strictObject({
   applicants: z
     .array(
       z.strictObject({
-        applicationId: c.text(32).meta({ kind: "id" }),
+        application_id: c.text(32).meta({ kind: "id" }),
         name: c.text(24),
         stage: z.enum(activeStages),
         outcome: z.enum(outcomes),
         applied: c.isoDate,
         next: c.text(36).optional(),
-        nextAt: c.isoDate.optional(),
+        next_at: c.isoDate.optional(),
         goto: c.screenId,
       }),
     )
     .min(1)
     .max(20)
     .refine(
-      (rows) => new Set(rows.map((row) => row.applicationId)).size === rows.length,
+      (rows) => new Set(rows.map((row) => row.application_id)).size === rows.length,
       "Use distinct application IDs",
     ),
 });
@@ -78,7 +78,7 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
     jobId: seedJobId,
     title: rows[0]!.title(32),
     applicants: rows.map((row, i) => ({
-      applicationId: `application_${i + 1}`,
+      application_id: `application_${i + 1}`,
       name: row.title(24),
       stage: "applied",
       outcome: "active",
@@ -95,11 +95,11 @@ export const examples = [
     title: "Summer dog walker",
     applicants: [
       {
-        applicationId: "sam", name: "Sam Patel", stage: "screening", outcome: "active",
-        applied: "2027-04-06", next: "Call about group walks", nextAt: "2027-04-10", goto: "sam_review",
+        application_id: "sam", name: "Sam Patel", stage: "screening", outcome: "active",
+        applied: "2027-04-06", next: "Call about group walks", next_at: "2027-04-10", goto: "sam_review",
       },
       {
-        applicationId: "imani", name: "Imani Cole", stage: "applied", outcome: "active",
+        application_id: "imani", name: "Imani Cole", stage: "applied", outcome: "active",
         applied: "2027-04-07", next: "Review references", goto: "imani_review",
       },
     ],
@@ -110,11 +110,11 @@ export const examples = [
     arrange: "rows",
     applicants: [
       {
-        applicationId: "mara", name: "Mara Kim", stage: "offer", outcome: "active",
+        application_id: "mara", name: "Mara Kim", stage: "offer", outcome: "active",
         applied: "2027-05-01", goto: "mara_review",
       },
       {
-        applicationId: "ben", name: "Ben Ortiz", stage: "applied", outcome: "active",
+        application_id: "ben", name: "Ben Ortiz", stage: "applied", outcome: "active",
         applied: "2027-05-03", goto: "ben_review",
       },
     ],
@@ -150,12 +150,12 @@ type ViewProps = c.Props<typeof props, typeof meta>;
 
 // prettier-ignore
 function ApplicantText(row: ViewProps["applicants"][number], density: c.ThemeDensity, lang: string) {
-  const { applied, next, nextAt } = applicantCopy(row, lang);
+  const { applied, next, next_at } = applicantCopy(row, lang);
   return <kit.KitContent density={density} lineRole="body">
     <kit.KitText part="name" role="body" {...{ density }}>{row.name}</kit.KitText>
     <kit.KitText part="applied" role="caption" tone="muted" {...{ density }}>{applied}</kit.KitText>
     {next && <kit.KitText part="next" role="caption" {...{ density }}>{next}</kit.KitText>}
-    {nextAt && <kit.KitText part="next_at" role="caption" tone="muted" {...{ density }}>{nextAt}</kit.KitText>}
+    {next_at && <kit.KitText part="next_at" role="caption" tone="muted" {...{ density }}>{next_at}</kit.KitText>}
   </kit.KitContent>;
 }
 

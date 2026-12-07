@@ -4,18 +4,18 @@ import { propertyWordsFor } from "../lang";
 type Period = "night" | "week" | "month";
 type Unit = {
   id?: string | undefined;
-  unitRef: string;
+  unit_ref: string;
   title: string;
   address?: string | undefined;
-  askingRent?: number | undefined;
-  askingPer?: Period | undefined;
+  asking_rent?: number | undefined;
+  asking_per?: Period | undefined;
 };
 type Let = {
-  unitRef: string;
+  unit_ref: string;
   occupant: string;
   start: string;
   end?: string | undefined;
-  noticeGivenOn?: string | undefined;
+  notice_given_on?: string | undefined;
   rent: number;
   per: Period;
   cancelled: boolean;
@@ -34,7 +34,7 @@ export function exclusiveLets(lets: readonly Let[]) {
       .slice(index + 1)
       .every(
         (b) =>
-          a.unitRef !== b.unitRef ||
+          a.unit_ref !== b.unit_ref ||
           (a.end !== undefined && a.end <= b.start) ||
           (b.end !== undefined && b.end <= a.start),
       ),
@@ -42,14 +42,14 @@ export function exclusiveLets(lets: readonly Let[]) {
 }
 
 function unitOccupancy(unit: Unit, lets: readonly Let[], on: string) {
-  const active = lets.filter((record) => record.unitRef === unit.unitRef && !record.cancelled);
+  const active = lets.filter((record) => record.unit_ref === unit.unit_ref && !record.cancelled);
   const current = active.find(({ start, end }) => start <= on && (end === undefined || on < end));
   const status: "occupied" | "reserved" | "vacant" = current
     ? "occupied"
     : active.some(({ start }) => start > on)
       ? "reserved"
       : "vacant";
-  return { status, current, notice: current?.noticeGivenOn !== undefined && current.noticeGivenOn <= on };
+  return { status, current, notice: current?.notice_given_on !== undefined && current.notice_given_on <= on };
 }
 
 export function unitSnapshot(
@@ -60,8 +60,8 @@ export function unitSnapshot(
   currency?: AppCurrency,
 ) {
   const { status, current } = unitOccupancy(unit, lets, on);
-  const rent = current?.rent ?? unit.askingRent;
-  const per = current?.per ?? unit.askingPer;
+  const rent = current?.rent ?? unit.asking_rent;
+  const per = current?.per ?? unit.asking_per;
   return {
     status,
     occupant: current?.occupant,

@@ -46,7 +46,8 @@ export const meta = {
   hostCommands: { parts: { "export.press": { kind: "command", name: "data.exportTable" } } },
   live: { checks: { pick: "checked" } },
   select: { prop: "sort", choices: { header: { prop: "sort_options" } } },
-  read: (input, state, lang): string[] => (state === "filled" ? tableReading(input as ViewProps, lang) : []),
+  read: (input, state, lang?, _data?, currency?): string[] =>
+    state === "filled" ? tableReading(input as ViewProps, lang, currency) : [],
 } as const satisfies c.Meta;
 
 const column = z.strictObject({

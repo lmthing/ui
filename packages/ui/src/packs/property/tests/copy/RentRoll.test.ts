@@ -36,8 +36,8 @@ it("uses locale-aware dates and currency and the registered pack words in the re
 it("groups allocations with the right charge without renumbering receipts", () => {
   const [charge] = ledger.charges;
   const [receipt] = ledger.receipts;
-  const otherCharge = { ...charge!, chargeRef: "other" };
-  const otherReceipt = { ...receipt!, receiptRef: "other_receipt", chargeRef: "other" };
+  const otherCharge = { ...charge!, charge_ref: "other" };
+  const otherReceipt = { ...receipt!, receipt_ref: "other_receipt", charge_ref: "other" };
   const input = { ...ledger, charges: [charge!, otherCharge], receipts: [otherReceipt, receipt!] };
   const parsed = stampItemIds(def.meta, def.props.parse(input)) as Props<typeof def.props, typeof def.meta>;
   expect(rentGroups(parsed.lines).map(({ charge, receipts }) => [charge.id, receipts[0]?.id])).toEqual([

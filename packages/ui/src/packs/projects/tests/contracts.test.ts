@@ -57,9 +57,9 @@ it("rejects task cycles, multi-level subtasks and completion written onto parent
     [],
     Array.from({ length: 7 }, (_, i) => ({ ...first, taskRef: `task_${i}` })),
     [{ ...first, title: "a".repeat(33) }],
-    [{ ...first, after: [second!.taskRef] }, second],
+    [{ ...first, after: [second!.task_ref] }, second],
     [{ ...parent, state: "done" }, childA, childB],
-    [parent, childA, { ...childB, parentRef: childA!.taskRef }],
+    [parent, childA, { ...childB, parentRef: childA!.task_ref }],
   ])
     expect(def.props.safeParse({ items }).success).toBe(false);
   const read = readComponent(def, def.examples[0], "t1").join("\n");
@@ -100,7 +100,7 @@ it("preserves full scheduled dates while enforcing inclusive range and dependenc
     { to: "2027-02-14" },
     { to: "2026-11-21" },
     { tasks: [{ ...first, end: "2026-11-15" }] },
-    { tasks: [{ ...first, after: [second!.taskRef] }, second] },
+    { tasks: [{ ...first, after: [second!.task_ref] }, second] },
     { gates: Array(7).fill(example.gates[0]) },
   ])
     expect(def.props.safeParse({ ...example, ...updates }).success).toBe(false);

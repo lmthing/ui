@@ -27,9 +27,9 @@ export const meta = {
   },
   states: ["filled", "empty", "loading"],
   actions: { items: { root: ["press"] } },
-  read(input, state, lang): string[] {
+  read(input, state, lang?, _data?, currency?): string[] {
     const { entries, lead } = input as z.output<typeof props>;
-    return state === "filled" ? transactionReading(entries, lang, undefined, lead === "icon") : [];
+    return state === "filled" ? transactionReading(entries, lang, undefined, lead === "icon", currency) : [];
   },
 } as const satisfies c.Meta;
 
@@ -238,7 +238,7 @@ type TransactionRowProps = Pick<TransactionsProps, "lead"> & {
 };
 function TransactionRow({ entry, density, lead, framed, mixed }: TransactionRowProps) {
   const { lang, words } = kit.useWords(moneyWordsFor);
-  const { amount, label, status } = transactionCopy(entry, lang, lead === "icon");
+  const { amount, label, status } = transactionCopy(entry, lang, lead === "icon", kit.useAppCurrency());
   if (kit.useComponentState() === "loading")
     return TransactionPlaceholder({ entry, density, lead, framed, mixed }, amount, status);
   const receipt = lead === "icon" && entry.receipt;

@@ -60,7 +60,7 @@ export const meta = {
 const itemProps = z
   .strictObject({
     id: c.text(24).meta({ kind: "record_id", max: 24 }),
-    clientName: c.text(24),
+    client_name: c.text(24),
     kind: z.enum(["quote", "invoice", "checkin", "renewal"]),
     due: c.isoDate,
     note: c.text(48).optional(),
@@ -86,7 +86,7 @@ export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props>
   return {
     items: (items.length ? items : [undefined]).map((item, index) => ({
       id: `followup_${index + 1}`,
-      clientName: (item && c.titleOf(item, 24, thing)) || c.placeholderTitle(index, lang),
+      client_name: (item && c.titleOf(item, 24, thing)) || c.placeholderTitle(index, lang),
       note: (item && c.detailOf(item, 48, thing)) || undefined,
       kind: "checkin",
       due,
@@ -99,7 +99,7 @@ const ledge = {
   items: [
     {
       id: "lighting",
-      clientName: "Anna Patel",
+      client_name: "Anna Patel",
       kind: "quote",
       due: "2025-11-18",
       note: "Grow light installation",
@@ -109,7 +109,7 @@ const ledge = {
     },
     {
       id: "winter_visit",
-      clientName: "Leah Kim",
+      client_name: "Leah Kim",
       kind: "checkin",
       due: "2026-11-21",
       note: "Greenhouse visit",
@@ -117,7 +117,7 @@ const ledge = {
     },
     {
       id: "winter",
-      clientName: "Luis Reyes",
+      client_name: "Luis Reyes",
       kind: "checkin",
       due: "2027-12-02",
       note: "Winter watering plan",
@@ -131,13 +131,13 @@ export const examples = [
     items: [
       {
         id: "october",
-        clientName: "Ben Carter",
+        client_name: "Ben Carter",
         kind: "invoice",
         due: "2025-11-18",
         amount: 120,
         done: false,
       },
-      { id: "walks", clientName: "Mia Jones", kind: "renewal", due: "2027-12-03", done: true },
+      { id: "walks", client_name: "Mia Jones", kind: "renewal", due: "2027-12-03", done: true },
     ],
   },
   { ...ledge, group: "none" },
@@ -181,15 +181,15 @@ function FollowUpActions(row: QueueRow, loading: boolean, copy: FollowUpWords) {
     <>
       {!row.done && (
         <>
-          <kit.KitAction kind="quiet" icon="clock" part="snooze" a11y={copy.snooze(row.clientName)} />
-          <kit.KitAction kind="quiet" icon="bell" part="remind" a11y={copy.remind(row.clientName)} />
+          <kit.KitAction kind="quiet" icon="clock" part="snooze" a11y={copy.snooze(row.client_name)} />
+          <kit.KitAction kind="quiet" icon="bell" part="remind" a11y={copy.remind(row.client_name)} />
         </>
       )}
       <kit.KitCheck
         part="done"
         done={row.done}
         readonly={row.done}
-        label={row.done ? copy.marked(row.clientName) : copy.mark(row.clientName)}
+        label={row.done ? copy.marked(row.client_name) : copy.mark(row.client_name)}
       />
     </>
   );
@@ -207,7 +207,7 @@ function FollowUpClient(
       inset="none"
       density={density}
       content={[
-        ["body", row.clientName],
+        ["body", row.client_name],
         ["caption", reason],
         ["number", amount, "start", "compact"],
       ]}
@@ -215,7 +215,7 @@ function FollowUpClient(
   ) : (
     <>
       <kit.KitText part="client_name" lines={1} emphasis="strong" tone={row.goto ? "accent" : "text"}>
-        {row.clientName}
+        {row.client_name}
       </kit.KitText>
       <kit.KitText part="reason" role="caption" tone="muted">
         {reason}
@@ -264,14 +264,14 @@ function FollowUpRow({
     <kit.KitRow
       item={row.id}
       part={null}
-      label={row.clientName}
+      label={row.client_name}
       density={density}
       inset="none"
       trailing={FollowUpActions(row, loading, copy)}
     >
       <kit.KitRow
         part={loading ? null : "root"}
-        label={row.clientName}
+        label={row.client_name}
         goto={loading ? undefined : row.goto}
         density={density}
         inline

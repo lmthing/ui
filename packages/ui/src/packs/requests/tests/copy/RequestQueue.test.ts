@@ -5,7 +5,7 @@ const request: QueueRecord = {
   number: "R-1",
   title: "Loose shelf",
   opened: "2026-11-18",
-  openedAt: "10:00",
+  opened_at: "10:00",
   status: "working",
   urgency: "urgent",
 };
@@ -14,7 +14,7 @@ const at = (local: string) => new Date(local).getTime();
 describe("request display values", () => {
   it("honours an explicit time and gives date-only deadlines the full day", () => {
     const untimed = { ...request, due: "2026-11-19" };
-    const timed = { ...untimed, dueAt: "10:00" };
+    const timed = { ...untimed, due_at: "10:00" };
     expect(requestLines(timed, at("2026-11-19T10:00")).overdue).toBe(false);
     expect(requestLines(timed, at("2026-11-19T10:01")).due).toContain("Overdue");
     expect(requestLines(untimed, at("2026-11-19T23:59")).overdue).toBe(false);
@@ -38,7 +38,7 @@ describe("request display values", () => {
     const rows = [
       { ...request, id: "r1", due: "2026-11-20" },
       { ...request, id: "r2", status: "new", urgency: "low" },
-      { ...request, id: "r3", due: "2026-11-20", dueAt: "23:59" },
+      { ...request, id: "r3", due: "2026-11-20", due_at: "23:59" },
       { ...request, id: "r4" },
       { ...request, id: "r5" },
     ] as const;

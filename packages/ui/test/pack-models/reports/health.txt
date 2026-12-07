@@ -1,0 +1,145 @@
+# health
+## Exercise: satisfied (member; shows one exercise)
+  name <- exercise.name (text)
+  photo <- exercise.photo (photo)
+  muscles <- [exercise.muscle]
+  cues <- [exercise.cue]
+  equipment <- exercise.equipment (text)
+  start.press -> job add_exercise (Add to workout, member)
+## Medication: satisfied (member; lists dose)
+  doses <- Scheduled doses
+  doses[].name <- dose.name (text)
+  doses[].dose <- dose.amount (text)
+  doses[].time <- dose.time (time)
+  doses[].status <- dose.status (enum)
+  doses[].left <- dose.left (integer)
+  taken.check -> job take_dose (Record dose as taken, member)
+  skip.press -> job skip_dose (Record dose as skipped, member)
+## Vitals: satisfied (member; lists reading)
+  readings <- Vital readings
+  readings[].label <- reading.label (text)
+  readings[].value <- reading.value (number)
+  readings[].unit <- reading.unit (text)
+  readings[].low <- reading.low (number)
+  readings[].high <- reading.high (number)
+  readings[].at <- reading.time_label (text)
+  goto <- opens add_reading
+  add.press -> job add_reading (Log a reading, member)
+  root.press -> opens the record
+## SymptomLog: satisfied (member; lists symptom)
+  groups <- symptom grouped by area
+  groups[].label <- the word for symptom.area
+  groups[].symptoms <- Daily symptoms
+  groups[].symptoms[].label <- symptom.label (text)
+  groups[].symptoms[].severity <- symptom.severity (integer)
+  groups[].symptoms[].on <- symptom.on (boolean)
+  symptom_1.toggle -> job toggle_symptom (Mark symptom present or absent, member)
+  severity_1.set -> job set_severity (Set severity, member)
+  symptom_2.toggle -> job toggle_symptom (Mark symptom present or absent, member)
+  severity_2.set -> job set_severity (Set severity, member)
+  symptom_3.toggle -> job toggle_symptom (Mark symptom present or absent, member)
+  severity_3.set -> job set_severity (Set severity, member)
+  symptom_4.toggle -> job toggle_symptom (Mark symptom present or absent, member)
+  severity_4.set -> job set_severity (Set severity, member)
+  symptom_5.toggle -> job toggle_symptom (Mark symptom present or absent, member)
+  severity_5.set -> job set_severity (Set severity, member)
+  symptom_6.toggle -> job toggle_symptom (Mark symptom present or absent, member)
+  severity_6.set -> job set_severity (Set severity, member)
+  symptom_7.toggle -> job toggle_symptom (Mark symptom present or absent, member)
+  severity_7.set -> job set_severity (Set severity, member)
+  symptom_8.toggle -> job toggle_symptom (Mark symptom present or absent, member)
+  severity_8.set -> job set_severity (Set severity, member)
+## Cycle: satisfied (member; shows one cycle)
+  start <- cycle.start (date)
+  length <- cycle.length (integer)
+  period <- cycle.period (integer)
+  log.press -> job log_period (Log a period, member)
+  symptoms.press -> not drawn: the optional nested symptom destination is not bound
+## ActivityRings: satisfied (member; lists goal)
+  rings <- Daily goals
+  rings[].label <- goal.label (text)
+  rings[].value <- goal.value (integer)
+  rings[].of <- goal.target (integer)
+  rings[].unit <- goal.unit (text)
+## CardioSession: satisfied (member; shows one cardio)
+  activity <- cardio.activity (enum)
+  startedAt <- cardio.started (instant)
+  elapsedSeconds <- cardio.seconds (integer)
+  distance <- cardio.distance (number)
+  unit <- cardio.unit (enum)
+  elevation <- cardio.elevation (integer)
+  splits <- Splits of the Cardio session
+  splits[].label <- split.label (text)
+  splits[].seconds <- split.seconds (integer)
+  splits[].elevation_delta <- split.climb (integer)
+  start.start -> not drawn: this is a completed session summary
+  pause.pause -> not drawn: this is a completed session summary
+  resume.play -> not drawn: this is a completed session summary
+  lap.press -> not drawn: this is a completed session summary
+  finish.stop -> not drawn: this is a completed session summary
+## TrainingPlan: satisfied (member; shows one plan)
+  title <- plan.title (text)
+  weeks <- plan.weeks (integer)
+  currentWeek <- plan.current (integer)
+  days <- Training days of the Training plan
+  days[].week <- planned_day.week (integer)
+  days[].day <- planned_day.day (integer)
+  days[].label <- planned_day.label (text)
+  days[].minutes <- planned_day.minutes (integer)
+  days[].rest <- planned_day.rest (boolean)
+  days[].done <- planned_day.done (boolean)
+  days[].goto <- opens training_day
+  week.select -> looks only: switches the week displayed without editing the plan
+  done.check -> job tick_day (Mark a training day, member)
+  root.press -> opens the record
+## Measurements: satisfied (member; shows one metric)
+  label <- metric.label (text)
+  unit <- metric.unit (text)
+  points <- value of each weigh-in of the body measurement by date
+  goal <- metric.goal (number)
+  goto <- opens add_measurement
+  range.select -> looks only: switches the time span drawn
+  add.press -> job log_measurement (Add a measurement, member)
+## HabitGrid: satisfied (member; lists habit)
+  habits <- Habits
+  habits[].name <- habit.name (text)
+  habits[].icon <- habit.icon (enum)
+  habits[].days <- habit check-ins per day (whether any), 7 days
+  day_1.check -> job check_habit (Mark a habit done for a day, member)
+  day_2.check -> job check_habit (Mark a habit done for a day, member)
+  day_3.check -> job check_habit (Mark a habit done for a day, member)
+  day_4.check -> job check_habit (Mark a habit done for a day, member)
+  day_5.check -> job check_habit (Mark a habit done for a day, member)
+  day_6.check -> job check_habit (Mark a habit done for a day, member)
+  day_7.check -> job check_habit (Mark a habit done for a day, member)
+## Workout: satisfied (member; shows one workout)
+  exercises <- Logged exercises of the Workout
+  exercises[].name <- workout_exercise.name (text)
+  exercises[].sets <- Workout sets of the Logged exercise
+  exercises[].sets[].weight <- workout_set.weight (number)
+  exercises[].sets[].reps <- workout_set.reps (integer)
+  exercises[].sets[].done <- workout_set.done (boolean)
+  rest <- workout.rest (integer)
+  unit <- workout.unit (enum)
+  elapsed <- workout.elapsed (integer)
+  note <- workout.note (text)
+  rest.stop -> looks only: stops the rest countdown
+  finish.press -> job finish_workout (Finish workout, member)
+  sets[].done.toggle -> job mark_set (Mark set done or undone, member)
+  sets[].weight.set -> job set_weight (Log set weight, member)
+  sets[].reps.set -> job set_reps (Log set reps, member)
+## jobs
+  add_exercise: member updates exercise, status -> planned; by Exercise start.press (member)
+  take_dose: member updates dose, status -> taken; by Medication taken.check (member)
+  skip_dose: member updates dose, status -> skipped; by Medication skip.press (member)
+  add_reading: member creates reading, sets label, unit, value, low, high, date, time_label; by Vitals add.press (member)
+  toggle_symptom: member updates symptom, sets on, severity; by SymptomLog symptom_1.toggle (member); SymptomLog symptom_2.toggle (member); SymptomLog symptom_3.toggle (member); SymptomLog symptom_4.toggle (member); SymptomLog symptom_5.toggle (member); SymptomLog symptom_6.toggle (member); SymptomLog symptom_7.toggle (member); SymptomLog symptom_8.toggle (member)
+  set_severity: member updates symptom, sets severity; by SymptomLog severity_1.set (member); SymptomLog severity_2.set (member); SymptomLog severity_3.set (member); SymptomLog severity_4.set (member); SymptomLog severity_5.set (member); SymptomLog severity_6.set (member); SymptomLog severity_7.set (member); SymptomLog severity_8.set (member)
+  log_period: member creates cycle, sets start, length, period; by Cycle log.press (member)
+  tick_day: member updates planned_day, sets done; by TrainingPlan done.check (member)
+  log_measurement: member creates weigh_in, sets metric, date, value; by Measurements add.press (member)
+  check_habit: member creates check_in, sets habit, date; by HabitGrid day_1.check (member); HabitGrid day_2.check (member); HabitGrid day_3.check (member); HabitGrid day_4.check (member); HabitGrid day_5.check (member); HabitGrid day_6.check (member); HabitGrid day_7.check (member)
+  mark_set: member updates workout_set, sets done; by Workout sets[].done.toggle (member)
+  set_weight: member updates workout_set, sets weight; by Workout sets[].weight.set (member)
+  set_reps: member updates workout_set, sets reps; by Workout sets[].reps.set (member)
+  finish_workout: member updates workout, status -> finished; by Workout finish.press (member)

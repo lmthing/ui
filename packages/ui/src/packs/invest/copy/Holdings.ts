@@ -13,9 +13,9 @@ type Position = {
   name: string;
   symbol: string;
   units: number;
-  unitCost: number;
+  unit_cost: number;
   price?: number | undefined;
-  quotedAt?: string | undefined;
+  quoted_at?: string | undefined;
   value?: number | null;
   gain?: number | null;
 };
@@ -26,26 +26,26 @@ export function holdingCopy(row: Position, lang?: string, currency?: AppCurrency
     typeof value === "number" && Number.isFinite(value)
       ? compactMoneyLine(value, currency, lang)
       : words.unknown;
-  const { units, unitCost, price, quotedAt } = row;
+  const { units, unit_cost, price, quoted_at } = row;
   const value = row.value === undefined && price !== undefined ? units * price : row.value;
-  const gain = row.gain === undefined && price !== undefined ? units * (price - unitCost) : row.gain;
+  const gain = row.gain === undefined && price !== undefined ? units * (price - unit_cost) : row.gain;
   const gainTone =
     typeof gain !== "number" || !Number.isFinite(gain) || !gain ? "muted" : gain > 0 ? "good" : "bad";
   const formattedUnits = new Intl.NumberFormat(localeOf(lang), {
     maximumSignificantDigits: 10,
     ...(units >= 1e10 || (units > 0 && units < 1e-4) ? { notation: "scientific" } : {}),
   }).format(units);
-  const date = quotedAt
+  const date = quoted_at
     ? new Intl.DateTimeFormat(dateLocaleOf(lang), {
         month: "short",
         day: "numeric",
         year: "numeric",
         timeZone: "UTC",
-      }).format(new Date(quotedAt))
+      }).format(new Date(quoted_at))
     : words.noQuote;
   return {
     units: words.units(formattedUnits, pluralForm(units, lang) === "one"),
-    unitCost: words.unitCost(money(unitCost)),
+    unit_cost: words.unit_cost(money(unit_cost)),
     price: words.price(money(price)),
     date,
     value: money(value),
@@ -78,7 +78,7 @@ export function holdingsReading(
       copy.units,
       [words.valueLabel, copy.value].join(words.valueGap),
       ...(detail === "full"
-        ? [copy.unitCost, copy.gain, copy.price, copy.date, ...(row.quotedAt ? [row.quotedAt] : [])]
+        ? [copy.unit_cost, copy.gain, copy.price, copy.date, ...(row.quoted_at ? [row.quoted_at] : [])]
         : []),
     ];
   });

@@ -7,15 +7,14 @@ export const house = {
   layouts: {
     rooms: {
       writeHints: [
+        'Use one Devices component with group:"sections" for all rooms, followed by a visible Note saying the controls are a mock until a smart-home service is connected. Do not split rooms or scenes into separate panels.',
         "With an empty cast use the valid neutral device fallback. Do not fake an empty sensor with on/level/temp; sensors are read-only with reading and unit, never switch settings. Show empty state in host state, not invalid device props.",
       ],
       recipe: [
-        { allow: ["Segmented"], required: true },
         { allow: ["Devices"], required: true },
         { allow: ["Note"], required: true },
       ],
       defaults: [
-        { id: "s1", c: "Segmented" },
         { id: "d1", c: "Devices", group: "sections" },
         { id: "n1", c: "Note" },
       ],

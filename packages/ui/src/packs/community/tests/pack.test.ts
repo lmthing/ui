@@ -101,18 +101,18 @@ it("validates the worked Patch example and its linked seeds", () => {
   const { claims } = components.SignUpSheet.props.parse(inputOf(lines, "SignUpSheet"));
   const register = new Map(members.map((member) => [member.id, member]));
   expect(register.size).toBe(12);
-  expect(new Set(assessments.map(({ memberId }) => memberId))).toEqual(new Set(register.keys()));
+  expect(new Set(assessments.map(({ member_id }) => member_id))).toEqual(new Set(register.keys()));
   expect(assessments.reduce((sum, row) => sum + row.amount, 0)).toBe(300);
   expect(receipts.filter(({ voided }) => !voided).reduce((sum, row) => sum + row.amount, 0)).toBe(200);
   expect(quorum).toBe(8);
   expect(
     ["for", "against", "abstain"].map((choice) => ballots.filter((b) => b.choice === choice).length),
   ).toEqual([7, 3, 1]);
-  expect(ballots.every(({ memberId }) => register.get(memberId)?.votingRights)).toBe(true);
+  expect(ballots.every(({ memberId }) => register.get(memberId)?.voting_rights)).toBe(true);
   expect(claims.every(({ memberId }) => register.has(memberId))).toBe(true);
   expect(register.has(chairId)).toBe(true);
-  expect(decisions[0]?.voteId).toBe(voteId);
-  expect(actions.map(({ ownerId, done }) => [ownerId, done])).toEqual([
+  expect(decisions[0]?.vote_id).toBe(voteId);
+  expect(actions.map(({ owner_id, done }) => [owner_id, done])).toEqual([
     ["ana", true],
     ["lee", false],
   ]);

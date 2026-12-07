@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { exclusiveLets, unitReading, unitSnapshot } from "../../copy";
 
 const first = {
-  unitRef: "north",
+  unit_ref: "north",
   occupant: "Lee",
   start: "2026-11-19",
   end: "2026-11-21",
@@ -11,7 +11,7 @@ const first = {
   cancelled: false,
 } as const;
 const next = { ...first, occupant: "Ivy", start: first.end, end: "2026-11-23", rent: 0 };
-const unit = { unitRef: "north", title: "North Cabin", askingRent: 70, askingPer: "night" } as const;
+const unit = { unit_ref: "north", title: "North Cabin", asking_rent: 70, asking_per: "night" } as const;
 
 describe("Units snapshot", () => {
   it("reserves a future let without disclosing the future occupant or treating future rent as current", () => {
@@ -36,8 +36,8 @@ describe("Units snapshot", () => {
   it("ignores cancelled lets, other units, and expired records", () => {
     expect(
       unitSnapshot(
-        { unitRef: unit.unitRef, title: unit.title },
-        [first, { ...next, cancelled: true }, { ...next, unitRef: "south" }],
+        { unit_ref: unit.unit_ref, title: unit.title },
+        [first, { ...next, cancelled: true }, { ...next, unit_ref: "south" }],
         first.end,
       ),
     ).toEqual({ status: "vacant", occupant: undefined, rent: undefined });
@@ -47,7 +47,7 @@ describe("Units snapshot", () => {
     expect(exclusiveLets([next, first])).toBe(true);
     expect(exclusiveLets([overlap, first])).toBe(false);
     expect(exclusiveLets([first, { ...overlap, cancelled: true }])).toBe(true);
-    expect(exclusiveLets([first, { ...overlap, unitRef: "south" }])).toBe(true);
+    expect(exclusiveLets([first, { ...overlap, unit_ref: "south" }])).toBe(true);
     expect(exclusiveLets([{ ...first, end: undefined }, next])).toBe(false);
   });
   it("localizes dates and money while preserving the item address", () => {

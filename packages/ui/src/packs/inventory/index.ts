@@ -1,6 +1,7 @@
 export { pack } from "./pack";
 export * from "./components";
 export * from "./archetypes";
+export { model } from "./model";
 
 export const example = [
   '{"id":"h1","c":"Header","title":"Boxes"}',

@@ -2,6 +2,8 @@ export { pack } from "./pack";
 export * from "./components";
 export * from "./archetypes";
 
+export { model } from "./model";
+
 export const example = [
   '{"id":"h1","c":"Header","title":"Wander","sub":"Japan for two · 4–13 March"}',
   '{"id":"l1","c":"List","style":"cards","rows":[{"title":"Ten days in Japan","meta":"4–13 March · Sam and Jo","photo":"local:1","goto":"trip"}]}',

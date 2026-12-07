@@ -207,3 +207,15 @@ describe("Appointment state and cancellation", () => {
     runtime.dispose();
   });
 });
+
+it.each([["checked_in", "Checked in", "good"], ["no_show", "No-show", "bad"], ["cancelled", "Cancelled", "muted"]] as const)(
+  "shows %s with its label and tone",
+  (status, label, tone) => {
+    const input = { ...base, status };
+    const html = renderInstance("Appointment", input, "filled", theme);
+    expect(html).toContain(`>${label}<`);
+    const fill = tone === "muted" ? "raised" : `${tone}Soft`;
+    expect(html).toContain(`var(--${fill})`);
+    expect(readComponent(components.Appointment, input, "a1").join("\n")).toContain(label);
+  },
+);

@@ -60,8 +60,11 @@ export const meta = {
   read: feedReading,
 } as const satisfies c.Meta;
 
+const { radiusKm, alertTag, ...postOptions } = social.postOptionProps;
 const post = z.strictObject({
-  ...social.postOptionProps,
+  ...postOptions,
+  radius_km: radiusKm,
+  alert_tag: alertTag,
   name: c.text(24),
   photo: c.photo,
   time: c.text(12),
@@ -80,10 +83,12 @@ export const props = z
   })
   .overwrite((value) => ({
     ...value,
-    posts:
-      value.media === "none"
-        ? value.posts.map((row) => ({ ...row, image: undefined, video: undefined }))
-        : value.posts,
+    posts: value.posts.map((row) => ({
+      ...row,
+      radiusKm: row.radius_km,
+      alertTag: row.alert_tag,
+      ...(value.media === "none" && { image: undefined, video: undefined }),
+    })),
   }));
 
 export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props> {
@@ -190,8 +195,8 @@ export const examples = [
         liked: false,
         goto: "river_post",
         tags: ["Walks", "Trail news"],
-        radiusKm: 3,
-        alertTag: "Trail closure",
+        radius_km: 3,
+        alert_tag: "Trail closure",
         quote: "Use the riverside path.",
         reposts: 7,
         reposted: false,
@@ -297,7 +302,12 @@ export function Feed(input: FeedProps) {
     <kit.KitCard part="root" style="cards" density={density}>
       <kit.KitGrid list arrange={arrange} listRowGap="cards" density={density}>
         {input.posts.map((source) => {
-          const post = media === "none" ? { ...source, image: undefined, video: undefined } : source;
+          const post = {
+            ...source,
+            radiusKm: source.radius_km,
+            alertTag: source.alert_tag,
+            ...(media === "none" && { image: undefined, video: undefined }),
+          };
           return (
             <kit.KitRow key={post.id} item={post.id} part={null} inline surface="plain" role="text" label="">
               <kit.KitCard part="card" padded {...{ surface, density }}>
@@ -324,7 +334,7 @@ export function Feed(input: FeedProps) {
   );
 }
 
-function postOptionPartsPresent(post: FeedPost) {
+function postOptionPartsPresent(post: FeedPost & { radiusKm?: number | undefined; alertTag?: string | undefined }) {
   return Object.keys(social.postOptionProps).some(
     (key) => post[key as keyof typeof social.postOptionProps] !== undefined,
   );

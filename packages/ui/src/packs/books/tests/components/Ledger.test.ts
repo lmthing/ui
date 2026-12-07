@@ -28,7 +28,7 @@ describe("Ledger contract", () => {
   });
 
   it("enforces the upper row boundary", () => {
-    const entries = Array.from({ length: 25 }, (_, index) => ({ ...entry, entryRef: `entry_${index}` }));
+    const entries = Array.from({ length: 25 }, (_, index) => ({ ...entry, entry_ref: `entry_${index}` }));
     expect(props.safeParse({ ...first, entries: entries.slice(1) }).success).toBe(true);
     expect(props.safeParse({ ...first, entries }).success).toBe(false);
   });

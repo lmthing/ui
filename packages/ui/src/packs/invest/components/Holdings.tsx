@@ -33,8 +33,14 @@ export const meta = {
   deviceData: holdingsLedger.deviceData,
   recordRuntime: {
     ...holdingsLedger.recordRuntime,
-    project: (context) =>
-      Object.hasOwn(context.data, portfolioKind) ? holdingsLedger.recordRuntime.project(context) : {},
+    project: (context) => {
+      if (!Object.hasOwn(context.data, portfolioKind)) return {};
+      const live = holdingsLedger.recordRuntime.project(context);
+      const positions = (live.positions as c.Values[]).map(({ assetId, unitCost, quotedAt, ...row }) => ({
+        ...row, asset_id: assetId, unit_cost: unitCost, quoted_at: quotedAt,
+      }));
+      return { ...live, positions };
+    },
   },
   actions: {
     parts: { refresh: ["press"] },
@@ -46,14 +52,14 @@ export const meta = {
 } as const satisfies c.Meta;
 
 const position = z.strictObject({
-  assetId: recordId.meta({ kind: undefined }),
+  asset_id: recordId.meta({ kind: undefined }),
   name: c.text(32),
   symbol: c.text(12),
   class: z.enum(["equity", "bond", "fund", "crypto", "other"]),
   units: z.number().nonnegative(),
-  unitCost: z.number().nonnegative(),
+  unit_cost: z.number().nonnegative(),
   price: z.number().nonnegative(),
-  quotedAt: dateTime,
+  quoted_at: dateTime,
   goto: c.screenId.optional(),
 });
 
@@ -65,12 +71,12 @@ export const props = z
     positions: z.array(position).min(0).max(6),
     assetId: recordId.meta({ kind: undefined }).optional(),
   })
-  .refine(({ positions }) => distinct(positions, ({ assetId }) => assetId), { path: ["positions"] })
+  .refine(({ positions }) => distinct(positions, ({ asset_id }) => asset_id), { path: ["positions"] })
   .overwrite((input) => ({
     ...input,
     positions: input.positions.map((row) => ({
       ...row,
-      visible: row.units > 0 && (!input.assetId || input.assetId === row.assetId),
+      visible: row.units > 0 && (!input.assetId || input.assetId === row.asset_id),
       linked: Boolean(row.goto),
     })),
   }));
@@ -79,13 +85,14 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
   return {
     portfolioId: seedPortfolio(input),
     asOf: seedTime,
-    positions: seedAssets(input, 3).map((asset) => ({
+    positions: seedAssets(input, 3).map(({ assetId, ...asset }) => ({
       ...asset,
+      asset_id: assetId,
       class: "other",
       units: 0,
-      unitCost: 0,
+      unit_cost: 0,
       price: 0,
-      quotedAt: seedTime,
+      quoted_at: seedTime,
     })),
   };
 }
@@ -96,25 +103,25 @@ export const examples = [
     asOf: "2026-01-01T00:00:00Z",
     positions: [
       {
-        assetId: "global_fund",
+        asset_id: "global_fund",
         name: "Global Equity Fund",
         symbol: "GEF",
         class: "fund",
         units: 10,
-        unitCost: 80,
+        unit_cost: 80,
         price: 90,
-        quotedAt: "2026-03-01T16:00:00Z",
+        quoted_at: "2026-03-01T16:00:00Z",
         goto: "global_fund",
       },
       {
-        assetId: "income_fund",
+        asset_id: "income_fund",
         name: "Income Fund",
         symbol: "IFD",
         class: "fund",
         units: 3,
-        unitCost: 57,
+        unit_cost: 57,
         price: 55,
-        quotedAt: "2026-03-01T16:00:00Z",
+        quoted_at: "2026-03-01T16:00:00Z",
       },
     ],
   },
@@ -124,14 +131,14 @@ export const examples = [
     assetId: "bond_fund",
     positions: [
       {
-        assetId: "bond_fund",
+        asset_id: "bond_fund",
         name: "Short Bond Fund",
         symbol: "SBF",
         class: "bond",
         units: 4.5,
-        unitCost: 22,
+        unit_cost: 22,
         price: 23,
-        quotedAt: "2026-02-12T16:00:00+01:00",
+        quoted_at: "2026-02-12T16:00:00+01:00",
       },
     ],
   },
@@ -166,9 +173,9 @@ export function bindHoldings(hasQuoteService: (instance: string) => boolean): c.
 }
 
 type HoldingProps = c.Props<typeof props, typeof meta>;
-type Position = Omit<HoldingProps["positions"][number], "price" | "quotedAt"> & {
+type Position = Omit<HoldingProps["positions"][number], "price" | "quoted_at"> & {
   price?: number | undefined;
-  quotedAt?: string | undefined;
+  quoted_at?: string | undefined;
   value?: number | null;
   gain?: number | null;
 };
@@ -260,7 +267,7 @@ function HoldingRow({
   ];
   const right: Line[] = [["value", copy.value, "number", "text"]];
   if (detail === "full") {
-    left.push(["unit_cost", copy.unitCost]);
+    left.push(["unit_cost", copy.unit_cost]);
     right.push(
       ["gain", copy.gain, "caption", copy.gainTone],
       ["price", copy.price],

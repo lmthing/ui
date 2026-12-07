@@ -6,7 +6,7 @@ export const words = {
     acceptedLabel: "Deliverables accepted",
     due: (date: string) => `Due ${date}`,
     overdue: (date: string) => `Overdue · ${date}`,
-    acceptedAt: (date: string) => `Accepted ${date}`,
+    accepted_at: (date: string) => `Accepted ${date}`,
     complete: "All deliverables accepted",
     excluded: "Out of scope",
     accept: (title: string) => `Accept ${title}`,

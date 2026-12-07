@@ -222,3 +222,10 @@ one parent running them on one phone works too.
   out-of-range from the reading, and omit the mark without a range. The host owns availability; stale
   readings are labelled and commands disabled. A scene is a fixed set of absolute targets, not a
   toggle or an automation rule; it is active only when all confirmed targets match.
+
+## Data model
+
+`packages/ui/src/packs/home/model.ts` is this pack's data model (lmthing decisions 36 and 37): plans, a baby log, cameras and their events, care tasks, chores, devices, children and prizes, routines and rotas. Every placed
+component is proved satisfiable from it with no model call (`test/pack-models`, report in
+`test/pack-models/reports/home.txt`); left-out components carry their reason in the model's `leaves`. See the ui
+plan, "Pack models".

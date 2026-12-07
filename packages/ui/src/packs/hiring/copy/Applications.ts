@@ -5,9 +5,9 @@ type ApplicationInfo = {
   stage: keyof HiringWords["stages"];
   outcome: keyof HiringWords["outcomes"];
   applied?: string | undefined;
-  lastContact?: string | undefined;
+  last_contact?: string | undefined;
   next?: string | undefined;
-  nextAt?: string | undefined;
+  next_at?: string | undefined;
 };
 const dayMs = 86_400_000;
 const localDay = (now: Date) => {
@@ -20,7 +20,7 @@ const pending = (row: ApplicationInfo) => row.outcome === "active" && row.next !
 
 export function projectApplications<T extends ApplicationInfo>(rows: readonly T[], now = new Date()) {
   const urgency = (row: T) => {
-    const days = pending(row) && row.nextAt ? elapsedDays(row.nextAt, now) : -1;
+    const days = pending(row) && row.next_at ? elapsedDays(row.next_at, now) : -1;
     return days < 0 ? -1 : days;
   };
   return [...rows]
@@ -34,19 +34,19 @@ export function projectApplications<T extends ApplicationInfo>(rows: readonly T[
 export function applicationCopy(row: ApplicationInfo, lang?: string, now = new Date()) {
   const { applications: words, stages, outcomes } = hiringWordsFor(lang);
   const outcome = row.outcome === "active" ? undefined : outcomes[row.outcome];
-  const days = row.lastContact ? elapsedDays(row.lastContact, now) : 0;
-  const due = pending(row) && row.nextAt ? elapsedDays(row.nextAt, now) : -1;
+  const days = row.last_contact ? elapsedDays(row.last_contact, now) : 0;
+  const due = pending(row) && row.next_at ? elapsedDays(row.next_at, now) : -1;
   return {
     outcome,
     stage: outcome ? words.lastStage(stages[row.stage]) : stages[row.stage],
     applied: row.applied ? words.applied(appointmentDate(row.applied, lang)) : undefined,
-    lastContact: row.lastContact
+    last_contact: row.last_contact
       ? words.contact(
-          appointmentDate(row.lastContact, lang),
+          appointmentDate(row.last_contact, lang),
           days > 0 ? words.daysAgo(numberLine(days, lang), pluralForm(days, lang)) : undefined,
         )
       : undefined,
-    nextAt: row.nextAt ? words.nextAt(appointmentDate(row.nextAt, lang)) : undefined,
+    next_at: row.next_at ? words.next_at(appointmentDate(row.next_at, lang)) : undefined,
     due: due === 0 ? words.dueToday : due > 0 ? words.overdue : undefined,
     withdraw: row.stage === "saved" ? words.remove : words.withdraw,
   };

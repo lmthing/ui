@@ -8,6 +8,7 @@ import { MotionPreview } from "./Motion";
 import { MotionLab } from "./MotionLab";
 import { ThemeReference } from "./ThemeReference";
 import { TrialLook } from "./TrialLook";
+import { ModelLook } from "./ModelLook";
 import { ArtStyles } from "./ArtStyles";
 import { NavigationShell } from "./NavigationShell";
 import { ScreenShellGallery } from "./ScreenShellGallery";
@@ -23,6 +24,15 @@ const width = Number(query.get("w")) || 0;
 const mode = query.get("mode");
 
 export function Gallery() {
+  if (query.has("model"))
+    return (
+      <ModelLook
+        pack={query.get("model")!}
+        width={width || component.Gallery.flowWidth}
+        modes={query.getAll("mode")}
+        uses={query.get("uses")}
+      />
+    );
   if (query.has("trial"))
     return (
       <TrialLook

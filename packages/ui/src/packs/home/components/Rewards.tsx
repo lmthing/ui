@@ -26,6 +26,7 @@ import {
   KitPhoto,
   KitText,
   PartScope,
+  useAppCurrency,
   useComponentState,
   usePartContext,
   useWords,
@@ -58,9 +59,9 @@ export const meta = {
     items: { root: ["press"], claim: ["press"] },
     when: { root: { entryKind: "kid" }, claim: { entryKind: "prize", claimable: true } },
   },
-  read: (input, state, lang): string[] => {
+  read: (input, state, lang?, _data?, currency?): string[] => {
     const { entries, money, detail } = input as z.output<typeof props>;
-    return rewardReading(entries, money, state, lang, detail === "brief");
+    return rewardReading(entries, money, state, lang, detail === "brief", currency);
   },
 } as const satisfies Meta;
 const kidProps = z.strictObject({
@@ -179,12 +180,13 @@ function RewardPrize({
 }) {
   const context = usePartContext();
   const { lang, words } = useWords(homeWordsFor);
-  const cost = rewardAmount(prize.cost, money, lang).label;
+  const currency = useAppCurrency();
+  const cost = rewardAmount(prize.cost, money, lang, currency).label;
   const claim = {
     label: brief && !prize.claimable ? words.rewardLabels.unavailable : words.rewardLabels.claim,
     disabled: !prize.claimable,
   };
-  const reason = brief ? undefined : rewardShortfall(prize.cost, best, money, lang);
+  const reason = brief ? undefined : rewardShortfall(prize.cost, best, money, lang, currency);
   const lead = <KitIcon name={prize.icon} part="icon" scale="sm" tone="muted" />;
   return (
     <PartScope {...context} item={prize.id}>
@@ -206,6 +208,7 @@ export function Rewards({ entries, money, detail }: RewardsProps) {
   const surface = "card";
   const state = useComponentState();
   const { lang, words } = useWords(homeWordsFor);
+  const currency = useAppCurrency();
   if (state === "success")
     return (
       <KitCard part="root" {...{ surface }}>
@@ -216,7 +219,7 @@ export function Rewards({ entries, money, detail }: RewardsProps) {
   const target = Math.max(0, ...prizes.map(({ cost }) => cost));
   const kids = entries.filter((entry) => entry.entryKind === "kid");
   const balances = kids.map((kid) => {
-    const amount = rewardAmount(kid.points, money, lang);
+    const amount = rewardAmount(kid.points, money, lang, currency);
     return { kid, balance: { ...amount, ...rewardBalanceParts(amount.value, money, lang) } };
   });
   const compact = balances.some(({ balance }) => balance.compact);

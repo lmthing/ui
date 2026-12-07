@@ -14,7 +14,7 @@ type Job = {
   place?: string | undefined;
   posted?: string | undefined;
   pay?: { min: number; max: number; per: (typeof payPeriods)[number] } | undefined;
-  easyApply: boolean;
+  easy_apply: boolean;
   saved: boolean;
 };
 const dayMs = 86_400_000;
@@ -45,8 +45,8 @@ export function jobFeedCopy(job: Job, currency?: AppCurrency, lang?: string, now
     posted: job.posted && postedLine(job.posted, lang, now),
     pay: job.pay && payLine(job.pay, currency, lang),
     save: job.saved ? jobFeed.saved : jobFeed.save,
-    easyApply: job.easyApply ? jobFeed.easyApply : undefined,
-    apply: job.easyApply ? jobFeed.apply : undefined,
+    easy_apply: job.easy_apply ? jobFeed.easyApply : undefined,
+    apply: job.easy_apply ? jobFeed.apply : undefined,
   };
 }
 

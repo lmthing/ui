@@ -63,14 +63,14 @@ export const meta = {
 
 const ref = c.text(32).meta({ kind: undefined });
 const task = z.strictObject({
-  taskRef: ref,
-  projectRef: ref,
+  task_ref: ref,
+  project_ref: ref,
   title: c.text(32),
   assignee: c.text(24).optional(),
   due: c.isoDate.optional(),
   priority: z.enum(["normal", "low", "high"]).default("normal"),
   state: z.enum(["todo", "doing", "done"]).optional(),
-  parentRef: ref.optional(),
+  parent_ref: ref.optional(),
   after: z.array(ref).min(0).max(3),
   goto: c.screenId.optional(),
   repeat: z.enum(["never", "daily", "weekly", "monthly"]).optional(),
@@ -79,26 +79,26 @@ const task = z.strictObject({
 type Task = z.output<typeof task>;
 
 function validTasks(items: Task[]) {
-  if (!unique(items.map(({ taskRef }) => taskRef))) return false;
-  const byRef = new Map(items.map((row) => [row.taskRef, row]));
-  const prerequisites = items.map(({ taskRef, after }) => ({
-    taskRef,
+  if (!unique(items.map(({ task_ref }) => task_ref))) return false;
+  const byRef = new Map(items.map((row) => [row.task_ref, row]));
+  const prerequisites = items.map(({ task_ref, after }) => ({
+    task_ref,
     after: [
       ...after,
-      ...items.filter(({ parentRef }) => parentRef === taskRef).map(({ taskRef }) => taskRef),
+      ...items.filter(({ parent_ref }) => parent_ref === task_ref).map(({ task_ref }) => task_ref),
     ],
   }));
   return (
-    acyclic(prerequisites) &&
-    items.every(({ taskRef, parentRef, projectRef, state, after }) => {
-      const parent = parentRef && byRef.get(parentRef);
-      if (parentRef === taskRef || (parent && (parent.parentRef || parent.projectRef !== projectRef)))
+    acyclic(prerequisites.map(({ task_ref, after }) => ({ taskRef: task_ref, after }))) &&
+    items.every(({ task_ref, parent_ref, project_ref, state, after }) => {
+      const parent = parent_ref && byRef.get(parent_ref);
+      if (parent_ref === task_ref || (parent && (parent.parent_ref || parent.project_ref !== project_ref)))
         return false;
-      const isParent = items.some((row) => row.parentRef === taskRef);
+      const isParent = items.some((row) => row.parent_ref === task_ref);
       return (
         isParent === (state === undefined) &&
         unique(after) &&
-        after.every((ref) => !byRef.has(ref) || byRef.get(ref)!.projectRef === projectRef)
+        after.every((ref) => !byRef.has(ref) || byRef.get(ref)!.project_ref === project_ref)
       );
     })
   );
@@ -125,8 +125,8 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
   return {
     items: [
       {
-        taskRef: "item_1",
-        projectRef: "project_1",
+        task_ref: "item_1",
+        project_ref: "project_1",
         title: seedLabels(input).title,
         state: "todo",
         after: [],
@@ -138,8 +138,8 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
 const ledge = {
   items: [
     {
-      taskRef: "survey",
-      projectRef: "garden",
+      task_ref: "survey",
+      project_ref: "garden",
       title: "Check balcony light",
       assignee: "Inez",
       due: seedFriday,
@@ -149,8 +149,8 @@ const ledge = {
       goto: "survey",
     },
     {
-      taskRef: "planting",
-      projectRef: "garden",
+      task_ref: "planting",
+      project_ref: "garden",
       title: "Plan the balcony planting",
       state: "todo",
       after: ["survey"],
@@ -159,34 +159,34 @@ const ledge = {
 } satisfies z.input<typeof props>;
 const trot = {
   items: [
-    { taskRef: "guide", projectRef: "route_guide", title: "Prepare route guide", after: [] },
+    { task_ref: "guide", project_ref: "route_guide", title: "Prepare route guide", after: [] },
     {
-      taskRef: "map",
-      projectRef: "route_guide",
-      parentRef: "guide",
+      task_ref: "map",
+      project_ref: "route_guide",
+      parent_ref: "guide",
       title: "Map the park route",
       state: "done",
       after: [],
     },
     {
-      taskRef: "photos",
-      projectRef: "route_guide",
-      parentRef: "guide",
+      task_ref: "photos",
+      project_ref: "route_guide",
+      parent_ref: "guide",
       title: "Take crossing photos",
       priority: "low",
       state: "doing",
       after: ["map"],
     },
     {
-      taskRef: "handout",
-      projectRef: "route_guide",
+      task_ref: "handout",
+      project_ref: "route_guide",
       title: "Print the route guide",
       state: "todo",
       after: ["guide"],
     },
     {
-      taskRef: "check",
-      projectRef: "walker_onboarding",
+      task_ref: "check",
+      project_ref: "walker_onboarding",
       title: "Check lead inventory",
       state: "todo",
       after: [],
@@ -226,13 +226,13 @@ export const probes = [
   },
   {
     ...write("For project garden, show the unfinished task survey, Check balcony light. It repeats weekly."),
-    expectProps: { style: null, items: [{ taskRef: "survey", repeat: "weekly" }] },
+    expectProps: { style: null, items: [{ task_ref: "survey", repeat: "weekly" }] },
   },
   {
     ...write(
       "For project garden, show the unfinished task survey, Check balcony light. Tag it Balcony and Planning, in that order.",
     ),
-    expectProps: { style: null, items: [{ taskRef: "survey", tags: ["Balcony", "Planning"] }] },
+    expectProps: { style: null, items: [{ task_ref: "survey", tags: ["Balcony", "Planning"] }] },
   },
   {
     ...write(
@@ -241,8 +241,8 @@ export const probes = [
     expectProps: {
       style: "today",
       items: [
-        { taskRef: "survey", due: "2026-11-20" },
-        { taskRef: "planting", due: "2026-11-21", after: ["survey"] },
+        { task_ref: "survey", due: "2026-11-20" },
+        { task_ref: "planting", due: "2026-11-21", after: ["survey"] },
       ],
     },
   },
@@ -402,7 +402,7 @@ function TaskGroupRows(
         <TaskRow
           key={row.id}
           {...{ row, lang, loading, density, today }}
-          indent={Boolean(project && row.parentRef)}
+          indent={Boolean(project && row.parent_ref)}
           choices={assigneeChoices}
         />
       ))}
@@ -412,14 +412,14 @@ function TaskGroupRows(
       {tasks.map((row, index) => (
         <kit.KitContent
           key={row.id}
-          group={!row.parentRef && project && tasks[index - 1]?.parentRef ? "response" : "content"}
+          group={!row.parent_ref && project && tasks[index - 1]?.parent_ref ? "response" : "content"}
         >
           <TaskRow
             {...{ row, lang, loading }}
             density={
-              project && (row.parentRef || tasks[index + 1]?.parentRef === row.taskRef) ? "compact" : density
+              project && (row.parent_ref || tasks[index + 1]?.parent_ref === row.task_ref) ? "compact" : density
             }
-            indent={Boolean(project && row.parentRef)}
+            indent={Boolean(project && row.parent_ref)}
             choices={assigneeChoices}
           />
         </kit.KitContent>

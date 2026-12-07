@@ -22,10 +22,10 @@ describe("inspection copy and projection", () => {
 
   it("keeps room-qualified wire paths when check references repeat between rooms", () => {
     const room = draft!.rooms[0]!;
-    const other = { ...room, roomRef: "other" };
+    const other = { ...room, room_ref: "other" };
     const wire = { ...draft!, rooms: [room, other] };
     const parsed = props.parse(wire);
-    const projected = inspectionDisplay({ ...parsed, roomRef: other.roomRef });
+    const projected = inspectionDisplay({ ...parsed, room_ref: other.room_ref });
     expect(projected.entries).toMatchObject([
       { visible: true },
       { visible: false },

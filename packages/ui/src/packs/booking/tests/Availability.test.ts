@@ -43,20 +43,20 @@ describe("Availability schema and boundaries", () => {
     firstDay({ from: "09:00:00" }),
     firstDay({ on: true, from: "17:00", to: "09:00" }),
     firstDay({ on: true, from: "09:00", to: "09:00" }),
-    firstDay({ breakFrom: "12:00" }),
-    firstDay({ breakTo: "13:00" }),
-    firstDay({ breakFrom: "08:59", breakTo: "13:00" }),
-    firstDay({ breakFrom: "12:00", breakTo: "17:01" }),
-    firstDay({ breakFrom: "13:00", breakTo: "12:00" }),
-    firstDay({ breakFrom: "12:00", breakTo: "12:00" }),
-    firstDay({ breakFrom: "25:00", breakTo: "13:00" }),
+    firstDay({ break_from: "12:00" }),
+    firstDay({ break_to: "13:00" }),
+    firstDay({ break_from: "08:59", break_to: "13:00" }),
+    firstDay({ break_from: "12:00", break_to: "17:01" }),
+    firstDay({ break_from: "13:00", break_to: "12:00" }),
+    firstDay({ break_from: "12:00", break_to: "12:00" }),
+    firstDay({ break_from: "25:00", break_to: "13:00" }),
     firstDay({ color: "#fff" }),
     firstDay({ pixels: 4 }),
     firstDay({ id: "r1" }),
     { ...neutral(), color: "red" },
   ])("rejects invalid input", (input) => expect(props.safeParse(input).success).toBe(false));
   it("accepts the exact seven-day, clock and break boundaries, including shuffled days", () => {
-    const input = firstDay({ on: true, from: "00:00", to: "23:59", breakFrom: "00:00", breakTo: "23:59" });
+    const input = firstDay({ on: true, from: "00:00", to: "23:59", break_from: "00:00", break_to: "23:59" });
     expect(props.safeParse(input).success).toBe(true);
     expect(props.safeParse({ days: [...input.days].reverse() }).success).toBe(true);
     expect(props.safeParse(firstDay({ on: false, from: "17:00", to: "09:00" })).success).toBe(true);
@@ -108,7 +108,7 @@ describe("Availability fallback and contract", () => {
 describe("Availability parts, filled state and read/act", () => {
   it.each([false, true])("draws all controls when working is %s and draws breaks only when present", (on) => {
     for (const withBreak of [false, true]) {
-      const input = firstDay({ on, ...(withBreak ? { breakFrom: "12:00", breakTo: "13:00" } : {}) });
+      const input = firstDay({ on, ...(withBreak ? { break_from: "12:00", break_to: "13:00" } : {}) });
       const html = renderInstance("Availability", input, "filled", theme);
       const parsed = stamped(input);
       const offered = affordancesOf(meta, parsed, "a1");

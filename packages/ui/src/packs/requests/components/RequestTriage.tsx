@@ -46,7 +46,7 @@ const choiceIndex = z.int().min(0).max(maxChoices - 1).optional();
 // prettier-ignore
 export const props = z.strictObject({
   ...c.variantProps(meta.variants),
-  number: c.text(12).meta({ kind: undefined }), title: c.text(32).meta({ kind: undefined }),
+  number: c.text(12).meta({ read: false }), title: c.text(32).meta({ read: false }),
   reportedUrgency: urgency, impact: z.enum(["one", "several", "site"]), priority: urgency.default("normal"),
   queues: z.array(z.strictObject({ label: c.text(20) })).min(1).max(maxChoices), at: choiceIndex,
   duplicates: z.array(duplicate).min(0).max(maxChoices), duplicateAt: choiceIndex,

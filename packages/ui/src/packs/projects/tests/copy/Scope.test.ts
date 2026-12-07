@@ -8,8 +8,8 @@ const input = {
   detail: "full" as const,
   excluded: ["Printing"],
   deliverables: [
-    { deliverableRef: "map", title: "Map", acceptance: "Scale marked", due: "2026-11-18" },
-    { deliverableRef: "signage", title: "Signs", acceptance: "Route labelled", acceptedAt: "2026-11-18" },
+    { deliverable_ref: "map", title: "Map", acceptance: "Scale marked", due: "2026-11-18" },
+    { deliverable_ref: "signage", title: "Signs", acceptance: "Route labelled", accepted_at: "2026-11-18" },
   ],
 };
 const data = {
@@ -26,10 +26,10 @@ it("uses host-local dates, differentiates overdue and accepted, and counts accep
   expect(copy.count).toBe("1 of 2");
   expect(copy.rows.map(({ overdue }) => overdue)).toEqual([true, false]);
   expect(copy.rows[0]?.due).toBe("Overdue · 18 Nov 2026");
-  expect(copy.rows[1]?.acceptedAt).toBe("Accepted 18 Nov 2026");
+  expect(copy.rows[1]?.accepted_at).toBe("Accepted 18 Nov 2026");
   const condensed = scopeCopy({ ...input, detail: "brief" }, "en-GB", data);
   expect(condensed.rows[0]).toMatchObject({ overdue: true, due: undefined });
-  expect(condensed.rows[1]?.acceptedAt).toBeUndefined();
+  expect(condensed.rows[1]?.accepted_at).toBeUndefined();
   expect(condensed.excluded).toEqual(["Printing"]);
 });
 

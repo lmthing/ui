@@ -245,3 +245,10 @@ OCR and filing need `service` and are outside the default plan.
   services are future host features, not implied by `Receipts` or `TaxYear`.
 - **Retention, backup and jurisdiction?** Default: originals untouched; no automatic deletion or backup.
   The person chooses the tax period, evidence requirements and dates. Host backup needs explicit consent.
+
+## Data model
+
+`packages/ui/src/packs/paperwork/model.ts` models a resident's document register, renewal deadlines linked to
+document expiry dates, and receipt reviews. The register and receipts link to records without inventing private
+files. `leaves` lists the components that need the host's files, capture or evidence. See the ui plan, “Pack
+models”, and the proof in `test/pack-models/reports/paperwork.txt`.

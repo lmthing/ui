@@ -7,7 +7,7 @@ const sam = {
   outcome: "active",
   applied: "2027-04-06",
   next: "Book a meeting",
-  nextAt: "2027-04-10",
+  next_at: "2027-04-10",
 } as const;
 const rows = [
   sam,
@@ -21,7 +21,7 @@ describe("ApplicantPipeline copy", () => {
     expect(applicantCopy(sam, "en-GB")).toEqual({
       applied: "Applied 6 Apr 2027",
       next: "Book a meeting",
-      nextAt: "By 10 Apr 2027",
+      next_at: "By 10 Apr 2027",
     });
     expect(pipelineCopy(rows, pipelineOutcomes(rows), "ja-JP-u-nu-fullwide").columns[1]?.count).toBe("１");
   });

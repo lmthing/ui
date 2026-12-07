@@ -22,7 +22,15 @@ import {
   useRevealControl,
 } from "../../interact";
 import { useMotionValue } from "../../motion";
-import { useComponentState, usePart, usePartContext, usePartDisabled, usePartFocus } from "../../part";
+import {
+  useComponentState,
+  usePart,
+  usePartContext,
+  usePartDisabled,
+  usePartDisabledReason,
+  usePartFocus,
+  usePartLabel,
+} from "../../part";
 import { useKit, useKitStyle } from "../../provider";
 import { minimumTouchSize, webActivation } from "../../a11y";
 import { useSequenceHold, type HoldToPause } from "../controls";
@@ -425,6 +433,10 @@ export function KitAction(props: ActionProps) {
   } = props;
   const { address, loading, inactive, copied, status, handlers, feedback } = useActionBehavior(props);
   const pending = loading ? pendingLabel : undefined;
+  const at = part === null ? undefined : address.testID;
+  usePartLabel(at, label);
+  // A host-disabled control says why under itself (once per row): it does nothing, and the reason is visible.
+  const reason = usePartDisabledReason(at);
   const finish = useActionFinish(kind, !label && !full, !inactive && !copied);
   const { bare, captionTone, frame } = actionAppearance(props, kind, loading, inactive, copied);
   const statusId = useId();
@@ -467,6 +479,11 @@ export function KitAction(props: ActionProps) {
         <VisuallyHidden id={statusId} aria-live="polite" aria-atomic>
           {status}
         </VisuallyHidden>
+      )}
+      {reason && (
+        <KitText role={layoutType.caption} tone="muted" part={null}>
+          {reason}
+        </KitText>
       )}
     </>
   );

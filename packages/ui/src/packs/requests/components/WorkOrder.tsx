@@ -36,7 +36,7 @@ export const meta = {
   },
 } as const satisfies c.Meta;
 // prettier-ignore
-const task = z.strictObject({ text: c.text(36), required: z.boolean(), done: z.boolean() }), part = z.strictObject({ name: c.text(32), qty: z.number().positive(), unitCost: z.number().min(0).optional() });
+const task = z.strictObject({ text: c.text(36), required: z.boolean(), done: z.boolean() }), part = z.strictObject({ name: c.text(32), qty: z.number().positive(), unit_cost: z.number().min(0).optional() });
 // prettier-ignore
 export const props = z.strictObject({
     ...c.variantProps(meta.variants), number: c.text(12), request: c.text(12), title: c.text(32),
@@ -91,7 +91,7 @@ export const examples = [
       { text: "Inspect the cable", required: true, done: true },
       { text: "Test the grow light timer", required: true, done: false },
     ],
-    parts: [{ name: "LED grow light", qty: 1, unitCost: 19 }],
+    parts: [{ name: "LED grow light", qty: 1, unit_cost: 19 }],
   },
   {
     number: "WO-22",
@@ -116,7 +116,7 @@ export const examples = [
     assetRef: "HOOK-RACK-3",
     signOff: false,
     tasks: [{ text: "Check the hooks are secure", required: true, done: true }],
-    parts: [{ name: "Wall hooks", qty: 2, unitCost: 3.5 }],
+    parts: [{ name: "Wall hooks", qty: 2, unit_cost: 3.5 }],
   },
 ] satisfies z.input<typeof props>[];
 const { choose, write, read } = c.probesFor("WorkOrder");
@@ -332,8 +332,15 @@ function WorkChecks({ p, w, group, loading }: WorkItemsProps) {
 }
 
 type PartLine = Extract<View["lines"][number], { kind: "part" }>;
-function WorkPartRow(row: PartLine, editable: boolean, w: Words, lang: string, loading: boolean) {
-  const { qty, cost } = workOrderLine(row, lang);
+function WorkPartRow(
+  row: PartLine,
+  editable: boolean,
+  w: Words,
+  lang: string,
+  loading: boolean,
+  currency: c.AppCurrency | undefined,
+) {
+  const { qty, cost } = workOrderLine(row, lang, currency);
   return (
     <kit.KitRow key={row.id} {...(loading ? {} : { item: row.id })} label={row.name} inline fitContent>
       <kit.KitGrid fitLast>
@@ -384,6 +391,7 @@ function WorkPartRow(row: PartLine, editable: boolean, w: Words, lang: string, l
 }
 
 function WorkParts({ p, w, lang, group, loading }: WorkItemsProps) {
+  const currency = kit.useAppCurrency();
   const rows = p.lines.filter((line) => line.kind === "part");
   if (!rows.length) return null;
   return (
@@ -396,7 +404,7 @@ function WorkParts({ p, w, lang, group, loading }: WorkItemsProps) {
       ) : (
         <kit.KitLayoutText line={{ text: w.parts, role: "meta", tone: "muted" }} />
       )}
-      {rows.map((row) => WorkPartRow(row, p.editable, w, lang, loading))}
+      {rows.map((row) => WorkPartRow(row, p.editable, w, lang, loading, currency))}
     </kit.KitContent>
   );
 }
@@ -481,7 +489,7 @@ export function WorkOrder(input: c.Props<typeof props, typeof meta>) {
   const detail = kit.useVariant("detail", meta.variants.detail, input.detail),
     live = kit.useLiveControls(meta, input) as View;
   const p = { ...live, detail, editable: (state === "filled" || state === "loading") && live.editable };
-  const copy = workOrderCopy(p, state, lang),
+  const copy = workOrderCopy(p, state, lang, kit.useAppCurrency()),
     success = state === "success",
     loading = state === "loading",
     error = state === "error";

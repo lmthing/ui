@@ -43,7 +43,7 @@ export const props = z
           progress: z.number().min(0).max(1).optional(),
           badge: c.text(8).optional(),
           status: z.enum(libraryStatuses).optional(),
-          dueLabel: c.text(24).optional(),
+          due_label: c.text(24).optional(),
           goto: c.screenId,
         }),
       )
@@ -107,7 +107,7 @@ export const examples = [
     style: "loans",
     arrange: "rows",
     items: [
-      { ...covers[0]!, status: "borrowed", dueLabel: "Due Friday" },
+      { ...covers[0]!, status: "borrowed", due_label: "Due Friday" },
       { ...covers[1]!, status: "hold" },
     ],
   },
@@ -164,7 +164,7 @@ export const probes = [
     ...write(
       'Show my saved title Fern Shelf (lib:fern, opens fern_shelf), due Friday. Use the due label "Due Friday".',
     ),
-    expectProps: { items: [{ dueLabel: "Due Friday" }] },
+    expectProps: { items: [{ due_label: "Due Friday" }] },
   },
 ] satisfies c.Probe[];
 
@@ -212,7 +212,7 @@ function LibraryMeter({
 
 function LibraryTileHeading({ item, density, style }: TileProps, lang: string) {
   const status = { text: libraryStatus(item.status, lang), part: "status", role: "caption" } as const;
-  const due = { text: item.dueLabel, part: "due_label", role: "caption" } as const;
+  const due = { text: item.due_label, part: "due_label", role: "caption" } as const;
   const by = { text: item.by, part: "by", role: "caption", tone: "muted" } as const;
   const badge = { text: item.badge, part: "badge", role: "caption", tone: "accent", strong: true } as const;
   const title = (

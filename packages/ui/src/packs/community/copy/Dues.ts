@@ -5,15 +5,15 @@ export const duesCadences = ["annual", "monthly", "one_off"] as const;
 type Cadence = (typeof duesCadences)[number];
 type Assessment = {
   id: string;
-  memberId: string;
+  member_id: string;
   amount: number;
   due: string;
   waived?: boolean | undefined;
-  householdId?: string | undefined;
+  household_id?: string | undefined;
 };
 type Receipt = {
   id: string;
-  assessmentId: string;
+  assessment_id: string;
   amount: number;
   date: string;
   method: "cash" | "transfer" | "card";
@@ -30,7 +30,7 @@ export type DuesRow = { id: string; entryId: string; visible: boolean } & (
         can_remind: boolean;
         can_pay: boolean;
       })
-  | (Omit<Receipt, "id"> & { kind: "receipt"; memberId: string; householdId?: string | undefined })
+  | (Omit<Receipt, "id"> & { kind: "receipt"; member_id: string; household_id?: string | undefined })
 );
 type Ledger = {
   assessments: Assessment[];
@@ -41,7 +41,7 @@ type Ledger = {
 };
 type Host = {
   today: string;
-  memberId?: string;
+  member_id?: string;
   treasurer: boolean;
   reminders?: boolean;
   payments?: boolean;
@@ -53,7 +53,7 @@ function balances({ assessments, receipts }: Pick<Ledger, "assessments" | "recei
   const payments = new Map<string, number>();
   for (const row of receipts) {
     if (!row.voided)
-      payments.set(row.assessmentId, clean((payments.get(row.assessmentId) ?? 0) + row.amount));
+      payments.set(row.assessment_id, clean((payments.get(row.assessment_id) ?? 0) + row.amount));
   }
   return new Map(
     assessments.map(({ id, amount, waived }) => {
@@ -72,12 +72,12 @@ export function duesProjection(hostFor?: (instance: string) => Host | undefined)
     const treasurer = hostFor ? host?.treasurer === true : true;
     const byAssessment = balances(ledger);
     const assessments = new Map(ledger.assessments.map((row) => [row.id, row]));
-    const visible = (memberId: string) =>
-      ledger.style === "ledger" ? treasurer : !hostFor || host?.memberId === memberId;
+    const visible = (member_id: string) =>
+      ledger.style === "ledger" ? treasurer : !hostFor || host?.member_id === member_id;
     const entries = ledger.entries.map((row): DuesRow => {
       if (row.kind === "receipt") {
-        const { memberId, householdId } = assessments.get(row.assessmentId)!;
-        return { ...row, memberId, householdId, visible: visible(memberId) };
+        const { member_id, household_id } = assessments.get(row.assessment_id)!;
+        return { ...row, member_id, household_id, visible: visible(member_id) };
       }
       const balance = byAssessment.get(row.entryId)!;
       const { outstanding, paid } = balance;
@@ -94,10 +94,10 @@ export function duesProjection(hostFor?: (instance: string) => Host | undefined)
         ...row,
         ...balance,
         status,
-        visible: visible(row.memberId),
+        visible: visible(row.member_id),
         can_record: !row.waived,
         can_remind: Boolean(host?.reminders && outstanding),
-        can_pay: Boolean(host?.payments && host.memberId === row.memberId && outstanding),
+        can_pay: Boolean(host?.payments && host.member_id === row.member_id && outstanding),
       };
     });
     return { entries, treasurer };
@@ -118,7 +118,9 @@ export function ledgerTotals(entries: readonly DuesRow[]) {
   );
 }
 
-export const duesMoney = (amount: number, lang?: string) => c.moneyLine(amount, undefined, undefined, lang);
+/** A sum in the app's currency when the host has one. */
+export const duesMoney = (amount: number, lang?: string, currency?: c.AppCurrency) =>
+  c.moneyLine(amount, currency, undefined, lang);
 
 const refLabel = (ref: string, lang?: string) =>
   ref.charAt(0).toLocaleUpperCase(c.localeOf(lang)) + ref.slice(1).replaceAll("_", " ");
@@ -126,9 +128,9 @@ const refLabel = (ref: string, lang?: string) =>
 export function duesGroups(rows: readonly DuesRow[], lang?: string) {
   const groups = new Map<string | undefined, DuesRow[]>();
   for (const row of rows) {
-    const group = groups.get(row.householdId);
+    const group = groups.get(row.household_id);
     if (group) group.push(row);
-    else groups.set(row.householdId, [row]);
+    else groups.set(row.household_id, [row]);
   }
   const w = communityWordsFor(lang).dues;
   return [...groups].map(([id, entries]) => ({
@@ -137,10 +139,10 @@ export function duesGroups(rows: readonly DuesRow[], lang?: string) {
   }));
 }
 
-export function duesRowCopy(row: DuesRow, ledger: boolean, lang?: string) {
+export function duesRowCopy(row: DuesRow, ledger: boolean, lang?: string, currency?: c.AppCurrency) {
   const w = communityWordsFor(lang).dues;
-  const money = (amount: number) => duesMoney(amount, lang);
-  const name = refLabel(row.memberId, lang);
+  const money = (amount: number) => duesMoney(amount, lang, currency);
+  const name = refLabel(row.member_id, lang);
   const title = row.kind === "assessment" ? name : w.receipt(name, refLabel(row.entryId, lang));
   const fields: [string, string][][] =
     row.kind === "assessment"
@@ -170,11 +172,17 @@ export function duesRowCopy(row: DuesRow, ledger: boolean, lang?: string) {
   return { title, fields, controls, badge, amount: money(row.amount) };
 }
 
-export function duesReading(input: unknown, state: c.StateName, lang?: string): string[] {
+export function duesReading(
+  input: unknown,
+  state: c.StateName,
+  lang?: string,
+  _data?: unknown,
+  currency?: c.AppCurrency,
+): string[] {
   if (state !== "filled") return [];
   const { entries, style, cadence } = input as Ledger;
   const w = communityWordsFor(lang).dues;
-  const money = (amount: number) => duesMoney(amount, lang);
+  const money = (amount: number) => duesMoney(amount, lang, currency);
   const totals = ledgerTotals(entries);
   return [
     ...(cadence ? [w.cadence[cadence]] : []),
@@ -185,7 +193,12 @@ export function duesReading(input: unknown, state: c.StateName, lang?: string): 
     ).flatMap(({ entries, heading }) => [
       ...(heading ? [heading] : []),
       ...entries.map((row) => {
-        const { title, fields, amount, badge, controls } = duesRowCopy(row, style === "ledger", lang);
+        const { title, fields, amount, badge, controls } = duesRowCopy(
+          row,
+          style === "ledger",
+          lang,
+          currency,
+        );
         return `${row.id}: ${[
           title,
           amount,

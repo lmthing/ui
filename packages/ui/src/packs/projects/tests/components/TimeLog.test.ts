@@ -19,7 +19,7 @@ const remove = { address: "t1/r1/remove", action: "press" };
 const data = {
   project_calendar: [{ timeZone: "America/New_York" }],
   project_time_targets: [
-    { projectRef: first.projectRef, taskRef: first.taskRef, title: row.title, billable: true },
+    { project_ref: first.project_ref, task_ref: first.task_ref, title: row.title, billable: true },
   ],
 };
 const at = Date.parse("2026-11-19T15:00:00Z");
@@ -139,8 +139,8 @@ describe("TimeLog actions", () => {
       expect(controller.act(stop).ok).toBe(false);
       expect(saved()).toHaveLength(3);
       expect(saved()).toContainEqual({
-        projectRef: first.projectRef,
-        taskRef: first.taskRef,
+        project_ref: first.project_ref,
+        task_ref: first.task_ref,
         title: row.title,
         billable: true,
         start: "2026-11-19T10:00:00.000-05:00",
@@ -192,7 +192,7 @@ const summaryInput = {
     ...first.entries,
     {
       ...row,
-      projectRef: "route_guide",
+      project_ref: "route_guide",
       title: "Route notes",
       billable: true,
       start: "2026-11-20T23:45:00Z",

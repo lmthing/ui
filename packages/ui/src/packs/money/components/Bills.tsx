@@ -29,8 +29,8 @@ export const meta = {
     items: { paid: ["check"], root: ["press"], manage: ["press"] },
     when: { manage: { style: "subscriptions", manageable: true } },
   },
-  read: (input, state, lang): string[] =>
-    state === "filled" ? billsReading(input as z.output<typeof props>, lang) : [],
+  read: (input, state, lang, _data, currency): string[] =>
+    state === "filled" ? billsReading(input as z.output<typeof props>, lang, currency) : [],
 } as const satisfies c.Meta;
 // prettier-ignore
 export const props = z.strictObject({
@@ -38,7 +38,7 @@ export const props = z.strictObject({
   bills: z.array(z.strictObject({
     ...c.itemVariantProps(meta.items.variants),
     name: c.text(24), amount: z.number().min(0).max(999_999_999.99),
-    due: c.isoDate.optional(), trialEnds: c.isoDate.optional(),
+    due: c.isoDate.optional(), trial_ends: c.isoDate.optional(),
     manage: z.strictObject({ goto: c.screenId }).optional(),
     repeat: z.enum(["never", "weekly", "monthly", "yearly"]),
     paid: z.boolean(), icon: c.icon,
@@ -100,7 +100,7 @@ export const examples = [
         repeat: "monthly",
         paid: false,
         icon: "map",
-        trialEnds: "2026-12-01",
+        trial_ends: "2026-12-01",
         manage: { goto: "route_plan" },
       },
       { name: "Trot phone plan", amount: 12, repeat: "monthly", paid: true, icon: "phone" },
@@ -129,7 +129,7 @@ export const probes = [
     ...write(
       "In my subscriptions list, Trot route planner costs 24 every month, is unpaid and has a map icon. Its free trial ends 2026-12-01; show the trial end date.",
     ),
-    expectProps: { bills: [{ trialEnds: "2026-12-01" }] },
+    expectProps: { bills: [{ trial_ends: "2026-12-01" }] },
   },
   {
     ...write(
@@ -202,7 +202,13 @@ function BillRow({ bill, today, detail, density, style }: BillRowProps) {
   const paid = kit.useControlValue(c.formatAddress({ ...scope, item: bill.id, part: "paid" }), bill.paid);
   const tone =
     bill.mark === "muted" ? "muted" : bill.tone === "neutral" ? (paid ? "muted" : "text") : bill.tone;
-  const { amount, due, shortDue, repeat, overdue, trial } = billLines({ ...bill, paid }, today, lang, detail);
+  const { amount, due, shortDue, repeat, overdue, trial } = billLines(
+    { ...bill, paid },
+    today,
+    lang,
+    detail,
+    kit.useAppCurrency(),
+  );
   const name = overdue ? words.bills.overdue(bill.name) : bill.name;
   const manage = style === "subscriptions" && bill.manage;
   const label = [name, amount, due && words.bills.due(due), repeat, !manage && trial]
@@ -258,7 +264,7 @@ export function Bills({ bills, style, detail }: BillsProps) {
   const state = kit.useComponentState();
   const { lang } = kit.useWords(moneyWordsFor);
   const today = localBillDate();
-  const total = billTotalLine({ bills, style }, today, lang);
+  const total = billTotalLine({ bills, style }, today, lang, kit.useAppCurrency());
   return (
     <kit.KitCard part="root" density={density} padded={state === "filled"}>
       {state === "empty" ? (

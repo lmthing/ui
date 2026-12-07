@@ -8,8 +8,8 @@ export function decimalLedger(amounts: readonly number[]) {
   };
 }
 
-type Charge = { chargeRef: string; unitRef: string; unit: string; due: string; amount: number };
-type Receipt = { chargeRef: string; amount: number; voided: boolean };
+type Charge = { charge_ref: string; unit_ref: string; unit: string; due: string; amount: number };
+type Receipt = { charge_ref: string; amount: number; voided: boolean };
 
 export function ledgerRows<C extends Charge, R extends Receipt>(
   value: { charges: readonly C[]; receipts: readonly R[]; month: string; style: string },
@@ -20,11 +20,11 @@ export function ledgerRows<C extends Charge, R extends Receipt>(
   const paidBy = new Map<string, bigint>();
   receipts.forEach((receipt, index) => {
     if (!receipt.voided)
-      paidBy.set(receipt.chargeRef, (paidBy.get(receipt.chargeRef) ?? 0n) + values[charges.length + index]!);
+      paidBy.set(receipt.charge_ref, (paidBy.get(receipt.charge_ref) ?? 0n) + values[charges.length + index]!);
   });
   const entries = charges.map((charge, index) => {
     const assessed = values[index]!,
-      paid = paidBy.get(charge.chargeRef) ?? 0n;
+      paid = paidBy.get(charge.charge_ref) ?? 0n;
     const outstanding = assessed > paid ? assessed - paid : 0n;
     const period = charge.due.slice(0, 7);
     const arrears = charge.due < today && outstanding > 0n;
@@ -41,12 +41,12 @@ export function ledgerRows<C extends Charge, R extends Receipt>(
   const unpaidUnits = new Set(
     entries
       .filter(({ inPeriod, outstanding }) => inPeriod && outstanding > 0n)
-      .map(({ charge }) => charge.unitRef),
+      .map(({ charge }) => charge.unit_ref),
   );
   const chargeLines = entries.map(({ charge, assessed, paid, outstanding, inPeriod }) => ({
     ...charge,
     kind: "charge" as const,
-    visible: inPeriod && (style === "ledger" || unpaidUnits.has(charge.unitRef)),
+    visible: inPeriod && (style === "ledger" || unpaidUnits.has(charge.unit_ref)),
     paid: amount(paid),
     outstanding: amount(outstanding),
     credit: paid > assessed ? amount(paid - assessed) : 0,
@@ -56,7 +56,7 @@ export function ledgerRows<C extends Charge, R extends Receipt>(
   const lines = [
     ...chargeLines,
     ...receipts.flatMap((receipt) => {
-      const charge = chargeLines.find(({ chargeRef }) => chargeRef === receipt.chargeRef);
+      const charge = chargeLines.find(({ charge_ref }) => charge_ref === receipt.charge_ref);
       return charge
         ? [{ ...receipt, unit: charge.unit, kind: "receipt" as const, visible: charge.visible }]
         : [];

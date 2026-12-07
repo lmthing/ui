@@ -68,10 +68,10 @@ it("projects date edits into the addressed field, rows and both readers, rejecti
 
 it("filters vacancies on the live date and never renumbers or offers a hidden row", () => {
   const { units, lets, on } = components.Units.examples[0]!;
-  const notice = { ...lets[0]!, end: "2026-12-01", noticeGivenOn: "2026-11-24" };
+  const notice = { ...lets[0]!, end: "2026-12-01", notice_given_on: "2026-11-24" };
   const stay = {
-    letRef: "cedar_stay",
-    unitRef: "flat_b",
+    let_ref: "cedar_stay",
+    unit_ref: "flat_b",
     occupant: "Lee",
     kind: "stay",
     start: "2026-11-19",
@@ -127,14 +127,14 @@ it("does not infer notice from an end date or count notice from a cancelled let"
   const notice = props.parse(example).lets[0]!;
   for (const patch of [
     { end: undefined },
-    { noticeGivenOn: notice.end },
-    { noticeGivenOn: "2026-02-30" },
+    { notice_given_on: notice.end },
+    { notice_given_on: "2026-02-30" },
     { kind: "stay", per: "night" },
   ])
     expect(props.safeParse({ ...example, lets: [{ ...notice, ...patch }] }).success).toBe(false);
 
   for (const [change, shouldShow] of [
-    [{ noticeGivenOn: undefined }, false],
+    [{ notice_given_on: undefined }, false],
     [{ cancelled: true }, true],
   ] as const) {
     const screen = {

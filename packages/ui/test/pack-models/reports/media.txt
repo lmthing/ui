@@ -1,0 +1,56 @@
+# media
+## Library: satisfied (listener; lists show)
+  items <- Saved shows
+  items[].title <- show.title (text)
+  items[].by <- show.author (text)
+  items[].photo <- show.cover (photo)
+  items[].progress <- show.progress (number)
+  items[].goto <- opens show
+  root.press -> opens the record
+## Playlist: satisfied (listener; shows one show)
+  style <- fixed "episodes": show the saved podcast episodes as a listening list
+  items <- Episodes of the Saved show
+  items[].title <- episode.title (text)
+  items[].sub <- episode.subtitle (text)
+  items[].seconds <- episode.seconds (integer)
+  items[].played <- episode.played (number)
+  items[].goto <- opens episode
+  root.press -> opens the record
+  trail.press -> job download (Queue an offline download, listener)
+## ChapterList: satisfied (listener; shows one episode)
+  chapters <- Chapters of the Episode
+  chapters[].title <- chapter.title (text)
+  chapters[].at <- chapter.at (integer)
+  root.press -> looks only: seeks the same-screen Player to the chapter without editing the recording
+## Highlights: satisfied (listener; lists highlight)
+  items <- Saved highlights
+  items[].text <- highlight.quote (text)
+  items[].from <- highlight.episode.title (text)
+  items[].at <- highlight.at_label (text)
+  items[].note <- highlight.note (text)
+  items[].goto <- opens episode
+  root.press -> opens the record
+## Collection: satisfied (listener; shows one show)
+  style <- fixed "show": a podcast series overview
+  title <- show.title (text)
+  by <- show.author (text)
+  photo <- show.cover (photo)
+  about <- show.about (text)
+  followed <- show.followed (boolean)
+  play.press -> looks only: starts the same-screen Playlist's episodes on the device player; no record changes
+  follow.toggle -> job follow (Follow or unfollow a show, listener)
+## Transcript: satisfied (listener; shows one episode)
+  lines <- Transcript lines of the Episode
+  lines[].at <- line.at (integer)
+  lines[].speaker <- line.speaker (text)
+  lines[].text <- line.text (text)
+  style <- fixed "spoken": a podcast is narration and dialogue
+  follow.toggle -> looks only: keeps the active line in view while the same-screen Player plays
+  root.press -> looks only: seeks the same-screen Player to the line without editing the recording
+  save.press -> job save_line (Save a transcript line as a highlight, listener)
+## MiniPlayer: left out (Code-owned: the host draws it over every screen for whatever the device is playing, so which episode, its playhead and play or pause are device state; no screen places it.)
+## AudioMatch: left out (The recognition state and history are projected from host audioRecognition data; starting and stopping use host commands for microphone capture and recognition.)
+## jobs
+  follow: listener updates show, sets followed; by Collection follow.toggle (listener)
+  save_line: listener creates highlight, sets episode, quote, at_label; by Transcript save.press (listener)
+  download: listener updates episode, download -> queued; by Playlist trail.press (listener)

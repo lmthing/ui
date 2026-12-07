@@ -34,6 +34,7 @@ it.each([
           overrides: false,
           composeProbes: [],
           example: undefined,
+          model: false,
         },
       ],
     });

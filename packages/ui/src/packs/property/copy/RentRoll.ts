@@ -1,17 +1,23 @@
-import { appointmentDate, compactMoneyLine, dateLocaleOf, moneyLine } from "../../../catalog";
+import {
+  appointmentDate,
+  compactMoneyLine,
+  dateLocaleOf,
+  moneyLine,
+  type AppCurrency,
+} from "../../../catalog";
 import type { ledgerRows } from "../ledger";
 import { propertyWordsFor } from "../lang";
 
 type Charge = {
-  chargeRef: string;
-  unitRef: string;
+  charge_ref: string;
+  unit_ref: string;
   unit: string;
   occupant: string;
   due: string;
   amount: number;
 };
 type Receipt = {
-  chargeRef: string;
+  charge_ref: string;
   date: string;
   amount: number;
   method: "cash" | "transfer" | "card";
@@ -28,12 +34,13 @@ export function autopayLabel(autopay: boolean | undefined, lang?: string) {
   return autopay === undefined ? undefined : propertyWordsFor(lang).rentRoll.autopay[autopay ? "on" : "off"];
 }
 
-export function rentCopy(figures: Figures, lang?: string) {
+/** The roll's copy; sums in the app's currency when the host has one. */
+export function rentCopy(figures: Figures, lang?: string, currency?: AppCurrency) {
   const words = propertyWordsFor(lang).rentRoll;
   const money: Money = (value) =>
     figures === "short"
-      ? compactMoneyLine(value, undefined, lang)
-      : moneyLine(value, undefined, undefined, lang);
+      ? compactMoneyLine(value, currency, lang)
+      : moneyLine(value, currency, undefined, lang);
   const summaryParts = ["assessed", "received", "outstanding", "arrears"] as const;
   return {
     month: (month: string) =>
@@ -69,13 +76,13 @@ export function rentGroups<T extends LedgerLine>(lines: readonly T[]) {
   const byCharge = new Map<string, Extract<T, { kind: "receipt" }>[]>();
   for (const line of lines) {
     if (!line.visible || line.kind !== "receipt") continue;
-    const receipts = byCharge.get(line.chargeRef) ?? [];
+    const receipts = byCharge.get(line.charge_ref) ?? [];
     receipts.push(line as Extract<T, { kind: "receipt" }>);
-    byCharge.set(line.chargeRef, receipts);
+    byCharge.set(line.charge_ref, receipts);
   }
   return lines.flatMap((line) =>
     line.visible && line.kind === "charge"
-      ? [{ charge: line as Extract<T, { kind: "charge" }>, receipts: byCharge.get(line.chargeRef) ?? [] }]
+      ? [{ charge: line as Extract<T, { kind: "charge" }>, receipts: byCharge.get(line.charge_ref) ?? [] }]
       : [],
   );
 }
@@ -87,13 +94,19 @@ type ReadInput = Omit<Reconciled, "lines"> & {
   lines: (LedgerLine & { id: string })[];
 };
 
-export function rentReading(input: unknown, state: string, lang?: string): string[] {
+export function rentReading(
+  input: unknown,
+  state: string,
+  lang?: string,
+  _data?: unknown,
+  currency?: AppCurrency,
+): string[] {
   const words = propertyWordsFor(lang).rentRoll;
   const { figures, lines, totals, style, autopay } = input as ReadInput;
   const tenant = style === "tenant";
   if (state !== "filled") return state === "success" ? [tenant ? words.paymentReceived : words.success] : [];
   const autopayStatus = tenant ? autopayLabel(autopay, lang) : undefined;
-  const copy = rentCopy(figures, lang);
+  const copy = rentCopy(figures, lang, currency);
   const groups = rentGroups(lines);
   const summary = copy.summary(totals);
   return [

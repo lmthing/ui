@@ -74,15 +74,15 @@ export const meta = {
 
 const assessment = z.strictObject({
   id: ref,
-  memberId: ref,
+  member_id: ref,
   amount: z.number().nonnegative(),
   due: c.isoDate,
   waived: z.boolean().optional(),
-  householdId: ref.optional(),
+  household_id: ref.optional(),
 });
 const receipt = z.strictObject({
   id: ref,
-  assessmentId: ref,
+  assessment_id: ref,
   amount: z.number().positive(),
   date: c.isoDate,
   method: z.enum(["cash", "transfer", "card"]),
@@ -99,13 +99,13 @@ export const props = schema
   .refine(({ assessments }) => distinct(assessments, (row) => row.id), { path: ["assessments"] })
   .refine(
     ({ assessments, style }) =>
-      style !== "member" || assessments.every((row) => row.memberId === assessments[0]?.memberId),
+      style !== "member" || assessments.every((row) => row.member_id === assessments[0]?.member_id),
     { path: ["assessments"] },
   )
   .refine(
     ({ assessments, receipts }) =>
       distinct(receipts, (row) => row.id) &&
-      receipts.every((row) => assessments.some(({ id }) => id === row.assessmentId)),
+      receipts.every((row) => assessments.some(({ id }) => id === row.assessment_id)),
     { path: ["receipts"] },
   )
   .overwrite((input) => ({
@@ -119,7 +119,7 @@ export const props = schema
 export function fallback(input: c.FallbackInput): z.input<typeof props> {
   return {
     period: seedTitle(input, 20),
-    assessments: [{ id: "assessment_1", memberId: "item_1", amount: 0, due: seedDate }],
+    assessments: [{ id: "assessment_1", member_id: "item_1", amount: 0, due: seedDate }],
     receipts: [],
   };
 }
@@ -128,14 +128,14 @@ export const examples: z.input<typeof props>[] = [
   {
     period: "2026 subscriptions",
     assessments: [
-      { id: "ana_2026", memberId: "ana", amount: 25, due: "2026-04-01" },
-      { id: "lee_2026", memberId: "lee", amount: 25, due: "2026-04-01" },
+      { id: "ana_2026", member_id: "ana", amount: 25, due: "2026-04-01" },
+      { id: "lee_2026", member_id: "lee", amount: 25, due: "2026-04-01" },
     ],
     receipts: [
-      { id: "receipt_1", assessmentId: "ana_2026", amount: 10, date: "2026-03-10", method: "cash" },
+      { id: "receipt_1", assessment_id: "ana_2026", amount: 10, date: "2026-03-10", method: "cash" },
       {
         id: "receipt_2",
-        assessmentId: "lee_2026",
+        assessment_id: "lee_2026",
         amount: 25,
         date: "2026-03-12",
         method: "transfer",
@@ -146,28 +146,28 @@ export const examples: z.input<typeof props>[] = [
   {
     period: "Trot autumn dues",
     style: "member",
-    assessments: [{ id: "jo_autumn", memberId: "jo", amount: 30, due: "2026-09-08" }],
+    assessments: [{ id: "jo_autumn", member_id: "jo", amount: 30, due: "2026-09-08" }],
     receipts: [
-      { id: "receipt_3", assessmentId: "jo_autumn", amount: 30, date: "2026-09-06", method: "card" },
+      { id: "receipt_3", assessment_id: "jo_autumn", amount: 30, date: "2026-09-06", method: "card" },
     ],
   },
   {
     period: "Spring dues",
     cadence: "monthly",
     assessments: [
-      { id: "lee_april", memberId: "lee", amount: 25, due: "2026-04-01", householdId: "river_lane" },
+      { id: "lee_april", member_id: "lee", amount: 25, due: "2026-04-01", household_id: "river_lane" },
       {
         id: "jo_april",
-        memberId: "jo",
+        member_id: "jo",
         amount: 25,
         due: "2026-04-01",
-        householdId: "river_lane",
+        household_id: "river_lane",
         waived: true,
       },
-      { id: "cal_april", memberId: "cal", amount: 25, due: "2026-04-01" },
+      { id: "cal_april", member_id: "cal", amount: 25, due: "2026-04-01" },
     ],
     receipts: [
-      { id: "receipt_4", assessmentId: "lee_april", amount: 10, date: "2026-03-10", method: "cash" },
+      { id: "receipt_4", assessment_id: "lee_april", amount: 10, date: "2026-03-10", method: "cash" },
     ],
   },
 ] satisfies z.input<typeof props>[];
@@ -197,7 +197,7 @@ export const probes = [
     ...write(
       "Record exactly two assessments, ana_april for member ana and lee_april for member lee, both 25 due 2026-04-01. They belong to the same household, river_lane. Group the assessments under that household. No receipts.",
     ),
-    expectProps: { assessments: [{ householdId: "river_lane" }, { householdId: "river_lane" }] },
+    expectProps: { assessments: [{ household_id: "river_lane" }, { household_id: "river_lane" }] },
   },
   read("Void Ana's cash receipt without deleting it.", { address: "d1/r3/void", action: "press" }),
 ] satisfies c.Probe[];
@@ -237,7 +237,7 @@ function LedgerRow({ row, density, ledger }: { row: DuesRow; density: Density; l
     lang,
     words: { dues: w },
   } = kit.useWords(communityWordsFor);
-  const { title, amount, fields, controls, badge } = duesRowCopy(row, ledger, lang);
+  const { title, amount, fields, controls, badge } = duesRowCopy(row, ledger, lang, kit.useAppCurrency());
   const assessment = row.kind === "assessment";
   const loading = kit.useComponentState() === "loading";
   const tone =
@@ -287,6 +287,7 @@ function LedgerSummary(
   w: ReturnType<typeof communityWordsFor>["dues"],
   density: Density,
   lang: string,
+  currency: c.AppCurrency | undefined,
 ) {
   return (
     <kit.KitContent group="response" density={density}>
@@ -296,7 +297,7 @@ function LedgerSummary(
             key={key}
             density={density}
             align="end"
-            value={{ text: duesMoney(summary[key], lang), part: key, compact: true }}
+            value={{ text: duesMoney(summary[key], lang, currency), part: key, compact: true }}
             caption={
               <kit.KitLayoutText
                 density={density}
@@ -352,6 +353,7 @@ export function Dues(input: View) {
   };
   const rows = entries.filter((entry) => entry.visible);
   const summary = ledgerTotals(rows);
+  const currency = kit.useAppCurrency();
   const content = (
     <>
       <kit.KitHeader
@@ -359,7 +361,7 @@ export function Dues(input: View) {
         title={{ text: input.period, part: "period" }}
         meta={{ text: input.cadence && w.cadence[input.cadence], part: "cadence" }}
       />
-      {LedgerSummary(summary, w, density, lang)}
+      {LedgerSummary(summary, w, density, lang, currency)}
       {LedgerGroups(rows, lang, density, scope, input.style === "ledger" && treasurer)}
     </>
   );

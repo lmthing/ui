@@ -1,6 +1,10 @@
+import { componentNeeds } from "@lmthing/ui/catalog";
 import { describe, expect, it, vi } from "vitest";
 import {
   components,
+  bindProps,
+  packModels,
+  sampleRecords,
   createRegistry,
   packReady,
   planAct,
@@ -18,6 +22,20 @@ const { requestTriageGates } = RequestTriage;
 const route = examples[0]!;
 const duplicate = examples[1]!;
 const target = duplicate.duplicates[0]!;
+
+it("starts the urgent sample at urgent priority and only offers the previous Main lift report", () => {
+  const model = packModels.requests;
+  const fixture = sampleRecords(model, "2026-12-06");
+  const use = model.uses.find(({ component }) => component === "RequestTriage")!;
+  const triage = props.parse(bindProps(model, fixture, use));
+  expect(triage).toMatchObject({ reportedUrgency: "urgent", priority: "urgent", impact: "site" });
+  expect(triage.duplicates.map(({ number, title }) => ({ number, title }))).toEqual([
+    { number: "R-1204", title: "Main lift stalled last week" },
+  ]);
+  expect(fixture.records.request!.find(({ values }) => values.number === triage.number)?.values.place).toBe(
+    fixture.records.request!.find(({ values }) => values.number === "R-1204")?.values.place,
+  );
+});
 
 describe("RequestTriage contract and boundaries", () => {
   it.each(examples)("accepts each example", (example) => {
@@ -197,4 +215,10 @@ describe("RequestTriage read and act", () => {
     for (const step of [queue, open, priority("low"), type("note"), save])
       expect(planAct(screen, defs, {}, [step])).toMatchObject({ ok: false, code: "not_actionable" });
   });
+});
+
+it("binds the request number as record text", () => {
+  expect(componentNeeds(components.RequestTriage).props).toContainEqual(
+    expect.objectContaining({ name: "number", required: true, kind: "text" }),
+  );
 });

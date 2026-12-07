@@ -1,4 +1,4 @@
-import { documentFieldLine, moneyLine, numberLine } from "../../../catalog";
+import { documentFieldLine, moneyLine, numberLine, type AppCurrency } from "../../../catalog";
 import { commerceWordsFor } from "../lang";
 
 type ProductDetail = { price: number; was?: number | undefined; stock?: number | undefined; qty: number };
@@ -19,11 +19,16 @@ export function productStoreLines({ aisle, storeName, storeStock }: Store, lang?
   ] as const;
 }
 
-export function productDetailCopy({ price, was, stock }: ProductDetail, lang?: string) {
+/** Prices in the app's currency when the host has one. */
+export function productDetailCopy(
+  { price, was, stock }: ProductDetail,
+  lang?: string,
+  currency?: AppCurrency,
+) {
   const { product: words } = commerceWordsFor(lang);
   return {
-    price: moneyLine(price, undefined, undefined, lang),
-    was: was === undefined ? undefined : moneyLine(was, undefined, undefined, lang),
+    price: moneyLine(price, currency, undefined, lang),
+    was: was === undefined ? undefined : moneyLine(was, currency, undefined, lang),
     stock:
       stock === undefined ? undefined : stock === 0 ? words.soldOut : words.stock(numberLine(stock, lang)),
   };

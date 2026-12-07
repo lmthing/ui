@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { compactMoneyLine, numberLine, text, type DeviceData, type Values } from "../../../catalog";
+import {
+  compactMoneyLine,
+  numberLine,
+  text,
+  type AppCurrency,
+  type DeviceData,
+  type Values,
+} from "../../../catalog";
 import { teamWordsFor, type TeamWords } from "../lang";
 
 type Request = {
@@ -64,8 +71,9 @@ export function approvalPortrait(from: string, photo: string) {
   return photo === "lib:people" ? { initials: Array.from(from).slice(0, 1).join("") } : { photo };
 }
 
-export function approvalAmount(amount: number | undefined, lang?: string) {
-  return amount === undefined ? undefined : compactMoneyLine(amount, undefined, lang);
+/** An amount in the app's currency when the host has one. */
+export function approvalAmount(amount: number | undefined, lang?: string, currency?: AppCurrency) {
+  return amount === undefined ? undefined : compactMoneyLine(amount, currency, lang);
 }
 
 export function approvalOpen(status: Request["status"]): status is "pending" | undefined {
@@ -85,12 +93,13 @@ export function approvalReading(
   { requests, style }: { requests: readonly Request[]; style?: string },
   lang?: string,
   decisions = true,
+  currency?: AppCurrency,
 ) {
   const words = teamWordsFor(lang).approval;
   const { kinds, approve, decline, detailSeparator } = words;
   const rows = requests.map(({ kind, amount, status, feedback }, index) => {
     const heading = `r${numberLine(index + 1, lang)} ${kinds[kind]}`;
-    const value = approvalAmount(amount, lang);
+    const value = approvalAmount(amount, lang, currency);
     const outcome = approvalStatus(status, words, feedback);
     return [heading, value, outcome.label].filter((line) => line !== undefined).join(detailSeparator);
   });

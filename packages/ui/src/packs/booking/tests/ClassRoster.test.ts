@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   affordancesOf,
   components,
+  bindProps,
+  packModels,
+  sampleRecords,
   createRegistry,
   packReady,
   readComponent,
@@ -17,6 +20,26 @@ const first = examples[0]!;
 const theme = { preset: "calm", mode: "light", accent: "moss" } as const;
 const actions = (input: unknown, state?: "filled" | "success" | "empty" | "loading" | "error") =>
   affordancesOf(meta, stampItemIds(meta, props.parse(input)), "c1", {}, state).map(({ address }) => address);
+
+it("does not record attendance before today's or a future sample session starts", () => {
+  const today = "2026-12-06";
+  const model = packModels.booking;
+  const fixture = sampleRecords(model, today);
+  const use = model.uses.find(({ component }) => component === "ClassRoster")!;
+  const roster = props.parse(bindProps(model, fixture, use));
+  expect(roster.attendees.length).toBeGreaterThan(0);
+  expect(roster.attendees.every(({ status }) => status === "booked")).toBe(true);
+  const upcoming = new Set(
+    fixture.records.session!.filter(({ values }) => String(values.date) >= today).map(({ id }) => id),
+  );
+  expect(
+    fixture.records.booking!.filter(
+      ({ values }) =>
+        upcoming.has(String(values.session)) &&
+        (values.status === "checked_in" || values.status === "no_show"),
+    ),
+  ).toEqual([]);
+});
 
 describe("ClassRoster contract", () => {
   it.each(examples)("accepts its examples", (input) => expect(props.safeParse(input).success).toBe(true));

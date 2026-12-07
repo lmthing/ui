@@ -5,9 +5,9 @@ const row = {
   id: "r1",
   at: "2026-01-01T23:30:00-02:00",
   kind: "buy",
-  assetId: "global_fund",
+  asset_id: "global_fund",
   units: 2,
-  unitPrice: 10,
+  unit_price: 10,
   fee: 1,
 } as const;
 

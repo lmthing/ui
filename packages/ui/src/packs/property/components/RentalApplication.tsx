@@ -48,7 +48,7 @@ export const props = z.strictObject({
   ...c.variantProps(meta.variants),
   applicationRef: recordRef, unitRef: recordRef, unit: c.text(32),
   monthlyRent: z.number().positive(),
-  applicants: z.array(z.strictObject({ name: c.text(24), monthlyIncome: z.number().min(0), goto: c.screenId.optional() })).min(1).max(4),
+  applicants: z.array(z.strictObject({ name: c.text(24), monthly_income: z.number().min(0), goto: c.screenId.optional() })).min(1).max(4),
   moveIn: c.isoDate,
   checks: z.array(z.strictObject({
     kind: z.enum(["credit", "background", "income", "refs"]),
@@ -59,7 +59,7 @@ export const props = z.strictObject({
   note: c.text(applicationNoteMax).meta({ kind: undefined }).optional(),
 }).refine(({ checks }) => distinct(checks, ({ kind }) => kind), { path: ["checks"] })
   .refine(({ applicants, monthlyRent }) => {
-    const total = applicants.reduce((sum, applicant) => sum + applicant.monthlyIncome, 0);
+    const total = applicants.reduce((sum, applicant) => sum + applicant.monthly_income, 0);
     return Number.isFinite(total / monthlyRent);
   }, { path: ["monthlyRent"] });
 
@@ -70,7 +70,7 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
     unitRef: seed!.ref,
     unit: seed!.title,
     monthlyRent: 1,
-    applicants: [{ name: seed!.short, monthlyIncome: 0 }],
+    applicants: [{ name: seed!.short, monthly_income: 0 }],
     moveIn: seedDate,
     checks: [{ kind: "credit", status: "pending" }],
   };
@@ -84,8 +84,8 @@ export const examples = [
     monthlyRent: 1400,
     moveIn: "2027-01-12",
     applicants: [
-      { name: "Noor Desai", monthlyIncome: 3200, goto: "noor_profile" },
-      { name: "Sam Ortiz", monthlyIncome: 1700 },
+      { name: "Noor Desai", monthly_income: 3200, goto: "noor_profile" },
+      { name: "Sam Ortiz", monthly_income: 1700 },
     ],
     checks: [
       { kind: "credit", status: "passed", goto: "credit_details" },
@@ -101,7 +101,7 @@ export const examples = [
     unit: "Willow Flat",
     monthlyRent: 1200,
     moveIn: "2027-02-03",
-    applicants: [{ name: "Lee Morgan", monthlyIncome: 3600 }],
+    applicants: [{ name: "Lee Morgan", monthly_income: 3600 }],
     checks: [
       { kind: "credit", status: "flagged" },
       { kind: "refs", status: "missing" },

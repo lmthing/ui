@@ -5,10 +5,10 @@ export type ActivityRow = {
   id: string;
   at: string;
   kind: keyof ReturnType<typeof investWordsFor>["activity"]["kinds"];
-  assetId?: string | undefined;
+  asset_id?: string | undefined;
   assetName?: string;
   units?: number | undefined;
-  unitPrice?: number | undefined;
+  unit_price?: number | undefined;
   fee?: number | undefined;
   amount?: number | undefined;
   movement?: number;
@@ -19,7 +19,7 @@ export type ActivityRow = {
 
 export function activityMovement(row: ActivityRow) {
   if (row.movement !== undefined) return row.movement;
-  const trade = (row.units ?? 0) * (row.unitPrice ?? 0);
+  const trade = (row.units ?? 0) * (row.unit_price ?? 0);
   switch (row.kind) {
     case "buy":
       return -trade - (row.fee ?? 0);
@@ -40,7 +40,7 @@ export function activityCopy(row: ActivityRow, lang?: string, currency?: AppCurr
   const money = (amount: number) => compactMoneyLine(amount, currency, lang);
   const movement = activityMovement(row);
   const value = movement === undefined || !Number.isFinite(movement) ? w.unknown : money(movement);
-  const asset = row.assetName ?? row.assetId?.replaceAll("_", " ");
+  const asset = row.assetName ?? row.asset_id?.replaceAll("_", " ");
   const event = w.kinds[row.kind];
   return {
     event: asset ? w.event(event, asset) : event,
@@ -53,7 +53,7 @@ export function activityCopy(row: ActivityRow, lang?: string, currency?: AppCurr
     cash:
       typeof movement === "number" && Number.isFinite(movement) && movement > 0 ? w.positive(value) : value,
     units: row.units === undefined ? undefined : w.units(numberLine(row.units, lang)),
-    unit_price: row.unitPrice === undefined ? undefined : w.unitPrice(money(row.unitPrice)),
+    unit_price: row.unit_price === undefined ? undefined : w.unit_price(money(row.unit_price)),
     fee: row.kind === "buy" || row.kind === "sell" ? w.fee(money(row.fee ?? 0)) : undefined,
     status: row.voided ? w.voided : undefined,
     tone: row.voided ? "muted" : movement && movement > 0 ? "good" : "text",

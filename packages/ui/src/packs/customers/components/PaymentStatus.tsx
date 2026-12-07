@@ -12,6 +12,7 @@ import {
   KitRow,
   KitRowGroup,
   KitState,
+  useAppCurrency,
   useComponentState,
   useKit,
 } from "../../../kit";
@@ -82,7 +83,8 @@ export const meta = {
       share: { showLink: true },
     },
   },
-  read: (input, _state, lang?: string): string[] => paymentReading(input as z.output<typeof props>, lang),
+  read: (input, _state, lang?, _data?, currency?): string[] =>
+    paymentReading(input as z.output<typeof props>, lang, currency),
 } as const satisfies Meta;
 export const props = z
   .strictObject({
@@ -197,7 +199,7 @@ function PaymentFacts({
   density: ThemeDensity;
   lang: string;
 }) {
-  const details = paymentDetails(input, lang);
+  const details = paymentDetails(input, lang, useAppCurrency());
   const rows = [
     details.filter(({ part }) => part === "date" || part === "due"),
     details.filter(({ part }) => part === "paid" || part === "method"),
@@ -229,6 +231,7 @@ function Installments({
   density,
 }: Pick<PaymentProps, "installments"> & { density: ThemeDensity }) {
   const { lang, words } = useWords(customersWordsFor);
+  const currency = useAppCurrency();
   if (!installments?.length) return null;
   return (
     <KitContent {...{ density }}>
@@ -238,7 +241,7 @@ function Installments({
       />
       <KitRowGroup {...{ density }}>
         {installments.map((row) => {
-          const { date, amount } = installmentLine(row, lang);
+          const { date, amount } = installmentLine(row, lang, currency);
           return (
             <KitRow
               key={row.id}
@@ -306,13 +309,14 @@ export function PaymentStatus(input: PaymentProps) {
   const density = useKit().density;
   const state = useComponentState();
   const status = paymentStatus(input);
+  const currency = useAppCurrency();
   const tone = status === "paid" ? "good" : status === "overdue" ? "bad" : "warn";
   return (
     <KitCard padded part="root" {...{ density, surface }}>
       <KitContent lineRole="title" {...{ density }}>
         <KitHeader title={{ text: paymentLabels[status], part: "status", tone }} {...{ density }} />
         <KitFigure
-          value={{ text: compactMoneyLine(input.amount, undefined, lang), part: "amount" }}
+          value={{ text: compactMoneyLine(input.amount, currency, lang), part: "amount" }}
           unit={{ text: moneyLabels.total, role: "meta" }}
           {...{ density }}
         />

@@ -26,9 +26,14 @@ export const meta = {
   items: { key: "items", parts: ["tile", "root", "name", "price", "was", "photo", "badge", "sub", "add", "add_icon", "claimed", "claim_label", "claim_value", "claim_track"] },
   states: ["filled", "empty", "loading"],
   clocks: [offerClock()],
-  actions: { items: { root: ["press"], add: ["press"] }, noGoto: { items: ["add"] } },
-  read: (input, state, lang): string[] =>
-    state === "filled" ? dealsReading(input as z.output<typeof props>, lang) : [],
+  // A screen that cannot add to the basket from the grid leaves quick add off (lmthing decision 39).
+  actions: {
+    items: { root: ["press"], add: ["press"] },
+    noGoto: { items: ["add"] },
+    when: { add: { quickAdd: true } },
+  },
+  read: (input, state, lang?, _data?, currency?): string[] =>
+    state === "filled" ? dealsReading(input as z.output<typeof props>, lang, currency) : [],
 } as const satisfies c.Meta;
 
 const itemProps = z.strictObject({
@@ -38,7 +43,8 @@ const itemProps = z.strictObject({
   photo: c.photoOrImage(["product", "dish"]),
   badge: c.text(12).optional(),
   sub: c.text(48).optional(),
-  goto: c.screenId,
+  // Without a press target the tile only shows the product (a screen whose rows open nothing, decision 39).
+  goto: c.screenId.optional(),
   claimed: z.int().min(0).max(100).optional(),
 });
 // prettier-ignore
@@ -48,6 +54,7 @@ export const props = z
     style: z.literal("deals").optional(),
     ends: c.isoDate.optional(),
     endsAt: c.clock.optional(),
+    quickAdd: z.boolean().default(true),
     ...c.variantProps(meta.variants),
   })
   .refine(({ arrange, items }) => arrange === "rows" || items.every(({ sub }) => sub === undefined), { path: ["items"] })
@@ -139,10 +146,17 @@ type TileProps = {
   density: c.ThemeDensity;
   deals: boolean;
   offerSlot: boolean;
+  quickAdd: boolean;
 };
 
-function ProductTilePrice(item: TileProps["item"], density: c.ThemeDensity, deals: boolean, lang?: string) {
-  const { price, was } = productAmounts(item, lang);
+function ProductTilePrice(
+  item: TileProps["item"],
+  density: c.ThemeDensity,
+  deals: boolean,
+  lang: string | undefined,
+  currency?: c.AppCurrency,
+) {
+  const { price, was } = productAmounts(item, lang, currency);
   const amount = (
     <kit.KitText role="number" numberScale="compact" tabular part="price" {...{ density }}>
       {price}
@@ -254,10 +268,10 @@ function ProductClaimProgress({
   );
 }
 
-function ProductTile({ item, menu, density, deals, offerSlot }: TileProps) {
+function ProductTile({ item, menu, density, deals, offerSlot, quickAdd }: TileProps) {
   const { lang, words } = kit.useWords(commerceWordsFor);
   const group = density === "compact" ? "content" : "response";
-  const add = (
+  const add = quickAdd && (
     <kit.KitAction
       icon="plus"
       kind="secondary"
@@ -266,7 +280,8 @@ function ProductTile({ item, menu, density, deals, offerSlot }: TileProps) {
       a11y={words.addProduct(item.name)}
     />
   );
-  const { amount, offer } = ProductTilePrice(item, density, deals, lang);
+  const currency = kit.useAppCurrency();
+  const { amount, offer } = ProductTilePrice(item, density, deals, lang, currency);
   const details = <ProductTileDetails {...{ item, menu, density, group, amount, offer }} />;
   return (
     <kit.KitCard part="tile" padded {...{ density }}>
@@ -302,7 +317,8 @@ function ProductTile({ item, menu, density, deals, offerSlot }: TileProps) {
 function ProductSkeleton({ item, menu, density, deals, offerSlot }: TileProps) {
   const { lang, words } = kit.useWords(commerceWordsFor);
   const group = density === "compact" ? "content" : "response";
-  const { price, was } = productAmounts(item, lang);
+  const currency = kit.useAppCurrency();
+  const { price, was } = productAmounts(item, lang, currency);
   const prices = [["number", price, "start", "compact"]] satisfies Parameters<
     typeof kit.KitSkeleton
   >[0]["content"];
@@ -403,7 +419,7 @@ export function ProductGrid(input: GridProps) {
           const offerSlot = !menu && (pair?.was !== undefined || !!pair?.badge);
           return (
             <kit.PartScope key={item.id} {...context} item={item.id}>
-              <Tile {...{ item, menu, density, deals, offerSlot }} />
+              <Tile {...{ item, menu, density, deals, offerSlot }} quickAdd={input.quickAdd !== false} />
             </kit.PartScope>
           );
         })}

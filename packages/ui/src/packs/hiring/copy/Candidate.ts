@@ -10,7 +10,7 @@ type EvidenceReview = Application & {
   criteria: readonly {
     label: string;
     finding: Finding;
-    panelFindings?: readonly PanelFinding[] | undefined;
+    panel_findings?: readonly PanelFinding[] | undefined;
   }[];
   detail?: "full" | "brief" | undefined;
   style?: "panel" | undefined;
@@ -47,12 +47,12 @@ export function candidateReading(input: EvidenceReview, lang?: string) {
     applied,
     stage,
     outcome,
-    ...input.criteria.flatMap(({ label, finding, panelFindings }) => [
+    ...input.criteria.flatMap(({ label, finding, panel_findings }) => [
       candidate.reviewLine(label, candidate.findings[finding]),
-      ...(input.style === "panel" && panelFindings
+      ...(input.style === "panel" && panel_findings
         ? [
             candidate.panel,
-            ...panelFindings.flatMap((row) => {
+            ...panel_findings.flatMap((row) => {
               const panel = panelFindingCopy(row, input.detail, lang);
               return [
                 candidate.reviewLine(panel.interviewer, panel.finding),

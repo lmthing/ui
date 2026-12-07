@@ -7,8 +7,8 @@ type Account = {
   kind: keyof MoneyWords["accountKinds"];
   last4?: string | undefined;
   balance: number;
-  creditLimit?: number | undefined;
-  rewardsValue?: number | undefined;
+  credit_limit?: number | undefined;
+  rewards_value?: number | undefined;
 };
 
 export function accountCopy(
@@ -21,8 +21,8 @@ export function accountCopy(
   const exact = moneyLine(account.balance, currency, undefined, lang);
   const balance = exact.length > 11 ? compactMoneyLine(account.balance, currency, lang) : exact;
   const extras = [
-    ["credit_limit", account.creditLimit, words.accountCreditLimit],
-    ["rewards_value", account.rewardsValue, words.accountRewardsValue],
+    ["credit_limit", account.credit_limit, words.accountCreditLimit],
+    ["rewards_value", account.rewards_value, words.accountRewardsValue],
   ] as const;
   const details = extras.flatMap(([part, value, label]) => {
     if (value === undefined) return [];

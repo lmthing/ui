@@ -39,7 +39,7 @@ const host = (input: object, state: StateName = "filled") => {
 it("accepts both structures and bounded split data without Writer-authored calculations", () => {
   for (const input of examples) expect(props.safeParse(input).success).toBe(true);
   expect(props.parse(summary)).toMatchObject({ style: "summary", live: false, detail: "full" });
-  const split = { label: "A".repeat(8), seconds: 1, elevationDelta: -12 };
+  const split = { label: "A".repeat(8), seconds: 1, elevation_delta: -12 };
   expect(props.safeParse({ ...summary, splits: Array(30).fill(split) }).success).toBe(true);
   for (const fields of [
     { splits: Array(31).fill(split) },

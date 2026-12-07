@@ -34,7 +34,7 @@ describe("OrderStatus schema and boundaries", () => {
 
   it.each([
     {},
-    { ...order, steps: order.steps.slice(0, 2) },
+    { ...order, steps: order.steps.slice(0, 1) },
     { ...order, steps: Array.from({ length: 6 }, () => order.steps[0]) },
     { ...order, at: 3 },
     { ...order, at: -1 },
@@ -116,6 +116,16 @@ describe("OrderStatus states and parts", () => {
     expect(elements.has("home/c1/r3/time")).toBe(false);
     expect(elementAt(html, "home/c1/r2/root").attributes).toContain('aria-label="Current stage: Preparing"');
     expect(elementAt(html, "home/c1/next").attributes).toContain('aria-label="Mark as Ready"');
+  });
+
+  it("draws both steps when an app keeps two statuses", () => {
+    const input = { ...order, steps: [{ label: "Placed" }, { label: "Ready" }], at: 1 };
+    const parts = addressedElements(renderInstance("OrderStatus", input, "filled", theme));
+    expect(parts.get("home/c1/r1/label")?.text).toContain("Placed");
+    expect(parts.get("home/c1/r2/label")?.text).toContain("Ready");
+    expect(parts.has("home/c1/r3/label")).toBe(false);
+    expect(parts.has("home/c1/next")).toBe(false);
+    expect(props.safeParse({ ...input, at: 2 }).success).toBe(false);
   });
 
   it("hides only the secondary line in brief", () => {

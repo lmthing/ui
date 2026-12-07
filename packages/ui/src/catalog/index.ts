@@ -10,3 +10,5 @@ export * from "./archetypes";
 export * from "./flows";
 export * from "./trial";
 export { buildImagePrompt, imageRejectIf } from "./images";
+export * from "./needs";
+export * from "./pack-models";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loanDates, loanReading, loanToday } from "../../copy";
+import { loanDates, loanReading, loanReturned, loanToday } from "../../copy";
 
 const since = "2024-02-29";
 const today = "2024-03-02";
@@ -30,5 +30,19 @@ describe("loan dates", () => {
       "r1 Lent to Ana · Due back 1 Mar 2024 · Overdue · Mark returned · Remind Ana",
       "r2 Borrowed from Sam · Mark returned · Remind me",
     ]);
+  });
+});
+
+describe("a returned loan (packs are used, round 4)", () => {
+  const out = { since, due: "2024-03-01", way: "lent", person: "Ana" } as const;
+  it("reads as returned, never overdue, with no return or reminder offered", () => {
+    const [returned] = loanReading({ loans: [{ ...out, returned_on: "2024-03-02" }], detail: "full" }, "en", today);
+    expect(returned).toContain("Returned");
+    expect(returned).not.toContain("Overdue");
+    expect(returned).not.toContain("Mark returned");
+    expect(returned).not.toContain("Remind");
+    const [open] = loanReading({ loans: [out], detail: "full" }, "en", today);
+    expect(open).toContain("Mark returned");
+    expect(loanReturned({})).toBeUndefined();
   });
 });

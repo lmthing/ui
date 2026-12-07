@@ -45,3 +45,17 @@ it("keeps a part disabled until the last owner releases it and reports only effe
   registry.register("cell")();
   expect(listener).toHaveBeenCalledTimes(2);
 });
+
+it("gives a disabled row's reason to the first part of the row that has it, and drops it with the part", () => {
+  const registry = createDisabledParts();
+  const returned = registry.register("loans/r2/returned", "Available when the loan is Lent");
+  const remind = registry.register("loans/r2/remind", "Available when the loan is Lent");
+  registry.register("loans/r3/remind", "Available when the loan is Lent");
+  expect(registry.reasonAt("loans/r2/returned")).toBe("Available when the loan is Lent");
+  expect(registry.reasonAt("loans/r2/remind")).toBeUndefined();
+  expect(registry.reasonAt("loans/r3/remind")).toBe("Available when the loan is Lent");
+  returned();
+  expect(registry.reasonAt("loans/r2/remind")).toBe("Available when the loan is Lent");
+  remind();
+  expect(registry.reasonAt("loans/r2/remind")).toBeUndefined();
+});

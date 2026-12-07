@@ -29,7 +29,16 @@ it("labels booking states and actions", () => {
     booked: "Booked",
     confirmed: "Confirmed",
     pending: "Pending",
+    checked_in: "Checked in",
+    no_show: "No-show",
     cancelled: "Cancelled",
     done: "Done",
+  });
+});
+
+it("prices an appointment in the app currency (pack models, P1)", () => {
+  expect(appointmentDetails({ minutes: 60, price: 21 }, "en", "EUR")).toContainEqual({
+    part: "price",
+    text: "€21",
   });
 });

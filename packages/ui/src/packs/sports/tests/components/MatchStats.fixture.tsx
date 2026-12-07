@@ -16,7 +16,7 @@ const screen: ScreenLike = {
       periods: [...seed.periods, "Second half"],
       metrics: seed.metrics.map((metric) => ({
         ...metric,
-        periodValues: undefined,
+        period_values: undefined,
       })),
     },
     { id: "c2", c: "MatchStats", ...seed },

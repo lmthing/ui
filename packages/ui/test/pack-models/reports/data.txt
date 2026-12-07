@@ -1,0 +1,57 @@
+# data
+## Board: satisfied (member; lists card)
+  columns <- one row per value of card.status
+  columns[].label <- the choice's word
+  cards <- Work items
+  cards[].title <- card.title (text)
+  cards[].column <- position of status
+  cards[].tag <- card.tag (text)
+  cards[].who <- card.who (text)
+  cards[].goto <- opens card
+  root.press -> opens the record
+  root.move -> job move_card (Move, member)
+## Funnel: satisfied (member; shows one report)
+  title <- report.title (text)
+  stages <- one row per value of deal.stage
+  stages[].label <- the choice's word
+  stages[].count <- count of Deals
+  root.press -> not drawn: stages link nowhere
+## ActivityLog: satisfied (member; lists change)
+  entries <- Changes
+  entries[].who <- change.who (text)
+  entries[].photo <- change.photo (photo)
+  entries[].text <- change.text (text)
+  entries[].time <- change.time (text)
+  entries[].goto <- opens change
+  entries[].kind <- change.kind (enum)
+  kind.select -> looks only: filters the log by kind
+  root.press -> opens the record
+## SavedViews: satisfied (member; lists view)
+  views <- Saved views
+  views[].id <- view id
+  views[].label <- view.label (text)
+  views[].summary <- view.summary (text)
+  views[].layout <- view.layout (enum)
+  style <- fixed "list": a list, where a view can be removed
+  save.press -> job save_view (Save view, member)
+  root.select -> looks only: applies the view
+  remove.press -> job delete_view (Remove view, member)
+## LineChart: satisfied (member; shows one chart)
+  title <- chart.title (text)
+  unit <- chart.unit (text)
+  labels <- label of each week by start
+  series <- Metrics of the Chart
+  series[].label <- metric.label (text)
+  series[].values <- value of each weekly figure of the metric by week.start
+  root.select -> looks only: reads out one point
+## Heatmap: satisfied (member; shows one tracker)
+  title <- tracker.title (text)
+  unit <- tracker.unit (text)
+  style <- fixed "weeks": weeks of days, from the orders' dates
+  weeks <- orders per day (count), 28 days
+## BulkActions: left out (its rows are commands (archive, delete), not records; a command list is a screen's own controls)
+## Table: left out (each row's cells are a positional list of several fields of one record, of mixed kinds under declared columns; no source builds a list from several fields, and `catalog/needs` states such a cell as `other`)
+## jobs
+  move_card: member updates card, sets status; by Board root.move (member)
+  save_view: member creates view, sets label, summary; by SavedViews save.press (member)
+  delete_view: member deletes view; by SavedViews remove.press (member)

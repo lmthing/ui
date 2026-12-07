@@ -23,35 +23,35 @@ export const meta = {
   items: {
     key: "items",
     parts: ["root", "tile", "name", "photo", "price", "saved_price", "badge", "alert", "target_label", "claim", "claim_label", "move", "move_label", "remove", "remove_icon"],
-    set: { alert: { prop: "targetPrice", min: 0, max: maxPrice } },
+    set: { alert: { prop: "target_price", min: 0, max: maxPrice } },
   },
   states: ["filled", "empty", "loading", "success", "error"],
   actions: {
     items: { root: ["press"], move: ["press"], alert: ["set"], claim: ["toggle"], remove: ["press"] },
-    when: { root: { linked: true }, move: { available: true }, claim: { shared: true } },
+    when: { root: { linked: true }, move: { available: true, moves: true }, alert: { edits: true }, remove: { edits: true }, claim: { shared: true } },
     noGoto: { items: ["move", "remove"] },
   },
   successActions: ["root.press", "move.press", "alert.set", "claim.toggle", "remove.press"],
   readSuccess: true,
-  recordRuntime: { kind: "saved_products", presses: { remove: savedPress("remove"), move: savedPress("move") }, project: projectSaved },
   read: (input, state, lang, _data, currency): string[] => savedListReading(input as SavedProps, state, lang, currency),
 } as const satisfies c.Meta;
 
 // prettier-ignore
 const item = z.strictObject({
   id: c.text(24).meta({ kind: undefined }), name: c.text(28), photo: c.photoOrImage(["product","dish","item"]).optional(),
-  price, savedPrice: price.optional(), targetPrice: price.optional(),
+  price, saved_price: price.optional(), target_price: price.optional(),
   stock: z.int().min(0).optional(), claimed: z.boolean().default(false), goto: c.screenId.optional(),
 });
 
 // prettier-ignore
 export const props = z.strictObject({
-    items: z.array(item).min(1).max(12), shared: z.boolean().default(false), ...c.variantProps(meta.variants),
+    items: z.array(item).min(1).max(12), shared: z.boolean().default(false),
+    moves: z.boolean().default(true), edits: z.boolean().default(true), ...c.variantProps(meta.variants),
   })
   .refine(({ items }) => new Set(items.map(({ id }) => id)).size === items.length, { path: ["items"] })
   .overwrite((input) => ({
     ...input,
-    items: input.items.map((row) => ({ ...row, productRef: row.id, linked: Boolean(row.goto), available: row.stock !== 0 })),
+    items: input.items.map((row) => ({ ...row, linked: Boolean(row.goto), available: row.stock !== 0 })),
   }));
 
 export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props> {
@@ -74,12 +74,12 @@ export const examples = [
         name: "Glazed fern pot",
         photo: "lib:fern",
         price: 12,
-        savedPrice: 16,
-        targetPrice: 11,
+        saved_price: 16,
+        target_price: 11,
         stock: 8,
         goto: "fern",
       },
-      { id: "basil_planter", name: "Basil planter", photo: "lib:basil", price: 10, savedPrice: 10, stock: 2 },
+      { id: "basil_planter", name: "Basil planter", photo: "lib:basil", price: 10, saved_price: 10, stock: 2 },
     ],
   },
   {
@@ -91,12 +91,12 @@ export const examples = [
         name: "Reflective lead",
         photo: "lib:dog",
         price: 18,
-        savedPrice: 20,
-        targetPrice: 15,
+        saved_price: 20,
+        target_price: 15,
         claimed: true,
         goto: "lead",
       },
-      { id: "treat_pouch", name: "Treat pouch", photo: "local:2", price: 14, savedPrice: 16, stock: 0 },
+      { id: "treat_pouch", name: "Treat pouch", photo: "local:2", price: 14, saved_price: 16, stock: 0 },
     ],
   },
 ] satisfies z.input<typeof props>[];
@@ -133,26 +133,8 @@ export const probes = [
   read("Start removing the basil planter from saved items", { address: "s1/r2/remove", action: "press" }),
 ] satisfies c.Probe[];
 
-type SavedProps = c.Props<typeof props, typeof meta> & { moved?: boolean };
+type SavedProps = c.Props<typeof props, typeof meta>;
 type SavedRow = z.output<typeof item>;
-type SavedChange = { id: string; kind: "move" | "remove" };
-// Keep Writer rows and their ordinals intact so later alert edits still target the original item.
-function projectSaved({ props, journal }: c.RecordContext): c.Values {
-  const rows = props.items as (SavedRow & { productRef: string })[];
-  const removed = new Set((journal as SavedChange[]).map(({ id }) => id));
-  return {
-    items: rows.filter(({ productRef }) => !removed.has(productRef)),
-    moved: (journal.at(-1) as SavedChange | undefined)?.kind === "move",
-  };
-}
-
-function savedPress(kind: SavedChange["kind"]): NonNullable<c.RecordRuntime["presses"]>[string] {
-  return {
-    target: (row) => String(row.productRef),
-    plan: (_context, row) => ({ operation: { kind, id: String(row.productRef) } satisfies SavedChange }),
-  };
-}
-
 function SavedDetails({ row, grid, density }: { row: SavedRow; grid: boolean; density: c.ThemeDensity }) {
   const { lang, words } = kit.useWords(commerceWordsFor);
   const currency = kit.useAppCurrency();
@@ -238,14 +220,14 @@ function SavedClaim({ row, density }: SavedControlProps) {
   );
 }
 
-function SavedControls({ row, shared, density }: SavedControlProps & { shared: boolean }) {
+function SavedControls({ row, shared, density, edits, moves }: SavedControlProps & Pick<SavedProps, "shared" | "edits" | "moves">) {
   const {
     words: { savedList: words },
   } = kit.useWords(commerceWordsFor);
   const loading = kit.useComponentState() === "loading";
   return (
     <>
-      <kit.KitContent density={density}>
+      {edits && <kit.KitContent density={density}>
         {loading ? (
           <kit.KitSkeleton shape="figure" inset="none" content={[["caption", words.target]]} />
         ) : (
@@ -259,19 +241,19 @@ function SavedControls({ row, shared, density }: SavedControlProps & { shared: b
           kind="number"
           label={words.alert(row.name)}
           hint=""
-          value={row.targetPrice === undefined ? undefined : String(row.targetPrice)}
+          value={row.target_price === undefined ? undefined : String(row.target_price)}
           projected
           compact
           min={0}
           max={maxPrice}
           step={0.01}
         />
-      </kit.KitContent>
+      </kit.KitContent>}
       {shared && <SavedClaim {...{ row, density }} />}
-      <kit.KitGrid fitLast density={density}>
-        <kit.KitAction part="move" kind="secondary" full label={words.move} disabled={row.stock === 0} />
-        <kit.KitAction part="remove" kind="quiet" icon="trash" a11y={words.remove(row.name)} />
-      </kit.KitGrid>
+      {(moves || edits) && <kit.KitGrid fitLast density={density}>
+        {moves && <kit.KitAction part="move" kind="secondary" full label={words.move} disabled={row.stock === 0} />}
+        {edits && <kit.KitAction part="remove" kind="quiet" icon="trash" a11y={words.remove(row.name)} />}
+      </kit.KitGrid>}
     </>
   );
 }
@@ -311,12 +293,12 @@ export function SavedList(input: SavedProps) {
   const live = kit.useLiveControls(meta, input) as SavedProps;
   const density = kit.useKit().density;
   const surface = "card";
-  const { arrange, shared, items, moved } = live;
+  const { arrange, shared, items, edits, moves } = live;
   const grid = arrange === "grid";
   const empty = state === "empty" || !items.length;
   const loading = state === "loading";
   const error = state === "error";
-  const success = state === "success" || (state === "filled" && moved);
+  const success = state === "success";
   return (
     <kit.KitCard part="root" style={empty || error ? "inset" : "cards"} density={density}>
       {success && (
@@ -340,7 +322,7 @@ export function SavedList(input: SavedProps) {
                 ) : (
                   <SavedDetails {...{ row, grid, density }} />
                 )}
-                <SavedControls {...{ row, shared, density }} />
+                <SavedControls {...{ row, shared, density }} edits={edits !== false} moves={moves !== false} />
               </kit.KitCard>
             </kit.PartScope>
           ))}

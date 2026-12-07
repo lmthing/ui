@@ -9,6 +9,8 @@ const loan = {
   firstDue: "2026-12-01",
   payments: [],
 };
+const { firstDue, ...terms } = loan;
+const payoff = { debts: [{ ...terms, first_due: firstDue }] };
 const cases = [
   ["Loan", "summary", "brief", loan, ["loan/edit"]],
   ["Loan", "schedule", "full", loan, ["loan/edit"]],
@@ -26,10 +28,10 @@ it.each(cases)("migrates %s %s to %s and keeps the original targets", (c, style,
   const parsed = def.props.parse(input);
   expect(parsed).toMatchObject({ detail, goto: "terms" });
   const stamped = stampItemIds(def.meta, parsed);
-  if (c === "Payoff") expect(stamped).toMatchObject({ debts: [{ id: "r1", ...loan }] });
+  if (c === "Payoff") expect(stamped).toMatchObject({ debts: [{ id: "r1", ...payoff.debts[0] }] });
   expect(affordancesOf(def.meta, stamped, "loan").map(({ address }) => address)).toEqual(actions);
   expect(readComponent(def, input, "loan")).toEqual(
-    readComponent(def, { ...source, detail, goto: "terms" }, "loan"),
+    readComponent(def, { ...(c === "Payoff" ? payoff : source), detail, goto: "terms" }, "loan"),
   );
   const explicit = detail === "full" ? "brief" : "full";
   const overridden = migrateLine({ ...original, detail: explicit });

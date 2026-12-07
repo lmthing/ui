@@ -63,12 +63,12 @@ export const meta = {
   read: minutesReading,
 } as const satisfies c.Meta;
 
-const decision = z.strictObject({ id: ref, title: c.text(32), text: c.text(200), voteId: ref.optional() });
+const decision = z.strictObject({ id: ref, title: c.text(32), text: c.text(200), vote_id: ref.optional() });
 const followUp = z.strictObject({
   id: ref,
-  decisionId: ref,
+  decision_id: ref,
   text: c.text(36),
-  ownerId: ref,
+  owner_id: ref,
   due: c.isoDate.optional(),
   done: z.boolean(),
 });
@@ -93,7 +93,7 @@ export const props = schema
   .refine(
     ({ decisions, actions }) =>
       distinct(actions, (row) => row.id) &&
-      actions.every((row) => decisions.some(({ id }) => row.decisionId === id)),
+      actions.every((row) => decisions.some(({ id }) => row.decision_id === id)),
     { path: ["actions"] },
   )
   .overwrite((input) => ({
@@ -104,7 +104,7 @@ export const props = schema
         ...row,
         entryId: row.id,
         kind: "decision",
-        linked: Boolean(row.voteId),
+        linked: Boolean(row.vote_id),
         visible: true,
         showText: input.style === "record",
       })),
@@ -134,23 +134,23 @@ export const examples: z.input<typeof props>[] = [
         id: "shed_purchase",
         title: "Buy a shared tool shed",
         text: "Get quotes before ordering the shed.",
-        voteId: "shed",
+        vote_id: "shed",
       },
     ],
     actions: [
       {
         id: "quotes",
-        decisionId: "shed_purchase",
+        decision_id: "shed_purchase",
         text: "Obtain three quotes",
-        ownerId: "ana",
+        owner_id: "ana",
         due: "2026-11-28",
         done: true,
       },
       {
         id: "delivery",
-        decisionId: "shed_purchase",
+        decision_id: "shed_purchase",
         text: "Arrange shed delivery",
-        ownerId: "lee",
+        owner_id: "lee",
         done: false,
       },
     ],
@@ -165,7 +165,7 @@ export const examples: z.input<typeof props>[] = [
     attendance: { presentIds: ["lee"], apologiesIds: ["ana"] },
     decisions: [{ id: "route", title: "Adopt the winter route", text: "Start at the park gate in winter." }],
     actions: [
-      { id: "confirm_dates", decisionId: "route", text: "Confirm walk dates", ownerId: "lee", done: false },
+      { id: "confirm_dates", decision_id: "route", text: "Confirm walk dates", owner_id: "lee", done: false },
     ],
   },
 ] satisfies z.input<typeof props>[];

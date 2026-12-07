@@ -22,10 +22,10 @@ describe("Pantry date copy and ordering", () => {
   it("orders dated records first, preserves ties, ids and the input", () => {
     const items = [
       { id: "r1" },
-      { id: "r2", useBy: "2026-11-22" },
-      { id: "r3", useBy: "2026-11-18" },
-      { id: "r4", useBy: "2026-11-22" },
-      { id: "r5", useBy: "9999-12-31" },
+      { id: "r2", use_by: "2026-11-22" },
+      { id: "r3", use_by: "2026-11-18" },
+      { id: "r4", use_by: "2026-11-22" },
+      { id: "r5", use_by: "9999-12-31" },
       { id: "r6" },
     ];
     expect(pantryOrder(items).map((item) => item.id)).toEqual(["r3", "r2", "r4", "r5", "r1", "r6"]);

@@ -113,8 +113,8 @@ describe("Pantry stock and opened date", () => {
     ["0", 0, true],
   ] as const)(
     "uses the same rule in the view and reader for %s at %s without adding actions",
-    (qty, lowAt, low) => {
-      const input = { items: [{ ...item, qty, lowAt }] };
+    (qty, low_at, low) => {
+      const input = { items: [{ ...item, qty, low_at }] };
       const html = draw("Pantry", input);
       const reading = readComponent(def, input, "p1").join("\n");
       const actions = affordancesOf(def.meta, stampItemIds(def.meta, def.props.parse(input)), "p1");
@@ -124,13 +124,13 @@ describe("Pantry stock and opened date", () => {
     },
   );
   it("validates opened dates and shows them independently of expiry and detail", () => {
-    const input = { detail: "brief", items: [{ ...item, openedOn: "2024-02-29", useBy: "2024-03-02" }] };
+    const input = { detail: "brief", items: [{ ...item, opened_on: "2024-02-29", use_by: "2024-03-02" }] };
     const html = addressedElements(draw("Pantry", input));
     expect(html.get("home/c1/r1/opened_on")?.text.join(" ")).toMatch(/^Opened .*29/);
     expect(html.has("home/c1/r1/use_by")).toBe(true);
     expect(html.has("home/c1/r1/place")).toBe(false);
     expect(readComponent(def, input, "p1").join("\n")).toContain("2024-02-29");
-    for (const extra of [{ openedOn: "2026-02-29" }, { lowAt: -1 }, { restock: true }])
+    for (const extra of [{ opened_on: "2026-02-29" }, { low_at: -1 }, { restock: true }])
       expect(def.props.safeParse({ items: [{ ...item, ...extra }] }).success).toBe(false);
   });
 });

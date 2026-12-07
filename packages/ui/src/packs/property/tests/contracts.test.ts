@@ -55,7 +55,7 @@ it("uses half-open let dates, ignores cancelled lets and only opens linked unit 
     Units.props.safeParse({ ...input, lets: [first!, { ...next!, start: "2026-11-20", cancelled: false }] })
       .success,
   ).toBe(false);
-  expect(Units.props.safeParse({ ...input, lets: [{ ...first!, unitRef: "unknown" }] }).success).toBe(false);
+  expect(Units.props.safeParse({ ...input, lets: [{ ...first!, unit_ref: "unknown" }] }).success).toBe(false);
   expect(readComponent(Units, Units.examples[0], "u1").join("\n")).toContain(
     "[u1/r1 press→property_unit_detail]",
   );
@@ -103,7 +103,7 @@ it("reads viewings in instant order with computed ends and retains the original 
   const example = Viewings.examples[1]!.viewings[0]!;
   const viewings = [
     { ...example, start: "2026-10-17T12:00:00-02:00" },
-    { ...example, viewingRef: "willow_view", unit: "Willow Flat", start: "2026-10-17T14:00:00+02:00" },
+    { ...example, viewing_ref: "willow_view", unit: "Willow Flat", start: "2026-10-17T14:00:00+02:00" },
   ];
   const reading = readComponent(Viewings, { viewings }, "v1").join("\n");
   expect(reading.indexOf("r2 · Willow Flat")).toBeLessThan(reading.indexOf("r1 · North Cabin"));
@@ -133,10 +133,10 @@ it("keeps precisely paid charges settled and isolates future charges", () => {
   const receipt = sample.receipts[0]!;
   const input = {
     ...sample,
-    charges: [settled, { ...settled, chargeRef: "future", due: "2026-12-01" }],
+    charges: [settled, { ...settled, charge_ref: "future", due: "2026-12-01" }],
     receipts: [
       { ...receipt, amount: 0.7 },
-      { ...receipt, receiptRef: "second", amount: 0.1 },
+      { ...receipt, receipt_ref: "second", amount: 0.1 },
     ],
   };
   const ledger = readComponent(RentRoll, input, "r1").join("\n");
@@ -147,7 +147,7 @@ it("keeps precisely paid charges settled and isolates future charges", () => {
   const outstanding = readComponent(RentRoll, { ...input, style: "outstanding" }, "r1").join("\n");
   expect(outstanding).not.toContain("/record press");
   expect(
-    RentRoll.props.safeParse({ ...input, receipts: [{ ...receipt, chargeRef: "missing" }] }).success,
+    RentRoll.props.safeParse({ ...input, receipts: [{ ...receipt, charge_ref: "missing" }] }).success,
   ).toBe(false);
 });
 

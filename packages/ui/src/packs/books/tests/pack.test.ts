@@ -57,11 +57,11 @@ describe("books scaffold", () => {
     for (const id of ids) expect(lines.some(({ c }) => c === id)).toBe(true);
     const { id: _id, c: _c, ...input } = lines.find(({ id }) => id === "l1");
     const { entries } = components.Ledger.props.parse(input);
-    expect(entries.filter(({ direction, transferRef }) => direction === "in" && !transferRef)).toHaveLength(
+    expect(entries.filter(({ direction, transfer_ref }) => direction === "in" && !transfer_ref)).toHaveLength(
       6,
     );
     expect(
-      entries.filter(({ direction, transferRef }) => direction === "in" && transferRef).map(({ net }) => net),
+      entries.filter(({ direction, transfer_ref }) => direction === "in" && transfer_ref).map(({ net }) => net),
     ).toEqual([40, 20]);
     expect(lines.find(({ c }) => c === "Progress")).toMatchObject({ bars: [{ value: 60, of: 90 }] });
   });

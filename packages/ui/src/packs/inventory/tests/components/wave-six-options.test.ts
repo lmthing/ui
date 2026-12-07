@@ -158,8 +158,8 @@ describe("Loans options", () => {
     const input = {
       detail: "brief",
       loans: [
-        { ...loan, conditionOut: "Clean" },
-        { ...loan, conditionIn: "Minor nick" },
+        { ...loan, condition_out: "Clean" },
+        { ...loan, condition_in: "Minor nick" },
       ],
     };
     const parts = draw("Loans", input);
@@ -177,7 +177,7 @@ describe("Loans options", () => {
 
   it("bounds both notes and rejects blanks", () => {
     const { props } = components.Loans;
-    for (const key of ["conditionOut", "conditionIn"]) {
+    for (const key of ["condition_out", "condition_in"]) {
       expect(props.safeParse({ loans: [{ ...loan, [key]: "X".repeat(48) }] }).success).toBe(true);
       for (const value of [" ", "X".repeat(49)])
         expect(props.safeParse({ loans: [{ ...loan, [key]: value }] }).success).toBe(false);

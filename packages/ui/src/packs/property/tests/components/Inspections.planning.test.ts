@@ -7,8 +7,8 @@ const { props, examples } = components.Inspections;
 const sample = examples[0]!;
 const room = sample.rooms[0]!;
 const check = room.checks[0]!;
-const other = { ...check, checkRef: "wall", title: "Wall", photos: [] };
-const secondRoom = { roomRef: "hall", title: "Hall", checks: [other] };
+const other = { ...check, check_ref: "wall", title: "Wall", photos: [] };
+const secondRoom = { room_ref: "hall", title: "Hall", checks: [other] };
 const screen = (rooms: z.input<typeof props>["rooms"]) => ({
   id: "home",
   components: [{ ...sample, rooms, id: "i1", c: "Inspections" }],

@@ -1,6 +1,7 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   components,
+  componentNeeds,
   createRegistry,
   packReady,
   readComponent,
@@ -24,7 +25,7 @@ describe("SavedList schema and boundaries", () => {
   it.each(examples)("accepts a domain example", (example) =>
     expect(props.safeParse(example).success).toBe(true),
   );
-  it("accepts the exact list limit and preserves saved product ids separately from view addresses", () => {
+  it("accepts the exact list limit and stamps distinct view addresses", () => {
     const items = Array.from({ length: 12 }, (_, i) => ({
       id: `${i}`.padEnd(24, "a"),
       name: "x".repeat(28),
@@ -32,7 +33,7 @@ describe("SavedList schema and boundaries", () => {
     }));
     const parsed = stampItemIds(meta, props.parse({ items })).items;
     expect(parsed).toHaveLength(12);
-    expect(parsed[0]).toMatchObject({ ...items[0], id: "r1", claimed: false, productRef: items[0]!.id });
+    expect(parsed[0]).toMatchObject({ ...items[0], id: "r1", claimed: false });
     expect(props.safeParse({ items: [...items, { ...items[0], id: "thirteen" }] }).success).toBe(false);
   });
   it.each([
@@ -46,8 +47,8 @@ describe("SavedList schema and boundaries", () => {
       { name: "x".repeat(29) },
       { price: -1 },
       { price: 1.005 },
-      { savedPrice: Infinity },
-      { targetPrice: 100000 },
+      { saved_price: Infinity },
+      { target_price: 100000 },
       { stock: -1 },
       { stock: 1.5 },
       { claimed: "yes" },
@@ -153,18 +154,28 @@ function runtimeFor(input: unknown) {
 }
 
 describe("SavedList read and act", () => {
-  it("opens only linked items and moves an available item once, without navigating", () => {
+  it("draws bound rows with no list-owned records or unused controls", () => {
+    const input = { ...rows, edits: false, moves: false };
+    expect(componentNeeds(def)).toMatchObject({ key: "items", blocked: [] });
+    const parts = addressedElements(render(input));
+    expect(parts.has(address("r1/name"))).toBe(true);
+    expect(parts.has(address("r2/name"))).toBe(true);
+    for (const part of ["move", "alert", "remove", "claim"]) {
+      expect(parts.has(address(`r1/${part}`))).toBe(false);
+      expect(readComponent(def, input, "s1").join("\n")).not.toContain(`[s1/r1/${part} `);
+    }
+  });
+  it("opens only linked items and dispatches a move without changing the bound rows", () => {
     const { runtime, press, onLink, onAction } = runtimeFor(rows);
     expect(runtime.read()).toContain("press its /move action");
     expect(press("r2/root")).toBe(false);
     expect(press("r1/root")).toBe(true);
     expect(onLink).toHaveBeenCalledOnce();
     expect(press("r1/move")).toBe(true);
-    expect(press("r1/move")).toBe(false);
+
     expect(onAction).toHaveBeenCalledWith({ address: "home/c1/r1/move", action: "press" });
     expect(onLink).toHaveBeenCalledOnce();
-    expect(runtime.read()).toContain("Saved list updated");
-    expect(runtime.read()).not.toContain("Glazed fern pot");
+    expect(runtime.read()).toContain("Glazed fern pot");
     expect(runtime.read()).toContain("[c1/r2/move press");
   });
 
@@ -179,22 +190,15 @@ describe("SavedList read and act", () => {
     expect(gift.runtime.read()).toContain("[c1/r2/claim toggle:off !needs-people]");
   });
 
-  it("confirms only removal, preserves IDs, and edits the surviving row even after a cancellation", () => {
-    const { runtime, press, set } = runtimeFor(rows);
+  it("keeps bound rows on remove and edits the second row in place", () => {
+    const { runtime, press, set, onAction } = runtimeFor(rows);
     expect(press("r1/remove")).toBe(true);
     expect(runtime.confirmation).toBeDefined();
-    expect(runtime.press("home/confirm/cancel").ok).toBe(true);
-    expect(runtime.read()).toContain("Glazed fern pot");
-    expect(press("r1/remove")).toBe(true);
     expect(runtime.press("home/confirm/confirm").ok).toBe(true);
-    expect(runtime.read()).not.toContain("Glazed fern pot");
-    expect(set("r1/alert", 9)).toBe(false);
+    expect(onAction).toHaveBeenCalledWith({ address: "home/c1/r1/remove", action: "press" });
+    expect(runtime.read()).toContain("Glazed fern pot");
     for (const value of [-1, 1.005, 100000, "12"]) expect(set("r2/alert", value), String(value)).toBe(false);
     expect(set("r2/alert", 9.55)).toBe(true);
     expect(runtime.read()).toContain("Target price · $9.55");
-    expect(press("r2/remove")).toBe(true);
-    expect(runtime.press("home/confirm/confirm").ok).toBe(true);
-    expect(runtime.read()).not.toContain("Basil planter");
-    expect(runtime.read()).not.toContain("press]");
   });
 });

@@ -25,7 +25,8 @@ export const meta = {
   deviceData: ["basket"],
   deviceDataVisible: ({ basket }) => basketSummary(basket) !== undefined,
   previewDeviceData: ({ state }) => ({ basket: state === "filled" ? [{ count: 3, total: 24.5 }] : [] }),
-  read: (_input, state, lang, data): string[] => cartBarReading(state, data?.basket, lang),
+  read: (_input, state, lang, data, currency): string[] =>
+    cartBarReading(state, data?.basket, lang, currency),
 } as const satisfies c.Meta;
 
 export const props = z.strictObject({
@@ -62,7 +63,8 @@ export function CartBar(input: c.Props<typeof props, typeof meta>) {
   const emphasis = kit.useVariant("emphasis", meta.variants.emphasis, input.emphasis);
   const { basket } = kit.useDeviceData();
   const { lang, words } = kit.useWords(commerceWordsFor);
-  const lines = state === "filled" && cartBarLines(basket, lang, words.cartBar);
+  const currency = kit.useAppCurrency();
+  const lines = state === "filled" && cartBarLines(basket, lang, words.cartBar, currency);
   if (!lines) return null;
   const quiet = emphasis === "quiet";
   const finish = { density, emphasis };

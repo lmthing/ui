@@ -1,0 +1,167 @@
+# hiring
+## JobFeed: satisfied (seeker; lists opening)
+  jobs <- Job openings
+  jobs[].job_id <- opening.code (text)
+  jobs[].title <- opening.title (text)
+  jobs[].employer <- opening.employer (text)
+  jobs[].place <- opening.place (text)
+  jobs[].workplace <- opening.workplace (enum)
+  jobs[].easy_apply <- opening.easy_apply (boolean)
+  jobs[].saved <- opening.saved (boolean)
+  jobs[].posted <- opening.posted (date)
+  jobs[].goto <- opens opening
+  root.press -> opens the record
+  save.toggle -> job save (Toggle bookmark, seeker)
+  apply.press -> job apply (Start an application, seeker)
+## JobPost: satisfied (seeker, recruiter; shows one opening)
+  jobId <- opening.code (text)
+  title <- opening.title (text)
+  employer <- opening.employer (text)
+  place <- opening.place (text)
+  workplace <- opening.workplace (enum)
+  contract <- opening.contract (enum)
+  about <- opening.about (text)
+  requirements <- [opening.requirement]
+  benefits <- [opening.benefit]
+  easyApply <- opening.easy_apply (boolean)
+  closes <- opening.closes (date)
+  saved <- opening.saved (boolean)
+  goto <- opens apply
+  save.toggle -> job save (Toggle bookmark, seeker)
+  apply.press -> job apply (Start an application, seeker)
+  publish.press -> job publish (Publish the opening, recruiter)
+## ApplicantPipeline: satisfied (recruiter; shows one opening)
+  arrange = "rows" (look)
+  jobId <- opening.code (text)
+  title <- opening.title (text)
+  applicants <- Applications of the Job opening
+  applicants[].application_id <- application.code (text)
+  applicants[].name <- application.candidate.name (text)
+  applicants[].stage <- application.stage (enum)
+  applicants[].outcome <- application.outcome (enum)
+  applicants[].applied <- application.applied (date)
+  applicants[].next <- application.next (text)
+  applicants[].next_at <- application.follow_up (date)
+  applicants[].goto <- opens application
+  root.press -> opens the record
+  root.move -> job move_stage (Move to the selected stage, recruiter)
+## Candidate: satisfied (recruiter; shows one application)
+  applicationId <- application.code (text)
+  jobId <- application.opening.code (text)
+  name <- application.candidate.name (text)
+  photo <- application.candidate.photo (photo)
+  role <- application.opening.title (text)
+  applied <- application.applied (date)
+  stage <- application.stage (enum)
+  outcome <- application.outcome (enum)
+  criteria <- Review criteria of the Application
+  criteria[].label <- criterion.label (text)
+  criteria[].finding <- criterion.finding (enum)
+  criteria[].evidence <- criterion.evidence (text)
+  interviewGoto <- opens schedule
+  offerGoto <- opens draft
+  resumeGoto <- opens resume
+  interview.press -> job schedule (Schedule an interview, recruiter)
+  offer.press -> job draft (Draft an offer, recruiter)
+  hire.press -> job hire (Mark hired, recruiter)
+  reject.press -> job reject (Record a rejection, recruiter)
+  withdraw.press -> job log_withdrawal (Record a withdrawal, recruiter)
+  resume.press -> opens the record
+  finding.select -> job review (Record review evidence, recruiter)
+  evidence.type -> job review (Record review evidence, recruiter)
+## Interview: satisfied (recruiter; shows one interview)
+  interviewId <- interview id
+  applicationId <- interview.application.code (text)
+  candidate <- interview.application.candidate.name (text)
+  role <- interview.application.opening.title (text)
+  date <- interview.date (date)
+  time <- interview.time (time)
+  minutes <- interview.minutes (integer)
+  format <- interview.format (enum)
+  place <- interview.place (text)
+  interviewers <- [interview.interviewer]
+  status <- interview.status (enum)
+  goto <- opens edit_interview
+  rescheduleGoto <- opens reschedule_interview
+  edit.press -> job edit_interview (Edit the interview, recruiter)
+  cancel.press -> job cancel (Cancel the interview, recruiter)
+  complete.press -> job complete (Complete the interview, recruiter)
+  invite.send -> job invite (Send interview invitation, recruiter)
+  join.press -> not drawn: the interview is in person and has no video link
+  reschedule.press -> job edit_interview (Edit the interview, recruiter)
+## Offer: satisfied (recruiter; shows one offer)
+  offerId <- offer id
+  applicationId <- offer.application.code (text)
+  candidate <- offer.application.candidate.name (text)
+  role <- offer.application.opening.title (text)
+  employer <- offer.application.opening.employer (text)
+  pay <- offer.pay (money)
+  per <- offer.per (enum)
+  hoursPerWeek <- offer.hours (number)
+  start <- offer.start (date)
+  respondBy <- offer.respond_by (date)
+  conditions <- [offer.condition]
+  status <- offer.status (draft)
+  goto <- opens edit_offer
+  edit.press -> job edit_offer (Edit the draft offer, recruiter)
+  send.send -> job send_offer (Send the offer, recruiter)
+  accept.press -> not drawn: this placement is a draft
+  decline.press -> not drawn: this placement is a draft
+  withdraw.press -> not drawn: this placement is a draft
+## Applications: satisfied (seeker; shows one person)
+  applications <- Applications of the Candidate profile
+  applications[].application_id <- application.code (text)
+  applications[].role <- application.opening.title (text)
+  applications[].employer <- application.opening.employer (text)
+  applications[].stage <- application.stage (enum)
+  applications[].outcome <- application.outcome (enum)
+  applications[].applied <- application.applied (date)
+  applications[].last_contact <- application.contacted (date)
+  applications[].next <- application.next (text)
+  applications[].next_at <- application.follow_up (date)
+  applications[].goto <- opens application
+  root.press -> opens the record
+  followup.check -> job follow_up (Log a follow-up and clear the reminder, seeker)
+  withdraw.press -> job withdraw (Withdraw the application, seeker)
+## ResumeProfile: satisfied (seeker; shows one person)
+  name <- person.name (text)
+  headline <- person.headline (text)
+  location <- person.location (text)
+  openToWork <- person.open_to_work (boolean)
+  experience <- Work history of the Candidate profile
+  experience[].role <- experience.role (text)
+  experience[].org <- experience.org (text)
+  experience[].start <- experience.start (text)
+  experience[].end <- experience.end (text)
+  experience[].summary <- experience.summary (text)
+  education <- Qualifications of the Candidate profile
+  education[].credential <- education.credential (text)
+  education[].school <- education.school (text)
+  education[].year <- education.year (text)
+  skills <- the words of skill
+  editGoto <- opens edit_resume
+  open.toggle -> job availability (Set open to work, seeker)
+  edit.press -> job edit_resume (Edit profile, seeker)
+  cv.press -> not drawn: there is no host CV attachment
+  share.press -> looks only: hands the profile to the host share sheet without changing the record
+## jobs
+  save: seeker updates opening, sets saved; by JobFeed save.toggle (seeker); JobPost save.toggle (seeker, recruiter)
+  apply: seeker creates application, stage -> applied; by JobFeed apply.press (seeker); JobPost apply.press (seeker, recruiter)
+  publish: recruiter updates opening, sets published; by JobPost publish.press (seeker, recruiter)
+  move_stage: recruiter updates application, sets stage; by ApplicantPipeline root.move (recruiter)
+  schedule: recruiter creates interview, status -> proposed; by Candidate interview.press (recruiter)
+  draft: recruiter creates offer, status -> draft; by Candidate offer.press (recruiter)
+  hire: recruiter updates application, outcome -> hired; by Candidate hire.press (recruiter)
+  reject: recruiter updates application, outcome -> rejected; by Candidate reject.press (recruiter)
+  log_withdrawal: recruiter updates application, outcome -> withdrawn; by Candidate withdraw.press (recruiter)
+  withdraw: seeker updates application, outcome -> withdrawn; by Applications withdraw.press (seeker)
+  review: recruiter updates criterion, sets finding, evidence; by Candidate finding.select (recruiter); Candidate evidence.type (recruiter)
+  edit_interview: recruiter updates interview, sets date, time, minutes, format, place, interviewer; by Interview edit.press (recruiter); Interview reschedule.press (recruiter)
+  cancel: recruiter updates interview, status -> cancelled; by Interview cancel.press (recruiter)
+  complete: recruiter updates interview, status -> completed; by Interview complete.press (recruiter)
+  invite: recruiter updates interview, sets invited; by Interview invite.send (recruiter)
+  edit_offer: recruiter updates offer, sets pay, per, hours, start, respond_by, condition; by Offer edit.press (recruiter)
+  send_offer: recruiter updates offer, status -> sent; by Offer send.send (recruiter)
+  follow_up: seeker updates application, sets contacted, next, follow_up; by Applications followup.check (seeker)
+  availability: seeker updates person, sets open_to_work; by ResumeProfile open.toggle (seeker)
+  edit_resume: seeker updates person, sets name, headline, location; by ResumeProfile edit.press (seeker)

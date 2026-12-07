@@ -40,18 +40,18 @@ describe("Inspections wire contract", () => {
     { previousRef: draft!.inspectionRef },
     { finalisedAt: "2026-11-18T11:00:00" },
     { rooms: [] },
-    { rooms: Array.from({ length: 9 }, (_, index) => ({ ...room, roomRef: `room_${index}` })) },
+    { rooms: Array.from({ length: 9 }, (_, index) => ({ ...room, room_ref: `room_${index}` })) },
     { rooms: [room, room] },
     { rooms: [{ ...room, checks: [] }] },
     { rooms: [{ ...room, checks: [check, check] }] },
-    { rooms: [{ ...room, checks: Array.from({ length: 7 }, (_, i) => ({ ...check, checkRef: `c_${i}` })) }] },
+    { rooms: [{ ...room, checks: Array.from({ length: 7 }, (_, i) => ({ ...check, check_ref: `c_${i}` })) }] },
     { rooms: [{ ...room, checks: [{ ...check, title: "a".repeat(33) }] }] },
     { rooms: [{ ...room, checks: [{ ...check, condition: "perfect" }] }] },
     { rooms: [{ ...room, checks: [{ ...check, note: "a".repeat(101) }] }] },
     { rooms: [{ ...room, checks: [{ ...check, photos: Array(4).fill("local:1") }] }] },
     { rooms: [{ ...room, checks: [{ ...check, photos: ["https://example.org/photo"] }] }] },
     { rooms: [{ ...room, checks: [{ ...check, id: "r2" }] }] },
-    { roomRef: room.roomRef },
+    { room_ref: room.room_ref },
     { canFinalise: true },
     { color: "red" },
   ])("rejects invalid wire input %#", (invalid) => {
@@ -59,13 +59,13 @@ describe("Inspections wire contract", () => {
   });
   it("accepts all 48 checks at their exact limits and only stamps view IDs", () => {
     const checks = Array.from({ length: 6 }, (_, index) => ({
-      checkRef: `${"a".repeat(31)}${index}`,
+      check_ref: `${"a".repeat(31)}${index}`,
       title: "a".repeat(32),
       note: "a".repeat(100),
       condition: "not_applicable",
       photos: ["local:1", "local:2", "local:3"],
     }));
-    const rooms = Array.from({ length: 8 }, (_, index) => ({ ...room, roomRef: `room_${index}`, checks }));
+    const rooms = Array.from({ length: 8 }, (_, index) => ({ ...room, room_ref: `room_${index}`, checks }));
     const parsed = props.parse({ ...draft, rooms, finalisedAt: now });
     expect(parsed).toMatchObject({ style: "rooms", canFinalise: false });
     expect(parsed.entries).toHaveLength(56);

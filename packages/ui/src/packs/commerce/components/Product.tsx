@@ -7,6 +7,8 @@ import { prompt } from "../../../entry/prompt-Product.generated";
 
 const minQty = 1;
 const maxQty = 99;
+// Match the commerce SavedList's low-stock cutoff; zero still shows as sold out.
+const lowStock = 3;
 const limitFor = (stock: number | undefined) => Math.min(stock ?? maxQty, maxQty);
 
 // Core first: Amount/was shows a sale price, not the product, stock, save and quantity-to-add controls together.
@@ -224,6 +226,7 @@ function ProductDescription({ input, density, state, stock }: ProductSectionProp
   const detail = kit.useVariant("detail", meta.variants.detail, input.detail);
   const loading = state === "loading";
   const description = detail === "brief" ? undefined : input.description;
+  const stockLine = input.stock !== undefined && input.stock <= lowStock ? stock : undefined;
   return (
     <>
       {input.badge && (
@@ -242,15 +245,15 @@ function ProductDescription({ input, density, state, stock }: ProductSectionProp
             </kit.KitText>
           )}
       {loading
-        ? ProductSkeletonBar(density, "label", stock)
-        : stock && (
+        ? ProductSkeletonBar(density, "label", stockLine)
+        : stockLine && (
             <kit.KitText
               part="stock"
               role="label"
               tone={input.stock === 0 ? "bad" : "muted"}
               {...{ density }}
             >
-              {stock}
+              {stockLine}
             </kit.KitText>
           )}
     </>
@@ -307,7 +310,7 @@ function ProductStore({ input, density, state }: ProductSectionProps) {
 
 function ProductDetails(section: ProductSectionProps) {
   const { lang } = kit.useWords(commerceWordsFor);
-  const copy = productDetailCopy(section.input, lang);
+  const copy = productDetailCopy(section.input, lang, kit.useAppCurrency());
   return (
     <>
       <ProductHeading {...section} {...copy} />

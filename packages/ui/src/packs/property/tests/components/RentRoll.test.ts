@@ -30,15 +30,15 @@ describe("RentRoll contract and bounds", () => {
   it("defaults to the full ledger and accepts its dense limits", () => {
     const charges = Array.from({ length: 24 }, (_, index) => ({
       ...charge,
-      chargeRef: `charge_${index}`,
-      letRef: "x".repeat(32),
+      charge_ref: `charge_${index}`,
+      let_ref: "x".repeat(32),
       unit: "u".repeat(32),
       occupant: "o".repeat(24),
     }));
     const receipts = Array.from({ length: 48 }, (_, index) => ({
       ...receipt,
-      receiptRef: `receipt_${index}`,
-      chargeRef: "charge_0",
+      receipt_ref: `receipt_${index}`,
+      charge_ref: "charge_0",
     }));
     expect(props.parse({ month: ledger.month, charges, receipts })).toMatchObject({
       style: "ledger",
@@ -52,7 +52,7 @@ describe("RentRoll contract and bounds", () => {
     { charges: [charge, charge] },
     { charges: [{ ...charge, unit: "x".repeat(33) }] },
     { charges: [{ ...charge, occupant: "x".repeat(25) }] },
-    { charges: [{ ...charge, letRef: "bad ref" }] },
+    { charges: [{ ...charge, let_ref: "bad ref" }] },
     { charges: [{ ...charge, due: "2026-11-31" }] },
     { charges: [{ ...charge, amount: 0 }] },
     { charges: [{ ...charge, paid: 1 }] },
@@ -60,7 +60,7 @@ describe("RentRoll contract and bounds", () => {
     { receipts: [receipt, receipt] },
     { receipts: [{ ...receipt, amount: -1 }] },
     { receipts: [{ ...receipt, method: "unknown" }] },
-    { receipts: [{ ...receipt, chargeRef: "other" }] },
+    { receipts: [{ ...receipt, charge_ref: "other" }] },
     { month: "2026-13" },
     { style: "compact" },
     { figures: "long" },
@@ -140,8 +140,8 @@ describe("RentRoll states and parts", () => {
       const input = {
         ...ledger,
         charges: [
-          { ...charge, chargeRef: "future", due: "2026-12-01" },
-          { ...charge, chargeRef: "old", due: "2026-10-01", amount: 140 },
+          { ...charge, charge_ref: "future", due: "2026-12-01" },
+          { ...charge, charge_ref: "old", due: "2026-10-01", amount: 140 },
           charge,
         ],
       };

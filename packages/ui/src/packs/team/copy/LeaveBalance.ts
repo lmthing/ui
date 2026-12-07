@@ -7,7 +7,7 @@ type Balance = {
   used: number;
   pending: number;
   cap?: number | undefined;
-  expiresOn?: string | undefined;
+  expires_on?: string | undefined;
 };
 type Unit = "hours" | "days";
 
@@ -16,11 +16,11 @@ export function leaveBalanceFigures(row: Balance, unit: Unit, lang?: string) {
   const format = (value: number) => words[unit](numberLine(value, lang));
   const available = row.accrued - row.used - row.pending;
   const date =
-    row.expiresOn &&
+    row.expires_on &&
     new Intl.DateTimeFormat(localeOf(lang), {
       dateStyle: "medium",
       timeZone: "UTC",
-    }).format(new Date(row.expiresOn));
+    }).format(new Date(row.expires_on));
   return {
     available: format(available),
     ratio: row.accrued > 0 ? Math.max(0, available / row.accrued) : 0,

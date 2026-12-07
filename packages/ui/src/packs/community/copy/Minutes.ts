@@ -3,12 +3,12 @@ import * as c from "../../../catalog";
 import { communityWordsFor } from "../lang";
 import { distinct, ref } from "../seeds";
 
-type Decision = { id: string; title: string; text: string; voteId?: string | undefined };
+type Decision = { id: string; title: string; text: string; vote_id?: string | undefined };
 type FollowUp = {
   id: string;
   text: string;
-  decisionId: string;
-  ownerId: string;
+  decision_id: string;
+  owner_id: string;
   due?: string | undefined;
   done: boolean;
 };
@@ -46,7 +46,7 @@ type Host = {
   viewer: string;
   today: string;
   secretary?: boolean;
-  motion: (voteId: string) => Motion | undefined;
+  motion: (vote_id: string) => Motion | undefined;
 };
 
 /** The showcase's seed link is navigation only. Authoritative hosts resolve it against a frozen motion. */
@@ -59,14 +59,14 @@ export function minutesProjection(hostFor?: (instance: string) => Host | undefin
       can_approve: host !== undefined && host.viewer === chairId && !approved,
       entries: entries.map((row): MinutesRow => {
         if (row.kind === "decision") {
-          const motion = row.voteId ? host?.motion(row.voteId) : undefined;
-          const goto = hostFor ? (motion?.closed && !motion.cancelled ? motion.goto : undefined) : row.voteId;
+          const motion = row.vote_id ? host?.motion(row.vote_id) : undefined;
+          const goto = hostFor ? (motion?.closed && !motion.cancelled ? motion.goto : undefined) : row.vote_id;
           return { ...row, linked: Boolean(goto), goto };
         }
         return {
           ...row,
-          decisionTitle: titles.get(row.decisionId)!,
-          can_check: Boolean(host && (host.viewer === row.ownerId || host.secretary)),
+          decisionTitle: titles.get(row.decision_id)!,
+          can_check: Boolean(host && (host.viewer === row.owner_id || host.secretary)),
           overdue: Boolean(!row.done && row.due && host && row.due < host.today),
         };
       }),
@@ -124,7 +124,7 @@ export function minutesRowCopy(row: MinutesRow, lang?: string) {
   return {
     title: row.text,
     decision: row.decisionTitle,
-    owner: w.owner(memberName(row.ownerId, lang)),
+    owner: w.owner(memberName(row.owner_id, lang)),
     due: row.due && (row.overdue ? w.overdue : w.due)(c.appointmentDate(row.due, lang)),
     status: row.done ? w.complete : w.incomplete,
   } as const;

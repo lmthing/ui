@@ -31,7 +31,7 @@ export const props = z.strictObject({
     accounts: z.array(z.strictObject({
       name: c.text(20), kind: z.enum(["current", "savings", "card", "cash", "jar"]),
       last4: c.text(4).regex(/^\d{4}$/).optional(), balance: z.number(),
-      creditLimit: z.number().nonnegative().optional(), rewardsValue: z.number().nonnegative().optional(),
+      credit_limit: z.number().nonnegative().optional(), rewards_value: z.number().nonnegative().optional(),
       swatch: z.enum(c.swatchNames), goto: c.screenId,
     })).min(1).max(4),
   })
@@ -81,8 +81,8 @@ export const examples = [
         kind: "card",
         last4: "9034",
         balance: -120,
-        creditLimit: 2500,
-        rewardsValue: 37.5,
+        credit_limit: 2500,
+        rewards_value: 37.5,
         swatch: "purple",
         goto: "card",
       },
@@ -115,13 +115,13 @@ export const probes = [
     ...write(
       "My purple Everyday card has a balance of -120 and a credit limit of 2500. It opens card. Show that limit with the balance.",
     ),
-    expectProps: { accounts: [{ creditLimit: 2500 }] },
+    expectProps: { accounts: [{ credit_limit: 2500 }] },
   },
   {
     ...write(
       "Show my purple Everyday card with a balance of -120 and rewards worth 37.50 in money. It opens card. Include the rewards value on the card.",
     ),
-    expectProps: { accounts: [{ rewardsValue: 37.5 }] },
+    expectProps: { accounts: [{ rewards_value: 37.5 }] },
   },
   read("Open the Ledge supplies account", { address: "a1/r1", action: "press" }),
 ] satisfies c.Probe[];

@@ -27,12 +27,12 @@ export const meta = {
     parts: { strategy: ["select"], extra: ["set"], edit: ["press"] },
     when: { edit: { linked: true } },
   },
-  read: (input, state, lang?: string): string[] =>
-    state === "filled" ? payoffReading(input as z.output<typeof props>, lang) : [],
+  read: (input, state, lang?, _data?, currency?): string[] =>
+    state === "filled" ? payoffReading(input as z.output<typeof props>, lang, currency) : [],
 } as const satisfies c.Meta;
 export const props = z
   .strictObject({
-    debts: z.array(loanSource).min(1).max(6),
+    debts: z.array(loanSource.omit({ firstDue: true }).extend({ first_due: c.isoDate })).min(1).max(6),
     extra: z.number().nonnegative().default(0),
     strategy: z.enum(payoffStrategies).default("high_rate"),
     strategyChoice: z.enum(payoffChoices).optional(),
@@ -46,10 +46,13 @@ export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props>
     .itemsOf(cast, 3)
     .map((item, index) => c.titleOf(item, 24, thing) || c.placeholderTitle(index, lang));
   if (!names.length) names.push(c.placeholderTitle(0, lang));
-  const neutral = { principal: 1, rate: 0, payment: 1, firstDue: "2026-12-01", payments: [] };
+  const neutral = { principal: 1, rate: 0, payment: 1, first_due: "2026-12-01", payments: [] };
   return { debts: names.map((name) => ({ name, ...neutral })) };
 }
-const [ledge, trot, mortgage, friend] = loanExamples.map((loan) => loanSource.strip().parse(loan));
+const [ledge, trot, mortgage, friend] = loanExamples.map((loan) => {
+  const { firstDue, ...terms } = loanSource.strip().parse(loan);
+  return { ...terms, first_due: firstDue };
+});
 const card = { ...ledge!, name: "Ledge card" };
 const ledgePlan = { debts: [card, mortgage!], extra: 50, strategy: "high_rate", goto: "debts" } as const;
 export const examples = [
@@ -170,6 +173,7 @@ export function Payoff(input: PayoffProps) {
   const { lang, words } = kit.useWords(moneyWordsFor);
   const labels = words.payoff;
   const density = kit.useKit().density;
+  const currency = kit.useAppCurrency();
   if (state === "empty" || state === "success") {
     const cleared = { part: "finish", title: labels.cleared };
     const empty = { part: "empty", sub: labels.emptyHelp };
@@ -186,7 +190,7 @@ export function Payoff(input: PayoffProps) {
       </kit.KitCard>
     );
   }
-  const { total, budget, finish, rows, series, stalled } = payoffCopy(input, lang);
+  const { total, budget, finish, rows, series, stalled } = payoffCopy(input, lang, currency);
   const plot = series[0]!;
   const loading = state === "loading";
   const points = loading ? plot.points.map((point) => ({ ...point, value: null })) : plot.points;

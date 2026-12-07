@@ -25,9 +25,10 @@ function TableCell(
   density: c.ThemeDensity,
   loading: boolean,
   lang: string,
+  currency: c.AppCurrency | undefined,
   part: "root" | null = null,
 ) {
-  const value = tableCell(cell, kind, lang);
+  const value = tableCell(cell, kind, lang, currency);
   const numeric = numericKind(kind),
     align = numeric ? "end" : kind === "status" ? "center" : "start";
   if (loading && kind === "status")
@@ -70,11 +71,18 @@ function TableCell(
   return numeric ? <kit.KitContent inset="md">{line}</kit.KitContent> : line;
 }
 
-type HeadingContext = { selectable: boolean; density: c.ThemeDensity; loading: boolean; lang: string };
+type HeadingContext = {
+  selectable: boolean;
+  density: c.ThemeDensity;
+  loading: boolean;
+  lang: string;
+  currency: c.AppCurrency | undefined;
+};
 
-function TableHeading(row: Row, column: Column, { selectable, density, loading, lang }: HeadingContext) {
+function TableHeading(row: Row, column: Column, context: HeadingContext) {
+  const { selectable, density, loading, lang, currency } = context;
   const cell = row.cells[0]!;
-  const label = tableCell(cell, column.kind, lang);
+  const label = tableCell(cell, column.kind, lang, currency);
   const compact = selectable && column.kind === "text" ? "compact" : density;
   if (selectable && loading)
     return (
@@ -97,7 +105,7 @@ function TableHeading(row: Row, column: Column, { selectable, density, loading, 
       />
     );
   const wrap = !loading && (row.goto || selectable || column.kind === "status");
-  const value = TableCell(cell, column, 0, compact, loading, lang, wrap ? null : "root");
+  const value = TableCell(cell, column, 0, compact, loading, lang, currency, wrap ? null : "root");
   const content =
     !selectable && (column.kind === "text" || column.kind === "date") ? (
       <kit.KitContent inset="md">{value}</kit.KitContent>
@@ -202,11 +210,12 @@ function TableRecords(
     density,
     loading,
     lang,
+    currency,
     scope,
     headers,
   }: MatrixContext & { scope: ReturnType<typeof kit.usePartContext> },
 ) {
-  return tableSections(rows, columns, group, sort, lang).flatMap(({ label, rows }, section) => {
+  return tableSections(rows, columns, group, sort, lang, currency).flatMap(({ label, rows }, section) => {
     // A heading that may wrap needs its own measured row; the short slot uses one label line.
     const short = label && label.length <= shortHeading;
     const records = rows.map((row, index) => {
@@ -214,11 +223,14 @@ function TableRecords(
         index === 0 && short ? SectionCell(value, label, density, heading) : value;
       return {
         id: row.id,
-        label: tableCell(row.cells[0]!, columns[0]!.kind, lang),
-        heading: decorate(TableHeading(row, columns[0]!, { selectable, density, loading, lang }), true),
+        label: tableCell(row.cells[0]!, columns[0]!.kind, lang, currency),
+        heading: decorate(
+          TableHeading(row, columns[0]!, { selectable, density, loading, lang, currency }),
+          true,
+        ),
         cells: columns.slice(1).map((column, i) => ({
           id: headers[i + 1]!.id,
-          content: decorate(TableCell(row.cells[i + 1]!, column, i + 1, density, loading, lang)),
+          content: decorate(TableCell(row.cells[i + 1]!, column, i + 1, density, loading, lang, currency)),
         })),
       };
     });
@@ -237,11 +249,12 @@ function TableRecords(
   });
 }
 
-type MatrixProps = Omit<HeadingContext, "selectable"> & { input: ViewProps; pending: boolean };
+type MatrixProps = Omit<HeadingContext, "selectable" | "currency"> & { input: ViewProps; pending: boolean };
 
 export function TableMatrix({ input, density, loading, lang, pending }: MatrixProps) {
   const { columns, rows, sort, summaryRow } = input;
   const scope = kit.usePartContext();
+  const currency = kit.useAppCurrency();
   const headers = tableChoices(columns, lang).map(({ label, value }) => ({
     id: String(value),
     label,
@@ -254,10 +267,10 @@ export function TableMatrix({ input, density, loading, lang, pending }: MatrixPr
       density,
     ),
   }));
-  const drawing = TableRecords(input, { density, loading, lang, scope, headers });
+  const drawing = TableRecords(input, { density, loading, lang, currency, scope, headers });
 
   if (summaryRow) {
-    const { label, cells } = tableSummary(columns, rows, summaryRow, lang);
+    const { label, cells } = tableSummary(columns, rows, summaryRow, lang, currency);
     const figure = (text: string | undefined) => (
       <kit.KitContent inset="md">
         <kit.KitLayoutText
@@ -290,17 +303,17 @@ export function TableMatrix({ input, density, loading, lang, pending }: MatrixPr
       corner={headers[0]!.header}
       columns={headers.slice(1)}
       rows={drawing}
-      fitColumns={fitTable(input, lang)}
+      fitColumns={fitTable(input, lang, currency)}
     />
   );
 }
 
-function fitTable({ columns, rows }: ViewProps, lang: string) {
+function fitTable({ columns, rows }: ViewProps, lang: string, currency: c.AppCurrency | undefined) {
   return (
     columns.length <= 3 &&
     columns.every(({ label }) => label.length <= shortHeading) &&
     rows.every(({ cells }) =>
-      cells.every((cell, at) => tableCell(cell, columns[at]!.kind, lang).length <= 12),
+      cells.every((cell, at) => tableCell(cell, columns[at]!.kind, lang, currency).length <= 12),
     )
   );
 }

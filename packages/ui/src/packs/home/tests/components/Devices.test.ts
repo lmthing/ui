@@ -42,6 +42,12 @@ describe("Devices contract and fallback", () => {
 
 describe("Devices states and parts", () => {
   const renderTest = it.skipIf(!Object.hasOwn(renderers, "Devices"));
+  renderTest("names the device panel without an internal preview qualifier", () => {
+    const html = renderInstance("Devices", tiles, "filled", theme);
+    expect(html).toContain(">Devices</");
+    expect(html).not.toContain("Devices (preview)");
+  });
+
   renderTest.each(examples)("draws each offered action once with its validator-owned address", (example) => {
     const html = renderInstance("Devices", example, "filled", theme, { component: "d1" });
     const propsWithIds = stampItemIds(meta, props.parse(example));

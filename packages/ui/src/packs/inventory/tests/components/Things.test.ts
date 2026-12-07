@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import {
   affordancesOf,
   components,
+  componentNeeds,
   createRegistry,
   packReady,
   placeholderTitle,
@@ -121,6 +122,18 @@ describe("Things states and addressed parts", () => {
     expect(parts.get(`${root}/r1/value`)?.text).toContain("$0");
     expect(hasStepTarget(parts.get(`${root}/r1/qty`)!, "increment")).toBe(true);
     expect(hasStepTarget(parts.get(`${root}/r1/qty`)!, "decrement")).toBe(true);
+  });
+
+  it("draws every query row without requiring links or quantity controls", () => {
+    const input = { arrange: "rows", edits: false, items: [{ name: "Saw", qty: 2 }, { name: "Drill", qty: 1 }] };
+    expect(componentNeeds(def)).toMatchObject({ key: "items", blocked: [] });
+    expect(affordancesOf(meta, props.parse(input), "t1")).toEqual([]);
+    const parts = addressedElements(render(input));
+    for (const id of ["r1", "r2"]) {
+      expect(parts.has(`${root}/${id}/name`)).toBe(true);
+      expect(parts.get(`${root}/${id}/root`)?.attributes).not.toMatch(/role="(?:link|button)"/);
+      expect(hasStepTarget(parts.get(`${root}/${id}/qty`)!, "increment")).toBe(false);
+    }
   });
 
   it("keeps stock-filtered addresses stable and omits a healthy item's optional details", () => {

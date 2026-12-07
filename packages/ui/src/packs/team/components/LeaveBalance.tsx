@@ -58,7 +58,7 @@ export const props = z
           used: z.number().min(0),
           pending: z.number().min(0),
           cap: z.number().gt(0).optional(),
-          expiresOn: isoDate.optional(),
+          expires_on: isoDate.optional(),
           goto: screenId.optional(),
         }),
       )
@@ -97,7 +97,7 @@ export const examples = [
         used: 24,
         pending: 8,
         cap: 100,
-        expiresOn: "2026-12-31",
+        expires_on: "2026-12-31",
         goto: "vacation",
       },
       { label: "Sick leave", accrued: 40, used: 8, pending: 0 },

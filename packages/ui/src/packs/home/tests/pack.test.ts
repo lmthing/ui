@@ -137,3 +137,10 @@ it.each(["rooms", "home_scenes"])("uses shared room grouping in the house/%s def
   expect(device).toMatchObject({ group: "sections" });
   expect(device).not.toHaveProperty("style");
 });
+
+it("shows room groups and a service note without an unbound view switch", () => {
+  const registry = createRegistry({ packs: ["home"], includeDrafts: true });
+  const screen = registry.defaultLines("house", "rooms", cast);
+  expect(screen.components.map(({ c }) => c)).toEqual(["Devices", "Note"]);
+  expect(checkScreen(screen, registry)).toEqual([]);
+});

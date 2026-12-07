@@ -2,6 +2,8 @@ export { pack } from "./pack";
 export * from "./components";
 export * from "./archetypes";
 
+export { model } from "./model";
+
 export const example = `{"id":"h1","c":"Header","title":"Vows","sub":"A wedding for 80"}
 {"id":"t1","c":"Timer","style":"until","label":"Wedding day","until":"2027-06-12","at":"17:00"}
 {"id":"c1","c":"Checklist","items":[{"text":"Book Harbour Hall","done":true},{"text":"Confirm the tasting","done":false},{"text":"Send the final invites","done":false}]}

@@ -1,14 +1,25 @@
 import { appointmentDate } from "../../../catalog";
 import { inventoryWordsFor } from "../lang";
 
-type Condition = { conditionOut?: string | undefined; conditionIn?: string | undefined };
-type Loan = Condition & { since: string; due?: string | undefined; way: "lent" | "borrowed"; person: string };
+type Condition = { condition_out?: string | undefined; condition_in?: string | undefined };
+type Loan = Condition & {
+  since: string;
+  due?: string | undefined;
+  way: "lent" | "borrowed";
+  person: string;
+  returned_on?: string | undefined;
+};
 
-export function loanCondition({ conditionOut, conditionIn }: Condition, lang?: string) {
+/** "Returned 3 Dec 2026" for a loan that came back; undefined while it is out. */
+export function loanReturned({ returned_on }: Pick<Loan, "returned_on">, lang?: string) {
+  return returned_on ? inventoryWordsFor(lang).loans.returnedOn(appointmentDate(returned_on, lang)) : undefined;
+}
+
+export function loanCondition({ condition_out, condition_in }: Condition, lang?: string) {
   const words = inventoryWordsFor(lang).loans;
   return [
-    { part: "condition_out", text: conditionOut && words.conditionOut(conditionOut) },
-    { part: "condition_in", text: conditionIn && words.conditionIn(conditionIn) },
+    { part: "condition_out", text: condition_out && words.condition_out(condition_out) },
+    { part: "condition_in", text: condition_in && words.condition_in(condition_in) },
   ] as const;
 }
 
@@ -40,6 +51,7 @@ export function loanReading(
 ): string[] {
   const words = inventoryWordsFor(lang).loans;
   const rows = loans.map((loan, index) => {
+    const returned = loanReturned(loan, lang);
     const { since, due, overdue } = loanDates(loan, detail, lang, today);
     const reminder = words.remind[loan.way](loan.person);
     const notes = loanCondition(loan, lang).map(({ text }) => text);
@@ -47,10 +59,9 @@ export function loanReading(
       `${words.way[loan.way]}${loan.person}`,
       since,
       due,
-      overdue,
+      returned ? undefined : overdue,
       ...notes,
-      words.returned,
-      reminder,
+      ...(returned ? [returned] : [words.returned, reminder]),
     ];
     return `r${index + 1} ${words.reading(lines.filter((line): line is string => Boolean(line)))}`;
   });

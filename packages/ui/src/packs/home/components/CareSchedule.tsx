@@ -57,7 +57,8 @@ export const meta = {
   },
   parts: ["root", "message"],
   states: ["filled", "empty", "success"],
-  actions: { items: { done: ["press"], root: ["press"] } },
+  // A screen whose rows open the task, not log it, leaves Done off (lmthing decision 39).
+  actions: { items: { done: ["press"], root: ["press"] }, when: { done: { logs: true } } },
   read: (input, state, lang): string[] =>
     state === "filled"
       ? careReading((input as { tasks: Parameters<typeof careReading>[0] }).tasks, lang)
@@ -76,11 +77,13 @@ export const props = z
           repeat: z.enum(repeatOptions),
           every: z.int().min(1).max(12),
           last: isoDate,
-          goto: screenId,
+          // Without a press target the row only shows the task (a screen whose rows log care, decision 39).
+          goto: screenId.optional(),
         }),
       )
       .min(1)
       .max(12),
+    logs: z.boolean().default(true),
   })
   // Give the completion press its own target so it does not inherit the row's navigation.
   .overwrite((value) => ({ ...value, tasks: value.tasks.map((task) => ({ ...task, done: {} })) }));
@@ -169,11 +172,13 @@ function CareTile({
   today,
   wide,
   surface,
+  logs,
 }: {
   task: CareTask;
   today: string;
   wide: boolean;
   surface: SurfaceFinish;
+  logs: boolean;
 }) {
   const context = usePartContext();
   const {
@@ -192,7 +197,7 @@ function CareTile({
     </KitContent>
   );
   const done = <KitAction key="done" label={careLabels.done} kind="secondary" part="done" action="press" />;
-  const summary = [dates, done];
+  const summary = logs ? [dates, done] : [dates];
   return (
     <PartContext.Provider value={{ ...context, item: task.id }}>
       <KitCard part="tile" padded {...{ surface }}>
@@ -203,7 +208,7 @@ function CareTile({
           inline
           lineRole="heading"
           leading={<KitIcon name={task.icon} scale="sm" tone="muted" part="icon" />}
-          trailing={<KitIcon name="chevron_right" scale="sm" decorative />}
+          {...(task.goto && { trailing: <KitIcon name="chevron_right" scale="sm" decorative /> })}
         >
           <KitText role="heading" part="title">
             {task.title}
@@ -224,7 +229,7 @@ function CareTile({
     </PartContext.Provider>
   );
 }
-export function CareSchedule({ tasks, arrange }: CareProps) {
+export function CareSchedule({ tasks, arrange, logs }: CareProps) {
   const surface = "card";
   const state = useComponentState();
   const {
@@ -243,7 +248,7 @@ export function CareSchedule({ tasks, arrange }: CareProps) {
   const today = careToday();
   const pairs = arrange === "rows" ? 0 : tasks.length - (tasks.length % 2);
   const tiles = tasks.map((task, index) => (
-    <CareTile key={task.id} {...{ task, today, surface }} wide={index >= pairs} />
+    <CareTile key={task.id} {...{ task, today, surface }} wide={index >= pairs} logs={logs !== false} />
   ));
   if (arrange === "rows")
     return (

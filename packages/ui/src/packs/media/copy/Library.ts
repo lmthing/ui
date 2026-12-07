@@ -11,7 +11,7 @@ type SavedTitle = {
   title: string;
   progress?: number | undefined;
   status?: Status | undefined;
-  dueLabel?: string | undefined;
+  due_label?: string | undefined;
 };
 
 export function libraryStatus(status: Status | undefined, lang?: string) {
@@ -20,9 +20,9 @@ export function libraryStatus(status: Status | undefined, lang?: string) {
 
 export function libraryReading(items: readonly SavedTitle[], lang?: string) {
   const { progressReading, loanReading } = mediaWordsFor(lang).library;
-  return items.flatMap(({ title, progress, status, dueLabel }) => [
+  return items.flatMap(({ title, progress, status, due_label }) => [
     ...(progress === undefined ? [] : [progressReading(title, libraryProgress(progress, lang))]),
     ...(status ? [loanReading(title, libraryStatus(status, lang)!)] : []),
-    ...(dueLabel ? [loanReading(title, dueLabel)] : []),
+    ...(due_label ? [loanReading(title, due_label)] : []),
   ]);
 }

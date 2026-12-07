@@ -40,9 +40,9 @@ describe("RentalApplication contract", () => {
   it.each([
     { unknown: true }, { color: "red" }, { unit: "x".repeat(33) }, { applicationRef: "Mixed Case" },
     { unitRef: "x".repeat(33) }, { moveIn: "2027-02-29" }, { monthlyRent: 0 }, { monthlyRent: Infinity },
-    { applicants: [] }, { applicants: Array(5).fill({ name: "A", monthlyIncome: 0 }) },
-    { applicants: [{ name: "x".repeat(25), monthlyIncome: 0 }] },
-    { applicants: [{ name: "A", monthlyIncome: -1 }] },
+    { applicants: [] }, { applicants: Array(5).fill({ name: "A", monthly_income: 0 }) },
+    { applicants: [{ name: "x".repeat(25), monthly_income: 0 }] },
+    { applicants: [{ name: "A", monthly_income: -1 }] },
     { checks: [] }, { checks: Array(5).fill({ kind: "credit", status: "pending" }) },
     { checks: [application!.checks[0], application!.checks[0]] },
     { checks: [{ kind: "credit", status: "unknown" }] },
@@ -51,7 +51,7 @@ describe("RentalApplication contract", () => {
     { note: "x".repeat(121) }, { decision: "unknown" }, { detail: "hidden" },
   ])("rejects invalid fields %o", (fields) => expect(props.safeParse({ ...application, ...fields }).success).toBe(false));
   it("allows the maximum row counts and preserves the pack gate", () => {
-    const applicants = Array.from({ length: 4 }, () => ({ name: "a".repeat(24), monthlyIncome: 0 }));
+    const applicants = Array.from({ length: 4 }, () => ({ name: "a".repeat(24), monthly_income: 0 }));
     expect(props.safeParse({ ...application, applicants, note: "x".repeat(120) }).success).toBe(true);
     expect(createRegistry({ packs: ["property"] }).ids.includes(meta.id)).toBe(packReady("property"));
     expect(probes).toEqual(

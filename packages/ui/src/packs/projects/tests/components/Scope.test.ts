@@ -34,7 +34,7 @@ describe("Scope contract and fallback", () => {
       ...row,
       title: "x".repeat(32),
       acceptance: "y".repeat(100),
-      deliverableRef: `item_${i}`,
+      deliverable_ref: `item_${i}`,
     }));
     const excluded = Array(6).fill("z".repeat(60));
     expect(
@@ -45,7 +45,7 @@ describe("Scope contract and fallback", () => {
       { deliverables: [] },
       { deliverables: [row, row] },
       { deliverables: [{ ...row, acceptance: "x".repeat(101) }] },
-      { deliverables: [{ ...row, acceptedAt: "2026-02-29" }] },
+      { deliverables: [{ ...row, accepted_at: "2026-02-29" }] },
       { excluded: [...excluded, "one more"] },
       { excluded: ["x".repeat(61)] },
       { revision: 0 },
@@ -132,7 +132,7 @@ describe("Scope confirmed edits", () => {
       expect(controller.act([check, confirm]).ok).toBe(true);
       expect(controller.snapshotScreen().components[0]).toMatchObject({
         revision: 2,
-        deliverables: [expect.objectContaining({ acceptedAt: "2026-11-18" }), expect.anything()],
+        deliverables: [expect.objectContaining({ accepted_at: "2026-11-18" }), expect.anything()],
       });
       expect(controller.read()).toContain("All deliverables accepted");
       expect(observer.read()).toContain("Reached 18 Nov 2026");
@@ -156,7 +156,7 @@ describe("Scope guarded removal", () => {
     const controller = createScreenController({ screen: screen(), defs: { Scope }, deviceData, onLink });
     try {
       expect(controller.act(remove).ok).toBe(true);
-      deviceData.project_milestones.push({ projectRef: first.projectRef, requires: [row.deliverableRef] });
+      deviceData.project_milestones.push({ projectRef: first.projectRef, requires: [row.deliverable_ref] });
       expect(controller.act(confirm).ok).toBe(false);
       expect(controller.act(cancel).ok).toBe(true);
       expect(controller.read()).not.toContain("[s1/r1/remove");
@@ -177,7 +177,7 @@ describe("Scope guarded removal", () => {
 
 it("offers navigation independently of edit limits, host dependencies and presentation state", () => {
   const deviceData = {
-    project_milestones: [{ projectRef: first.projectRef, requires: [row.deliverableRef] }],
+    project_milestones: [{ projectRef: first.projectRef, requires: [row.deliverable_ref] }],
   };
   const guarded = addressedElements(
     renderInstance("Scope", first, "filled", theme, { component: "s1", deviceData }),

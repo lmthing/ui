@@ -23,7 +23,7 @@ describe("Minutes schema and fallback", () => {
     const actions = Array.from({ length: 12 }, (_, i) => ({
       ...record.actions[0]!,
       id: `action_${i}`,
-      decisionId: "decision_0",
+      decision_id: "decision_0",
     }));
     expect(props.safeParse({ ...record, decisions, actions }).success).toBe(true);
     for (const patch of [
@@ -32,7 +32,7 @@ describe("Minutes schema and fallback", () => {
       { decisions: [] },
       { decisions: [...decisions, record.decisions[0]] },
       { actions: [...actions, record.actions[0]] },
-      { actions: [{ ...actions[0], decisionId: "missing" }] },
+      { actions: [{ ...actions[0], decision_id: "missing" }] },
       { can_approve: true },
       { color: "#fff" },
     ])

@@ -11,4 +11,4 @@ Property viewing appointments with a unit, prospect, confirmation, invitation or
 ## Writer
 
 - Use snake_case viewing and unit refs, a start datetime carrying its timezone, duration in minutes and an edit screen goto. Future viewings cannot be attended or no_show; elapsed time alone is not attendance.
-- To show all details including a note, set detail to "full".
+- The default is brief: detail:null and detail:"brief" both hide viewing notes, even when you supply note text. When the person asks to see the note or all details, output "detail":"full" on Viewings and keep the note on the viewing row.

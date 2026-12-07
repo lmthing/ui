@@ -66,7 +66,6 @@ describe("ProductGrid schema boundaries", () => {
       { photo: undefined },
       { badge: "b".repeat(13) },
       { goto: "Bad ID" },
-      { goto: undefined },
       { sub: "Menu only" },
       { id: "r1" },
       { pixels: 4 },
@@ -192,4 +191,11 @@ describe("ProductGrid read and act", () => {
     expect(runtime.act({ address: "home/p1/r2/root", action: "press" })).toMatchObject({ ok: true });
     expect(onLink.mock.calls[0]?.[0]).toBe("basil_planter");
   });
+});
+
+it("leaves quick add off and the tile unlinked where a screen runs neither (lmthing decision 39)", () => {
+  const item = examples[0]!.items[0]!;
+  const read = readComponent(def, { items: [{ ...item, goto: undefined }], quickAdd: false }, "p1").join("\n");
+  expect(read).not.toContain("add press");
+  expect(read).not.toContain("press→");
 });

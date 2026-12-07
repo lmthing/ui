@@ -45,17 +45,17 @@ export const meta = {
 // prettier-ignore
 const application = z
   .strictObject({
-    applicationId: c.text(32).meta({ kind: "id" }), role: c.text(32), employer: c.text(32),
+    application_id: c.text(32).meta({ kind: "id" }), role: c.text(32), employer: c.text(32),
     stage: z.enum(["saved", ...activeStages]), outcome: z.enum(outcomes),
-    applied: c.isoDate.optional(), lastContact: c.isoDate.optional(),
-    next: c.text(36).optional(), nextAt: c.isoDate.optional(), goto: c.screenId,
+    applied: c.isoDate.optional(), last_contact: c.isoDate.optional(),
+    next: c.text(36).optional(), next_at: c.isoDate.optional(), goto: c.screenId,
   })
   .refine(
     ({ stage, applied }) => stage !== "saved" || applied === undefined,
     "Saved roles have no applied date",
   )
   .refine(
-    ({ next, nextAt }) => nextAt === undefined || next !== undefined,
+    ({ next, next_at }) => next_at === undefined || next !== undefined,
     "A follow-up date needs a next action",
   );
 
@@ -65,7 +65,7 @@ export const props = z.strictObject({
     .min(1)
     .max(6)
     .refine(
-      (rows) => new Set(rows.map((row) => row.applicationId)).size === rows.length,
+      (rows) => new Set(rows.map((row) => row.application_id)).size === rows.length,
       "Use distinct application IDs",
     ),
 });
@@ -75,7 +75,7 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
   return {
     applications: [
       {
-        applicationId: "application_1",
+        application_id: "application_1",
         role: row!.title(32),
         employer: row!.detail(32),
         stage: "applied",
@@ -91,19 +91,19 @@ export const examples = [
   {
     applications: [
       {
-        applicationId: "trot",
+        application_id: "trot",
         role: "Summer dog walker",
         employer: "Trot",
         stage: "interview",
         outcome: "active",
         applied: "2027-04-06",
-        lastContact: "2027-04-12",
+        last_contact: "2027-04-12",
         next: "Send a thank-you note",
-        nextAt: "2027-04-13",
+        next_at: "2027-04-13",
         goto: "trot_application",
       },
       {
-        applicationId: "coast",
+        application_id: "coast",
         role: "Assistant trainer",
         employer: "Coast Dogs",
         stage: "saved",
@@ -115,13 +115,13 @@ export const examples = [
   {
     applications: [
       {
-        applicationId: "press",
+        application_id: "press",
         role: "Copy editor",
         employer: "Harbour Press",
         stage: "screening",
         outcome: "rejected",
         applied: "2027-05-01",
-        lastContact: "2027-05-08",
+        last_contact: "2027-05-08",
         goto: "press_application",
       },
     ],
@@ -196,7 +196,7 @@ function ApplicationFollowUp(
   return (
     <kit.KitContent {...{ density }}>
       {line("next", row.next, "body", "text")}
-      {line("next_at", copy.nextAt)}
+      {line("next_at", copy.next_at)}
       {line("due", copy.due, "label", "warn")}
       {row.followUp === "pending" &&
         (loading ? (
@@ -267,7 +267,7 @@ function ApplicationRow({ row, density, surface, loading }: ApplicationRowProps)
         )}
         {line("stage", copy.stage, "label", copy.outcome ? "muted" : "text")}
         {line("applied", copy.applied)}
-        {line("last_contact", copy.lastContact)}
+        {line("last_contact", copy.last_contact)}
       </kit.KitContent>
       {row.next && ApplicationFollowUp(row, copy, density, loading, words.log, line)}
       {row.outcome === "active" && ApplicationWithdraw(copy.withdraw, density, loading)}

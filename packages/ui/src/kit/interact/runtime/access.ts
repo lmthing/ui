@@ -178,10 +178,21 @@ export function createAccess(ctx: ControllerContext, act: Act, currency?: AppCur
     registerAnchor: (address: string, handler: (action: "focus" | "jump") => void) =>
       registerEntry(ctx.anchors, ctx.relative(address), handler, refresh),
     isPartDisabled: (address: string) => ctx.disabledParts.has(ctx.relative(address)),
+    /** The host's reason for a disabled part, drawn by the part itself (once per row). */
+    disabledReasonAt: (address: string) => ctx.disabledRegistry.reasonAt(ctx.relative(address)),
     subscribeDisabledParts: ctx.disabledRegistry.subscribe,
-    registerDisabledPart(address: string) {
+    /** The words a mounted part is drawn with (an action's label, a row card's title), for its confirmation. */
+    registerPartLabel: (address: string, label: string) => {
       const local = ctx.relative(address);
-      const remove = ctx.disabledRegistry.register(local);
+      ctx.partLabels.set(local, label);
+      return () => {
+        if (ctx.partLabels.get(local) === label) ctx.partLabels.delete(local);
+      };
+    },
+    partLabel: (address: string) => ctx.partLabels.get(ctx.relative(address)),
+    registerDisabledPart(address: string, reason?: string) {
+      const local = ctx.relative(address);
+      const remove = ctx.disabledRegistry.register(local, reason);
       refresh();
       revoke?.(local);
       return () => {

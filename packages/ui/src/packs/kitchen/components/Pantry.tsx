@@ -55,7 +55,8 @@ export const meta = {
   parts: ["root"],
   states: ["filled", "empty"],
   confirmParts: ["used"],
-  actions: { items: { root: ["press"], used: ["press"] } },
+  // A screen whose rows open the item, not mark it used, leaves Used off (lmthing decision 39).
+  actions: { items: { root: ["press"], used: ["press"] }, when: { used: { marks: true } } },
   read: (input, state, lang?: string): string[] =>
     state === "filled" ? pantryReading(input as z.output<typeof props>, lang) : [],
 } as const satisfies Meta;
@@ -69,19 +70,21 @@ export const props = z
           name: text(24),
           qty: text(12),
           place: z.enum(["cupboard", "fridge", "freezer"]),
-          useBy: isoDate.optional(),
-          lowAt: z.number().min(0).optional(),
-          openedOn: isoDate.optional(),
-          goto: screenId,
+          use_by: isoDate.optional(),
+          low_at: z.number().min(0).optional(),
+          opened_on: isoDate.optional(),
+          // Without a press target the row only shows the item (a screen whose rows mark it used, decision 39).
+          goto: screenId.optional(),
         }),
       )
       .min(1)
       .max(20),
+    marks: z.boolean().default(true),
   })
   .overwrite((value) => ({
     ...value,
     // The destructive part must not inherit the item's details navigation.
-    items: value.items.map((item) => ({ ...item, use_by: item.useBy, used: {} })),
+    items: value.items.map((item) => ({ ...item, used: {} })),
   }));
 export function fallback({ cast, lang }: FallbackInput): z.input<typeof props> {
   const { placeholderValue } = wordsFor(lang);
@@ -102,21 +105,21 @@ const berries = {
   name: "Frozen berries",
   qty: "500 g",
   place: "freezer",
-  useBy: "2027-02-01",
+  use_by: "2027-02-01",
   goto: "food_details",
 } as const;
 const oats = { name: "Oats", qty: "1 bag", place: "cupboard", goto: "food_details" } as const;
 export const examples = [
   {
     items: [
-      { name: "Ricotta", qty: "250 g", place: "fridge", useBy: "2026-11-20", goto: "food_details" },
+      { name: "Ricotta", qty: "250 g", place: "fridge", use_by: "2026-11-20", goto: "food_details" },
       { name: "Lasagne sheets", qty: "1 box", place: "cupboard", goto: "food_details" },
     ],
   },
   { items: [{ ...berries, mark: "highlight" }, oats] },
   { items: [berries, oats] },
   { detail: "brief", items: [berries, oats] },
-  { items: [{ ...oats, lowAt: 1, openedOn: "2026-11-17", useBy: "2027-02-01" }] },
+  { items: [{ ...oats, low_at: 1, opened_on: "2026-11-17", use_by: "2027-02-01" }] },
 ] satisfies z.input<typeof props>[];
 const { choose, write, read } = probesFor("Pantry");
 export const probes = [
@@ -140,11 +143,11 @@ export const probes = [
   write("Keep 1 bag of oats in the cupboard, opening food_details. I opened it on 2026-11-17."),
   read("Mark the ricotta as used up", { address: "p1/r1/used", action: "press" }),
 ] satisfies Probe[];
-function PantryDate({ useBy, openedOn }: { useBy?: string | undefined; openedOn?: string | undefined }) {
+function PantryDate({ use_by, opened_on }: { use_by?: string | undefined; opened_on?: string | undefined }) {
   const { lang } = useWords(kitchenWordsFor);
-  const expiry = pantryDates(useBy, undefined, lang);
+  const expiry = pantryDates(use_by, undefined, lang);
   return (
-    <KitRow {...(useBy ? { part: "use_by" } : {})} label={expiry.label} inline>
+    <KitRow {...(use_by ? { part: "use_by" } : {})} label={expiry.label} inline>
       <KitContent>
         <KitText part={null} role="caption" tone={expiry.tone}>
           {expiry.label}
@@ -152,9 +155,9 @@ function PantryDate({ useBy, openedOn }: { useBy?: string | undefined; openedOn?
         <KitText part={null} role="caption" tone={expiry.tone} tabular>
           {expiry.date}
         </KitText>
-        {openedOn && (
+        {opened_on && (
           <KitText part="opened_on" role="caption" tone="muted">
-            {pantryOpened(openedOn, lang)}
+            {pantryOpened(opened_on, lang)}
           </KitText>
         )}
       </KitContent>
@@ -165,7 +168,7 @@ function PantryDate({ useBy, openedOn }: { useBy?: string | undefined; openedOn?
 type PantryProps = Props<typeof props, typeof meta>;
 function PantryFood({ item, detail }: { item: PantryProps["items"][number]; detail: PantryProps["detail"] }) {
   const { words } = useWords(kitchenWordsFor);
-  const low = pantryIsLow(item.qty, item.lowAt);
+  const low = pantryIsLow(item.qty, item.low_at);
   const place = detail === "full" && (
     <KitText part="place" role="caption" tone="muted">
       {words.pantryPlace(words.pantryLabels[item.place])}
@@ -177,7 +180,7 @@ function PantryFood({ item, detail }: { item: PantryProps["items"][number]; deta
       inline
       lineRole="label"
       density="compact"
-      trailing={<KitIcon name="chevron_right" scale="sm" decorative />}
+      {...(item.goto && { trailing: <KitIcon name="chevron_right" scale="sm" decorative /> })}
     >
       <KitText
         part="name"
@@ -198,7 +201,7 @@ function PantryFood({ item, detail }: { item: PantryProps["items"][number]; deta
   );
 }
 
-export function Pantry({ items, detail: choice }: PantryProps) {
+export function Pantry({ items, detail: choice, marks }: PantryProps) {
   const state = useComponentState();
   const detail = useVariant("detail", meta.variants.detail, choice);
   const {
@@ -214,32 +217,34 @@ export function Pantry({ items, detail: choice }: PantryProps) {
     <KitRow key={item.id} item={item.id} part={null} label={item.name} inline>
       <KitContent>
         <KitRow part="root" label={item.name} goto={item.goto} inline>
-          {items.length === 1 && !item.openedOn && !pantryIsLow(item.qty, item.lowAt) ? (
+          {items.length === 1 && !item.opened_on && !pantryIsLow(item.qty, item.low_at) ? (
             <KitGrid columns={2}>
               <PantryFood {...{ item, detail }} />
-              <PantryDate useBy={item.useBy} />
+              <PantryDate use_by={item.use_by} />
             </KitGrid>
           ) : (
             <KitContent>
               <PantryFood {...{ item, detail }} />
               <KitContent group="response">
-                <PantryDate useBy={item.useBy} openedOn={item.openedOn} />
+                <PantryDate use_by={item.use_by} opened_on={item.opened_on} />
               </KitContent>
             </KitContent>
           )}
         </KitRow>
-        <KitRow
-          part="used"
-          label={pantryLabels.used}
-          role="button"
-          inline
-          lineRole="label"
-          leading={<KitIcon name="trash" scale="sm" tone="bad" decorative />}
-        >
-          <KitText part={null} role="label" tone="muted">
-            {pantryLabels.used}
-          </KitText>
-        </KitRow>
+        {marks !== false && (
+          <KitRow
+            part="used"
+            label={pantryLabels.used}
+            role="button"
+            inline
+            lineRole="label"
+            leading={<KitIcon name="trash" scale="sm" tone="bad" decorative />}
+          >
+            <KitText part={null} role="label" tone="muted">
+              {pantryLabels.used}
+            </KitText>
+          </KitRow>
+        )}
       </KitContent>
     </KitRow>
   ));

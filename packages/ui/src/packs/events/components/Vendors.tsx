@@ -53,10 +53,10 @@ export const meta = {
   states: ["filled", "empty"],
   emptyActions: [],
   actions: { items: { root: ["press"], call: ["press"] }, when: { call: { canCall: true } } },
-  read: (input, state, lang): string[] => {
+  read: (input, state, lang, _data, currency): string[] => {
     if (state !== "filled") return [];
     const { vendors, detail } = input as z.output<typeof props>;
-    return vendorReading(vendors, detail, lang);
+    return vendorReading(vendors, detail, lang, currency);
   },
 } as const satisfies c.Meta;
 
@@ -202,6 +202,7 @@ function Supplier({
   surface,
 }: Finish & { row: VendorRow; detail: VendorsProps["detail"] }) {
   const { lang } = kit.useWords(eventsWordsFor);
+  const currency = kit.useAppCurrency();
   const scope = kit.usePartContext();
   const { booked, due, call } = vendorCopy(row, detail, lang);
   return (
@@ -228,7 +229,7 @@ function Supplier({
           {call && <kit.KitAction part="call" kind="secondary" icon="phone" a11y={call} />}
         </kit.KitGrid>
         <kit.KitGrid columns={3} density={density}>
-          {vendorAmounts([row], false, lang).map((figure) => (
+          {vendorAmounts([row], false, lang, currency).map((figure) => (
             <PaymentFigure key={figure.part} {...figure} density={density} />
           ))}
         </kit.KitGrid>
@@ -245,6 +246,7 @@ function Supplier({
 export function Vendors(input: VendorsProps) {
   const state = kit.useComponentState();
   const { lang } = kit.useWords(eventsWordsFor);
+  const currency = kit.useAppCurrency();
   const density = kit.useKit().density;
   const surface = "card";
   const detail = kit.useVariant("detail", meta.variants.detail, input.detail);
@@ -256,7 +258,7 @@ export function Vendors(input: VendorsProps) {
     );
   return (
     <kit.KitCard part="root" style="cards" density={density}>
-      <VendorTotals totals={vendorAmounts(input.vendors, true, lang)} {...{ density, surface }} />
+      <VendorTotals totals={vendorAmounts(input.vendors, true, lang, currency)} {...{ density, surface }} />
       <kit.KitGrid arrange="rows" list listRowGap="cards" density={density}>
         {input.vendors.map((row) => (
           <Supplier key={row.id} {...{ row, detail, density, surface }} />

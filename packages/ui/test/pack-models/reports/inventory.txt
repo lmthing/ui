@@ -1,0 +1,91 @@
+# inventory
+## Things: satisfied (owner; lists thing)
+  arrange = "rows" (look)
+  items <- Things
+  items[].name <- thing.name (text)
+  items[].qty <- thing.qty (integer)
+  items[].min <- thing.min (integer)
+  items[].where <- thing.where (text)
+  items[].condition <- thing.condition (enum)
+  items[].goto <- opens thing
+  scan.press -> not drawn: no scan link is bound
+  root.press -> opens the record
+  qty.increment -> job count_thing (Count, owner)
+  qty.decrement -> job count_thing (Count, owner)
+## Loans: satisfied (owner; lists loan)
+  loans <- Loans
+  loans[].thing <- loan.thing (text)
+  loans[].person <- loan.person (text)
+  loans[].way <- loan.way (enum)
+  loans[].since <- loan.since (date)
+  loans[].due <- loan.due (date)
+  loans[].returned_on <- loan.returned (date)
+  returned.press -> job return_loan (Mark returned, owner)
+  remind.press -> job remind (Remind, owner)
+## Request: satisfied (owner; shows one repair)
+  title <- repair.title (text)
+  where <- repair.where (text)
+  priority <- repair.priority (enum)
+  status <- repair.status (enum)
+  who <- repair.who (text)
+  updates <- Repair updates of the Repair
+  updates[].time <- note.when (text)
+  updates[].text <- note.text (text)
+  status.select -> job set_repair_status (Set status, owner)
+  update.type -> job add_update (Add an update, owner)
+## Warranties: satisfied (owner; lists warranty)
+  items <- Warranties
+  items[].thing <- warranty.thing (text)
+  items[].shop <- warranty.shop (text)
+  items[].bought <- warranty.bought (date)
+  items[].price <- warranty.price (money)
+  items[].ends <- warranty.ends (date)
+  root.press -> opens the record
+## Wishlist: satisfied (owner; lists wish)
+  items <- Wishlist
+  items[].name <- wish.name (text)
+  items[].price <- wish.price (money)
+  items[].priority <- wish.priority (integer)
+  items[].where <- wish.where (text)
+  got.press -> job got_wish (Got it, owner)
+  root.press -> opens the record
+## Listing: satisfied (renter; shows one place)
+  title <- place.title (text)
+  price <- place.price (money)
+  per <- place.per (enum)
+  beds <- place.beds (integer)
+  baths <- place.baths (integer)
+  area <- place.area (integer)
+  areaUnit <- place.unit (enum)
+  where <- place.where (text)
+  from <- place.from (date)
+  about <- place.about (text)
+  contact.press -> job ask_about_place (Contact, renter)
+  save.toggle -> job save_place (Save, renter)
+## Lease: satisfied (owner; shows one lease)
+  tenant <- lease.tenant (text)
+  place <- lease.place.title (text)
+  start <- lease.start (date)
+  end <- lease.end (date)
+  rent <- lease.place.price (money)
+  per <- lease.place.per (enum)
+  due <- lease.due (integer)
+  root.press -> opens the record
+## Storage: satisfied (owner; shows one spot)
+  detail = "brief" (look)
+  path <- [spot.parent.name, spot.name]
+  spots <- Storage spots of the Storage spot
+  spots[].name <- spot.name (text)
+  spots[].icon <- spot.icon (enum)
+  spots[].goto <- opens spot
+  here <- name of each stored item of the storage spot
+  root.press -> opens the record
+## jobs
+  count_thing: owner updates thing, sets qty; by Things qty.increment (owner); Things qty.decrement (owner)
+  return_loan: owner updates loan, sets returned; by Loans returned.press (owner)
+  remind: owner updates loan, sets reminded; by Loans remind.press (owner)
+  set_repair_status: owner updates repair, status -> fixed; by Request status.select (owner)
+  add_update: owner creates note, sets text; by Request update.type (owner)
+  got_wish: owner deletes wish; by Wishlist got.press (owner)
+  save_place: renter updates place, sets saved; by Listing save.toggle (renter)
+  ask_about_place: renter updates place, sets enquired; by Listing contact.press (renter)

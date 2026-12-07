@@ -80,7 +80,6 @@ describe("CareSchedule contract and boundaries", () => {
       { last: "2026-02-29" },
       { last: undefined },
       { goto: "Bad destination" },
-      { goto: undefined },
       { icon: "invalid" },
       { id: "r1" },
       { next: "2026-12-01" },
@@ -194,4 +193,10 @@ describe("CareSchedule read and act", () => {
     expect(onLink).toHaveBeenCalledTimes(1);
     expect(onLink.mock.calls[0]?.[0]).toBe("fern");
   });
+});
+
+it("leaves Done off where a screen's rows open the task, and is unlinked without a target (lmthing decision 39)", () => {
+  const read = readComponent(components.CareSchedule, { tasks: [{ ...task, goto: undefined }], logs: false }, "c1").join("\n");
+  expect(read).not.toContain("done press");
+  expect(read).not.toContain("press→");
 });

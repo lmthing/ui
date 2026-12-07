@@ -48,13 +48,13 @@ export const meta = {
   successActions: ["root.press"],
   readSuccess: true,
   actions: { items: { root: ["press"] }, when: { root: { can_open: true } } },
-  read: (input, state, lang, data): string[] => {
+  read: (input, state, lang, data, currency): string[] => {
     const period = input as z.output<typeof props>;
     const words = paperworkWordsFor(lang).taxYear,
       evidence = taxEvidence(period, data, lang);
     if (state === "empty") return [words.empty];
     return [
-      ...taxYearLines(period, evidence, data, lang).map(({ line }) => line),
+      ...taxYearLines(period, evidence, data, lang, currency).map(({ line }) => line),
       words.progress,
       evidence.progress,
       ...(evidence.complete ? [words.success] : !evidence.hasEvidence ? [words.empty] : []),
@@ -209,7 +209,7 @@ function TaxSummary({
   loading: boolean;
   lang: string;
 }) {
-  const lines = taxYearLines(input, evidence, data, lang);
+  const lines = taxYearLines(input, evidence, data, lang, kit.useAppCurrency());
   const heading = density === "compact" ? "title" : "heading";
   const dates = lines.filter(({ number }) => number === undefined),
     totals = lines.filter(({ number }) => number !== undefined);

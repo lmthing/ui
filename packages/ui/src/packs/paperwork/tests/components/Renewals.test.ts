@@ -15,8 +15,8 @@ describe("Renewals contract", () => {
   it.each([
     { items: [] },
     { items: Array.from({ length: 7 }, () => entry) },
-    { items: [{ ...entry, noticeBy: "2027-04-11" }] },
-    { items: [{ ...entry, completedOn: "2027-04-31" }] },
+    { items: [{ ...entry, notice_by: "2027-04-11" }] },
+    { items: [{ ...entry, completed_on: "2027-04-31" }] },
     { items: [{ ...entry, title: "x".repeat(33) }] },
     { items: [{ ...entry, complete: true }] },
     { items: [entry], color: "#fff" },
@@ -26,7 +26,7 @@ describe("Renewals contract", () => {
     expect(probes).toContainEqual(expect.objectContaining({ kind: "choose", expect: "Calendar" }));
   });
   it("orders by the action deadline, not the end date", () => {
-    const earlierNotice = { title: "Notice first", noticeBy: "2027-02-01", due: "2027-05-01" };
+    const earlierNotice = { title: "Notice first", notice_by: "2027-02-01", due: "2027-05-01" };
     expect(props.parse({ items: [entry, earlierNotice] }).items.map((row) => row.title)).toEqual([
       "Notice first",
       entry.title,

@@ -8,6 +8,7 @@ import {
   KitMetaLine,
   KitState,
   KitTrail,
+  useAppCurrency,
   useComponentState,
   useKit,
   useWords,
@@ -81,7 +82,7 @@ export const props = z
     meetingUrl: text(200).refine((url) => /^https:\/\//i.test(url) && httpsUrl.safeParse(url).success,
       "Use an HTTPS URL").meta({ kind: "url" }).optional(),
     price: z.number().min(0).optional(),
-    status: z.enum(["confirmed", "pending", "cancelled", "done"]),
+    status: z.enum(["confirmed", "pending", "cancelled", "done", "checked_in", "no_show"]),
     policy: text(100).optional(),
     goto: screenId,
     style: z.enum(["card", "summary", "compact"]).default("card"),
@@ -180,6 +181,7 @@ export const probes = [
   { ...read("Join this video meeting", { address: "a1/join", action: "press" }), screen: 5 },
 ] satisfies Probe[];
 type AppointmentProps = Props<typeof props, typeof meta>;
+const attendanceTone = { checked_in: "good", no_show: "bad", cancelled: "muted" } as const;
 
 function AppointmentDetails({
   input,
@@ -190,7 +192,8 @@ function AppointmentDetails({
   density: ThemeDensity;
   lang: string;
 }) {
-  const details = appointmentDetails(input, lang);
+  const currency = useAppCurrency();
+  const details = appointmentDetails(input, lang, currency);
   const isAmount = ({ part }: { part: string }) => part === "minutes" || part === "price";
   const meta = details.filter((detail) => !isAmount(detail) && detail.part !== "policy");
   return (
@@ -290,7 +293,10 @@ export function Appointment(input: AppointmentProps) {
     text: bookingWordsFor(lang).appointmentLocation[input.locationKind],
     part: "location",
   };
-  const status = <KitTrail kind="badge" part="status" value={badge} />;
+  const tone = state !== "success" && input.status in attendanceTone
+    ? attendanceTone[input.status as keyof typeof attendanceTone]
+    : undefined;
+  const status = <KitTrail kind="badge" part="status" value={badge} tone={tone} />;
   const join = appointmentCanJoin(input.status, input.locationKind, input.meetingUrl) && (
     <KitAction label={appointmentJoin} part="join" disabled={!active} full />
   );

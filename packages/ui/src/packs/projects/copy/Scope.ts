@@ -16,7 +16,7 @@ type Deliverable = {
   title: string;
   acceptance: string;
   due?: string | undefined;
-  acceptedAt?: string | undefined;
+  accepted_at?: string | undefined;
 };
 type Scope<T> = {
   projectRef: string;
@@ -37,7 +37,7 @@ export function scopeCanRemove(row: Readonly<Values>, input: Readonly<Values>, d
     return (
       parsed.success &&
       parsed.data.projectRef === input.projectRef &&
-      parsed.data.requires.some((ref) => ref === row.deliverableRef)
+      parsed.data.requires.some((ref) => ref === row.deliverable_ref)
     );
   });
 }
@@ -77,22 +77,22 @@ export function scopeCopy<T extends Deliverable>(
 ) {
   const w = projectsWordsFor(lang).scope;
   const today = todayFor(input.projectRef, data, now);
-  const accepted = input.deliverables.filter(({ acceptedAt }) => Boolean(acceptedAt)).length;
+  const accepted = input.deliverables.filter(({ accepted_at }) => Boolean(accepted_at)).length;
   return {
     revision: w.revision(numberLine(input.revision, lang)),
     count: w.count(numberLine(accepted, lang), numberLine(input.deliverables.length, lang)),
     complete: accepted > 0 && accepted === input.deliverables.length,
     excluded: input.style === "baseline" ? input.excluded : [],
     rows: input.deliverables.map((row) => {
-      const overdue = !!(today && row.due && row.due < today && !row.acceptedAt);
+      const overdue = !!(today && row.due && row.due < today && !row.accepted_at);
       const date = row.due && input.detail === "full" && appointmentDate(row.due, lang);
       return {
         row,
         overdue,
         due: date ? (overdue ? w.overdue(date) : w.due(date)) : undefined,
-        acceptedAt:
-          row.acceptedAt && input.detail === "full"
-            ? w.acceptedAt(appointmentDate(row.acceptedAt, lang))
+        accepted_at:
+          row.accepted_at && input.detail === "full"
+            ? w.accepted_at(appointmentDate(row.accepted_at, lang))
             : undefined,
       };
     }),
@@ -107,12 +107,12 @@ export function scopeReading(input: unknown, state: StateName, lang?: string, da
     copy.revision,
     w.accepted(copy.count),
     copy.complete ? w.complete : w.acceptedLabel,
-    ...copy.rows.map(({ row, due, acceptedAt }) =>
+    ...copy.rows.map(({ row, due, accepted_at }) =>
       [
         `${row.id}: ${row.title}`,
         row.acceptance,
         due ? `${due} (${row.due})` : undefined,
-        acceptedAt ? `${acceptedAt} (${row.acceptedAt})` : undefined,
+        accepted_at ? `${accepted_at} (${row.accepted_at})` : undefined,
       ]
         .filter(Boolean)
         .join(w.separator),

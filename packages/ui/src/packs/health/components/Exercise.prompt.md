@@ -4,7 +4,7 @@ Learn one exercise's form, muscles and equipment, and recall previous results.
 
 ## Pick
 
-A reference for one movement with written form cues, muscles, equipment or past results. Never pick for video playback alone: if the person only asks to play or control an exercise video, choose Player. Not a course lesson (Lesson) or a whole session (Workout).
+Playback controls for any recording belong to Player, regardless of the subject. Exercise is a static reference card, not a video player: pick it to show written form cues, muscles, equipment or past results for one movement. Not a course lesson (Lesson) or a whole session (Workout).
 
 ## Writer
 

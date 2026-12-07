@@ -53,7 +53,7 @@ export const meta = {
 
 // prettier-ignore
 const viewing = z.strictObject({
-  viewingRef: recordRef, unitRef: recordRef, unit: c.text(32), prospect: c.text(24), start: dateTime,
+  viewing_ref: recordRef, unit_ref: recordRef, unit: c.text(32), prospect: c.text(24), start: dateTime,
   minutes: z.int().min(5).max(180), status: z.enum(["proposed", "confirmed", "attended", "no_show", "cancelled"]),
   note: c.text(36).optional(), goto: c.screenId,
 }).refine(({ start, status }) => Date.parse(start) <= Date.now() || (status !== "attended" && status !== "no_show"),
@@ -64,7 +64,7 @@ export const props = z
     ...c.variantProps(meta.variants),
     viewings: z.array(viewing).min(1).max(maxViewings),
   })
-  .refine(({ viewings }) => distinct(viewings, ({ viewingRef }) => viewingRef), { path: ["viewings"] })
+  .refine(({ viewings }) => distinct(viewings, ({ viewing_ref }) => viewing_ref), { path: ["viewings"] })
   .overwrite((value) => {
     const now = Date.now();
     return {
@@ -81,8 +81,8 @@ export const props = z
 export function fallback(input: c.FallbackInput): z.input<typeof props> {
   return {
     viewings: seedLabels(input).map(({ ref, title, short }) => ({
-      viewingRef: `${ref}_view`,
-      unitRef: ref,
+      viewing_ref: `${ref}_view`,
+      unit_ref: ref,
       unit: title,
       prospect: short,
       start: seedTime,
@@ -97,8 +97,8 @@ export const examples = [
   {
     viewings: [
       {
-        viewingRef: "cedar_view",
-        unitRef: "flat_b",
+        viewing_ref: "cedar_view",
+        unit_ref: "flat_b",
         unit: "Cedar Flat",
         prospect: "Noor",
         start: "2028-11-21T10:30:00+01:00",
@@ -108,8 +108,8 @@ export const examples = [
         goto: "edit_viewing",
       },
       {
-        viewingRef: "willow_view",
-        unitRef: "flat_c",
+        viewing_ref: "willow_view",
+        unit_ref: "flat_c",
         unit: "Willow Loft",
         prospect: "Tessa",
         start: "2028-11-21T09:00:00+01:00",
@@ -122,8 +122,8 @@ export const examples = [
   {
     viewings: [
       {
-        viewingRef: "cabin_view",
-        unitRef: "north_cabin",
+        viewing_ref: "cabin_view",
+        unit_ref: "north_cabin",
         unit: "North Cabin",
         prospect: "Lee",
         start: "2026-10-17T14:00:00+01:00",
