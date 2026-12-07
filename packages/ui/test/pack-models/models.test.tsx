@@ -25,6 +25,17 @@ const models = Object.values(packModels) as PackModel[];
 type SessionRow = { capacity?: number; filled?: number; status: string };
 const defs = components as unknown as Record<string, Definition>;
 
+it.each([
+  ["booking", "client", "booking", "client"],
+  ["paperwork", "resident", "document", "owner"],
+  ["requests", "requester", "request", "reporter"],
+] as const)("%s binds %s's person field to their identity type", (pack, role, type, field) => {
+  const model = packModels[pack] as PackModel;
+  const identity = model.roles[role]?.identity;
+  expect(identity).toBeDefined();
+  expect(model.types[type]!.fields[field]).toMatchObject({ kind: "ref", entity: identity });
+});
+
 describe.each(models.map((model) => [model.pack, model] as const))("%s model", (pack, model) => {
   const report = checkModel(model, defs, packOf as Record<string, string>);
   const fixture = sampleRecords(model, modelToday);

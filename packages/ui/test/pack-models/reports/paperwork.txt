@@ -3,7 +3,7 @@
   docs <- Documents
   docs[].title <- document.title (text)
   docs[].kind <- document.kind (enum)
-  docs[].owner <- document.owner (text)
+  docs[].owner <- document.owner.name (text)
   docs[].issuer <- document.issuer (text)
   docs[].issued <- document.issued (date)
   docs[].expires <- document.expires (date)

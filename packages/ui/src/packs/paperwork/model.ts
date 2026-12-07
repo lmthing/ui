@@ -4,9 +4,18 @@ import type { PackModel } from "../../catalog";
 export const model = {
   pack: "paperwork",
   roles: {
-    resident: { name: "Resident", purpose: "Files household records, tracks renewals and checks receipts." },
+    resident: { name: "Resident", purpose: "Files household records, tracks renewals and checks receipts.", identity: "resident" },
   },
   types: {
+    resident: {
+      name: "Resident",
+      plural: "Residents",
+      title: "name",
+      count: 1,
+      fields: {
+        name: { kind: "text", label: "Name", required: true, max: 24, names: "person", sample: { pool: ["Anna Ruiz"] } },
+      },
+    },
     document: {
       name: "Document",
       plural: "Documents",
@@ -21,14 +30,7 @@ export const model = {
           names: "thing",
           sample: { pool: ["Previous parking permit", "Contents policy", "Storage agreement"] },
         },
-        owner: {
-          kind: "text",
-          label: "Owner",
-          required: true,
-          max: 24,
-          names: "person",
-          sample: { pool: ["Anna Ruiz"] },
-        },
+        owner: { kind: "ref", label: "Owner", required: true, entity: "resident" },
         issuer: {
           kind: "text",
           label: "Issuer",
@@ -205,7 +207,7 @@ export const model = {
           cells: {
             title: "title",
             kind: "kind",
-            owner: "owner",
+            owner: "owner.name",
             issuer: "issuer",
             issued: "issued",
             expires: "expires",
