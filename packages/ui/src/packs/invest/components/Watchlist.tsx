@@ -42,11 +42,11 @@ export const meta = {
 
 const item = z
   .strictObject({
-    assetId: recordId.meta({ kind: undefined }),
+    asset_id: recordId.meta({ kind: undefined }),
     name: c.text(32),
     symbol: c.text(12),
     price: z.number().nonnegative(),
-    quotedAt: dateTime,
+    quoted_at: dateTime,
     target: z.number().positive().optional(),
     direction: z.enum(["at_or_below", "at_or_above"]).optional(),
     goto: c.screenId.optional(),
@@ -60,7 +60,7 @@ export const props = z
     ...c.variantProps(meta.variants),
     items: z.array(item).min(1).max(6),
   })
-  .refine(({ items }) => distinct(items, ({ assetId }) => assetId), { path: ["items"] })
+  .refine(({ items }) => distinct(items, ({ asset_id }) => asset_id), { path: ["items"] })
   .overwrite((input) => ({
     ...input,
     items: input.items.map((row) => ({
@@ -71,18 +71,18 @@ export const props = z
   }));
 
 export function fallback(input: c.FallbackInput): z.input<typeof props> {
-  return { items: seedAssets(input, 3).map((asset) => ({ ...asset, price: 0, quotedAt: seedTime })) };
+  return { items: seedAssets(input, 3).map(({ assetId, ...asset }) => ({ ...asset, asset_id: assetId, price: 0, quoted_at: seedTime })) };
 }
 
 export const examples = [
   {
     items: [
       {
-        assetId: "income_fund",
+        asset_id: "income_fund",
         name: "Income Fund",
         symbol: "IFD",
         price: 55,
-        quotedAt: "2026-03-01T16:00:00Z",
+        quoted_at: "2026-03-01T16:00:00Z",
         goto: "income_fund",
       },
     ],
@@ -91,19 +91,19 @@ export const examples = [
     detail: "full",
     items: [
       {
-        assetId: "short_bonds",
+        asset_id: "short_bonds",
         name: "Short Bond Fund",
         symbol: "SBF",
         price: 55,
-        quotedAt: "2026-03-01T16:00:00Z",
+        quoted_at: "2026-03-01T16:00:00Z",
         target: 50,
       },
       {
-        assetId: "north_equity",
+        asset_id: "north_equity",
         name: "North Equity Fund",
         symbol: "NEF",
         price: 77,
-        quotedAt: "2026-03-01T16:00:00Z",
+        quoted_at: "2026-03-01T16:00:00Z",
         target: 75,
         direction: "at_or_above",
       },

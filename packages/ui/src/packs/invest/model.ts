@@ -336,11 +336,11 @@ export const model = {
           rows: "asset",
           where: { watch_state: ["watched"] },
           cells: {
-            assetId: "code",
+            asset_id: "code",
             name: "name",
             symbol: "symbol",
             price: "price",
-            quotedAt: "quoted",
+            quoted_at: "quoted",
             target: "target",
             direction: "direction",
             goto: { goto: "asset" },

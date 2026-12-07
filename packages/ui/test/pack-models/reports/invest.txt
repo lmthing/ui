@@ -17,11 +17,11 @@
 ## Watchlist: satisfied (investor; lists asset)
   detail = "full" (look)
   items <- Assets
-  items[].assetId <- asset.code (text)
+  items[].asset_id <- asset.code (text)
   items[].name <- asset.name (text)
   items[].symbol <- asset.symbol (text)
   items[].price <- asset.price (money)
-  items[].quotedAt <- asset.quoted (instant)
+  items[].quoted_at <- asset.quoted (instant)
   items[].target <- asset.target (money)
   items[].direction <- asset.direction (enum)
   items[].goto <- opens asset

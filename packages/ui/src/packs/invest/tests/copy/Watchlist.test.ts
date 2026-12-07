@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { watchlistQuote, watchlistReading } from "../../copy";
 
-const quote = { name: "Income Fund", symbol: "IFD", price: 55, quotedAt: "2026-03-01T16:00:00Z" };
+const quote = { name: "Income Fund", symbol: "IFD", price: 55, quoted_at: "2026-03-01T16:00:00Z" };
 
 describe("watch quote copy", () => {
   it("computes a signed relative gap and honors both directions and equality", () => {
@@ -21,7 +21,7 @@ describe("watch quote copy", () => {
     expect(target(0, "at_or_above")).toMatchObject({ gap: "-100% below target · Not met", met: false });
   });
   it("keeps zero a quote and preserves the quoted date in the requested locale", () => {
-    const input = { ...quote, price: 0, quotedAt: "2026-03-01T23:30:00-02:00", target: 50 };
+    const input = { ...quote, price: 0, quoted_at: "2026-03-01T23:30:00-02:00", target: 50 };
     expect(watchlistQuote(input, "brief", "en-GB")).toEqual({
       price: "US$0",
       date: "2 Mar 2026",

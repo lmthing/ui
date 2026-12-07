@@ -5,7 +5,7 @@ type Quote = {
   name: string;
   symbol: string;
   price: number;
-  quotedAt: string;
+  quoted_at: string;
   target?: number | undefined;
   direction?: "at_or_below" | "at_or_above" | undefined;
 };
@@ -52,7 +52,7 @@ export function watchlistQuote(
     day: "numeric",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(quote.quotedAt));
+  }).format(new Date(quote.quoted_at));
   return { price, date, threshold: detail === "full" ? threshold(quote, lang, currency) : undefined };
 }
 
