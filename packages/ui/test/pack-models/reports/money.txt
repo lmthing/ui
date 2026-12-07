@@ -55,17 +55,34 @@
   payment <- loan.payment (money)
   firstDue <- loan.first_due (date)
   payments <- Loan payments of the Loan
-  payments[].due <- repayment.loan.first_due (date)
+  payments[].due <- repayment.due (date)
   payments[].amount <- repayment.amount (money)
   goto <- opens edit_loan
   edit.press -> job edit_loan (Edit loan terms, owner)
-## Payoff: left out (The proof reads debts[].principal, debts[].payment, debts[].payments[].amount and extra as plain numbers, so it cannot bind minor-unit money fields to them as it does for Loan.)
-## PriceChart: left out (The chart needs an ordered list of numeric prices for a market range. The model only projects lists of text, photos, enum values or object rows, not a numeric series.)
-## CardControls: left out (The required channels input is a nested object of online, ATM and international flags; the model cannot bind a nested object from fields. Issuer updates and protected-card reveal also need the host.)
-## MoneyTransfer: left out (The required recipient input is a nested name/handle/photo object, which the model cannot bind. Sending money and scanning a code need a payment service and host scanner.)
-## CreditScore: left out (Refreshing is a host command (refresh_credit_score) drawn even for a saved report, and only an external bureau can return the score and rated factors. A local job cannot supply those results.)
+## Payoff: satisfied (owner; lists loan)
+  debts <- Loans
+  debts[].name <- loan.name (text)
+  debts[].principal <- loan.principal (money)
+  debts[].rate <- loan.rate (number)
+  debts[].payment <- loan.payment (money)
+  debts[].firstDue <- loan.first_due (date)
+  debts[].payments <- Loan payments of the Loan
+  debts[].payments[].due <- repayment.due (date)
+  debts[].payments[].amount <- repayment.amount (money)
+  goto <- opens edit_loan
+  strategy.select -> looks only: tries the other payoff order without changing a debt
+  extra.set -> looks only: tries an extra monthly amount without saving it
+  edit.press -> job edit_loan (Edit loan terms, owner)
+## PriceChart: satisfied (owner; shows one watch)
+  name <- watch.name (text)
+  points <- price of each price check of the price watch by day
+  range <- fixed "month": the recorded closing prices cover the last four weeks
+  range.select -> looks only: switches the range label without changing a recorded price
+## CardControls: left out (The issuer owns a card's freeze, channel and spend-cap state and applies every change; a record would draw controls that change nothing at the bank, and revealing details needs the host's device unlock.)
+## MoneyTransfer: left out (Its main control sends or requests money through a payment service and scans a code with the host's scanner; no job on the app's records can move money.)
+## CreditScore: left out (The score and its rated factors come only from a credit bureau, and its refresh control (refresh_credit_score) is a host command drawn on every report.)
 ## jobs
   mark_paid: owner updates bill, sets paid; by Bills paid.check (owner)
   add_expense: member creates expense, sets household, payer, title, amount, split; by Split add.press (member)
   settle: member updates housemate, sets settled; by Split settle.press (member)
-  edit_loan: owner updates loan, sets principal, payment, rate, first_due; by Loan edit.press (owner)
+  edit_loan: owner updates loan, sets principal, payment, rate, first_due; by Loan edit.press (owner); Payoff edit.press (owner)

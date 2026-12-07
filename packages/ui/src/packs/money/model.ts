@@ -279,7 +279,7 @@ export const model = {
       name: "Loan",
       plural: "Loans",
       title: "name",
-      count: 1,
+      count: 2,
       fields: {
         name: {
           kind: "text",
@@ -287,7 +287,7 @@ export const model = {
           required: true,
           max: 24,
           names: "thing",
-          sample: { pool: ["Cargo bike loan"] },
+          sample: { pool: ["Cargo bike loan", "Credit card"] },
         },
         principal: {
           kind: "money",
@@ -295,7 +295,7 @@ export const model = {
           required: true,
           min: 1,
           max: 10000000,
-          sample: { min: 240000, max: 240000 },
+          sample: { min: 120000, max: 240000, values: [240000, 120000], with: "name" },
         },
         payment: {
           kind: "money",
@@ -303,7 +303,7 @@ export const model = {
           required: true,
           min: 1,
           max: 10000000,
-          sample: { min: 16000, max: 16000 },
+          sample: { min: 10000, max: 16000, values: [16000, 10000], with: "name" },
         },
         rate: {
           kind: "number",
@@ -312,9 +312,14 @@ export const model = {
           min: 0,
           max: 100,
           unit: "%",
-          sample: { min: 5.4, max: 5.4 },
+          sample: { min: 5.4, max: 18.9, values: [5.4, 18.9], with: "name" },
         },
-        first_due: { kind: "date", label: "First payment due", required: true, sample: { days: [-8, -8] } },
+        first_due: {
+          kind: "date",
+          label: "First payment due",
+          required: true,
+          sample: { days: [-8, 10], values: [-8, 10], with: "name" },
+        },
       },
     },
     repayment: {
@@ -323,7 +328,8 @@ export const model = {
       title: "label",
       count: 1,
       fields: {
-        loan: { kind: "ref", label: "Loan", required: true, entity: "loan" },
+        loan: { kind: "ref", label: "Loan", required: true, entity: "loan", sample: { counts: [1, 0] } },
+        due: { kind: "date", label: "Due", required: true, sample: { days: [-8, -8] } },
         label: {
           kind: "text",
           label: "Payment name",
@@ -339,6 +345,68 @@ export const model = {
           min: 1,
           max: 10000000,
           sample: { min: 16000, max: 16000 },
+        },
+      },
+    },
+    watch: {
+      name: "Price watch",
+      plural: "Price watches",
+      title: "name",
+      count: 1,
+      fields: {
+        name: {
+          kind: "text",
+          label: "Fund",
+          required: true,
+          max: 24,
+          names: "thing",
+          sample: { pool: ["World index fund"] },
+        },
+      },
+    },
+    price_check: {
+      name: "Price check",
+      plural: "Price checks",
+      title: "label",
+      count: 20,
+      fields: {
+        watch: { kind: "ref", label: "Fund", required: true, entity: "watch" },
+        label: {
+          kind: "text",
+          label: "Check",
+          required: true,
+          max: 12,
+          names: "words",
+          sample: { pool: Array.from({ length: 20 }, (_, i) => `Close ${i + 1}`) },
+        },
+        day: {
+          kind: "date",
+          label: "Day",
+          required: true,
+          sample: {
+            days: [-27, 0],
+            values: [
+              -27, -26, -25, -24, -21, -20, -19, -18, -17, -14, -13, -12, -11, -10, -7, -6, -5, -4, -3, 0,
+            ],
+            with: "label",
+          },
+        },
+        price: {
+          kind: "number",
+          label: "Closing price",
+          required: true,
+          min: 0,
+          max: 100000,
+          unit: "per unit",
+          sample: {
+            min: 95,
+            max: 110,
+            values: [
+              101.2, 101.8, 100.9, 102.4, 103.1, 102.6, 103.9, 104.5, 103.8, 102.2, 101.6, 102.9, 104.1,
+              105.3, 104.8, 106.2, 105.7, 106.9, 107.4, 106.8,
+            ],
+            with: "label",
+          },
         },
       },
     },
@@ -468,22 +536,60 @@ export const model = {
         payment: "payment",
         firstDue: "first_due",
         detail: { fixed: "full", why: "show the scheduled payments as well as the loan balance" },
-        payments: { rows: "repayment", via: "loan", cells: { due: "loan.first_due", amount: "amount" } },
+        payments: { rows: "repayment", via: "loan", cells: { due: "due", amount: "amount" } },
         goto: { goto: "edit_loan" },
       },
       actions: { "edit.press": { job: "edit_loan" } },
     },
+    {
+      component: "Payoff",
+      roles: ["owner"],
+      shows: "list",
+      type: "loan",
+      props: {
+        debts: {
+          rows: "loan",
+          cells: {
+            name: "name",
+            principal: "principal",
+            rate: "rate",
+            payment: "payment",
+            firstDue: "first_due",
+            payments: {
+              rows: "repayment",
+              via: "loan",
+              order: "due",
+              cells: { due: "due", amount: "amount" },
+            },
+          },
+        },
+        goto: { goto: "edit_loan" },
+      },
+      actions: {
+        "strategy.select": { local: "tries the other payoff order without changing a debt" },
+        "extra.set": { local: "tries an extra monthly amount without saving it" },
+        "edit.press": { job: "edit_loan" },
+      },
+    },
+    {
+      component: "PriceChart",
+      roles: ["owner"],
+      shows: "one",
+      type: "watch",
+      props: {
+        name: "name",
+        points: { list: "price_check", via: "watch", order: "day", value: "price" },
+        range: { fixed: "month", why: "the recorded closing prices cover the last four weeks" },
+      },
+      actions: { "range.select": { local: "switches the range label without changing a recorded price" } },
+    },
   ],
   leaves: {
-    Payoff:
-      "The proof reads debts[].principal, debts[].payment, debts[].payments[].amount and extra as plain numbers, so it cannot bind minor-unit money fields to them as it does for Loan.",
-    PriceChart:
-      "The chart needs an ordered list of numeric prices for a market range. The model only projects lists of text, photos, enum values or object rows, not a numeric series.",
     CardControls:
-      "The required channels input is a nested object of online, ATM and international flags; the model cannot bind a nested object from fields. Issuer updates and protected-card reveal also need the host.",
+      "The issuer owns a card's freeze, channel and spend-cap state and applies every change; a record would draw controls that change nothing at the bank, and revealing details needs the host's device unlock.",
     MoneyTransfer:
-      "The required recipient input is a nested name/handle/photo object, which the model cannot bind. Sending money and scanning a code need a payment service and host scanner.",
+      "Its main control sends or requests money through a payment service and scans a code with the host's scanner; no job on the app's records can move money.",
     CreditScore:
-      "Refreshing is a host command (refresh_credit_score) drawn even for a saved report, and only an external bureau can return the score and rated factors. A local job cannot supply those results.",
+      "The score and its rated factors come only from a credit bureau, and its refresh control (refresh_credit_score) is a host command drawn on every report.",
   },
 } satisfies PackModel;
