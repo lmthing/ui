@@ -68,10 +68,36 @@
   host <- fixed true: host view: show the claim-management control
   claim.press -> not drawn: the host manages existing claims instead of making one
   unclaim.press -> job unclaim (Release a donation gift, host)
-## Vendors: left out (The graph marks cost as money but not vendors[].paid. The proof rejects a minor-unit money field for the required paid amount; a plain number would discard its currency semantics.)
-## Door: left out (Only its hint comes from props. Ticket matching, scanner readiness, arrivals and check-in feedback are host device data (doorTickets, doorScanner, doorFeedback).)
-## FindDate: left out (A participant needs a positional list of answers, one per candidate date, read from response records; the engine cannot project scalar arrays from rows or supply the host's eventViewer identity.)
-## Seating: left out (The tables need a list of guest names per table and a separate list of unassigned names. The engine cannot project scalar lists from related records or filter by an empty seat assignment.)
+## Vendors: satisfied (host; shows one event)
+  vendors <- Suppliers of the Event
+  vendors[].role <- vendor.role (enum)
+  vendors[].name <- vendor.name (text)
+  vendors[].cost <- vendor.cost (money)
+  vendors[].paid <- vendor.paid (money)
+  vendors[].due <- vendor.due (date)
+  vendors[].booked <- vendor.booked (boolean)
+  vendors[].phone <- vendor.phone (text)
+  root.press -> opens the record
+  call.press -> looks only: hands the supplier's number to the dialer without changing the record
+## Seating: satisfied (host; shows one event)
+  tables <- Tables of the Event
+  tables[].label <- party_table.label (text)
+  tables[].shape <- party_table.shape (enum)
+  tables[].seats <- party_table.seats (integer)
+  tables[].guests <- name of each invitation of the table
+  unseated <- name of each invitation of the event
+  root.press -> looks only: opens one table's guest list on the plan
+  root.move -> job seat (Seat a guest, host)
+## FindDate: satisfied (host; shows one event)
+  dates <- Date options of the Event
+  dates[].date <- slot.date (date)
+  dates[].time <- slot.time (time)
+  people <- Volunteers of the Event
+  people[].name <- volunteer.name (text)
+  people[].answers <- reply of each availability of the volunteer by slot.date
+  root.press -> not drawn: the host's overview: no row is the viewer's own without the host's eventViewer
+  root.select -> not drawn: the host's overview: no row is the viewer's own without the host's eventViewer
+## Door: left out (Ticket matching, scanner readiness, arrivals and check-in feedback are the host's door device data (doorTickets, doorScanner, doorFeedback); only a hint comes from props, so records cannot draw a working door.)
 ## jobs
   approve: host updates invitation, status -> yes; by GuestList approve.press (host)
   decline: host updates invitation, status -> no; by GuestList decline.press (host)
@@ -79,5 +105,6 @@
   reply: guest updates invitation, sets status, plus, meal, note; by RSVP send.press (guest)
   transfer: guest updates pass, status -> transferred; by Ticket transfer.press (guest)
   bookmark: guest updates session, sets saved; by Sessions save.toggle (guest)
+  seat: host updates invitation, sets table; by Seating root.move (host)
   claim: guest updates gift, sets claimed; by Registry claim.press (guest)
   unclaim: host updates gift, sets claimed; by Registry unclaim.press (host)
