@@ -132,15 +132,15 @@ describe("MealPlan fallback and contract", () => {
     expect(props.safeParse(fallback({ cast })).success).toBe(true),
   );
   it("uses cast titles or shared neutral placeholders", () => {
-    expect(fallback({ cast: casts[0]! }).cells.map((row) => row.title)).toEqual([
+    expect(fallback({ cast: casts[0]! }).cells?.map((row) => row.title)).toEqual([
       "Item one",
       "Item two",
       "Item three",
     ]);
-    expect(fallback({ cast: casts[1]! }).cells[0]!.title).toBe("Fern");
-    expect(fallback({ cast: casts[2]! }).cells[0]!.title).toBe("Item one");
+    expect(fallback({ cast: casts[1]! }).cells?.[0]!.title).toBe("Fern");
+    expect(fallback({ cast: casts[2]! }).cells?.[0]!.title).toBe("Item one");
     expect(fallback({ cast: casts[3]! }).cells).toHaveLength(3);
-    expect(fallback({ cast: casts[3]! }).cells[0]!.title).toHaveLength(24);
+    expect(fallback({ cast: casts[3]! }).cells?.[0]!.title).toHaveLength(24);
   });
   it("preserves density, states, phone tier and core-first probes", () => {
     expect(meta).toMatchObject({ status: "ready", dense: true, weight: 3, tier: "phone" });

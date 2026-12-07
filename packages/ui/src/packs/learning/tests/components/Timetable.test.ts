@@ -88,8 +88,8 @@ describe("Timetable fallback and states", () => {
     };
     for (const value of [empty, cast, malformed])
       expect(props.safeParse(fallback({ cast: value })).success).toBe(true);
-    expect(fallback({ cast: empty }).days[0]?.periods[0]?.subject).toBe(placeholderTitle(0));
-    expect(fallback({ cast }).days[0]?.periods[0]).toMatchObject({
+    expect(fallback({ cast: empty }).days?.[0]?.periods[0]?.subject).toBe(placeholderTitle(0));
+    expect(fallback({ cast }).days?.[0]?.periods[0]).toMatchObject({
       subject: "Record one",
       teacher: "Detail",
     });

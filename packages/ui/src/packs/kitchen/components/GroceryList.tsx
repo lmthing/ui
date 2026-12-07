@@ -93,7 +93,9 @@ function withAisles(value: z.output<typeof schema>) {
   return {
     ...value,
     aisles,
-    rows: aisles.flatMap((aisle, aisleIndex) => aisle.items.map((item) => ({ ...item, aisleIndex }))),
+    rows: aisles.flatMap((aisle, aisleIndex) => aisle.items.map((item) => ({
+      ...item, aisleIndex, ...(value.detail === "brief" && { by: undefined }),
+    }))),
   };
 }
 export const props = schema.overwrite(

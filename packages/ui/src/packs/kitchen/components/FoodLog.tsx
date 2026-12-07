@@ -114,7 +114,9 @@ const withRows = (
   meals,
   rows: meals.flatMap((meal) => [
     { entry: "meal" as const, meal: meal.meal, goto: value.goto },
-    ...meal.items.map((item) => ({ entry: "food" as const, ...item })),
+    ...meal.items.map((item) => ({
+      entry: "food" as const, ...item, ...(value.detail === "brief" && { amount: undefined }),
+    })),
   ]),
 });
 export const props = schema.overwrite(

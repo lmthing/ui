@@ -120,13 +120,13 @@ describe("FoodLog fallback and contract", () => {
       },
     ];
     for (const cast of casts) expect(props.safeParse(fallback({ cast })).success).toBe(true);
-    expect(fallback({ cast: casts[0]! }).meals[0]!.items.map((row) => row.name)).toEqual([
+    expect(fallback({ cast: casts[0]! }).meals?.[0]!.items.map((row) => row.name)).toEqual([
       "Item one",
       "Item two",
       "Item three",
     ]);
-    expect(fallback({ cast: casts[1]! }).meals[0]!.items[0]!.name).toBe("Morning");
-    expect(fallback({ cast: casts[4]! }).meals[0]!.items).toHaveLength(3);
+    expect(fallback({ cast: casts[1]! }).meals?.[0]!.items[0]!.name).toBe("Morning");
+    expect(fallback({ cast: casts[4]! }).meals?.[0]!.items).toHaveLength(3);
   });
   it("preserves dense limits, service-marked adds, core-first and all read probes", () => {
     expect(meta.status).toBe("ready");

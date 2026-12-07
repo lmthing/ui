@@ -50,7 +50,10 @@ const schema = z
   .strictObject({
     ...variantProps(variants),
     entries: z
-      .array(device.safeExtend({ room: text(16) }))
+      .array(z.strictObject({
+        key: device.shape.key, name: device.shape.name, kind: device.shape.kind,
+        on: device.shape.on, goto: device.shape.goto, room: text(16),
+      }))
       .max(24)
       .optional(),
     recordPanel: z.boolean().default(false),
@@ -108,7 +111,8 @@ function withEntries(value: z.output<typeof schema>) {
     rows.push(row);
     grouped.set(row.room, rows);
   }
-  const rooms = value.rooms ?? [...grouped].map(([label, devices]) => ({ label, devices }));
+  const rooms: { label: string; devices: z.output<typeof device>[] }[] =
+    value.rooms ?? [...grouped].map(([label, devices]) => ({ label, devices }));
   const devices = rooms.flatMap((room, roomIndex) =>
     room.devices.map((row) => ({
       ...row,

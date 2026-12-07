@@ -95,11 +95,11 @@ describe("GroceryList fallback and contract", () => {
     expect(props.safeParse(fallback({ cast })).success).toBe(true),
   );
   it("uses cast names or shared neutral placeholders", () => {
-    expect(fallback({ cast: casts[0]! }).aisles[0]!.items).toEqual([{ name: "Item one", got: false }]);
-    expect(fallback({ cast: casts[1]! }).aisles[0]!.items[0]!.name).toBe("Fern");
-    expect(fallback({ cast: casts[2]! }).aisles[0]!.items[0]!.name).toBe("Item one");
-    expect(fallback({ cast: casts[3]! }).aisles[0]!.items).toHaveLength(3);
-    expect(fallback({ cast: casts[3]! }).aisles[0]!.items[0]!.name).toHaveLength(28);
+    expect(fallback({ cast: casts[0]! }).aisles?.[0]!.items).toEqual([{ name: "Item one", got: false }]);
+    expect(fallback({ cast: casts[1]! }).aisles?.[0]!.items[0]!.name).toBe("Fern");
+    expect(fallback({ cast: casts[2]! }).aisles?.[0]!.items[0]!.name).toBe("Item one");
+    expect(fallback({ cast: casts[3]! }).aisles?.[0]!.items).toHaveLength(3);
+    expect(fallback({ cast: casts[3]! }).aisles?.[0]!.items[0]!.name).toHaveLength(28);
   });
   it("preserves the core-first near miss, density, tier, states and signature", () => {
     expect(meta).toMatchObject({ status: "ready", weight: 3, dense: true, tier: "phone" });

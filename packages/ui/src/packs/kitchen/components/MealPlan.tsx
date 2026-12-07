@@ -59,6 +59,7 @@ export const props = z
   })
   .refine(
     (value, cells = value.rows ?? value.cells) =>
+      (!value.rows || (!value.cells.length && !value.showAdd)) &&
       new Date(`${value.week}T00:00:00Z`).getUTCDay() === 1 &&
       new Set(value.meals).size === value.meals.length &&
       new Set(cells.map((cell) => `${cell.day}/${cell.meal}`)).size === cells.length &&

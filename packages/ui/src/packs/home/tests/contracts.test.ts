@@ -53,7 +53,7 @@ it("accepts examples, bounded neutral/matching/malformed cast fallbacks and full
   }
   expect(components.Chores.fallback({ cast: casts[0]! }).chores[0]?.title).toBe(placeholderTitle(0));
   expect(components.CareSchedule.fallback({ cast: casts[1]! }).tasks[0]?.title).toBe("Fern");
-  expect(components.Devices.fallback({ cast: casts[0]! }).rooms[0]?.devices[0]?.name).toBe(
+  expect(components.Devices.fallback({ cast: casts[0]! }).rooms?.[0]?.devices[0]?.name).toBe(
     placeholderTitle(0),
   );
 });
