@@ -219,7 +219,7 @@ export function ActivityLog(input: LogProps) {
   );
   const body = upgraded ? (
     <kit.KitContent inset="md" density={density}>
-      {options.length > 0 && (
+      {input.filters && options.length > 0 && (
         <kit.KitTrack look="segments" part="kind" role="radiogroup" label={words.activityKind}>
           {options.map(({ value, label }) => (
             <kit.KitChip
