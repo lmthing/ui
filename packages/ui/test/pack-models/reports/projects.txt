@@ -61,10 +61,48 @@
   export.press -> looks only: opens the sharing sheet without changing logged entries
   root.press -> opens the record
   remove.press -> job remove_time (Remove time entry, lead)
-## Tasks: left out (Tasks require an array of prerequisite task refs per row, including an empty array for root tasks, and optional parent tasks refer to the same type. The model cannot project a list of refs or sample self-references; assignee choices also come from the host.)
-## Gantt: left out (Each bar requires its predecessor task refs as an array, including an empty array for roots. The model cannot project a list of refs from dependency records or sample refs between records of the same task type.)
-## Milestones: left out (Each gate needs a list of required deliverable refs, and whether each has been accepted comes from host project_deliverables data. Static rows alone cannot show whether a gate was reached.)
+## Tasks: satisfied (lead; lists task)
+  items <- Tasks
+  items[].taskRef <- task.code (text)
+  items[].projectRef <- task.project.code (text)
+  items[].title <- task.title (text)
+  items[].assignee <- task.assignee (text)
+  items[].due <- task.end (date)
+  items[].priority <- task.priority (enum)
+  items[].state <- task.state (enum)
+  items[].after <- after.code of each dependency of the task
+  items[].goto <- opens task
+  root.press -> opens the record
+  done.check -> job complete_task (Complete a task, lead)
+  assign.select -> not drawn: assignee choices are the host's people; none are offered here
+## Gantt: satisfied (lead; shows one project)
+  projectRef <- project.code (text)
+  from <- project.start (date)
+  to <- project.target (date)
+  tasks <- Tasks of the Project
+  tasks[].taskRef <- task.code (text)
+  tasks[].title <- task.title (text)
+  tasks[].start <- task.start (date)
+  tasks[].end <- task.end (date)
+  tasks[].after <- after.code of each dependency of the task
+  tasks[].goto <- opens task
+  gates <- Milestones of the Project
+  gates[].title <- milestone.title (text)
+  gates[].due <- milestone.due (date)
+  gates[].goto <- opens milestone
+  style <- fixed "month": week columns fit the six-week project on one screen
+  range.select -> looks only: switches between day and week columns
+  root.press -> opens the record
+## Milestones: satisfied (lead; shows one project)
+  projectRef <- project.code (text)
+  gates <- Milestones of the Project
+  gates[].title <- milestone.title (text)
+  gates[].due <- milestone.due (date)
+  gates[].requires <- deliverable.code of each milestone requirement of the milestone
+  gates[].goto <- opens milestone
+  root.press -> opens the record
 ## jobs
+  complete_task: lead updates task, state -> done; by Tasks done.check (lead)
   edit_brief: lead updates project, sets objective, target; by ProjectBrief edit.press (lead)
   post_check_in: lead creates check_in, sets project, headline, status, date, win, blocker; by ProjectStatus update.press (lead)
   accept: lead updates deliverable, sets accepted; by Scope accept.check (lead)
