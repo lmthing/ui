@@ -561,7 +561,7 @@ export const model = {
       props: {
         title: "title",
         terms: "terms",
-        signed: { map: "status", to: { unsigned: false } },
+        signed: { map: "status", to: { unsigned: false, signed: true } },
         name: "signer",
       },
       actions: { "agree.check": { job: "sign" }, "name.type": { input: "sign" } },
@@ -583,7 +583,7 @@ export const model = {
       props: {
         title: "title",
         terms: "terms",
-        signed: { map: "status", to: { signed: true } },
+        signed: { map: "status", to: { unsigned: false, signed: true } },
         name: "signer",
         date: "date",
       },
