@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { workOrderCopy, workOrderLine, type WorkLine } from "../../copy";
 
-const part = { id: "r2", kind: "part", name: "Fastener", qty: 2, unitCost: 1.255 } as const;
+const part = { id: "r2", kind: "part", name: "Fastener", qty: 2, unit_cost: 1.255 } as const;
 const lines: WorkLine[] = [
   { id: "r1", kind: "task", text: "Inspect the joint", required: true, done: false },
   part,
@@ -33,10 +33,10 @@ it("adds elapsed seconds to recorded work and computes extended prices", () => {
 });
 
 it("does not present unknown prices as zero; actual zero remains a price", () => {
-  const unpriced = { ...part, id: "r3", unitCost: undefined };
+  const unpriced = { ...part, id: "r3", unit_cost: undefined };
   expect(workOrderLine(unpriced).cost).toBeUndefined();
   expect(workOrderCopy({ ...order, lines: [unpriced] }, "filled").total).toBeUndefined();
-  expect(workOrderCopy({ ...order, lines: [unpriced, { ...part, unitCost: 0 }] }, "filled").total).toEqual({
+  expect(workOrderCopy({ ...order, lines: [unpriced, { ...part, unit_cost: 0 }] }, "filled").total).toEqual({
     label: "Priced parts total",
     value: "$0",
   });

@@ -36,7 +36,7 @@ export const meta = {
   },
 } as const satisfies c.Meta;
 // prettier-ignore
-const task = z.strictObject({ text: c.text(36), required: z.boolean(), done: z.boolean() }), part = z.strictObject({ name: c.text(32), qty: z.number().positive(), unitCost: z.number().min(0).optional() });
+const task = z.strictObject({ text: c.text(36), required: z.boolean(), done: z.boolean() }), part = z.strictObject({ name: c.text(32), qty: z.number().positive(), unit_cost: z.number().min(0).optional() });
 // prettier-ignore
 export const props = z.strictObject({
     ...c.variantProps(meta.variants), number: c.text(12), request: c.text(12), title: c.text(32),
@@ -91,7 +91,7 @@ export const examples = [
       { text: "Inspect the cable", required: true, done: true },
       { text: "Test the grow light timer", required: true, done: false },
     ],
-    parts: [{ name: "LED grow light", qty: 1, unitCost: 19 }],
+    parts: [{ name: "LED grow light", qty: 1, unit_cost: 19 }],
   },
   {
     number: "WO-22",
@@ -116,7 +116,7 @@ export const examples = [
     assetRef: "HOOK-RACK-3",
     signOff: false,
     tasks: [{ text: "Check the hooks are secure", required: true, done: true }],
-    parts: [{ name: "Wall hooks", qty: 2, unitCost: 3.5 }],
+    parts: [{ name: "Wall hooks", qty: 2, unit_cost: 3.5 }],
   },
 ] satisfies z.input<typeof props>[];
 const { choose, write, read } = c.probesFor("WorkOrder");

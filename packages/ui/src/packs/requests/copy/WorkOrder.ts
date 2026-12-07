@@ -14,7 +14,7 @@ type Words = RequestsWords["workOrder"];
 type Blocker = Exclude<keyof Words["blockers"], "none">;
 export type WorkLine = { id: string } & (
   | { kind: "task"; text: string; required: boolean; done: boolean }
-  | { kind: "part"; name: string; qty: number; unitCost?: number | undefined }
+  | { kind: "part"; name: string; qty: number; unit_cost?: number | undefined }
 );
 type Part = Extract<WorkLine, { kind: "part" }>;
 type Order = {
@@ -38,15 +38,15 @@ type Order = {
   requiresSignOff?: boolean;
 };
 
-function extendedCost({ qty, unitCost }: Part) {
-  const amount = qty * (unitCost ?? 0);
+function extendedCost({ qty, unit_cost }: Part) {
+  const amount = qty * (unit_cost ?? 0);
   const cents = Math.round((amount + Number.EPSILON) * 100);
   return Number.isSafeInteger(cents) ? cents / 100 : amount;
 }
 
 function materialTotals(lines: readonly WorkLine[], w: Words, lang?: string, currency?: AppCurrency) {
   const parts = lines.filter((line) => line.kind === "part");
-  const priced = parts.filter((line) => line.unitCost !== undefined);
+  const priced = parts.filter((line) => line.unit_cost !== undefined);
   if (!priced.length) return undefined;
   const sum = priced.reduce((total, part) => total + extendedCost(part), 0);
   return {
@@ -63,7 +63,7 @@ export function workOrderLine(line: Part, lang?: string, currency?: AppCurrency)
   return {
     qty,
     cost:
-      line.unitCost === undefined
+      line.unit_cost === undefined
         ? undefined
         : Number.isFinite(amount)
           ? compactMoneyLine(amount, currency, lang)

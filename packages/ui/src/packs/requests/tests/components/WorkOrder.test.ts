@@ -65,7 +65,7 @@ describe("WorkOrder contract and boundaries", () => {
     { tasks: [{ ...blocked.tasks[0], id: "r1" }] },
     { parts: Array(9).fill(blocked.parts[0]) },
     { parts: [{ ...blocked.parts[0], qty: 0 }] },
-    { parts: [{ ...blocked.parts[0], unitCost: -1 }] },
+    { parts: [{ ...blocked.parts[0], unit_cost: -1 }] },
     { parts: [{ ...blocked.parts[0], name: "x".repeat(33) }] },
     { minutes: -1 },
     { elapsed: 60 },
@@ -78,7 +78,7 @@ describe("WorkOrder contract and boundaries", () => {
 
   it("accepts inclusive bounds and adds no Writer fields for runtime data", () => {
     const tasks = Array(6).fill({ text: "x".repeat(36), required: false, done: false });
-    const parts = Array(8).fill({ name: "x".repeat(32), qty: Number.MIN_VALUE, unitCost: 0 });
+    const parts = Array(8).fill({ name: "x".repeat(32), qty: Number.MIN_VALUE, unit_cost: 0 });
     expect(props.parse({ ...blocked, tasks, parts, note: "x".repeat(120) })).toMatchObject({
       style: "worksheet",
       detail: "full",
