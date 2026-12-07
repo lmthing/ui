@@ -37,7 +37,7 @@ const timestamp = z
 
 // prettier-ignore
 export const props = z.strictObject({
-  requestRef: c.text(32).meta({ kind: undefined }), tier: c.text(24), openedAt: timestamp, responseDueAt: timestamp,
+  requestRef: c.text(32).meta({ read: false }), tier: c.text(24), openedAt: timestamp, responseDueAt: timestamp,
   respondedAt: timestamp.optional(), resolutionDueAt: timestamp, resolvedAt: timestamp.optional(),
   paused: z.boolean().default(false), policyGoto: c.screenId.optional(),
   ...c.variantProps(meta.variants),

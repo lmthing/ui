@@ -1,3 +1,4 @@
+import { componentNeeds } from "@lmthing/ui/catalog";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import {
@@ -132,4 +133,10 @@ describe("SlaPolicy views and actions", () => {
       controller.dispose();
     }
   });
+});
+
+it("binds the request number as record text", () => {
+  expect(componentNeeds(components.SlaPolicy).props).toContainEqual(
+    expect.objectContaining({ name: "requestRef", required: true, kind: "text" }),
+  );
 });
