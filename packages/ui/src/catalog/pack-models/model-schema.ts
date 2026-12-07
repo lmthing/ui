@@ -137,6 +137,9 @@ export const modelFieldSchema = z.discriminatedUnion("kind", [
         spread: z.literal(true).optional(),
         counts: z.array(z.int().min(0)).min(1).optional(),
         every: z.literal(true).optional(),
+        /** `earlier`: points at a record listed before the one that ref field of the same record points at (a
+         * task waits on an earlier task, so the links never loop). */
+        earlier: ref.optional(),
       })
       .optional(),
   }),
@@ -187,7 +190,7 @@ export type Source =
   | { map: string; to: Record<string, string | number | boolean> }
   | { index: string }
   | { count: string; via: string; where?: Record<string, readonly string[]> | undefined }
-  | { today: number; monday?: true | undefined }
+  | { today: number; monday?: true | undefined; month?: true | undefined }
   | { join: readonly [string, string] }
   | { one: string }
   | { values: string }
@@ -196,17 +199,62 @@ export type Source =
   | { word: true }
   | { value: true }
   | { tally: string; field: string; reached?: true | undefined }
+  | {
+      sum: string;
+      field: string;
+      via?: string | undefined;
+      where?: Record<string, readonly string[]> | undefined;
+    }
+  | { month: string }
+  | { host: string }
+  | { object: Record<string, Source> }
+  | List
+  | Per
   | Rows
   | Group
   | Each;
-export type Rows = {
-  rows: string;
+type Filter = {
   via?: string | undefined;
+  /** Field values a row must have; besides choice values, `empty` and `set` test presence and `me` is the person
+   * signed in (the identity of the placement's role). */
   where?: Record<string, readonly string[]> | undefined;
+};
+export type Rows = Filter & {
+  rows: string;
   /** Only rows whose date field is the day shown (today plus `today` days). */
   day?: { field: string; today: number } | undefined;
+  /** A field path; with `desc`, largest first; `limit` keeps the first rows after ordering. */
   order?: string | undefined;
+  desc?: true | undefined;
+  limit?: number | undefined;
+  /** Rows by the value of one of their own cells, largest first (a leaderboard by a sum); then `limit`. */
+  rank?: string | undefined;
   cells: Record<string, Source>;
+};
+/** One field of each related row, as a list of plain values in order (a size's measurements, a task's
+ * prerequisites); `last` keeps the last n after ordering (a team's recent form). */
+export type List = Filter & {
+  list: string;
+  value: string;
+  order?: string | undefined;
+  desc?: true | undefined;
+  last?: number | undefined;
+};
+/**
+ * Rows counted (or a field summed, or `any`: whether one exists) per period, over `periods` periods from `from` days
+ * after today (with `monday`, the Monday of that week); `split` cuts the list into lists of that length (weeks of
+ * days). A habit's week, hours per weekday, checks per day over months.
+ */
+export type Per = Filter & {
+  per: "day" | "week" | "month";
+  rows: string;
+  date: string;
+  from: number;
+  monday?: true | undefined;
+  periods: number;
+  sum?: string | undefined;
+  any?: true | undefined;
+  split?: number | undefined;
 };
 export type Group = {
   group: string;
@@ -228,8 +276,38 @@ export const sourceSchema: z.ZodType<Source> = z.lazy(() =>
     z.strictObject({ map: path, to: z.record(z.string(), literal) }),
     z.strictObject({ index: path }),
     z.strictObject({ count: ref, via: ref, where: where.optional() }),
-    /** A day from today; with `monday`, the Monday that starts its week. */
-    z.strictObject({ today: z.int(), monday: z.literal(true).optional() }),
+    /** A day from today; with `monday`, the Monday that starts its week; with `month`, its year and month. */
+    z.strictObject({ today: z.int(), monday: z.literal(true).optional(), month: z.literal(true).optional() }),
+    /** The year and month of a date field (`2026-11`). */
+    z.strictObject({ month: path }),
+    /** A field of `sum`'s records summed (money stays money); with `via`, only the rows that point at the record. */
+    z.strictObject({ sum: ref, field: path, via: ref.optional(), where: where.optional() }),
+    /** A value no record holds: the host's device fills it (`hosts` of the model names it and why). */
+    z.strictObject({ host: ref }),
+    /** A nested input built field by field from the record in scope. */
+    z.strictObject({ object: z.record(z.string(), sourceSchema) }),
+    z.strictObject({
+      list: ref,
+      value: path,
+      via: ref.optional(),
+      where: where.optional(),
+      order: path.optional(),
+      desc: z.literal(true).optional(),
+      last: z.int().positive().optional(),
+    }),
+    z.strictObject({
+      per: z.enum(["day", "week", "month"]),
+      rows: ref,
+      date: ref,
+      from: z.int(),
+      monday: z.literal(true).optional(),
+      periods: z.int().min(1).max(366),
+      sum: path.optional(),
+      any: z.literal(true).optional(),
+      split: z.int().min(2).optional(),
+      via: ref.optional(),
+      where: where.optional(),
+    }),
     /** A date and a time of the record, as one instant. */
     z.strictObject({ join: z.tuple([path, path]) }),
     /** A list holding the one value of a field (an event's one person, where the input takes several). */
@@ -258,7 +336,10 @@ const rowsSchema: z.ZodType<Rows> = z.lazy(() =>
     via: ref.optional(),
     where: where.optional(),
     day: z.strictObject({ field: ref, today: z.int() }).optional(),
-    order: ref.optional(),
+    order: path.optional(),
+    desc: z.literal(true).optional(),
+    limit: z.int().positive().optional(),
+    rank: z.string().optional(),
     cells: z.record(z.string(), sourceSchema),
   }),
 );
@@ -291,10 +372,31 @@ export type ComponentUse = z.infer<typeof componentUseSchema>;
 
 export const packModelSchema = z.strictObject({
   pack: ref,
-  roles: z.record(ref, z.strictObject({ name: z.string().min(1), purpose: z.string().min(1) })),
+  roles: z.record(
+    ref,
+    z.strictObject({
+      name: z.string().min(1),
+      purpose: z.string().min(1),
+      /** The type whose record is the person signed in with this role (the graph's role `identity`, read as
+       * `me`); in the samples, that type's first record. */
+      identity: ref.optional(),
+    }),
+  ),
   types: z.record(ref, modelTypeSchema),
   jobs: z.record(ref, modelJobSchema),
   uses: z.array(componentUseSchema).min(1),
+  /** Inputs the host's device fills, never a record (a player's playhead, the signed-in device's state): the
+   * planner knows no record feeds them. Each with its kind and why. */
+  hosts: z
+    .record(
+      ref,
+      z.strictObject({
+        kind: z.enum(["text", "number", "integer", "boolean", "date", "time", "instant"]),
+        why: z.string().min(1),
+        sample: literal,
+      }),
+    )
+    .optional(),
   /** Components of the pack this model does not place, each with why. */
   leaves: z.record(z.string(), z.string().min(1)),
 });

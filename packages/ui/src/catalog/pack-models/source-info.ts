@@ -3,7 +3,7 @@ import { resolvePath } from "./bind-props";
 
 /** What a scalar source gives a component: its kind and domain, as far as code can know it without records. */
 export type SourceInfo = {
-  kind: ModelField["kind"] | "id" | "goto" | "words" | "list-enum" | "list-text" | "list-photo";
+  kind: ModelField["kind"] | "id" | "goto" | "words" | "month";
   required: boolean;
   values?: readonly string[];
   min?: number;
@@ -108,17 +108,42 @@ export function sourceInfo(
   }
   if ("today" in source)
     return {
-      kind: "date",
+      kind: source.month ? "month" : "date",
       required: true,
-      says: `the day shown (today ${source.today >= 0 ? "+" : ""}${source.today})`,
+      says: `the ${source.month ? "month" : "day"} shown (today ${source.today >= 0 ? "+" : ""}${source.today})`,
     };
-  if ("one" in source) {
-    const found = resolvePath(model, type, source.one);
-    const kind = found?.field.kind;
-    if (!found || (kind !== "text" && kind !== "enum" && kind !== "photo"))
-      return `${source.one} on ${type} is not text, a choice or a photo`;
-    const info = fieldInfo(found.field, found.via.length === 0, `[${type}.${source.one}]`);
-    return { ...info, kind: kind === "text" ? "list-text" : kind === "enum" ? "list-enum" : "list-photo" };
+  if ("per" in source) return "a list per period where one value is needed";
+  if ("month" in source) {
+    const found = resolvePath(model, type, source.month);
+    if (found?.field.kind !== "date" && found?.field.kind !== "instant")
+      return `${source.month} on ${type} is not a date`;
+    return { kind: "month", required: found.field.required, says: `the month of ${type}.${source.month}` };
+  }
+  if ("host" in source) {
+    const host = model.hosts?.[source.host];
+    if (!host) return `no host input ${source.host}`;
+    return { kind: host.kind, required: true, says: `host input ${source.host}: ${host.why}` };
+  }
+  if ("sum" in source) {
+    const target = model.types[source.sum];
+    const found = resolvePath(model, source.sum, source.field);
+    if (!target || !found) return `no field ${source.field} on ${source.sum}`;
+    const { field } = found;
+    if (field.kind !== "number" && field.kind !== "integer" && field.kind !== "money")
+      return `${source.sum}.${source.field} is not a number`;
+    const scale = field.kind === "money" ? 100 : 1;
+    if (source.via) {
+      const via = target.fields[source.via];
+      if (via?.kind !== "ref" || via.entity !== type)
+        return `${source.sum}.${source.via} does not point at ${type}`;
+    }
+    return {
+      kind: field.kind,
+      required: true,
+      min: Math.min(0, (field.min / scale) * target.count),
+      max: Math.max(0, (field.max / scale) * target.count),
+      says: `the sum of ${target.plural.toLowerCase()}' ${source.field}`,
+    };
   }
   if ("join" in source) {
     const [date, time] = source.join.map((part) => resolvePath(model, type, part));
@@ -129,24 +154,6 @@ export function sourceInfo(
       required: date.field.required && time.field.required,
       says: `${type}.${source.join.join(" at ")}`,
     };
-  }
-  if ("values" in source || "labels" in source) {
-    const path = "values" in source ? source.values : source.labels;
-    const found = resolvePath(model, type, path);
-    if (found?.field.kind !== "enum") return `${path} on ${type} is not a choice`;
-    return "values" in source
-      ? {
-          kind: "list-enum",
-          required: true,
-          values: found.field.values.map(({ value }) => value),
-          says: `the values of ${path}`,
-        }
-      : {
-          kind: "list-text",
-          required: true,
-          maxLength: longest(found.field.values.map(({ label }) => label)),
-          says: `the words of ${path}`,
-        };
   }
   if ("fixed" in source) {
     const kind =
@@ -177,4 +184,67 @@ export function sourceInfo(
         };
   }
   return "a list where one value is needed";
+}
+
+/** What one item of a list source gives, and how the list is made; a string names what is wrong. */
+export function listInfo(
+  model: PackModel,
+  type: string,
+  source: Source,
+  each: EnumScope,
+): { item: SourceInfo; says: string; type?: string } | string {
+  if (typeof source !== "object") return "one value where a list is needed";
+  if ("one" in source) {
+    const found = resolvePath(model, type, source.one);
+    if (!found) return `no field ${source.one} on ${type}`;
+    const item = { ...fieldInfo(found.field, true, `${type}.${source.one}`), required: true };
+    return { item, says: `[${type}.${source.one}]` };
+  }
+  if ("values" in source || "labels" in source) {
+    const path = "values" in source ? source.values : source.labels;
+    const found = resolvePath(model, type, path);
+    if (found?.field.kind !== "enum") return `${path} on ${type} is not a choice`;
+    const item: SourceInfo =
+      "values" in source
+        ? { kind: "enum", required: true, values: found.field.values.map(({ value }) => value), says: path }
+        : {
+            kind: "words",
+            required: true,
+            maxLength: longest(found.field.values.map(({ label }) => label)),
+            says: path,
+          };
+    return { item, says: `the ${"values" in source ? "values" : "words"} of ${path}` };
+  }
+  if ("list" in source) {
+    const target = model.types[source.list];
+    if (!target) return `no type ${source.list}`;
+    const item = sourceInfo(model, source.list, source.value, each);
+    if (typeof item === "string") return item;
+    const ref = resolvePath(model, source.list, source.value)?.field.kind === "ref";
+    return {
+      item: { ...(ref ? { ...item, kind: "id" as const } : item), required: true },
+      says: `${source.value} of each ${target.name.toLowerCase()}${source.via ? ` of the ${model.types[type]?.name.toLowerCase() ?? type}` : ""}${source.order ? ` by ${source.order}` : ""}${source.last ? `, the last ${source.last}` : ""}`,
+      type: source.list,
+    };
+  }
+  if ("per" in source) {
+    const target = model.types[source.rows];
+    if (!target) return `no type ${source.rows}`;
+    const date = target.fields[source.date];
+    if (date?.kind !== "date" && date?.kind !== "instant")
+      return `${source.rows}.${source.date} is not a date`;
+    const how = source.any ? "whether any" : source.sum ? `${source.sum} summed` : "count";
+    const says = `${target.plural.toLowerCase()} per ${source.per} (${how}), ${source.periods} ${source.per}s`;
+    if (source.any) return { item: { kind: "boolean", required: true, says }, says, type: source.rows };
+    if (!source.sum)
+      return {
+        item: { kind: "integer", required: true, min: 0, max: target.count, says },
+        says,
+        type: source.rows,
+      };
+    const summed = sourceInfo(model, type, { sum: source.rows, field: source.sum }, each);
+    if (typeof summed === "string") return summed;
+    return { item: { ...summed, says }, says, type: source.rows };
+  }
+  return "a list needs one, values, labels, list or per";
 }

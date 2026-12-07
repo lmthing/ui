@@ -86,6 +86,8 @@ export function fieldNeed(name: string, schema: z.ZodType): FieldNeed {
     else if (raw.safeParse(instantProbe).success && !raw.safeParse("Example").success) kind = "instant";
     else if (meta.kind === "text") kind = "text";
     else if (raw.safeParse("item_1").success) kind = "id";
+    // A short code (an airport's "LHR"): an id no longer than its schema allows.
+    else if (raw.safeParse("ABC").success && !raw.safeParse("Example").success) kind = "id";
   } else if (["photo", "photo_or_image", "image_slot"].includes(meta.kind ?? "")) kind = "photo";
   return {
     name,
@@ -94,7 +96,9 @@ export function fieldNeed(name: string, schema: z.ZodType): FieldNeed {
     ...(values && { values }),
     ...(meta.subject === "person" && kind === "text" && { subject: "person" as const }),
     ...(meta.kind === "icon" && { decoration: true as const }),
-    ...(["integer", "number", "text"].includes(kind) ? bounds(raw) : {}),
+    ...(["integer", "number", "text"].includes(kind) || (kind === "id" && !raw.safeParse("item_1").success)
+      ? bounds(raw)
+      : {}),
   };
 }
 
@@ -117,7 +121,9 @@ export function componentNeeds(def: Definition): ComponentNeeds {
   const key = meta.items?.key;
   const money = new Set(majorMoneySlots[meta.id] ?? []);
   const asMoney = (need: FieldNeed, path: string): FieldNeed =>
-    money.has(path) && (need.kind === "number" || need.kind === "integer") ? { ...need, kind: "money" } : need;
+    money.has(path) && (need.kind === "number" || need.kind === "integer")
+      ? { ...need, kind: "money" }
+      : need;
   const row = key ? rowShape(shape[key]) : undefined;
   const rows = row
     ? Object.entries(row)

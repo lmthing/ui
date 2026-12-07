@@ -8,8 +8,10 @@ import { majorMoneySlots } from "../registry";
  * nested lists too (Agenda's days and their events, a work order's tasks), so each part of a nested input can be
  * bound to a model field. A scalar node is exactly a `FieldNeed`.
  */
+/** A scalar need; `month` is a year and month (`2026-11`), which `catalog/needs` states as `other`. */
+export type ScalarNeed = Omit<FieldNeed, "kind"> & { kind: FieldNeed["kind"] | "month" };
 export type NeedNode =
-  | ({ node: "scalar" } & FieldNeed)
+  | ({ node: "scalar" } & ScalarNeed)
   | {
       node: "rows";
       name: string;
@@ -18,7 +20,17 @@ export type NeedNode =
       max: number;
       cells: Record<string, NeedNode>;
     }
-  | { node: "list"; name: string; required: boolean; min: number; max: number; item: FieldNeed }
+  | { node: "list"; name: string; required: boolean; min: number; max: number; item: ScalarNeed }
+  /** A list of lists of plain values (a heatmap's weeks of days): `inner` bounds each inner list. */
+  | {
+      node: "grid";
+      name: string;
+      required: boolean;
+      min: number;
+      max: number;
+      inner: { min: number; max: number };
+      item: ScalarNeed;
+    }
   | { node: "object"; name: string; required: boolean; fields: Record<string, NeedNode> };
 
 function unwrap(schema: z.ZodType): z.ZodType {
@@ -56,7 +68,22 @@ function needNode(
       );
       return { node: "rows", name, required, ...bounds, cells };
     }
-    return { node: "list", name, required, ...bounds, item: fieldNeed(name, raw.element as z.ZodType) };
+    if (element instanceof z.ZodArray)
+      return {
+        node: "grid",
+        name,
+        required,
+        ...bounds,
+        inner: arrayBounds(element),
+        item: clockOrDay(fieldNeed(name, element.element as z.ZodType), unwrap(element.element as z.ZodType)),
+      };
+    return {
+      node: "list",
+      name,
+      required,
+      ...bounds,
+      item: clockOrDay(fieldNeed(name, raw.element as z.ZodType), element),
+    };
   }
   if (raw instanceof z.ZodObject) {
     const fields = Object.fromEntries(
@@ -72,12 +99,15 @@ function needNode(
   return { node: "scalar", ...need, ...(isMoney && { kind: "money" as const }) };
 }
 
-/** A text input that takes only a clock ("09:30") or a day ("2026-11-21") is a time or a date. */
-function clockOrDay(need: FieldNeed, raw: z.ZodType): FieldNeed {
-  if (need.kind !== "text" && need.kind !== "id") return need;
-  if (raw.safeParse("Example").success) return need;
+/** A text input that takes only a clock ("09:30"), a day ("2026-11-21") or a month ("2026-11") is a time, a date
+ * or a month. */
+function clockOrDay(need: FieldNeed, raw: z.ZodType): ScalarNeed {
+  if (need.kind !== "text" && need.kind !== "id" && need.kind !== "other") return need;
+  if (!(raw instanceof z.ZodString) || raw.safeParse("Example").success) return need;
   if (raw.safeParse("09:30").success) return { ...need, kind: "time" };
   if (raw.safeParse("2026-11-21").success) return { ...need, kind: "date" };
+  if (raw.safeParse("2026-11").success && !raw.safeParse("2026-13").success)
+    return { ...need, kind: "month" };
   return need;
 }
 

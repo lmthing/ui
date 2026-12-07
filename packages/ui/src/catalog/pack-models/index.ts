@@ -18,7 +18,10 @@ export {
   type Rows,
   type Group,
   type Each,
+  type List,
+  type Per,
 } from "./model-schema";
+export { perPeriod, periodStarts } from "./per-period";
 export {
   sampleRecords,
   sampleValues,
@@ -31,8 +34,8 @@ export {
   type SampleFixture,
   type SampleRecord,
 } from "./sample-records";
-export { bindProps, shownRecord, resolvePath, evaluate } from "./bind-props";
-export { needTree, lookAxes, type NeedNode } from "./need-tree";
+export { bindProps, shownRecord, resolvePath, evaluate, meOf } from "./bind-props";
+export { needTree, lookAxes, type NeedNode, type ScalarNeed } from "./need-tree";
 export { checkUse, misfits, type UseReport, type ModelReport } from "./satisfy";
 export { checkModel, checkRecords } from "./check-model";
 export { modelReportLines } from "./report-lines";

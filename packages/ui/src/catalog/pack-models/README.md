@@ -6,6 +6,8 @@ component of the pack is placed and what fills it. One `model.ts` per pack besid
 - `model-schema.ts` the model's Zod schema, in the app graph's words (field kinds, `ref`, enum `final`, job ops).
 - `sample-records.ts` deterministic sample records for a given today, with rules that follow a record's state
   (`cases`); `sampleValues` builds one record around an app's own values; `check-model.ts` checks them and the model.
-- `bind-props.ts` a placement's component input built from the records alone; `source-info.ts` what a source gives.
+- `bind-props.ts` a placement's component input built from the records alone; `source-info.ts` what a source gives;
+  `per-period.ts` rows counted or summed per day, week or month (`per`). Lists of one field (`list`), sums, months,
+  nested inputs (`object`), the person signed in (`me`, a role's `identity`) and host inputs (`hosts`).
 - `need-tree.ts` a component's inputs all the way down (extends `catalog/needs`); `satisfy.ts` the proof per
   placement; `report-lines.ts` the printed report. The whole-pack test is `test/pack-models/`.
