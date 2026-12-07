@@ -7,6 +7,8 @@ import {
   exampleLine,
   exampleLiteral,
   listFile,
+  modelLeave,
+  reportLeave,
   packTestEdits,
   promotePrompt,
   promoteSource,
@@ -111,5 +113,18 @@ describe("wiring", () => {
     ])
       expect(exampleDoor(door, declaration)).toBe(`x\n${declaration}\ny`);
     expect(() => exampleDoor("nothing", declaration)).toThrow(/no example declaration/u);
+  });
+  it("leaves a promoted part out of its pack's model with a reason, in both forms models write (packs merge)", () => {
+    const empty = "export const model = {\n  pack: \"home\",\n  leaves: {},\n} satisfies PackModel;\n";
+    expect(modelLeave(empty, "Strip")).toContain('  leaves: {\n    Strip: "A promoted trial part:');
+    const open = "x = {\n  leaves: {\n    Old: \"why\",\n  },\n};\n";
+    expect(modelLeave(open, "Strip")).toMatch(/leaves: \{\n {4}Strip: "A promoted trial part[^\n]*\n {4}Old: "why",/u);
+    expect(modelLeave("no model here", "Strip")).toBe("no model here");
+  });
+  it("puts the left-out line in the model's printed report where the report prints it", () => {
+    const report = "# home\n## A: satisfied (x)\n  a <- b\n## jobs\n  j: x\n";
+    expect(reportLeave(report, "Strip", "why")).toBe("# home\n## A: satisfied (x)\n  a <- b\n## Strip: left out (why)\n## jobs\n  j: x\n");
+    const leaves = "# b\n## A: satisfied (x)\n## Old: left out (r)\n## jobs\n";
+    expect(reportLeave(leaves, "Strip", "why")).toContain("## Strip: left out (why)\n## Old: left out (r)\n");
   });
 });

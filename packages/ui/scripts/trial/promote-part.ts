@@ -10,6 +10,8 @@ import {
   exampleLine,
   exampleLiteral,
   listFile,
+  modelLeave,
+  reportLeave,
   packTestEdits,
   promotePrompt,
   promoteSource,
@@ -99,6 +101,13 @@ async function wirePack(target: PromoteTarget, example: Record<string, unknown>)
   await edit(join(root, "index.ts"), (door) => exampleDoor(door, `export const example =\n  ${exampleLiteral(next)};`));
   for (const name of ["pack.test.ts", "contracts.test.ts"])
     await edit(join(root, "tests", name), (test) => packTestEdits(test, target.id)).catch(() => undefined);
+  // A pack with a model lists every component as placed or left out (packs bring their own records and jobs).
+  if (await readFile(join(root, "model.ts"), "utf8").then((text) => /\n {2}leaves: \{/u.test(text), () => false)) {
+    await edit(join(root, "model.ts"), (model) => modelLeave(model, target.id));
+    await edit(join(src, "..", "test", "pack-models", "reports", `${target.pack}.txt`), (report) =>
+      reportLeave(report, target.id),
+    ).catch(() => undefined);
+  }
   await edit(join(root, "components/README.md"), (readme) => listFile(readme, `${target.id}.tsx`));
   await edit(join(root, "README.md"), (readme) => listFile(readme, `${target.id}.tsx`));
 }

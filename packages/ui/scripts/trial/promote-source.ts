@@ -267,3 +267,29 @@ export function exampleDoor(door: string, declaration: string) {
   if (!form) throw new Error("The pack door has no example declaration this script can replace.");
   return door.replace(form, () => declaration);
 }
+
+/** Why a promoted trial part is in its pack but not placed from the pack's model (its `leaves` entry). */
+export const promotedLeaveReason =
+  "A promoted trial part: screen writers are offered it over any records, it is not placed from this model.";
+
+/**
+ * A pack model that lists every pack component as placed or left out with a reason (packs bring their own records and
+ * jobs) gets the promoted part in `leaves`: it draws records the slow lane bound, not a model use. Both forms the
+ * models write (`leaves: {}` and an open object) are handled; a model without `leaves` is left alone.
+ */
+export function modelLeave(model: string, id: string, reason = promotedLeaveReason) {
+  const entry = `    ${id}: ${quote(reason)},`;
+  if (/\n {2}leaves: \{\},/u.test(model)) return model.replace(/\n {2}leaves: \{\},/u, () => `\n  leaves: {\n${entry}\n  },`);
+  if (/\n {2}leaves: \{\n/u.test(model)) return model.replace(/\n {2}leaves: \{\n/u, () => `\n  leaves: {\n${entry}\n`);
+  return model;
+}
+
+/**
+ * The pack model's printed report (`test/pack-models/reports/<pack>.txt`, a file snapshot) with the promoted part's
+ * left-out line where `modelReportLines` prints it: first of the left-out lines, which follow the placed uses.
+ */
+export function reportLeave(report: string, id: string, reason = promotedLeaveReason) {
+  const line = `## ${id}: left out (${reason})\n`;
+  const at = report.search(/^## [^\n]*: left out \(|^## jobs$/mu);
+  return at < 0 ? report : `${report.slice(0, at)}${line}${report.slice(at)}`;
+}
