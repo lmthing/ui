@@ -4,7 +4,7 @@ import { eventsWordsFor } from "../lang";
 export const rsvpNoteMax = 200;
 type Reply = {
   date: string;
-  answer: "none" | "yes" | "no";
+  answer: "none" | "yes" | "no" | "pending";
   plusMax: number;
   companions?: number;
   meals: readonly string[];
@@ -21,7 +21,8 @@ export function rsvpFields(
 }
 
 export function rsvpOptions({ answer, plusMax, meals }: Pick<Reply, "answer" | "plusMax" | "meals">) {
-  return { allowsPlus: answer !== "no" && plusMax > 0, allowsMeals: answer !== "no" && meals.length > 0 };
+  const canReply = answer !== "pending";
+  return { canReply, allowsPlus: canReply && answer !== "no" && plusMax > 0, allowsMeals: canReply && answer !== "no" && meals.length > 0 };
 }
 
 export function rsvpReading(input: Reply, state: StateName, lang?: string): string[] {
@@ -29,6 +30,7 @@ export function rsvpReading(input: Reply, state: StateName, lang?: string): stri
   if (state !== "filled" && state !== "success") return [];
   const { date } = rsvpFields(input, input.companions ?? 0, lang);
   if (state === "success") return [rsvp.sent, date];
+  if (input.answer === "pending") return [date, rsvp.pending];
   const { allowsPlus, allowsMeals } = rsvpOptions(input);
   return [
     date,

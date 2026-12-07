@@ -609,7 +609,7 @@ export const model = {
         date: "event.date",
         plusMax: "limit",
         meals: { labels: "meal" },
-        answer: { map: "status", to: { waiting: "none" } },
+        answer: { map: "status", to: { waiting: "none", yes: "yes", pending_approval: "pending", no: "no" } },
       },
       actions: {
         "yes.press": { input: "reply" },
