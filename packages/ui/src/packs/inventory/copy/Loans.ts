@@ -1,7 +1,7 @@
 import { appointmentDate } from "../../../catalog";
 import { inventoryWordsFor } from "../lang";
 
-type Condition = { conditionOut?: string | undefined; conditionIn?: string | undefined };
+type Condition = { condition_out?: string | undefined; condition_in?: string | undefined };
 type Loan = Condition & {
   since: string;
   due?: string | undefined;
@@ -15,11 +15,11 @@ export function loanReturned({ returned_on }: Pick<Loan, "returned_on">, lang?: 
   return returned_on ? inventoryWordsFor(lang).loans.returnedOn(appointmentDate(returned_on, lang)) : undefined;
 }
 
-export function loanCondition({ conditionOut, conditionIn }: Condition, lang?: string) {
+export function loanCondition({ condition_out, condition_in }: Condition, lang?: string) {
   const words = inventoryWordsFor(lang).loans;
   return [
-    { part: "condition_out", text: conditionOut && words.conditionOut(conditionOut) },
-    { part: "condition_in", text: conditionIn && words.conditionIn(conditionIn) },
+    { part: "condition_out", text: condition_out && words.condition_out(condition_out) },
+    { part: "condition_in", text: condition_in && words.condition_in(condition_in) },
   ] as const;
 }
 

@@ -60,8 +60,8 @@ const loan = z
     way: z.enum(["lent", "borrowed"]),
     since: c.isoDate,
     due: c.isoDate.optional(),
-    conditionOut: c.text(48).optional(),
-    conditionIn: c.text(48).optional(),
+    condition_out: c.text(48).optional(),
+    condition_in: c.text(48).optional(),
     // The day it came back: a returned loan reads so and offers no return or reminder.
     // Snake case: a screen binds row cells by field id (lmthing decision 39).
     returned_on: c.isoDate.optional(),
@@ -115,8 +115,8 @@ export const examples = [
         person: "Ana",
         way: "lent",
         since: "2026-10-02",
-        conditionOut: "Clean, blades sharp",
-        conditionIn: "Check blade for nicks",
+        condition_out: "Clean, blades sharp",
+        condition_in: "Check blade for nicks",
       },
     ],
   },
@@ -143,11 +143,11 @@ export const probes = [
   read("Mark the pruning shears as returned", { address: "l1/r1/returned", action: "press" }),
   {
     ...write('I lent Ana the pruning shears on 2026-10-02. At checkout, note "Clean, blades sharp".'),
-    expectProps: { loans: [{ conditionOut: "Clean, blades sharp" }] },
+    expectProps: { loans: [{ condition_out: "Clean, blades sharp" }] },
   },
   {
     ...write('I lent Ana the pruning shears on 2026-10-02. On return, note "Small nick on the blade".'),
-    expectProps: { loans: [{ conditionIn: "Small nick on the blade" }] },
+    expectProps: { loans: [{ condition_in: "Small nick on the blade" }] },
   },
 ] satisfies c.Probe[];
 
