@@ -32,11 +32,11 @@ it("stacks the same addressed account cards and only adds supplied amounts, incl
   const input = {
     ...original,
     arrange: "rows",
-    accounts: [{ ...account, creditLimit: 2500, rewardsValue: 0 }, original.accounts[1]],
+    accounts: [{ ...account, credit_limit: 2500, rewards_value: 0 }, original.accounts[1]],
   };
   expect(def.props.safeParse(input).success).toBe(true);
   expect(def.props.safeParse({ ...original, arrange: "grid" }).success).toBe(false);
-  for (const key of ["creditLimit", "rewardsValue"]) {
+  for (const key of ["credit_limit", "rewards_value"]) {
     expect(def.props.safeParse({ accounts: [{ ...account, [key]: -1 }] }).success).toBe(false);
   }
   const before = renderInstance("AccountCard", original, "filled", theme);
@@ -97,7 +97,7 @@ it("keeps subscription management separate from the bill and paid actions after 
 });
 
 it("uses the controller currency for balances, limits and rewards in the view and the reading", () => {
-  const input = { accounts: [{ ...account, creditLimit: 2500, rewardsValue: 12.5 }] };
+  const input = { accounts: [{ ...account, credit_limit: 2500, rewards_value: 12.5 }] };
   const { AccountCard: def } = components;
   const controller = createScreenController({
     defs: components,
