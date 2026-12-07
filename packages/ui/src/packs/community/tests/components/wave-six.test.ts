@@ -14,7 +14,7 @@ const screen = (c: string, input: Record<string, unknown>) => ({
 
 it("groups assessments and their receipts without restamping, and makes a waived payment credit", () => {
   const input = Dues.examples[2]!;
-  const waivedPayment = { ...input.receipts[0]!, id: "receipt_5", assessmentId: "jo_april" };
+  const waivedPayment = { ...input.receipts[0]!, id: "receipt_5", assessment_id: "jo_april" };
   const receipts = [...input.receipts, waivedPayment];
   const raw = { ...input, receipts };
   const html = renderInstance("Dues", raw, "filled", theme, room);

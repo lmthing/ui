@@ -22,7 +22,7 @@ describe("Dues schema and fallback", () => {
     const receipts = Array.from({ length: 60 }, (_, i) => ({
       ...receipt,
       id: `r_${i}`,
-      assessmentId: "m_0",
+      assessment_id: "m_0",
     }));
     expect(props.safeParse({ ...input, assessments, receipts }).success).toBe(true);
     for (const patch of [
@@ -31,7 +31,7 @@ describe("Dues schema and fallback", () => {
       { assessments: [{ ...row, amount: -1 }] },
       { receipts: [...receipts, receipt] },
       { receipts: [{ ...receipt, amount: 0 }] },
-      { receipts: [{ ...receipt, assessmentId: "missing" }] },
+      { receipts: [{ ...receipt, assessment_id: "missing" }] },
       { style: "member" },
       { can_pay: true },
       { collected: 12 },
@@ -105,17 +105,17 @@ describe("Dues actions", () => {
   });
   it("only offers payment for the signed-in member's outstanding assessments and never mutates them", () => {
     const screen = { id: "home", components: [{ ...member, receipts: [], c: "Dues", id: "d1" }] };
-    for (const memberId of ["jo", "ana"]) {
+    for (const member_id of ["jo", "ana"]) {
       const derive = duesProjection(() => ({
         treasurer: false,
         today: "2026-11-21",
-        memberId,
+        member_id,
         payments: true,
       }));
       const Dues = { ...def, meta: { ...meta, live: { derive } } };
       const runtime = createScreenController({ screen, defs: { Dues } });
       try {
-        expect(runtime.press("d1/r1/pay").ok).toBe(memberId === "jo");
+        expect(runtime.press("d1/r1/pay").ok).toBe(member_id === "jo");
         expect(runtime.press("d1/r1/record").ok).toBe(false);
         expect(runtime.snapshotScreen().components[0]?.receipts).toEqual([]);
       } finally {

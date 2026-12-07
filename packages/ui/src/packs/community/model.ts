@@ -460,14 +460,14 @@ export const model = {
         assessments: {
           rows: "assessment",
           via: "period",
-          cells: { id: "code", memberId: "member.handle", amount: "amount", due: "due" },
+          cells: { id: "code", member_id: "member.handle", amount: "amount", due: "due" },
         },
         receipts: {
           rows: "receipt",
           via: "period",
           cells: {
             id: "code",
-            assessmentId: "assessment.code",
+            assessment_id: "assessment.code",
             amount: "amount",
             date: "date",
             method: "method",

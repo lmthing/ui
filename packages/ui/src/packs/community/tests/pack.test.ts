@@ -101,7 +101,7 @@ it("validates the worked Patch example and its linked seeds", () => {
   const { claims } = components.SignUpSheet.props.parse(inputOf(lines, "SignUpSheet"));
   const register = new Map(members.map((member) => [member.id, member]));
   expect(register.size).toBe(12);
-  expect(new Set(assessments.map(({ memberId }) => memberId))).toEqual(new Set(register.keys()));
+  expect(new Set(assessments.map(({ member_id }) => member_id))).toEqual(new Set(register.keys()));
   expect(assessments.reduce((sum, row) => sum + row.amount, 0)).toBe(300);
   expect(receipts.filter(({ voided }) => !voided).reduce((sum, row) => sum + row.amount, 0)).toBe(200);
   expect(quorum).toBe(8);

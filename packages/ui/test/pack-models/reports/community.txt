@@ -15,12 +15,12 @@
   cadence <- dues_period.cadence (enum)
   assessments <- Dues assessments of the Dues period
   assessments[].id <- assessment.code (text)
-  assessments[].memberId <- assessment.member.handle (text)
+  assessments[].member_id <- assessment.member.handle (text)
   assessments[].amount <- assessment.amount (money)
   assessments[].due <- assessment.due (date)
   receipts <- Dues receipts of the Dues period
   receipts[].id <- receipt.code (text)
-  receipts[].assessmentId <- receipt.assessment.code (text)
+  receipts[].assessment_id <- receipt.assessment.code (text)
   receipts[].amount <- receipt.amount (money)
   receipts[].date <- receipt.date (date)
   receipts[].method <- receipt.method (enum)

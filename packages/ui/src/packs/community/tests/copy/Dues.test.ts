@@ -22,7 +22,7 @@ describe("Dues reconciliation", () => {
       can_remind: true,
     });
     expect(rows[1]).toMatchObject({ paid: 0, outstanding: 25, status: "overdue" });
-    expect(rows[3]).toMatchObject({ kind: "receipt", voided: true, memberId: "lee" });
+    expect(rows[3]).toMatchObject({ kind: "receipt", voided: true, member_id: "lee" });
     expect(ledgerTotals(rows)).toEqual({ assessed: 50, collected: 10, outstanding: 40 });
   });
   it("keeps credit on its own assessment instead of offsetting other members' dues", () => {
