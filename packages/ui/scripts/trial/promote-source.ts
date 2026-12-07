@@ -51,7 +51,7 @@ export function promoteSource(
   out = replaceOnce(
     out,
     /import \{([^}]*)\} from "(\.\.\/)+catalog";/u,
-    `import {$1, probesFor, type FallbackInput, type Probe } from "${prefix}/catalog";\nimport { prompt } from "${prefix}/entry/prompt-${target.id}.generated";`,
+    `import {$1, detailOf, itemsOf, placeholderTitle, probesFor, thingOf, titleOf, type FallbackInput, type Probe } from "${prefix}/catalog";\nimport { prompt } from "${prefix}/entry/prompt-${target.id}.generated";`,
     "catalog import",
   );
   out = replaceOnce(
@@ -93,10 +93,7 @@ export function promoteSource(
   const tail = [
     "",
     // Written out, not read from `examples`: the browser catalog drops examples but keeps the fallback.
-    "/** A first draw for an empty cast: the first example's values (promoted from a trial part). */",
-    "export function fallback(_input: FallbackInput): z.input<typeof props> {",
-    `  return ${JSON.stringify(example)};`,
-    "}",
+    ...(rows?.length ? castFallback(example, shape.key, rows) : exampleFallback(example)),
     "",
     `const { choose, write${read ? ", read" : ""} } = probesFor(${quote(target.id)});`,
     "export const probes = [",
@@ -108,6 +105,63 @@ export function promoteSource(
     "",
   ].join("\n");
   return `${out.trimEnd()}\n${tail}`;
+}
+
+/** A fallback that is the first example's values (a summary, or a list with no rows in its example). */
+function exampleFallback(example: Record<string, unknown>) {
+  return [
+    "/** A first draw for an empty cast: the first example's values (promoted from a trial part). */",
+    "export function fallback(_input: FallbackInput): z.input<typeof props> {",
+    `  return ${JSON.stringify(example)};`,
+    "}",
+  ];
+}
+
+/**
+ * A list's fallback drawn from the cast like the pack's own components (T8: a promotion into a pack whose tests ask
+ * every component to show the cast's records, else placeholder titles): each example row keeps its other values,
+ * its first text cell takes a record's title and its second a record's detail, each cut to the cell's own limit.
+ */
+function castFallback(example: Record<string, unknown>, key: string, rows: Record<string, unknown>[]) {
+  const texts = Object.keys(rows[0]!).filter((cell) => cell !== "goto" && typeof rows[0]![cell] === "string");
+  const [title, detail] = texts;
+  if (!title) return exampleFallback(example);
+  return [
+    "/** The most characters a text cell of the list takes (its `text(max)`), through optional wrappers. */",
+    "function cellMax(schema: z.ZodType | undefined, otherwise: number): number {",
+    "  const max = (schema?.meta() as { max?: number } | undefined)?.max;",
+    "  if (max) return max;",
+    '  return schema && "unwrap" in schema && typeof schema.unwrap === "function"',
+    "    ? cellMax(schema.unwrap() as z.ZodType, otherwise)",
+    "    : otherwise;",
+    "}",
+    "",
+    "/** A first draw: the cast's records in the first example's rows (titles, details), else placeholder titles. */",
+    "export function fallback({ cast, lang }: FallbackInput): z.input<typeof props> {",
+    `  const example = ${JSON.stringify(example)};`,
+    `  const shown = example[${quote(key)}];`,
+    `  const cells = (props.shape[${quote(key)}] as unknown as z.ZodArray<z.ZodObject>).element.shape;`,
+    "  const type = thingOf(cast);",
+    "  const items = itemsOf(cast, shown.length, type?.type);",
+    "  return {",
+    "    ...example,",
+    `    [${quote(key)}]: shown.map((row, i) => {`,
+    "      const item = items[i];",
+    "      return {",
+    "        ...row,",
+    `        ${quote(title)}: (item && titleOf(item, cellMax(cells[${quote(title)}], 20), type)) ?? placeholderTitle(i, lang),`,
+    ...(detail
+      ? [
+          `        ...(item && detailOf(item, cellMax(cells[${quote(detail)}], 20), type)`,
+          `          ? { ${quote(detail)}: detailOf(item, cellMax(cells[${quote(detail)}], 20), type)! }`,
+          "          : {}),",
+        ]
+      : []),
+    "      };",
+    "    }),",
+    "  };",
+    "}",
+  ];
 }
 
 /**
@@ -144,7 +198,13 @@ export function exampleLiteral(jsonl: string) {
 
 /** Append one id to a `const ids = [...]` list (the pack test's component list). */
 export function appendId(test: string, id: string) {
-  return replaceOnce(test, /(const ids = \[[\s\S]*?)(\n?\];)/u, `$1\n  ${quote(id)},$2`, "ids list");
+  // The list ends at its own `]`, on its line or the next (`] as const;` too): ids are plain strings, so no `]`
+  // inside. T8, live: a one-line `[...] as const;` list made the old pattern run on to a later `];`.
+  const find = /(const ids = \[[^\]]*?),?(\s*\])/u;
+  if (!find.test(test)) throw new Error("The trial source has no ids list.");
+  return test.replace(find, (_, items: string, close: string) =>
+    close.includes("\n") ? `${items},\n  ${quote(id)},${close}` : `${items}, ${quote(id)}${close}`,
+  );
 }
 
 /**
@@ -190,4 +250,48 @@ export function listFile(readme: string, file: string) {
     `- ${files.join(" ")}`,
     ...lines.slice(first).filter((line) => !listed(line)),
   ].join("\n");
+}
+
+/**
+ * The pack door's `example` declaration replaced whole, in any of the forms packs write it: one quoted string, a
+ * template string, or an array of lines joined (T8, live: the inventory pack's array form was left unchanged, so its
+ * test comparing the door with `example.jsonl` failed after a promotion).
+ */
+export function exampleDoor(door: string, declaration: string) {
+  const forms = [
+    /export const example =\s*'(?:[^'\\]|\\.)*';/u,
+    /export const example =\s*`(?:[^`\\]|\\.)*`;/u,
+    /export const example = \[[\s\S]*?\n\]\.join\((?:"[^"]*"|'[^']*')\);/u,
+  ];
+  const form = forms.find((pattern) => pattern.test(door));
+  if (!form) throw new Error("The pack door has no example declaration this script can replace.");
+  return door.replace(form, () => declaration);
+}
+
+/** Why a promoted trial part is in its pack but not placed from the pack's model (its `leaves` entry). */
+export const promotedLeaveReason =
+  "A promoted trial part: screen writers are offered it over any records, it is not placed from this model.";
+
+/**
+ * A pack model that lists every pack component as placed or left out with a reason (packs bring their own records and
+ * jobs) gets the promoted part in `leaves`: it draws records the slow lane bound, not a model use. Both forms the
+ * models write (`leaves: {}` and an open object) are handled; a model without `leaves` is left alone.
+ */
+export function modelLeave(model: string, id: string, reason = promotedLeaveReason) {
+  const entry = `    ${id}: ${quote(reason)},`;
+  if (/\n {2}leaves: \{\},/u.test(model))
+    return model.replace(/\n {2}leaves: \{\},/u, () => `\n  leaves: {\n${entry}\n  },`);
+  if (/\n {2}leaves: \{\n/u.test(model))
+    return model.replace(/\n {2}leaves: \{\n/u, () => `\n  leaves: {\n${entry}\n`);
+  return model;
+}
+
+/**
+ * The pack model's printed report (`test/pack-models/reports/<pack>.txt`, a file snapshot) with the promoted part's
+ * left-out line where `modelReportLines` prints it: first of the left-out lines, which follow the placed uses.
+ */
+export function reportLeave(report: string, id: string, reason = promotedLeaveReason) {
+  const line = `## ${id}: left out (${reason})\n`;
+  const at = report.search(/^## [^\n]*: left out \(|^## jobs$/mu);
+  return at < 0 ? report : `${report.slice(0, at)}${line}${report.slice(at)}`;
 }

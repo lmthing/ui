@@ -15,4 +15,6 @@ examples, a view named `<Id>`) and `<Id>.prompt.md`. The module is CommonJS that
 - `promote-part.ts` (T4, `pnpm trial:promote <file> --part <id> --id <CatalogId> --pack <pack|core> --texts <json>
   --shape <json>`) makes a part a catalog component with probes, a contract test and its pack's wiring; the pure
   edits are `promote-source.ts` and `promote-list.ts` (rows become items, written props defaults: slot-eligible).
+- `pick-probe.ts` (T8, `pnpm trial:pick --id <Id> --pack <pack> --out <json>`) replays the pack's recorded probes:
+  the person's words choose the promoted component, the near miss does not (the pick probe before a merge).
 - `writer-guide.ts` writes `src/trial/writer-guide.md` (`pnpm trial:guide`; `--check` fails when out of date).
