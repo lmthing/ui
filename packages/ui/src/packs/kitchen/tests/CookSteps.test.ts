@@ -9,11 +9,30 @@ import {
   type CastLike,
   type Props,
 } from "@lmthing/ui/catalog";
+import { createScreenController } from "@lmthing/ui/kit";
 import { elementAt, renderInstance, styleAt } from "../../../../test/render";
 
 const { props, meta, examples, fallback, probes } = components.CookSteps;
 const step = { text: "Follow this instruction", uses: ["First", "Second"], minutes: 20 };
 const theme = { preset: "calm", mode: "light", accent: "moss" } as const;
+
+it("moves between steps and resets the local timer without changing the recipe", () => {
+  const steps = [step, { text: "Serve the finished dish" }];
+  const controller = createScreenController({
+    screen: { id: "home", components: [{ id: "c1", c: "CookSteps", steps }] },
+    defs: components,
+  });
+  const live = () => controller.liveControls(meta, props.parse({ steps }), "c1");
+  expect(controller.act({ address: "c1/timer", action: "start" }).ok).toBe(true);
+  expect(live()).toMatchObject({ at: 1, timerRunning: true });
+  expect(controller.press("c1/next").ok).toBe(true);
+  expect(live()).toMatchObject({ at: 2, timerRunning: false });
+  expect(controller.read().replace(/\s/g, " ")).toContain("Serve the finished dish");
+  expect(controller.press("c1/back").ok).toBe(true);
+  expect(live()).toMatchObject({ at: 1, timerRunning: false });
+  expect(controller.snapshotScreen().components[0]?.steps).toEqual(steps);
+  controller.dispose();
+});
 
 describe("CookSteps schema and boundaries", () => {
   it.each(examples)("accepts a real example", (input) => {
@@ -23,6 +42,7 @@ describe("CookSteps schema and boundaries", () => {
     expect(props.parse({ steps: [{ text: "  Instruction  " }] })).toEqual({
       steps: [{ text: "Instruction", uses: [] }],
       at: 1,
+      timerRunning: false,
       detail: "full",
       canNext: false,
       canBack: false,

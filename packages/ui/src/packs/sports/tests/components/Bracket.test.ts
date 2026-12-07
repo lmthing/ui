@@ -60,7 +60,7 @@ describe("Bracket contract", () => {
     ];
     expect(fallback({ cast: empty }).rounds).toEqual(neutral);
     expect(fallback({ cast: malformed }).rounds).toEqual(neutral);
-    expect(fallback({ cast }).rounds[0]?.ties[0]?.a).toBe("Oakfield");
+    expect(fallback({ cast }).rounds?.[0]?.ties[0]?.a).toBe("Oakfield");
   });
 
   it("keeps the tier split, readiness gate and core near miss", () => {

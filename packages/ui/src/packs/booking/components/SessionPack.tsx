@@ -28,7 +28,10 @@ export const meta = {
   errorActions: ["retry.press", "renew_error.press"],
   readSuccess: true, read: copy.sessionPackReading,
   deviceData: copy.sessionPackPreviewKinds, previewDeviceData: copy.sessionPackPreview,
-  recordRuntime: copy.sessionPackRecord,
+  recordRuntime: {
+    ...copy.sessionPackRecord,
+    project: (context) => copy.projectSessionPack(context.props.fromRecords ? { ...context, journal: [], data: {} } : context),
+  },
   deviceDataWake: copy.sessionPackWake,
   actions: {
     parts: { redeem: ["press"], renew: ["press"], retry: ["press"], renew_error: ["press"] },
@@ -40,7 +43,8 @@ export const meta = {
 // prettier-ignore
 export const props = z.strictObject({
   ...c.variantProps(meta.variants),
-  packId: c.text(24).meta({ kind: undefined }), title: c.text(28),
+  fromRecords: z.boolean().default(false),
+  packId: c.text(24).meta({ kind: "id" }), title: c.text(28),
   total: z.int().min(2).max(50), used: z.int().min(0).max(50),
   expires: c.isoDate.optional(), service: c.text(28).optional(), renewGoto: c.screenId.optional(),
 }).refine(({ total, used }) => used <= total, { path: ["used"], message: "Used cannot exceed total" });

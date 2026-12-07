@@ -682,6 +682,8 @@ export const model = {
       shows: "list",
       type: "bag",
       props: {
+        fromRecords: { fixed: true, why: "the screen reads recorded scans without a carrier service" },
+        detail: { fixed: "brief", why: "show the latest known status of every bag" },
         bags: {
           rows: "bag",
           cells: {
@@ -689,16 +691,15 @@ export const model = {
             label: "label",
             weight: "weight",
             flight: "flight",
-            steps: {
-              rows: "scan",
-              via: "bag",
-              cells: { stage: "stage", at: "at", location: "location", done: "done" },
-            },
           },
+        },
+        scans: {
+          rows: "scan",
+          cells: { tag: "bag.tag", stage: "stage", at: "at", location: "location", done: "done" },
         },
       },
       actions: {
-        "root.select": { local: "selects which checked bag to read" },
+        "root.select": { hidden: "the recorded summary shows all bags at once" },
         "refresh.press": { job: "refresh_bag" },
         "refresh_error.press": { job: "refresh_bag" },
         "report.press": { hidden: "no lost-bag report route is bound" },

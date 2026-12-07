@@ -18,10 +18,11 @@ export type ActivityEntry = {
 export function activityLive({
   entries: rows,
   kind,
+  filters = true,
   lead,
 }: Record<string, unknown>): Record<string, unknown> {
   const entries = rows as ActivityEntry[];
-  const options = activityOptions(entries);
+  const options = filters ? activityOptions(entries) : [];
   const active = options.find(({ value }) => value === kind)?.value ?? "all";
   return {
     kind: options.length ? active : undefined,

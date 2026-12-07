@@ -28,8 +28,17 @@ const people = [
 export const model = {
   pack: "booking",
   roles: {
-    client: { name: "Client", purpose: "Books a service or a class, joins a waitlist, uses a session pack." },
-    staff: { name: "Staff", purpose: "Runs the sessions: sets working hours, checks people in." },
+    // A client signs in as one client record and sees their own bookings; staff sign in as a staff member.
+    client: {
+      name: "Client",
+      purpose: "Books a service or a class, joins a waitlist, uses a session pack.",
+      identity: "client",
+    },
+    staff: {
+      name: "Staff",
+      purpose: "Runs the sessions: sets working hours, checks people in.",
+      identity: "staff",
+    },
   },
   types: {
     service: {
@@ -127,10 +136,26 @@ export const model = {
         },
       },
     },
+    client: {
+      name: "Client",
+      plural: "Clients",
+      title: "name",
+      count: 12,
+      fields: {
+        name: {
+          kind: "text",
+          label: "Name",
+          required: true,
+          max: 24,
+          names: "person",
+          sample: { pool: people },
+        },
+      },
+    },
     session: {
       name: "Session",
       plural: "Sessions",
-      title: "place",
+      title: "service",
       count: 18,
       fields: {
         service: { kind: "ref", label: "Service", required: true, entity: "service" },
@@ -188,7 +213,7 @@ export const model = {
     booking: {
       name: "Booking",
       plural: "Bookings",
-      title: "client",
+      title: "session",
       count: 30,
       fields: {
         // Bookings per session in the sessions' order (some requested or cancelled, which take no place): today's
@@ -202,14 +227,8 @@ export const model = {
           // Someone checked in, or missed, a session that has started: today's or earlier.
           cases: [{ when: { status: ["checked_in", "no_show"] }, parent: { field: "date", days: [-30, 0] } }],
         },
-        client: {
-          kind: "text",
-          label: "Client",
-          required: true,
-          max: 24,
-          names: "person",
-          sample: { pool: people },
-        },
+        // The person the booking is for: a client record, so a client sees their own bookings.
+        client: { kind: "ref", label: "Client", required: true, entity: "client" },
         status: {
           kind: "enum",
           label: "Status",
@@ -218,7 +237,7 @@ export const model = {
             { value: "requested", label: "Requested" },
             { value: "booked", label: "Booked" },
             { value: "checked_in", label: "Checked in" },
-            { value: "no_show", label: "No-show" },
+            { value: "no_show", label: "Missed" },
             { value: "cancelled", label: "Cancelled" },
           ],
           final: ["cancelled"],
@@ -327,14 +346,7 @@ export const model = {
           entity: "session",
           sample: { counts: [0, 0, 0, 4] },
         },
-        client: {
-          kind: "text",
-          label: "Client",
-          required: true,
-          max: 24,
-          names: "person",
-          sample: { pool: ["Grace Kim", "Omar Haddad", "Lucy Grant", "Tom Reyes"] },
-        },
+        client: { kind: "ref", label: "Client", required: true, entity: "client" },
         ahead: {
           kind: "integer",
           label: "People ahead",
@@ -368,29 +380,32 @@ export const model = {
       sets: ["session"],
     },
     cancel_booking: {
-      name: "Cancel",
+      name: "Cancel booking",
       role: "client",
       op: "update",
       on: "booking",
       status: { field: "status", from: ["requested", "booked"], to: "cancelled" },
     },
     reschedule: { name: "Reschedule", role: "client", op: "update", on: "booking", sets: ["session"] },
+    // Check-in on the session's own day; a no-show once the session's day has come (up to a week after).
     check_in: {
       name: "Check in",
       role: "staff",
       op: "update",
       on: "booking",
       status: { field: "status", from: ["booked"], to: "checked_in" },
+      day: { field: "session.date", from: 0, to: 0 },
     },
     mark_no_show: {
-      name: "Mark no-show",
+      name: "Mark missed",
       role: "staff",
       op: "update",
       on: "booking",
       status: { field: "status", from: ["booked"], to: "no_show" },
+      day: { field: "session.date", from: -7, to: 0 },
     },
     walk_in: {
-      name: "Add a walk-in",
+      name: "Book on the spot",
       role: "staff",
       op: "create",
       on: "booking",
@@ -490,7 +505,13 @@ export const model = {
         place: "session.place",
         status: {
           map: "status",
-          to: { requested: "pending", booked: "confirmed", checked_in: "checked_in", no_show: "no_show", cancelled: "cancelled" },
+          to: {
+            requested: "pending",
+            booked: "confirmed",
+            checked_in: "checked_in",
+            no_show: "no_show",
+            cancelled: "cancelled",
+          },
         },
         style: { fixed: "card", why: "a client's own booking, with reschedule and cancel" },
         goto: { goto: "booking" },
@@ -580,7 +601,7 @@ export const model = {
       shows: "one",
       type: "spot",
       where: { status: ["waiting"] },
-      props: { ahead: "ahead", joined: { map: "status", to: { waiting: true } } },
+      props: { ahead: "ahead", joined: { map: "status", to: { waiting: true, offered: true, left: false } } },
       actions: {
         "join.press": { job: "join_waitlist" },
         "leave.press": { job: "leave_waitlist" },
@@ -593,6 +614,7 @@ export const model = {
       shows: "one",
       type: "pass",
       props: {
+        fromRecords: { fixed: true, why: "the pass balance is the current graph record" },
         packId: { id: true },
         title: "title",
         total: "total",

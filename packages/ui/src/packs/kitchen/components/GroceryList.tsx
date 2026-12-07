@@ -52,38 +52,59 @@ export const meta = {
   parts: ["root", "add", "summary"],
   states: ["filled", "empty", "success"],
   signature: "check_burst",
-  actions: { items: { got: ["check"] }, parts: { add: ["type"] } },
+  actions: { items: { got: ["check"] }, parts: { add: ["type"] }, when: { add: { allowAdd: true } } },
   read: (input, state, lang?: string): string[] =>
     state === "filled" ? groceryRead(input as z.output<typeof props>, lang) : [],
 } as const satisfies Meta;
-export const props = z
+const groceryItem = z.strictObject({
+  name: text(28),
+  qty: text(12).optional(),
+  got: z.boolean().default(false),
+  by: text(12).optional(),
+});
+const schema = z
   .strictObject({
     ...variantProps(meta.variants),
+    rows: z
+      .array(groceryItem.extend({ aisle: text(16) }))
+      .max(96)
+      .optional(),
+    allowAdd: z.boolean().default(true),
     aisles: z
       .array(
         z.strictObject({
           label: text(16),
-          items: z
-            .array(
-              z.strictObject({
-                name: text(28),
-                qty: text(12).optional(),
-                got: z.boolean().default(false),
-                by: text(12).optional(),
-              }),
-            )
-            .min(1)
-            .max(12),
+          items: z.array(groceryItem).min(1).max(12),
         }),
       )
       .min(1)
-      .max(8),
+      .max(8)
+      .optional(),
   })
-  .overwrite((value) => ({
+  .refine(({ aisles, rows }) => (aisles === undefined) !== (rows === undefined), { path: ["rows"] });
+function withAisles(value: z.output<typeof schema>) {
+  const byAisle = new Map<string, z.output<typeof groceryItem>[]>();
+  for (const { aisle, ...item } of value.rows ?? []) {
+    const items = byAisle.get(aisle) ?? [];
+    items.push(item);
+    byAisle.set(aisle, items);
+  }
+  const aisles = value.aisles ?? [...byAisle].map(([label, items]) => ({ label, items }));
+  return {
     ...value,
-    rows: value.aisles.flatMap((aisle, aisleIndex) => aisle.items.map((item) => ({ ...item, aisleIndex }))),
-  }));
-export function fallback({ cast, lang }: FallbackInput): z.input<typeof props> {
+    aisles,
+    rows: aisles.flatMap((aisle, aisleIndex) => aisle.items.map((item) => ({
+      ...item, aisleIndex, ...(value.detail === "brief" && { by: undefined }),
+    }))),
+  };
+}
+export const props = schema.overwrite(
+  (value) => withAisles(value) as unknown as typeof value,
+) as typeof schema & z.ZodType<ReturnType<typeof withAisles>, z.input<typeof schema>>;
+export function fallback({
+  cast,
+  lang,
+}: FallbackInput): z.input<typeof props> & Required<Pick<z.input<typeof props>, "aisles">> {
   const { placeholderDetail } = wordsFor(lang);
   const thing = thingOf(cast);
   const items = itemsOf(cast, 3).map((item, index) => ({
@@ -131,7 +152,7 @@ export const probes = [
   read("Mark tomatoes as bought", { address: "g1/r1/got", action: "check" }),
   read("Add another grocery item", { address: "g1/add", action: "type" }),
 ] satisfies Probe[];
-type GroceryRow = z.output<typeof props>["aisles"][number]["items"][number] & {
+type GroceryRow = z.output<typeof groceryItem> & {
   id: string;
   aisleIndex: number;
 };
@@ -212,7 +233,9 @@ export function GroceryList(value: Props<typeof props, typeof meta>) {
           ))}
         </>
       )}
-      <KitInput part="add" hint={groceryLabels.newItem} label={groceryLabels.newItem} icon="plus" />
+      {value.allowAdd && (
+        <KitInput part="add" hint={groceryLabels.newItem} label={groceryLabels.newItem} icon="plus" />
+      )}
     </KitCard>
   );
 }

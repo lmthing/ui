@@ -8,5 +8,6 @@ A knockout cup as paired teams per round, with winners advancing. Only use it fo
 
 ## Writer
 
+- Write ties inside `rounds` and leave the flat `ties` prop null. Code supplies flat ties when the bracket reads records.
 - Write rounds earliest to latest, and ties in bracket order. Do not write winners or connectors. Later rounds use the team names already known to advance; omit scores for ties not played.
 - For team names and winner markers without printed scores, write "detail":"brief" and keep the known scores in data. Otherwise write "detail":null.

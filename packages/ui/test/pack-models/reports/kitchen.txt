@@ -36,32 +36,31 @@
   servings.decrement -> looks only: scales the figures
   log.press -> job log_food (Log food, cook)
 ## FoodLog: satisfied (cook; lists food)
-  meals <- food grouped by meal
-  meals[].meal <- food.meal (enum)
-  meals[].items <- Food log
-  meals[].items[].name <- food.name (text)
-  meals[].items[].kcal <- food.kcal (integer)
+  rows <- Food log
+  rows[].meal <- food.meal (enum)
+  rows[].name <- food.name (text)
+  rows[].kcal <- food.kcal (integer)
   goto <- opens food
   add.press -> job log_food (Log food, cook)
   root.press -> opens the record
 ## GroceryList: satisfied (cook; lists grocery)
-  aisles <- grocery grouped by aisle
-  aisles[].label <- grocery.aisle (text)
-  aisles[].items <- Shopping list
-  aisles[].items[].name <- grocery.name (text)
-  aisles[].items[].qty <- grocery.qty (text)
-  aisles[].items[].got <- grocery.got (boolean)
+  rows <- Shopping list
+  rows[].name <- grocery.name (text)
+  rows[].qty <- grocery.qty (text)
+  rows[].got <- grocery.got (boolean)
+  rows[].aisle <- grocery.aisle (text)
   add.type -> job add_grocery (Add to the list, cook)
   got.check -> job tick_grocery (Got it, cook)
 ## MealPlan: satisfied (cook; lists planned)
   week <- the day shown (today +0)
   meals <- the values of meal
-  cells <- Meal plan
-  cells[].day <- position of day
-  cells[].meal <- planned.meal (enum)
-  cells[].title <- planned.title (text)
-  cells[].goto <- opens meal
-  cells[].kcal <- planned.kcal (integer)
+  rows <- Meal plan
+  rows[].day <- position of day
+  rows[].meal <- planned.meal (enum)
+  rows[].title <- planned.title (text)
+  rows[].goto <- opens meal
+  rows[].kcal <- planned.kcal (integer)
+  showAdd <- fixed false: the plan lists known meals; empty cells have no record to open
   root.press -> opens the record
   add.press -> job plan_meal (Plan a meal, cook)
 ## KitchenTimers: satisfied (cook; lists timer)

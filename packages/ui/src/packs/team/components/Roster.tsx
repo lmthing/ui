@@ -45,7 +45,8 @@ export const meta = {
   deviceDataWake: (_data, input, now) => rosterDayWake(input, now),
   recordRuntime: {
     kind: "roster_day",
-    project: ({ props: input, now }): c.Values => projectRosterDay(input as z.output<typeof props>, now),
+    project: ({ props: input, now }): c.Values =>
+      input.fromRecords ? {} : projectRosterDay(input as z.output<typeof props>, now),
   },
   states: ["filled", "empty", "loading"],
   actions: { items: { root: ["press"] } },
@@ -55,6 +56,7 @@ export const meta = {
 export const props = z
   .strictObject({
     ...c.variantProps(meta.variants),
+    fromRecords: z.boolean().default(false),
     style: z.enum(["week", "day"]).default("week"),
     week: c.isoDate.refine((date) => new Date(`${date}T00:00:00Z`).getUTCDay() === 1, "Use a Monday"),
     date: c.isoDate.optional().meta({ kind: undefined }),
@@ -342,7 +344,8 @@ export function Roster(input: ViewProps) {
   const { words, lang } = kit.useWords(teamWordsFor);
   const controls = kit.useLiveControls(meta, input) as ViewProps & { rosterDate?: string };
   const { controller } = kit.useKit();
-  const live = controller ? controls : { ...input, ...projectRosterDay(input, Date.now()) };
+  const live =
+    controller || input.fromRecords ? controls : { ...input, ...projectRosterDay(input, Date.now()) };
   const day = live.rosterDate;
   const heading = day ? rosterDayHeading(day, lang) : rosterWeek(input.week, lang);
   const loading = state === "loading";

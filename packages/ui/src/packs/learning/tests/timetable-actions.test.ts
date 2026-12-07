@@ -12,13 +12,14 @@ it("accepts only scheduled weekdays for the timetable picker and reads the saved
   const valid = select("wed");
   expect(valid.ok).toBe(true);
   if (valid.ok) {
-    const values = { "t1/$selected_day": valid.values["schedule/t1/$selected_day"] };
-    expect(readComponent(timetable, input, "t1", "filled", values).join("\n")).toContain(
-      '[t1/day select = "wed"; choices ["mon","wed"]]',
+    const values = Object.fromEntries(
+      Object.entries(valid.values).map(([key, value]) => [key.replace(/^schedule\//, ""), value]),
     );
+    const selected = readComponent(timetable, input, "t1", "filled", values).join("\n");
+    expect(selected.indexOf("Wednesday · wed")).toBeLessThan(selected.indexOf("Monday · mon"));
     const updated = timetable.examples[1]!;
     expect(readComponent(timetable, updated, "t1", "filled", values).join("\n")).toContain(
-      '[t1/day select choices ["tue","thu"]]',
+      'choices ["tue","thu"]',
     );
     const next = { ...screen, components: [{ id: "t1", c: "Timetable", ...updated }] };
     expect(

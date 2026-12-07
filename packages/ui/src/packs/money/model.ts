@@ -5,7 +5,7 @@ export const model = {
   pack: "money",
   roles: {
     owner: { name: "Account owner", purpose: "Reviews spending, tracks bills and updates loan terms." },
-    member: { name: "Housemate", purpose: "Adds shared costs and acknowledges a settlement." },
+    member: { name: "Housemate", purpose: "Adds shared costs and acknowledges a settlement.", identity: "housemate" },
   },
   types: {
     account: {

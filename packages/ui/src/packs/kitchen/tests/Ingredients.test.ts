@@ -172,6 +172,7 @@ describe("Ingredients read/act", () => {
       defs: components,
       onAction,
     });
+    const live = () => controller.liveControls(meta, props.parse(examples[0]), "i1");
     for (const part of ["servings", "servings", "servings_less"])
       expect(controller.press(`i1/${part}`).ok).toBe(true);
     expect(controller.read()).toContain("Tomatoes 750 g");
@@ -179,13 +180,12 @@ describe("Ingredients read/act", () => {
     expect(controller.act({ address: "i1/system", action: "select", value: "US" })).toMatchObject({
       ok: true,
     });
-    expect(controller.store.get("home/i1/system")).toBe("US");
+    expect(live().system).toBe("us");
     expect(controller.press("i1/r1/have")).toMatchObject({ ok: true });
-    expect(controller.store.get("home/i1/r1/have")).toBe(true);
+    expect(live().checkedIngredients).toEqual(["r1"]);
     expect(controller.press("i1/r2/have")).toMatchObject({ ok: true });
     expect(controller.press("i1/r1/have")).toMatchObject({ ok: true });
-    expect(controller.store.get("home/i1/r1/have")).toBe(false);
-    expect(controller.store.get("home/i1/r2/have")).toBe(true);
+    expect(live().checkedIngredients).toEqual(["r2"]);
     expect(controller.press("i1/shop")).toMatchObject({ ok: true });
     expect(onAction).toHaveBeenLastCalledWith({ address: "home/i1/shop", action: "press" });
     expect(controller.press("i1/r1/name")).toMatchObject({ ok: false });

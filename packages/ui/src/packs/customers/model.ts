@@ -5,7 +5,7 @@ export const model = {
   pack: "customers",
   roles: {
     owner: { name: "Business owner", purpose: "Keeps client records, follows up and bills for visits." },
-    client: { name: "Client", purpose: "Gives consent for care." },
+    client: { name: "Client", purpose: "Gives consent for care.", identity: "client" },
   },
   types: {
     client: {
@@ -561,7 +561,7 @@ export const model = {
       props: {
         title: "title",
         terms: "terms",
-        signed: { map: "status", to: { unsigned: false } },
+        signed: { map: "status", to: { unsigned: false, signed: true } },
         name: "signer",
       },
       actions: { "agree.check": { job: "sign" }, "name.type": { input: "sign" } },
@@ -581,9 +581,10 @@ export const model = {
       type: "agreement",
       where: { status: ["signed"] },
       props: {
+        receiptOnly: { fixed: true, why: "only the client signs; the owner reads the record" },
         title: "title",
         terms: "terms",
-        signed: { map: "status", to: { signed: true } },
+        signed: { map: "status", to: { unsigned: false, signed: true } },
         name: "signer",
         date: "date",
       },

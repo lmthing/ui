@@ -164,8 +164,9 @@ export function checkModel(
   if (!parsed.success)
     problems.push(...parsed.error.issues.map((i) => `model.${i.path.join(".")}: ${i.message}`));
   for (const [id, type] of Object.entries(model.types)) {
-    if (type.fields[type.title]?.kind !== "text")
-      problems.push(`${id}: its title ${type.title} is not a text field`);
+    // A record named by the record it points at (a booking by its client) has a reference as its title.
+    if (type.fields[type.title]?.kind !== "text" && type.fields[type.title]?.kind !== "ref")
+      problems.push(`${id}: its title ${type.title} is not a text field or a reference`);
     for (const [key, field] of Object.entries(type.fields))
       problems.push(...fieldProblems(model, `${id}.${key}`, field, type.fields));
   }
@@ -201,6 +202,19 @@ export function checkModel(
         ))
     )
       problems.push(`job ${id}: status ${job.status.field} -> ${job.status.to} is not a choice of ${job.on}`);
+    // A day guard reads a date through the record's references.
+    if (job.day) {
+      let holder: string | undefined = job.on;
+      let last: { kind: string } | undefined;
+      for (const step of job.day.field.split(".")) {
+        const field: { kind: string; entity?: string } | undefined = holder ? model.types[holder]?.fields[step] : undefined;
+        last = field;
+        holder = field?.kind === "ref" ? field.entity : undefined;
+      }
+      if (last?.kind !== "date" && last?.kind !== "instant")
+        problems.push(`job ${id}: its day ${job.day.field} is not a date of ${job.on}`);
+      if (job.day.from > job.day.to) problems.push(`job ${id}: its day runs from ${job.day.from} past ${job.day.to}`);
+    }
     for (const key of [...(job.sets ?? []), ...(job.repeats ? [job.repeats.interval, job.repeats.last] : [])])
       if (!type.fields[key]) problems.push(`job ${id}: ${job.on} has no field ${key}`);
   }
@@ -231,7 +245,11 @@ export function checkModel(
       if ("job" in action) jobs[action.job]?.push(`${use.component} ${key} (${use.roles.join(", ")})`);
   for (const [id, by] of Object.entries(jobs))
     if (!by.length) problems.push(`job ${id}: no component action performs it`);
-  const shown = new Set(model.uses.flatMap((use) => [...shownTypes(model, use.type, use.props)]));
+  // A person a role signs in as is shown wherever a record names them (a booking's client), and is the role's own.
+  const shown = new Set([
+    ...model.uses.flatMap((use) => [...shownTypes(model, use.type, use.props)]),
+    ...Object.values(model.roles).flatMap(({ identity }) => (identity ? [identity] : [])),
+  ]);
   for (const id of Object.keys(model.types))
     if (!shown.has(id)) problems.push(`${id}: no component shows it`);
   return { pack: model.pack, uses, problems, jobs };
@@ -309,6 +327,7 @@ export function checkRecords(model: PackModel, fixture: SampleFixture): string[]
       }
     const titles = records.map(({ values }) => values[type.title]);
     if (
+      type.fields[type.title]?.kind === "text" &&
       new Set(titles).size <
       Math.min(
         records.length,

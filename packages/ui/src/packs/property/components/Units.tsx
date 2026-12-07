@@ -43,11 +43,22 @@ export const meta = {
   parts: ["root", "date", "message", "vacancies"],
   items: {
     key: "units",
+    modelList: true,
     visibleWhen: { visible: true },
     parts: ["root", "title", "address", "photo", "occupant", "occupancy", "rent"],
   },
   states: ["filled", "empty", "loading", "error"],
   actions: { parts: { date: ["set"] }, items: { root: ["press"] }, when: { root: { linked: true } } },
+  localState: c.defineLocalState({
+    schema: z.strictObject({ on: c.isoDate }),
+    initial: (input) => ({ on: input.on as string }),
+    events: ["date.set"],
+    reduce: (state, { value }) => {
+      const parsed = c.isoDate.safeParse(value);
+      return { state: parsed.success ? { on: parsed.data } : state };
+    },
+    project: ({ on }) => ({ on }),
+  }),
   set: { date: { type: "date", prop: "on" } },
   emptyActions: [],
   live: { derive: unitDisplay },
@@ -58,7 +69,7 @@ export const meta = {
 const per = z.enum(["night", "week", "month"]);
 const unit = z
   .strictObject({
-    unit_ref: ref.meta({ kind: "ref" }),
+    unit_ref: ref.meta({ kind: "id" }),
     title: c.text(32),
     address: c.text(36).optional(),
     photo: c.photoOrImage(["room", "place"]).optional(),

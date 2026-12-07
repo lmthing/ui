@@ -40,12 +40,16 @@ type EventSeed = {
   title: string;
   who: string[];
 };
-type EventLine = EventSeed & { date: string; conflict: boolean; id?: string };
+type EventLine = EventSeed & { date: string; conflict: boolean; id?: string; goto?: string | undefined };
 
 /** Agenda's shared projection for the view and reader. Dates are grouped before item IDs are stamped. */
-export function agendaEntries(days: { date: string; events: EventSeed[] }[]): EventLine[] {
-  const events = days.flatMap(({ date, events }) => events.map((event) => ({ ...event, date })));
-  events.sort((a, b) => a.date.localeCompare(b.date));
+export function agendaEntries(
+  days: { date: string; events: EventSeed[] }[],
+  rows?: Omit<EventLine, "conflict">[],
+): EventLine[] {
+  const events = (
+    rows ? [...rows] : days.flatMap(({ date, events }) => events.map((event) => ({ ...event, date })))
+  ).sort((a, b) => a.date.localeCompare(b.date) || (rows ? (a.time ?? "").localeCompare(b.time ?? "") : 0));
   return events.map((event) => ({
     ...event,
     conflict:
@@ -74,12 +78,17 @@ export function agendaReading(event: Omit<EventLine, "date">, id = event.id, lan
   return `${id ?? ""} ${event.time ? timeOfDayLine(event.time, lang) : agendaLabels.allDay} ${event.title} · ${people}${initials}${conflict}`.trim();
 }
 
-export function agendaScheduleReading(entries: EventLine[], lang?: string, headings = true): string[] {
+export function agendaScheduleReading(
+  entries: EventLine[],
+  lang?: string,
+  headings = true,
+  add = true,
+): string[] {
   return [
     ...entries.flatMap((event, index) => [
       ...(headings && entries[index - 1]?.date !== event.date ? [agendaDay(event.date, lang)] : []),
       agendaReading(event, event.id, lang),
     ]),
-    homeWordsFor(lang).agendaLabels.add,
+    ...(add ? [homeWordsFor(lang).agendaLabels.add] : []),
   ];
 }

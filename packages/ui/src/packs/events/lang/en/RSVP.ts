@@ -8,5 +8,6 @@ export const words = {
     send: "Send reply",
     sent: "Reply sent",
     none: "No reply yet",
+    pending: "Approval pending",
   },
 };

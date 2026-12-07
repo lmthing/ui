@@ -20,16 +20,34 @@ export const meta = {
   pick: prompt.pick,
   writeHints: prompt.writeHints,
   region: "body", weight: 3, dense: true, tier: "people",
-  partTiers: { prev: "phone", next: "phone", story: "phone", close: "phone" },
+  partTiers: { prev: "phone", next: "phone", earlier: "phone", later: "phone", story: "phone", close: "phone" },
   realPath: "Stories expire after 24 hours in a shared app; replies go to the author’s message thread.",
   variants: { aspect: ["tall", "square", "wide"], detail: ["full", "brief"] },
   variantParts: { "detail.brief": { hides: ["reply", "send", "react"] } },
-  parts: ["root", "progress", "position", "author", "avatar", "time", "photo", "caption", "prev", "next", "story", "sticker", "reply", "send", "react", "close", "status"],
+  parts: ["root", "progress", "position", "author", "avatar", "time", "photo", "caption", "prev", "next", "earlier", "later", "story", "sticker", "reply", "send", "react", "close", "status"],
   states: ["filled", "empty", "loading", "success"],
   actions: {
-    parts: { prev: ["press"], next: ["press"], story: ["pause", "play"], sticker: ["press"], reply: ["type"], send: ["send"], react: ["press"], close: ["dismiss"] },
-    when: { reply: { detail: "full" }, send: { detail: "full" }, react: { detail: "full" } },
+    parts: { prev: ["press"], next: ["press"], earlier: ["press"], later: ["press"], story: ["pause", "play"], sticker: ["press"], reply: ["type"], send: ["send"], react: ["press"], close: ["dismiss"] },
+    when: {
+      prev: { fromRecords: false }, next: { fromRecords: false }, story: { fromRecords: false },
+      sticker: { fromRecords: false }, close: { fromRecords: false },
+      earlier: { fromRecords: true }, later: { fromRecords: true },
+      reply: { detail: "full", fromRecords: false }, send: { detail: "full", fromRecords: false }, react: { detail: "full", fromRecords: false },
+    },
   },
+  localState: c.defineLocalState({
+    schema: z.strictObject({ current: z.int().min(0).max(maxSlides - 1), count: z.int().min(1).max(maxSlides), fromRecords: z.boolean() }),
+    initial: ({ current, slides, fromRecords }) => ({
+      current: Number(current ?? 0),
+      count: Array.isArray(slides) ? slides.length : 1,
+      fromRecords: fromRecords === true,
+    }),
+    events: ["earlier.press", "later.press"],
+    reduce: (state, { part }) => ({
+      state: { ...state, current: Math.max(0, Math.min(state.count - 1, state.current + (part === "earlier" ? -1 : 1))) },
+    }),
+    project: ({ fromRecords, current }) => fromRecords ? { current } : {},
+  }),
   emptyActions: ["close.dismiss"], loadingActions: ["close.dismiss"], successActions: ["close.dismiss"],
   sequence: { cursor: "current", count: "slideCount", steps: { previous: "prev", next: "next" }, controls: { part: "story", intervalMs: slideIntervalMs, start: { prop: "paused", equals: false } } },
   deviceData: [availabilityKind],
@@ -70,6 +88,7 @@ const slide = z.strictObject({
 });
 
 const storyProps = z.strictObject({
+  fromRecords: z.boolean().default(false),
   author: c.text(24).meta({ read: false }),
   avatar: c.photo.optional().meta({ read: false }),
   slides: z.array(slide).min(1).max(maxSlides),
@@ -84,7 +103,8 @@ const storyProps = z.strictObject({
 
 export const props = storyProps
   .extend(c.variantProps(meta.variants))
-  .refine(({ slides, current }) => current < slides.length, { path: ["current"] });
+  .refine(({ slides, current }) => current < slides.length, { path: ["current"] })
+  .overwrite((value) => value.fromRecords ? { ...value, paused: true } : value);
 
 export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props> {
   const thing = c.thingOf(cast);
@@ -131,13 +151,15 @@ type StoryLive = StoryProps & { state?: "empty" };
 type StoryWords = ReturnType<typeof socialWordsFor>["storyViewer"];
 
 // prettier-ignore
-function StoryNavigation({ current, count, position, words }: {
-  current: number; count: number; position: string; words: StoryWords;
+function StoryNavigation({ current, count, position, words, fromRecords }: {
+  current: number; count: number; position: string; words: StoryWords; fromRecords: boolean;
 }) {
-  return <kit.KitRow part="story" label={position} inline trailing={<>
-      <kit.KitAction part="prev" icon="chevron_left" kind="quiet" action="press" a11y={words.previous} disabled={current === 0} contentParts={{}} />
-      <kit.KitAction part="next" icon="chevron_right" kind="quiet" action="press" contentParts={{}} a11y={current === count - 1 ? words.playback : words.next}
-        holdToPause={{ part: "story", playingLabel: words.playing, pausedLabel: words.paused, pauseLabel: words.pause, resumeLabel: words.play }} />
+  return <kit.KitRow part={fromRecords ? null : "story"} label={position} inline trailing={<>
+      <kit.KitAction part={fromRecords ? "earlier" : "prev"} icon="chevron_left" kind="quiet" action="press" a11y={words.previous} disabled={current === 0} contentParts={{}} />
+      <kit.KitAction part={fromRecords ? "later" : "next"} icon="chevron_right" kind="quiet" action="press" contentParts={{}}
+        a11y={!fromRecords && current === count - 1 ? words.playback : words.next}
+        disabled={fromRecords && current === count - 1}
+        {...(!fromRecords && { holdToPause: { part: "story", playingLabel: words.playing, pausedLabel: words.paused, pauseLabel: words.pause, resumeLabel: words.play } })} />
     </>}>
     <kit.KitLayoutText line={{ role: "meta", tone: "muted", text: position, part: "position" }} />
   </kit.KitRow>;
@@ -165,17 +187,18 @@ export function StoryViewer(input: StoryProps) {
   const state = live.state ?? scope.state;
   const { lang, words: { storyViewer: words } } = kit.useWords(socialWordsFor);
   const { current, slides, replyDraft } = live;
+  const { fromRecords } = input;
   const aspect = kit.useVariant("aspect", meta.variants.aspect, input.aspect);
   const detail = kit.useVariant("detail", meta.variants.detail, input.detail);
   const slide = slides[current], loading = state === "loading";
   const position = words.position(c.numberLine(current + 1, lang), c.numberLine(slides.length, lang));
-  const close = <kit.KitAction part="close" icon="close" a11y={words.close} action="dismiss" kind="quiet" contentParts={{}} />;
+  const close = !fromRecords && <kit.KitAction part="close" icon="close" a11y={words.close} action="dismiss" kind="quiet" contentParts={{}} />;
   const controls = <kit.KitContent inset="md">
-    <StoryNavigation {...{ current, position, words }} count={slides.length} />
+    <StoryNavigation {...{ current, position, words, fromRecords }} count={slides.length} />
     <kit.KitLayoutText line={{ text: slide?.caption, part: "caption" }} />
-    {slide?.sticker && <kit.KitAction part="sticker" kind="secondary" action="press" label={slide.sticker.label}
+    {!fromRecords && slide?.sticker && <kit.KitAction part="sticker" kind="secondary" action="press" label={slide.sticker.label}
       icon={slide.sticker.kind === "link" ? "link" : "bar_chart"} contentParts={{}} />}
-    {detail === "full" && <StoryReply words={words} draft={replyDraft} />}
+    {!fromRecords && detail === "full" && <StoryReply words={words} draft={replyDraft} />}
   </kit.KitContent>;
   const header = slide && <kit.KitContent inset="md">
       <progress.StoryProgress count={slides.length} at={current + 1} interval={slideIntervalMs} loading={loading} />

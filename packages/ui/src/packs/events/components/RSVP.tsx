@@ -34,6 +34,7 @@ export const meta = {
     "send",
     "send_label",
     "success",
+    "pending",
   ],
   confirmParts: ["no"],
   states: ["filled", "success"],
@@ -46,7 +47,10 @@ export const meta = {
       note: ["type"],
       send: ["press"],
     },
-    when: { plus: { allowsPlus: true }, meal: { allowsMeals: true }, note: { detail: "full" } },
+    when: {
+      yes: { canReply: true }, no: { canReply: true }, send: { canReply: true },
+      plus: { allowsPlus: true }, meal: { allowsMeals: true }, note: { detail: "full", canReply: true },
+    },
   },
   set: { plus: { prop: "companions", runtime: true, min: 0, maxProp: "plusMax", integer: true, initial: 0 } },
   selections: { meal: { prop: "selectedMeal", choices: { prop: "meals" }, runtime: true } },
@@ -62,7 +66,7 @@ export const props = z
     date: c.isoDate,
     plusMax: z.int().min(0).max(4),
     meals: z.array(c.text(20)).min(0).max(4),
-    answer: z.enum(["none", "yes", "no"]),
+    answer: z.enum(["none", "yes", "no", "pending"]),
   })
   .overwrite((input) => ({
     ...input,
@@ -230,7 +234,9 @@ export function RSVP(input: c.Props<typeof props, typeof meta>) {
         <kit.KitText part="date" role="body" tone="muted">
           {c.appointmentDate(input.date, lang)}
         </kit.KitText>
-        {!sent && <ReplyForm {...input} detail={detail} viewDensity={density} />}
+        {!sent && (input.answer === "pending"
+          ? <kit.KitText part="pending" role="caption" tone="muted">{rsvp.pending}</kit.KitText>
+          : <ReplyForm {...input} detail={detail} viewDensity={density} />)}
       </kit.KitContent>
     </kit.KitCard>
   );

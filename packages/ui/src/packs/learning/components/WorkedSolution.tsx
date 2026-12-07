@@ -38,7 +38,7 @@ export const meta = {
   actions: {
     parts: { next: ["press"], all: ["press"], copy: ["copy"], tutor: ["press"], solve: ["press"] },
     items: { copy: ["copy"] },
-    when: { next: { moreSteps: true }, all: { moreSteps: true }, copy: { copyReady: true }, tutor: { hasTutor: true } },
+    when: { next: { moreSteps: true }, all: { moreSteps: true }, copy: { copyReady: true }, tutor: { hasTutor: true }, solve: { fromRecords: false } },
   },
   states: ["filled", "empty", "loading", "success", "error"],
   successActions: ["copy.copy", "tutor.press", "solve.press"],
@@ -63,6 +63,7 @@ const step = z.strictObject({ title: c.text(40), explanation: c.text(240), formu
 // prettier-ignore
 export const props = z.strictObject({
   ...c.variantProps(meta.variants), subject: c.text(20).optional(), problem: c.text(200),
+  fromRecords: z.boolean().default(false),
   problemPhoto: c.photo.optional(), steps: z.array(step).min(1).max(stepLimit),
   answer: c.text(80), tutorGoto: c.screenId.optional(),
 });

@@ -6,6 +6,7 @@ type Reading = {
   current?: number | undefined;
   playhead?: number | undefined;
   follow: boolean;
+  fromRecords?: boolean;
 };
 
 export function activeTranscriptIndex({ lines, current, playhead }: Omit<Reading, "follow">) {
@@ -28,8 +29,7 @@ export function transcriptReading(input: Reading, lang?: string) {
   const { follow, lines } = input;
   const active = activeTranscriptIndex(input);
   return [
-    words.follow,
-    follow ? words.following : words.notFollowing,
+    ...(input.fromRecords ? [] : [words.follow, follow ? words.following : words.notFollowing]),
     ...lines.map(({ at, speaker, text }, i) => words.line(clockLine(at, lang), speaker, text, i === active)),
   ];
 }

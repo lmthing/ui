@@ -53,9 +53,10 @@ export const meta = {
     key: "entries",
     parts: ["root", "who", "photo", "text", "time", "diff"],
     visibleWhen: { shown: true },
+    modelList: true,
   },
   states: ["filled", "empty", "loading"],
-  actions: { parts: { kind: ["select"] }, items: { root: ["press"] }, when: { kind: { hasKinds: true } } },
+  actions: { parts: { kind: ["select"] }, items: { root: ["press"] }, when: { kind: { filters: true, hasKinds: true } } },
   selections: { kind: { prop: "kind", choices: { prop: "kindOptions" }, runtime: true } },
   live: { derive: activityLive },
   read: (input, state, lang): string[] =>
@@ -66,6 +67,7 @@ export const props = z
   .strictObject({
     ...variantProps(meta.variants),
     kind: z.enum(activityFilters).optional(),
+    filters: z.boolean().default(true),
     entries: z
       .array(
         z.strictObject({
@@ -90,10 +92,10 @@ export const props = z
     return {
       ...input,
       kindOptions,
-      hasKinds: kindOptions.length > 0,
+      hasKinds: input.filters && kindOptions.length > 0,
       entries: input.entries.map((entry) => ({
         ...entry,
-        shown: !input.kind || input.kind === "all" || entry.kind === input.kind,
+        shown: !input.filters || !input.kind || input.kind === "all" || entry.kind === input.kind,
       })),
     };
   });
@@ -217,7 +219,7 @@ export function ActivityLog(input: LogProps) {
   );
   const body = upgraded ? (
     <kit.KitContent inset="md" density={density}>
-      {options.length > 0 && (
+      {input.filters && options.length > 0 && (
         <kit.KitTrack look="segments" part="kind" role="radiogroup" label={words.activityKind}>
           {options.map(({ value, label }) => (
             <kit.KitChip

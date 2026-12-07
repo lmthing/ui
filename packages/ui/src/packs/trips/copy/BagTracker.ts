@@ -25,7 +25,12 @@ type Bag = {
   carousel?: string | undefined;
   steps: readonly Scan[];
 };
-type Tracker = { bags: readonly Bag[]; detail?: string | undefined; reportGoto?: string | undefined };
+type Tracker = {
+  bags: readonly Bag[];
+  detail?: string | undefined;
+  reportGoto?: string | undefined;
+  fromRecords?: boolean;
+};
 export const scanPart = (index: number) => `scan_${index + 1}`;
 
 export function activeBag<T extends Bag>(bags: readonly T[]): T {
@@ -60,7 +65,9 @@ export function bagView(bag: Bag, lang?: string) {
 export function bagReading(input: Tracker, success: boolean, lang?: string) {
   const { bagTracker: words } = tripsWordsFor(lang);
   const heading = [words.heading, ...(success ? [words.success] : [])];
-  const footer = [words.refresh, ...(input.reportGoto && !success ? [words.report] : [])];
+  const footer = input.fromRecords
+    ? []
+    : [words.refresh, ...(input.reportGoto && !success ? [words.report] : [])];
   if (input.detail === "brief")
     return [
       ...heading,

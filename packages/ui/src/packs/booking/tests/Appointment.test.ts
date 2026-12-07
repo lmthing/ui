@@ -208,7 +208,7 @@ describe("Appointment state and cancellation", () => {
   });
 });
 
-it.each([["checked_in", "Checked in", "good"], ["no_show", "No-show", "bad"], ["cancelled", "Cancelled", "muted"]] as const)(
+it.each([["checked_in", "Checked in", "good"], ["no_show", "Missed", "bad"], ["cancelled", "Cancelled", "muted"]] as const)(
   "shows %s with its label and tone",
   (status, label, tone) => {
     const input = { ...base, status };

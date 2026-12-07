@@ -1,5 +1,6 @@
 # team
 ## Roster: satisfied (manager; lists slot)
+  fromRecords <- fixed true: the graph supplies the roster week and its shifts
   week <- the day shown (today +7)
   people <- Team members
   people[].name <- member.name (text)
@@ -38,6 +39,7 @@
   notes[].seen <- handover.seen (boolean)
   seen.check -> job seen (Acknowledge handover, employee)
 ## Approval: satisfied (manager; lists request)
+  fromRecords <- fixed true: graph request records are the queue, not a host review sheet
   requests <- Staff requests
   requests[].from <- request.member.name (text)
   requests[].photo <- request.member.photo (photo)

@@ -114,6 +114,7 @@ const reviewSheet = z.strictObject({
 export const props = z
   .strictObject({
     ...c.variantProps(meta.variants),
+    fromRecords: z.boolean().default(false),
     style: z.enum(["queue", "my_requests", "review"]).default("queue"),
     review: reviewSheet.optional(),
     requests: z
@@ -139,9 +140,14 @@ export const props = z
       .max(5),
   })
   .refine(
-    ({ style, review, requests }) =>
+    ({ style, review, requests, fromRecords }) =>
       style === "review"
-        ? Boolean(review && requests.length === 1 && (!review.reason || !approvalOpen(requests[0]?.status)))
+        ? Boolean(
+            !fromRecords &&
+            review &&
+            requests.length === 1 &&
+            (!review.reason || !approvalOpen(requests[0]?.status)),
+          )
         : !review,
     {
       path: ["review"],
@@ -154,6 +160,7 @@ export const props = z
   }));
 
 function deriveApproval(input: Readonly<c.Values>, _instance: string, data: c.DeviceData): c.Values {
+  if (input.fromRecords) return { reviewOpen: false };
   if (input.style === "review") {
     return { hasReason: typeof input.draftReason === "string" && input.draftReason.trim().length > 0 };
   }

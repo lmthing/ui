@@ -40,6 +40,7 @@ export const meta = {
       "clock",
     ],
     visibleWhen: { visible: true },
+    modelList: true,
   },
   states: ["filled", "empty", "loading"],
   emptyActions: [],

@@ -8,7 +8,7 @@ export const model = {
       name: "Property manager",
       purpose: "Tracks lets, arranges viewings and records condition and meter readings.",
     },
-    tenant: { name: "Tenant", purpose: "Reviews lease terms and responds to a renewal offer." },
+    tenant: { name: "Tenant", purpose: "Reviews lease terms and responds to a renewal offer.", identity: "tenancy" },
   },
   types: {
     unit: {
@@ -812,6 +812,8 @@ export const model = {
       op: "update",
       on: "viewing",
       sets: ["status"],
+      // Attendance once the viewing's day has come.
+      day: { field: "start", from: -14, to: 0 },
     },
     send_invite: {
       name: "Send viewing invitation",

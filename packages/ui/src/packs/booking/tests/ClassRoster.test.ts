@@ -133,7 +133,7 @@ describe("ClassRoster drawing and affordances", () => {
     expect(parts.has("home/c1/r3/checkin")).toBe(false);
     expect(parts.has("home/c1/r3/noshow")).toBe(false);
     const reading = readComponent(def, first, "c1", state).join("\n");
-    for (const line of ["1 checked in", "4 spots left", "2 waiting", "No-show", "Unpaid"])
+    for (const line of ["1 checked in", "4 spots left", "2 waiting", "Missed", "Unpaid"])
       expect(reading).toContain(line);
     expect(reading).toContain("[c1/r2/checkin toggle:off !needs-people]");
   });
@@ -158,7 +158,7 @@ describe("ClassRoster drawing and affordances", () => {
   });
   it("shows the capacity error for a full class", () => {
     expect(renderInstance("ClassRoster", { ...first, capacity: 2 }, "error", theme)).toContain(
-      "Class is full",
+      "No spots left",
     );
   });
   it("keeps actions and addresses when brief hides the timestamp and payment", () => {

@@ -741,6 +741,7 @@ export const model = {
       shows: "list",
       type: "fixture",
       props: {
+        style: { fixed: "list", why: "show every fixture, not just the next match" },
         matches: {
           rows: "fixture",
           order: "date",
@@ -762,6 +763,7 @@ export const model = {
       shows: "one",
       type: "match",
       props: {
+        fromRecords: { fixed: true, why: "the final score comes from recorded match incidents" },
         home: "home",
         away: "away",
         homeScore: { count: "incident", via: "match", where: { kind: ["goal"], side: ["home"] } },
@@ -811,18 +813,11 @@ export const model = {
       component: "Bracket",
       roles: ["supporter"],
       shows: "list",
-      type: "round",
+      type: "tie",
       props: {
-        rounds: {
-          rows: "round",
-          cells: {
-            label: "label",
-            ties: {
-              rows: "tie",
-              via: "round",
-              cells: { a: "a", b: "b", aScore: "a_score", bScore: "b_score" },
-            },
-          },
+        ties: {
+          rows: "tie",
+          cells: { round: "round.label", a: "a", b: "b", a_score: "a_score", b_score: "b_score" },
         },
       },
       actions: { "root.press": { open: true } },
@@ -871,6 +866,7 @@ export const model = {
       shows: "one",
       type: "match",
       props: {
+        fromRecords: { fixed: true, why: "the feed reads incidents already stored in the graph" },
         events: {
           rows: "incident",
           via: "match",

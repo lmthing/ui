@@ -34,7 +34,11 @@ export const meta = {
   actions: {
     parts: { save: ["press"] },
     items: { root: ["select"], remove: ["press"] },
-    when: { save: { canSave: true }, remove: { style: "list" } },
+    when: {
+      save: { canSave: true },
+      remove: { style: "list", canRemove: true },
+      root: { fromRecords: false },
+    },
   },
   select: { prop: "active", value: { field: "viewIndex" }, mode: "flags", runtime: true },
   confirmParts: ["remove"],
@@ -44,7 +48,11 @@ export const meta = {
   readSuccess: true,
   deviceData: [savedViewMatchKind],
   previewDeviceData: ({ input }): c.DeviceData => previewSavedViewMatches(input.views as SavedViewRow[]),
-  recordRuntime: { kind: "saved_query_views", ...savedViewsRuntime },
+  recordRuntime: {
+    kind: "saved_query_views",
+    ...savedViewsRuntime,
+    project: (context) => (context.props.fromRecords ? {} : savedViewsRuntime.project(context)),
+  },
   read: (input, state, lang, data): string[] => {
     if (state === "loading") return [];
     const live = input as Parameters<typeof savedViewsReading>[0];
@@ -60,6 +68,8 @@ export const meta = {
 export const props = z
   .strictObject({
     ...c.variantProps(meta.variants),
+    fromRecords: z.boolean().default(false),
+    canRemove: z.boolean().default(true),
     views: z
       .array(
         z.strictObject({
@@ -153,9 +163,11 @@ type PresetRowProps = {
   full: boolean;
   loading: boolean;
   density: c.ThemeDensity;
+  fromRecords: boolean;
+  canRemove: boolean;
 };
 
-function PresetRow({ row, copy, selected, loading, full, density }: PresetRowProps) {
+function PresetRow({ row, copy, selected, loading, full, density, fromRecords, canRemove }: PresetRowProps) {
   const scope = kit.usePartContext();
   const { words } = kit.useWords(dataWordsFor);
   const details = full
@@ -169,7 +181,7 @@ function PresetRow({ row, copy, selected, loading, full, density }: PresetRowPro
       <kit.KitGrid fitLast density={density}>
         <kit.KitRow
           part="root"
-          role={loading ? "group" : "button"}
+          role={loading || fromRecords ? "group" : "button"}
           label={row.label}
           selected={selected && !loading}
           density={density}
@@ -183,13 +195,15 @@ function PresetRow({ row, copy, selected, loading, full, density }: PresetRowPro
         >
           <kit.KitMetaLine title={{ text: row.label, part: "label" }} density={density} />
         </kit.KitRow>
-        <kit.KitAction
-          part="remove"
-          icon="close"
-          a11y={words.savedViews.remove(row.label)}
-          kind="quiet"
-          contentParts={{}}
-        />
+        {canRemove && (
+          <kit.KitAction
+            part="remove"
+            icon="close"
+            a11y={words.savedViews.remove(row.label)}
+            kind="quiet"
+            contentParts={{}}
+          />
+        )}
       </kit.KitGrid>
       {details.some(({ text }) => text) && (
         <kit.KitContent inset="md" density={density}>
@@ -212,18 +226,20 @@ type ViewChoices = {
   counts: ReturnType<typeof savedViewCounts>;
   lang: string;
   words: ReturnType<typeof dataWordsFor>["savedViews"];
+  fromRecords: boolean;
+  canRemove: boolean;
 };
 
 function SavedViewChoices(
   style: ViewProps["style"],
-  { views, density, loading, full, counts, lang, words }: ViewChoices,
+  { views, density, loading, full, counts, lang, words, fromRecords, canRemove }: ViewChoices,
 ) {
   return style === "list" ? (
     <kit.KitRowGroup density={density} spacing="groups" separators={false}>
       {views.map((row) => (
         <PresetRow
           key={row.id}
-          {...{ row, loading, full, density }}
+          {...{ row, loading, full, density, fromRecords, canRemove }}
           copy={savedViewCopy(row, counts?.get(row.viewId), lang)}
           selected={row.active === true}
         />
@@ -257,11 +273,22 @@ export function SavedViews(input: ViewProps) {
     lang,
   } = kit.useWords(dataWordsFor);
   const { views, canSave, removed } = kit.useLiveControls(meta, input) as LiveView;
-  const counts = savedViewCounts(views, kit.useDeviceData());
+  const data = kit.useDeviceData();
+  const counts = input.fromRecords ? undefined : savedViewCounts(views, data);
   const loading = state === "loading";
   const empty = state === "empty" || !views.length;
   const status = removed && state === "filled" ? "success" : state;
-  const body = SavedViewChoices(input.style, { views, density, loading, full, counts, lang, words });
+  const body = SavedViewChoices(input.style, {
+    views,
+    density,
+    loading,
+    full,
+    counts,
+    lang,
+    words,
+    fromRecords: input.fromRecords,
+    canRemove: input.canRemove,
+  });
 
   const feedback = status === "success";
   return (

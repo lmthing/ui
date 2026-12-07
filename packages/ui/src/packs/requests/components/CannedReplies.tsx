@@ -23,8 +23,11 @@ export const meta = {
   variants: { detail: ["full", "brief"] },
   variantParts: { "detail.brief": { hides: ["snippet"] } },
   parts: ["root", "title", "category", "empty"],
-  items: { key: "templates", visibleWhen: { visible: true }, parts: ["root", "title", "snippet", "preview", "insert"] },
-  actions: { parts: { category: ["select"] }, items: { insert: ["press"], root: ["press"] }, when: { category: { hasCategories: true } } },
+  items: { key: "templates", visibleWhen: { visible: true }, modelList: true, parts: ["root", "title", "snippet", "preview", "insert"] },
+  actions: {
+    parts: { category: ["select"] }, items: { insert: ["press"], root: ["press"] },
+    when: { category: { hasCategories: true, previewOnly: false }, insert: { previewOnly: false } },
+  },
   selections: { category: { prop: "activeCategory", choices: { prop: "categoryChoices" }, runtime: true, clear: allReplyCategories() } },
   localState: cannedReplyPreview,
   live: { derive: projectCannedReplies },
@@ -45,6 +48,7 @@ const template = z.strictObject({
 export const props = z.strictObject({
   categories: z.array(c.text(16).meta({ kind: undefined })).min(0).max(5),
   templates: z.array(template).min(1).max(12), activeCategory: c.text(16).meta({ kind: undefined }).optional(),
+  previewOnly: z.boolean().default(false),
   ...c.variantProps(meta.variants),
 }).refine(validReplyCategories, { path: ["categories"], message: "Use unique category names and reference only declared categories" })
   .overwrite((input) => ({ ...input, hasCategories: input.categories.length > 0 }));
@@ -227,6 +231,7 @@ function ReplyRow({
   words,
   lang,
   loading,
+  previewOnly,
 }: {
   row: Reply;
   brief: boolean;
@@ -234,8 +239,9 @@ function ReplyRow({
   words: RequestsWords["cannedReplies"];
   lang: string;
   loading: boolean;
+  previewOnly: boolean;
 }) {
-  const insert = (
+  const insert = !previewOnly && (
     <kit.KitAction
       part="insert"
       label={brief ? words.insertReply(row.title) : words.insert}
@@ -285,11 +291,11 @@ export function CannedReplies(input: ReplyProps) {
   const rows = templates.filter(({ visible }) => visible);
   const content = (
     <>
-      <ReplyCategories categories={input.categories} value={activeCategory} {...{ words, loading }} />
+      {!input.previewOnly && <ReplyCategories categories={input.categories} value={activeCategory} {...{ words, loading }} />}
       {rows.length ? (
         <kit.KitRowGroup {...{ density }}>
           {rows.map((row) => (
-            <ReplyRow key={row.id} {...{ row, density, words, lang, loading }} brief={detail === "brief"} />
+            <ReplyRow key={row.id} {...{ row, density, words, lang, loading }} brief={!input.previewOnly && detail === "brief"} previewOnly={input.previewOnly} />
           ))}
         </kit.KitRowGroup>
       ) : (

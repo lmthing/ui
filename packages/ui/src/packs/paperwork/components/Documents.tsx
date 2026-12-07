@@ -49,7 +49,7 @@ export const meta = {
   states: ["filled", "empty", "loading", "error"],
   actions: {
     items: { root: ["press"], remove: ["press"], share: ["press"] },
-    when: { root: { can_open: true }, share: { can_share: true } },
+    when: { root: { can_open: true }, share: { can_share: true, fromRecords: false } },
     noGoto: { items: ["remove", "share"] },
   },
   hostCommands: {
@@ -90,8 +90,13 @@ const doc = z
 export const props = z
   .strictObject({
     ...c.variantProps(meta.variants),
+    fromRecords: z.boolean().default(false),
     docs: z.array(doc).min(1).max(6),
     style: z.enum(["cards", "folders"]).optional(),
+  })
+  .refine(({ docs, fromRecords }) => !fromRecords || docs.every(({ file }) => !file), {
+    path: ["docs"],
+    message: "A record-fed register has no attached files",
   })
   .overwrite((value) =>
     value.detail === "brief"

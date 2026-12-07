@@ -8,6 +8,7 @@ type ScoreInput = {
   awayScore: number;
   status: keyof SportsWords["scoreboard"]["status"];
   elapsed?: number;
+  fromRecords?: boolean;
   style?: "keeper" | "display" | undefined;
   sport?: keyof SportsWords["scoreboard"]["sports"] | undefined;
   periods?: readonly { label: string; home: number; away: number }[] | undefined;
@@ -48,7 +49,7 @@ export function scoreboardCopy(input: ScoreInput, lang?: string) {
     periods,
     status: scoreboard.status[input.status],
     clock:
-      input.sport === "baseball" && input.style !== "keeper"
+      input.fromRecords || (input.sport === "baseball" && input.style !== "keeper")
         ? undefined
         : clockLine(input.elapsed ?? 0, lang),
   };

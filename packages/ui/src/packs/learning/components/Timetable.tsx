@@ -25,6 +25,19 @@ export const meta = {
   states: ["filled", "empty"],
   selections: { day: { prop: "selected_day", choices: { prop: "scheduled_days" } } },
   actions: { parts: { day: ["select"] }, items: { root: ["press"] } },
+  localState: c.defineLocalState({
+    schema: z.strictObject({ selected: z.enum(weekdays).optional(), days: z.array(z.enum(weekdays)).max(7) }),
+    initial: (input) => ({
+      selected: z.enum(weekdays).safeParse(input.selected_day).data,
+      days: z.array(z.enum(weekdays)).safeParse(input.scheduled_days).data ?? [],
+    }),
+    events: ["day.select"],
+    reduce: (state, { value }) => {
+      const day = z.enum(weekdays).safeParse(value);
+      return { state: day.success && state.days.includes(day.data) ? { ...state, selected: day.data } : state };
+    },
+    project: ({ selected }) => ({ selected_day: selected }),
+  }),
   read: (input, state, lang): string[] => {
     if (state !== "filled") return [];
     const { periods, selected_day, detail } = input as TimetableProps;
@@ -44,6 +57,10 @@ export const props = z
   .strictObject({
     ...c.variantProps(meta.variants),
     selected_day: z.enum(weekdays).optional(),
+    periods: z
+      .array(period.extend({ day: z.enum(weekdays) }))
+      .max(56)
+      .optional(),
     days: z
       .array(
         z.strictObject({
@@ -52,17 +69,32 @@ export const props = z
         }),
       )
       .min(1)
-      .max(7),
+      .max(7)
+      .optional(),
   })
-  .refine(({ days }) => new Set(days.map(({ day }) => day)).size === days.length, { path: ["days"] })
-  .overwrite((value) => ({
-    ...value,
-    selected_day: value.days.some(({ day }) => day === value.selected_day) ? value.selected_day : undefined,
-    scheduled_days: value.days.map(({ day }) => day),
-    periods: value.days.flatMap(({ day, periods }) => periods.map((period) => ({ day, ...period }))),
-  }));
+  .refine(
+    ({ days, periods }) =>
+      (days === undefined) !== (periods === undefined) &&
+      (!days || new Set(days.map(({ day }) => day)).size === days.length),
+    { path: ["days"] },
+  )
+  .overwrite((value) => {
+    const periods =
+      value.periods ??
+      (value.days ?? []).flatMap(({ day, periods }) => periods.map((period) => ({ day, ...period })));
+    const scheduled_days = [...new Set(periods.map(({ day }) => day))];
+    return {
+      ...value,
+      selected_day: scheduled_days.includes(value.selected_day!) ? value.selected_day : undefined,
+      scheduled_days,
+      periods: value.detail === "brief" ? periods.map((row) => ({ ...row, room: undefined, teacher: undefined })) : periods,
+    };
+  });
 
-export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props> {
+export function fallback({
+  cast,
+  lang,
+}: c.FallbackInput): z.input<typeof props> & Required<Pick<z.input<typeof props>, "days">> {
   const thing = c.thingOf(cast);
   const subjects = c.itemsOf(cast, 4);
   return {
@@ -193,12 +225,10 @@ function PeriodRow({
 }
 
 export function Timetable(input: TimetableProps) {
-  const { periods, selected_day, detail } = input;
+  const { periods, selected_day: selected, detail } = kit.useLiveControls(meta, input) as TimetableProps;
   const density = kit.useKit().density;
   const surface = "card";
   const state = kit.useComponentState();
-  const { screen, component } = kit.usePartContext();
-  const selected = kit.useControlValue(`${screen}/${component}/$selected_day`, selected_day);
   const { words } = kit.useWords(learningWordsFor);
   const at = new Date(),
     days = timetableDays(periods, selected, at),

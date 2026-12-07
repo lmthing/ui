@@ -5,14 +5,21 @@ import { kitchenWordsFor } from "../lang";
 export const { groceryLabels } = kitchenWordsFor();
 
 type GroceryItem = { name: string; qty?: string | undefined; by?: string | undefined; got: boolean };
-type GroceryInput = { aisles: { label: string; items: GroceryItem[] }[]; detail?: "full" | "brief" };
+type GroceryInput = {
+  aisles: { label: string; items: GroceryItem[] }[];
+  detail?: "full" | "brief";
+  allowAdd?: boolean;
+};
 
 /** Grouped text retains wire-order row addresses even when bought rows move on screen. */
-export function groceryRead({ aisles, detail = "full" }: GroceryInput, lang?: string): string[] {
+export function groceryRead(
+  { aisles, detail = "full", allowAdd = true }: GroceryInput,
+  lang?: string,
+): string[] {
   const { groceryLabels } = kitchenWordsFor(lang);
   let index = 0;
   return [
-    JSON.stringify(groceryLabels.newItem),
+    ...(allowAdd ? [JSON.stringify(groceryLabels.newItem)] : []),
     ...(aisles.every((aisle) => aisle.items.every((item) => item.got))
       ? [JSON.stringify(groceryLabels.allGot)]
       : []),

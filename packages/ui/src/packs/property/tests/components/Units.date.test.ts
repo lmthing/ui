@@ -47,7 +47,9 @@ it("projects date edits into the addressed field, rows and both readers, rejecti
     const plan = planAct(screen, defs, {}, [set(date)]);
     expect(plan.ok).toBe(true);
     expect(controller.act(set(date)).ok).toBe(true);
-    expect(controller.snapshotScreen().components[0]?.on).toBe(date);
+    const seed = components.Units.props.parse(thumbnail);
+    expect(controller.liveControls(components.Units.meta, seed, "u1").on).toBe(date);
+    expect(controller.snapshotScreen().components[0]?.on).toBe(thumbnail.on);
     const parts = addressedElements(drawLive(controller));
     expect(parts.get("home/u1/date")?.attributes).toContain(`value="${date}"`);
     expect(textOf(parts.get("home/u1/r1/occupancy"))).toBe(label);
@@ -56,7 +58,8 @@ it("projects date edits into the addressed field, rows and both readers, rejecti
     const reading = readScreen(screen, defs, plan.ok ? plan.values : {}, undefined, undefined, "GBP");
     expect(controller.read()).toBe(reading);
     expect(reading).toContain(`North Cabin · ${label}${occupant ? " · Lee · £85 / night" : ""}`);
-    expect(reading).toContain(`[u1/date set = "${date}"]`);
+    expect(reading).toContain(`[u1/date set]`);
+    expect(reading).toContain(`(${date})`);
   }
   const before = controller.snapshotScreen();
   const invalid = set("2026-02-30");

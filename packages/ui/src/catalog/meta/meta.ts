@@ -128,6 +128,8 @@ export type Meta = {
     revealSecrets?: { part: string; fields: readonly string[] };
     /** Match the addressed row first, then its component. Filter only after stamping. */
     visibleWhen?: Readonly<Record<string, string | boolean>>;
+    /** The model can fix a full-list mode even though other modes hide some rows. */
+    modelList?: true;
     toggles?: Readonly<Record<string, string>>; // Named toggle part → live row boolean.
     variants?: ItemVariants;
     clocks?: readonly ClockMeta[];

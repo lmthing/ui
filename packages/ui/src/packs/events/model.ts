@@ -5,7 +5,7 @@ export const model = {
   pack: "events",
   roles: {
     host: { name: "Host", purpose: "Manages invitations, gifts and supplier bookings." },
-    guest: { name: "Guest", purpose: "Replies to an invitation, keeps a pass and plans what to attend." },
+    guest: { name: "Guest", purpose: "Replies to an invitation, keeps a pass and plans what to attend.", identity: "invitation" },
   },
   types: {
     event: {
@@ -609,7 +609,7 @@ export const model = {
         date: "event.date",
         plusMax: "limit",
         meals: { labels: "meal" },
-        answer: { map: "status", to: { waiting: "none" } },
+        answer: { map: "status", to: { waiting: "none", yes: "yes", pending_approval: "pending", no: "no" } },
       },
       actions: {
         "yes.press": { input: "reply" },

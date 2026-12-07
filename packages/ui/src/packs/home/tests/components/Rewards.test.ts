@@ -116,8 +116,8 @@ describe("Rewards fallback", () => {
     };
     const input = fallback({ cast });
     expect(input.kids).toHaveLength(4);
-    expect(input.kids[0]).toMatchObject({ name: expect.stringMatching(/^a.{0,15}$/), goto: "detail" });
-    expect(input.kids[1]?.goto).toBe("child_1");
+    expect(input.kids?.[0]).toMatchObject({ name: expect.stringMatching(/^a.{0,15}$/), goto: "detail" });
+    expect(input.kids?.[1]?.goto).toBe("child_1");
     expect(props.safeParse(input).success).toBe(true);
   });
   it.each([{ items: [] }, { items: [{ id: "child", type: "child", sample: true, name: 4 }] }])(
@@ -125,7 +125,7 @@ describe("Rewards fallback", () => {
     ({ items }) => {
       const input = fallback({ cast: { things: [], items } });
       expect(props.safeParse(input).success).toBe(true);
-      expect(input.kids[0]?.name).toBe("Item one");
+      expect(input.kids?.[0]?.name).toBe("Item one");
       expect(input.prizes[0]?.title).toBe("Item one");
     },
   );

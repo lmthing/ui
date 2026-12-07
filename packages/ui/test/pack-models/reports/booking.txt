@@ -36,7 +36,7 @@
   style <- fixed "card": a client's own booking, with reschedule and cancel
   root.press -> opens the record
   reschedule.press -> job reschedule (Reschedule, client)
-  cancel.press -> job cancel_booking (Cancel, client)
+  cancel.press -> job cancel_booking (Cancel booking, client)
   edit.press -> not drawn: the summary style is not used
   join.press -> not drawn: no video link is bound
 ## SlotAgenda: satisfied (staff; lists session)
@@ -58,13 +58,13 @@
   capacity <- session.service.capacity (integer)
   attendees <- Bookings of the Session
   attendees[].id <- booking id
-  attendees[].name <- booking.client (text)
+  attendees[].name <- booking.client.name (text)
   attendees[].status <- booking.status mapped value by value
   waitlistCount <- count of Waitlist
-  walkin.press -> job walk_in (Add a walk-in, staff)
+  walkin.press -> job walk_in (Book on the spot, staff)
   promote.press -> job offer_spot (Offer a spot, staff)
   checkin.toggle -> job check_in (Check in, staff)
-  noshow.press -> job mark_no_show (Mark no-show, staff)
+  noshow.press -> job mark_no_show (Mark missed, staff)
 ## Availability: satisfied (staff; lists hours)
   days <- Working hours
   days[].day <- hours.day (enum)
@@ -81,6 +81,7 @@
   leave.press -> job leave_waitlist (Leave the waitlist, client)
   review.press -> not drawn: no offer deadline is bound
 ## SessionPack: satisfied (client; shows one pass)
+  fromRecords <- fixed true: the pass balance is the current graph record
   packId <- pass id
   title <- pass.title (text)
   total <- pass.total (integer)

@@ -8,6 +8,7 @@ type Nutrition = Record<Macro, number> & {
   detail: "full" | "brief";
   calories: number;
   servings: number;
+  canLog?: boolean;
   servingLabel: string;
   nutrients: readonly Nutrient[];
   allergens: readonly string[];
@@ -55,6 +56,6 @@ export function nutritionReading(input: Nutrition, state: StateName, lang?: stri
     ...(input.detail === "full" && input.allergens.length
       ? [words.line(words.allergens, words.list(input.allergens))]
       : []),
-    words.log,
+    ...(input.canLog === false ? [] : [words.log]),
   ];
 }

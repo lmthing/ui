@@ -34,6 +34,7 @@ export const meta = {
   items: {
     key: "items",
     visibleWhen: { visible: true },
+    modelList: true,
     parts: [
       "root",
       "title",

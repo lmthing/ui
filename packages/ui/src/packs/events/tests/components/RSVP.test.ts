@@ -82,6 +82,13 @@ describe("RSVP contract and fallback", () => {
 });
 
 describe("RSVP states and parts", () => {
+  it("shows approval pending without offering to send a second reply", () => {
+    const input = { ...invitation, answer: "pending" as const };
+    const parts = addressedElements(render(input));
+    expect(parts.get(address("pending"))?.text).toEqual(["Approval pending"]);
+    expect(parts.has(address("send"))).toBe(false);
+    expect(readComponent(RSVP, input, "r1", "filled", {}).join()).toContain("Approval pending");
+  });
   it("keeps addresses across finishes and shows the same date in the view and reading", () => {
     const parts = [...addressedElements(render()).keys()];
     expect(parts).toEqual(

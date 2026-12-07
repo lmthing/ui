@@ -13,13 +13,31 @@ const stages = [
 export const model = {
   pack: "requests",
   roles: {
+    // A requester signs in as one resident and follows their own requests.
     requester: {
       name: "Requester",
       purpose: "Reports a problem, follows it, accepts the fix or reopens it.",
+      identity: "resident",
     },
     staff: { name: "Staff", purpose: "Triages requests, does the work, resolves them." },
   },
   types: {
+    resident: {
+      name: "Resident",
+      plural: "Residents",
+      title: "name",
+      count: 4,
+      fields: {
+        name: {
+          kind: "text",
+          label: "Name",
+          required: true,
+          max: 24,
+          names: "person",
+          sample: { pool: ["Ana Ruiz", "Ben Carter", "Ivy Chen", "Leo Park"] },
+        },
+      },
+    },
     request: {
       name: "Request",
       plural: "Requests",
@@ -60,14 +78,8 @@ export const model = {
             with: "title",
           },
         },
-        reporter: {
-          kind: "text",
-          label: "Reported by",
-          required: true,
-          max: 24,
-          names: "person",
-          sample: { pool: ["Ana Ruiz", "Ben Carter", "Ivy Chen", "Leo Park"] },
-        },
+        // The resident who reported it, so a requester sees their own requests.
+        reporter: { kind: "ref", label: "Reported by", required: true, entity: "resident" },
         status: {
           kind: "enum",
           label: "Status",
@@ -720,6 +732,7 @@ export const model = {
       shows: "list",
       type: "reply",
       props: {
+        previewOnly: { fixed: true, why: "a library of replies, with no message draft to insert into" },
         categories: { labels: "category" },
         templates: {
           rows: "reply",
@@ -727,9 +740,9 @@ export const model = {
         },
       },
       actions: {
-        "category.select": { local: "filters the replies by group" },
-        "insert.press": { local: "puts the reply's text into the message box; Send runs send_message" },
-        "root.press": { open: true },
+        "category.select": { hidden: "this library lists all replies" },
+        "insert.press": { hidden: "no message draft is on this screen" },
+        "root.press": { local: "opens the template's local preview" },
       },
     },
   ],

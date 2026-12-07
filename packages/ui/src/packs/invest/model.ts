@@ -302,6 +302,7 @@ export const model = {
       shows: "one",
       type: "portfolio",
       props: {
+        fromRecords: { fixed: true, why: "positions and quotes come from the graph's records" },
         portfolioId: { id: true },
         asOf: "as_of",
         positions: {

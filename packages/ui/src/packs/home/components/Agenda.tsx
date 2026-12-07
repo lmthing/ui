@@ -52,8 +52,12 @@ export const meta = {
   states: ["filled", "empty"],
   actions: { items: { root: ["press"] }, parts: { add: ["press"] } },
   read: (input, state, lang): string[] => {
-    const { entries, group } = input as { entries: ReturnType<typeof agendaEntries>; group: string };
-    return state === "filled" ? agendaScheduleReading(entries, lang, group !== "none") : [];
+    const { entries, group, goto } = input as {
+      entries: ReturnType<typeof agendaEntries>;
+      group: string;
+      goto?: string;
+    };
+    return state === "filled" ? agendaScheduleReading(entries, lang, group !== "none", Boolean(goto)) : [];
   },
 } as const satisfies Meta;
 const eventProps = z.strictObject({
@@ -62,9 +66,29 @@ const eventProps = z.strictObject({
   who: z.array(text(12)).min(1).max(4),
 });
 const dayProps = z.strictObject({ date: isoDate, events: z.array(eventProps).min(1).max(6) });
-export const props = z
-  .strictObject({ ...variantProps(meta.variants), days: z.array(dayProps).min(1).max(7), goto: screenId })
-  .overwrite((value) => ({ ...value, entries: agendaEntries(value.days), add: { goto: value.goto } }));
+const schema = z
+  .strictObject({
+    ...variantProps(meta.variants),
+    days: z.array(dayProps).min(1).max(7).optional(),
+    entries: z
+      .array(eventProps.extend({ date: isoDate, goto: screenId.optional() }))
+      .max(42)
+      .optional(),
+    goto: screenId.optional(),
+  })
+  .refine(({ days, entries, goto }) => (days ? !entries && !!goto : !!entries), { path: ["entries"] });
+function withEntries(value: z.output<typeof schema>) {
+  return {
+    ...value,
+    entries: agendaEntries(value.days ?? [], value.entries),
+    add: value.goto ? { goto: value.goto } : undefined,
+  };
+}
+export const props = schema.overwrite(withEntries) as z.ZodType<
+  ReturnType<typeof withEntries>,
+  z.input<typeof schema>
+> &
+  typeof schema;
 
 type Entry = ReturnType<typeof agendaEntries>[number] & { id: string };
 type AgendaProps = Props<typeof props, typeof meta> & { entries: Entry[] };
@@ -181,9 +205,11 @@ export function Agenda({ entries, goto, group }: AgendaProps) {
   return (
     <KitCard part="root" padded {...{ surface }}>
       <AgendaEvents entries={entries} headings={group === "dates"} lang={lang} />
-      <KitContent group="response">
-        <KitAction label={agendaLabels.add} part="add" goto={goto} kind="secondary" full />
-      </KitContent>
+      {goto && (
+        <KitContent group="response">
+          <KitAction label={agendaLabels.add} part="add" goto={goto} kind="secondary" full />
+        </KitContent>
+      )}
     </KitCard>
   );
 }

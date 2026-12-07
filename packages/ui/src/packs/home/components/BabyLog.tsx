@@ -52,8 +52,8 @@ export const meta = {
   actions: {
     items: { root: ["start", "stop", "press"] },
     when: {
-      "root.start": { entryKind: "tile", active: false },
-      "root.stop": { entryKind: "tile", active: true },
+      "root.start": { entryKind: "tile", active: false, historyOnly: false },
+      "root.stop": { entryKind: "tile", active: true, historyOnly: false },
       "root.press": { entryKind: "log" },
     },
   },
@@ -70,30 +70,40 @@ const entry = z.strictObject({
 });
 const schema = z.strictObject({
   ...variantProps(meta.variants),
-  log: z.array(entry).min(0).max(logLimit),
+  log: z.array(entry).max(logLimit).optional(),
+  entries: z.array(entry).max(logLimit).optional(),
+  historyOnly: z.boolean().default(false),
   running: z.enum(["none", ...kinds]).default("none"),
 });
-const withEntries = (value: z.output<typeof schema>) => ({
+const withEntries = (value: z.output<typeof schema>, log = value.entries ?? value.log ?? []) => ({
   ...value,
+  log,
   entries: [
-    ...kinds.map((kind) => ({
-      kind,
-      entryKind: "tile" as const,
-      active: value.running === kind,
-      last: value.log.reduce<string | undefined>(
-        (last, row) => (row.kind === kind && (!last || row.time > last) ? row.time : last),
-        undefined,
-      ),
-    })),
-    ...value.log.map((row) => ({
+    ...(value.historyOnly
+      ? []
+      : kinds.map((kind) => ({
+          kind,
+          entryKind: "tile" as const,
+          active: value.running === kind,
+          last: log.reduce<string | undefined>(
+            (last, row) => (row.kind === kind && (!last || row.time > last) ? row.time : last),
+            undefined,
+          ),
+        }))),
+    ...log.map((row) => ({
       ...row,
       ...(value.detail === "brief" ? { minutes: undefined, amount: undefined } : {}),
       entryKind: "log" as const,
     })),
   ],
 });
-export const props = schema.overwrite(withEntries) as typeof schema &
-  z.ZodType<ReturnType<typeof withEntries>, z.input<typeof schema>>;
+export const props = schema
+  .refine(({ entries, log }) => (entries === undefined) !== (log === undefined), { path: ["entries"] })
+  .overwrite((value) => withEntries(value) as unknown as typeof value) as unknown as z.ZodType<
+  ReturnType<typeof withEntries>,
+  z.input<typeof schema>
+> &
+  typeof schema;
 export function fallback({ cast, lang }: FallbackInput): z.input<typeof props> {
   const { babyLabels } = homeWordsFor(lang);
   const thing = thingOf(cast);
@@ -144,7 +154,9 @@ export const probes = [
   read("Start a left-side feed", { address: "b1/r1", action: "start" }),
   read("Open the feed recorded at 07:30", { address: "b1/r6", action: "press" }),
 ] satisfies Probe[];
-type BabyLogProps = Props<typeof props, typeof meta>;
+type BabyLogProps = Omit<Props<typeof props, typeof meta>, "entries"> & {
+  entries: (ReturnType<typeof withEntries>["entries"][number] & { id: string })[];
+};
 function BabyLogRow(
   row: Extract<BabyLogProps["entries"][number], { entryKind: "log" }> & { density: ThemeDensity },
 ) {
@@ -238,7 +250,7 @@ export function BabyLog(input: BabyLogProps) {
             )}
           </KitContent>
         </KitGrid>
-        <KitCard part="actions" style="cards" {...{ density }} children={tiles} />
+        {tiles.length > 0 && <KitCard part="actions" style="cards" {...{ density }} children={tiles} />}
         <KitContent group="response">
           <KitCard part="history" style="plain" label={copy.history} children={history} />
         </KitContent>

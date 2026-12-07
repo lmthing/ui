@@ -1,5 +1,6 @@
 # invest
 ## Holdings: satisfied (investor; shows one portfolio)
+  fromRecords <- fixed true: positions and quotes come from the graph's records
   portfolioId <- portfolio id
   asOf <- portfolio.as_of (instant)
   positions <- Positions of the Portfolio

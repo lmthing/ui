@@ -40,6 +40,7 @@
   play.press -> looks only: starts the same-screen Playlist's episodes on the device player; no record changes
   follow.toggle -> job follow (Follow or unfollow a show, listener)
 ## Transcript: satisfied (listener; shows one episode)
+  fromRecords <- fixed true: the episode page draws captions without a connected player
   lines <- Transcript lines of the Episode
   lines[].at <- line.at (integer)
   lines[].speaker <- line.speaker (text)

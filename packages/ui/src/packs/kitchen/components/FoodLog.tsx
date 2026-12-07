@@ -60,6 +60,17 @@ export const meta = {
 const schema = z
   .strictObject({
     ...variantProps(meta.variants),
+    rows: z
+      .array(
+        z.strictObject({
+          meal: z.enum(["breakfast", "lunch", "dinner", "snack"]),
+          name: text(28),
+          kcal: z.number().min(0).max(10000),
+          amount: text(12).optional(),
+        }),
+      )
+      .max(24)
+      .optional(),
     meals: z
       .array(
         z.strictObject({
@@ -77,24 +88,44 @@ const schema = z
         }),
       )
       .min(1)
-      .max(4),
+      .max(4)
+      .optional(),
     target: z.number().min(1).max(20000).optional(),
-    goto: screenId,
+    goto: screenId.optional(),
   })
-  .refine((value) => new Set(value.meals.map((meal) => meal.meal)).size === value.meals.length, {
-    path: ["meals"],
-    message: "Each meal appears once",
-  });
-const withRows = (value: z.output<typeof schema>) => ({
+  .refine(
+    ({ meals, rows, goto }) =>
+      (meals ? !rows && !!goto : !!rows) &&
+      (!meals || new Set(meals.map((meal) => meal.meal)).size === meals.length),
+    {
+      path: ["meals"],
+      message: "Each meal appears once",
+    },
+  );
+const withRows = (
+  value: z.output<typeof schema>,
+  meals = value.meals ??
+    (["breakfast", "lunch", "dinner", "snack"] as const).flatMap((meal) => {
+      const items = value.rows?.filter((row) => row.meal === meal) ?? [];
+      return items.length ? [{ meal, items }] : [];
+    }),
+) => ({
   ...value,
-  rows: value.meals.flatMap((meal) => [
+  meals,
+  rows: meals.flatMap((meal) => [
     { entry: "meal" as const, meal: meal.meal, goto: value.goto },
-    ...meal.items.map((item) => ({ entry: "food" as const, ...item })),
+    ...meal.items.map((item) => ({
+      entry: "food" as const, ...item, ...(value.detail === "brief" && { amount: undefined }),
+    })),
   ]),
 });
-export const props = schema.overwrite(withRows) as typeof schema &
-  z.ZodType<ReturnType<typeof withRows>, z.input<typeof schema>>;
-export function fallback({ cast, lang }: FallbackInput): z.input<typeof props> {
+export const props = schema.overwrite(
+  (value) => withRows(value) as unknown as typeof value,
+) as unknown as z.ZodType<ReturnType<typeof withRows>, z.input<typeof schema>> & typeof schema;
+export function fallback({
+  cast,
+  lang,
+}: FallbackInput): z.input<typeof props> & Required<Pick<z.input<typeof props>, "meals">> {
   const items = itemsOf(cast, 3).map((item, index) => ({
     name: titleOf(item, 28, thingOf(cast)) ?? placeholderTitle(index, lang),
     kcal: 0,
@@ -150,7 +181,9 @@ export const probes = [
   read("Add another food to dinner", { address: "f1/r1/add", action: "press" }),
   read("Open the logged lasagne entry", { address: "f1/r2", action: "press" }),
 ] satisfies Probe[];
-type FoodLogProps = Props<typeof props, typeof meta>;
+type FoodLogProps = Omit<Props<typeof props, typeof meta>, "rows"> & {
+  rows: (ReturnType<typeof withRows>["rows"][number] & { id: string })[];
+};
 type Finish = { density: "comfortable" | "compact" };
 function FoodLogRow(
   row: FoodLogProps["rows"][number],
@@ -171,7 +204,9 @@ function FoodLogRow(
         {...finish}
         lineRole={heading ? "body" : "label"}
         trailing={
-          <KitAction icon="plus" kind="quiet" part="add" goto={row.goto} a11y={foodLogLabels.add(label)} />
+          row.goto && (
+            <KitAction icon="plus" kind="quiet" part="add" goto={row.goto} a11y={foodLogLabels.add(label)} />
+          )
         }
       >
         <KitText

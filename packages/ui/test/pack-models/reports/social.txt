@@ -62,21 +62,24 @@
 ## StoryViewer: satisfied (member; shows one story)
   detail = "brief" (look)
   aspect = "square" (look)
+  fromRecords <- fixed true: an inline story browses saved slides without a host session
   author <- story.author (text)
   avatar <- story.avatar (photo)
   slides <- Story slides of the Story
   slides[].photo <- slide.photo (photo)
   slides[].time <- slide.time (text)
   slides[].caption <- slide.caption (text)
-  prev.press -> looks only: steps back one slide
-  next.press -> looks only: advances the slideshow
-  story.pause -> looks only: pauses the slideshow
-  story.play -> looks only: resumes the slideshow
+  prev.press -> not drawn: the inline reader has its own previous button
+  next.press -> not drawn: the inline reader has its own next button
+  earlier.press -> looks only: steps back one saved slide
+  later.press -> looks only: advances one saved slide
+  story.pause -> not drawn: the inline reader does not autoplay
+  story.play -> not drawn: the inline reader does not autoplay
   sticker.press -> not drawn: the slides have no stickers
   reply.type -> not drawn: the brief viewer omits the host reply composer
   send.send -> not drawn: the brief viewer omits the host reply composer
   react.press -> not drawn: the brief viewer omits host reactions
-  close.dismiss -> looks only: closes the story viewer
+  close.dismiss -> not drawn: the inline reader stays on the page
 ## EventCard: satisfied (member; shows one event)
   title <- event.title (text)
   date <- event.date (date)

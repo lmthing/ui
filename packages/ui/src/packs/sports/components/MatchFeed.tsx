@@ -26,19 +26,20 @@ export const meta = {
   parts: ["root", "title", "empty", "add", "add_icon", "add_label"],
   items: { key: "events", parts: ["root", "minute", "side", "kind", "kind_label", "text"] },
   states: ["filled", "empty"],
-  actions: { parts: { add: ["press"] } },
+  actions: { parts: { add: ["press"] }, when: { add: { showAdd: true } } },
   emptyActions: ["add.press"],
   live: { derive: () => ({ add: { goto: "sheet" } }) },
   ...matchFeedRecord,
   recordRuntime: {
     ...matchFeedRecord.recordRuntime,
-    project: (context) => (context.screen ? matchFeedRecord.recordRuntime.project(context) : {}),
+    project: (context) =>
+      context.screen && !context.props.fromRecords ? matchFeedRecord.recordRuntime.project(context) : {},
   },
   read: (input, _state, lang): string[] => {
     const { matchFeed } = sportsWordsFor(lang);
     return [
       matchFeed.title,
-      matchFeed.add,
+      ...((input as z.output<typeof props>).showAdd ? [matchFeed.add] : []),
       ...matchFeedReading((input as z.output<typeof props>).events, lang),
     ];
   },
@@ -46,6 +47,8 @@ export const meta = {
 
 export const props = z.strictObject({
   ...c.variantProps(meta.variants),
+  fromRecords: z.boolean().default(false),
+  showAdd: z.boolean().default(true),
   events: goalEvents,
 });
 
@@ -207,7 +210,9 @@ export function MatchFeed(seed: MatchFeedProps) {
           ))}
         </kit.KitGrid>
       )}
-      <kit.KitAction part="add" action="press" icon="plus" label={matchFeed.add} kind="secondary" full />
+      {input.showAdd && (
+        <kit.KitAction part="add" action="press" icon="plus" label={matchFeed.add} kind="secondary" full />
+      )}
     </kit.KitCard>
   );
 }

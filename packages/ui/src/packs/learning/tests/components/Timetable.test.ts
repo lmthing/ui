@@ -88,8 +88,8 @@ describe("Timetable fallback and states", () => {
     };
     for (const value of [empty, cast, malformed])
       expect(props.safeParse(fallback({ cast: value })).success).toBe(true);
-    expect(fallback({ cast: empty }).days[0]?.periods[0]?.subject).toBe(placeholderTitle(0));
-    expect(fallback({ cast }).days[0]?.periods[0]).toMatchObject({
+    expect(fallback({ cast: empty }).days?.[0]?.periods[0]?.subject).toBe(placeholderTitle(0));
+    expect(fallback({ cast }).days?.[0]?.periods[0]).toMatchObject({
       subject: "Record one",
       teacher: "Detail",
     });
@@ -153,8 +153,10 @@ describe("Timetable parts and read/act", () => {
     expect(run("t1/day", "select", "tue")).toMatchObject({ ok: false });
     expect(run("t1/day", "select", "wed")).toMatchObject({
       ok: true,
-      values: { "home/t1/$selected_day": "wed" },
     });
+    const selected = run("t1/day", "select", "wed");
+    if (!selected.ok) throw new Error("Wednesday was not selectable");
+    expect(readComponent(Timetable, first, "t1", "filled", selected.values).join("\n")).toContain("r4: 10:30");
     expect(run("t1/r4", "press")).toMatchObject({ ok: true });
     expect(run("t1/r6", "press")).toMatchObject({ ok: false, code: "not_actionable" });
     expect(run("t1/r4/time", "press")).toMatchObject({ ok: false, code: "not_actionable" });

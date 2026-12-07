@@ -54,6 +54,7 @@ export function ingredientsReading(
   input: {
     servings: number;
     servingsShown?: number;
+    canShop?: boolean;
     detail?: "full" | "brief";
     system: "metric" | "us";
     groups: readonly { label?: string | undefined; items: readonly Ingredient[] }[];
@@ -67,7 +68,7 @@ export function ingredientsReading(
     ingredientServings(numberLine(shown, lang), ingredientsLabels.servings),
     ingredientsLabels.metric,
     ingredientsLabels.us,
-    ingredientsLabels.shop,
+    ...(input.canShop === false ? [] : [ingredientsLabels.shop]),
     ...input.groups.flatMap((group) => [
       ...(group.label ? [group.label] : []),
       ...group.items.map((item) => {

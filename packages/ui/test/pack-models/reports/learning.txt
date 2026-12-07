@@ -76,13 +76,12 @@
   badges[].how <- badge.how (text)
   root.press -> opens the record
 ## Timetable: satisfied (learner; lists period)
-  days <- period grouped by day
-  days[].day <- period.day (enum)
-  days[].periods <- Class timetable
-  days[].periods[].time <- period.time (time)
-  days[].periods[].subject <- period.subject (text)
-  days[].periods[].room <- period.room (text)
-  days[].periods[].teacher <- period.teacher (text)
+  periods <- Class timetable
+  periods[].time <- period.time (time)
+  periods[].subject <- period.subject (text)
+  periods[].room <- period.room (text)
+  periods[].teacher <- period.teacher (text)
+  periods[].day <- period.day (enum)
   day.select -> looks only: changes the weekday shown
   root.press -> opens the record
 ## Assignments: satisfied (learner; shows one course)
@@ -123,6 +122,7 @@
   overflow = "all" (look)
   subject <- solution.course.title (text)
   problem <- solution.problem (text)
+  fromRecords <- fixed true: the worked steps were already written and need no solver
   steps <- Solution steps of the Worked example
   steps[].title <- step.title (text)
   steps[].explanation <- step.explanation (text)

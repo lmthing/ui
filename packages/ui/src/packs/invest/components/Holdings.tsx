@@ -34,10 +34,13 @@ export const meta = {
   recordRuntime: {
     ...holdingsLedger.recordRuntime,
     project: (context) => {
-      if (!Object.hasOwn(context.data, portfolioKind)) return {};
+      if (context.props.fromRecords || !Object.hasOwn(context.data, portfolioKind)) return {};
       const live = holdingsLedger.recordRuntime.project(context);
       const positions = (live.positions as c.Values[]).map(({ assetId, unitCost, quotedAt, ...row }) => ({
-        ...row, asset_id: assetId, unit_cost: unitCost, quoted_at: quotedAt,
+        ...row,
+        asset_id: assetId,
+        unit_cost: unitCost,
+        quoted_at: quotedAt,
       }));
       return { ...live, positions };
     },
@@ -52,7 +55,7 @@ export const meta = {
 } as const satisfies c.Meta;
 
 const position = z.strictObject({
-  asset_id: recordId.meta({ kind: undefined }),
+  asset_id: recordId.meta({ kind: "id" }),
   name: c.text(32),
   symbol: c.text(12),
   class: z.enum(["equity", "bond", "fund", "crypto", "other"]),
@@ -66,7 +69,8 @@ const position = z.strictObject({
 export const props = z
   .strictObject({
     ...c.variantProps(meta.variants),
-    portfolioId: recordId.meta({ kind: undefined }),
+    fromRecords: z.boolean().default(false),
+    portfolioId: recordId.meta({ kind: "id" }),
     asOf: dateTime,
     positions: z.array(position).min(0).max(6),
     assetId: recordId.meta({ kind: undefined }).optional(),
