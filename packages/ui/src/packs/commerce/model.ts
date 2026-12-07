@@ -280,6 +280,98 @@ export const model = {
         photo: { kind: "photo", label: "Photo", required: true, sample: { pool: ["lib:item", "lib:linen"] } },
       },
     },
+    chart: {
+      name: "Size chart",
+      plural: "Size charts",
+      title: "name",
+      count: 1,
+      fields: {
+        name: {
+          kind: "text",
+          label: "Chart",
+          required: true,
+          max: 28,
+          names: "thing",
+          sample: { pool: ["Wool throw sizes"] },
+        },
+        product: { kind: "ref", label: "Product", required: true, entity: "product" },
+      },
+    },
+    dimension: {
+      name: "Measurement",
+      plural: "Measurements",
+      title: "name",
+      count: 2,
+      fields: {
+        chart: { kind: "ref", label: "Size chart", required: true, entity: "chart" },
+        name: {
+          kind: "text",
+          label: "Measured",
+          required: true,
+          max: 12,
+          names: "words",
+          sample: { pool: ["Width", "Length"] },
+        },
+        position: {
+          kind: "integer",
+          label: "Column",
+          required: true,
+          min: 1,
+          max: 6,
+          sample: { min: 1, max: 2, values: [1, 2] },
+        },
+      },
+    },
+    size: {
+      name: "Size",
+      plural: "Sizes",
+      title: "name",
+      count: 3,
+      fields: {
+        chart: { kind: "ref", label: "Size chart", required: true, entity: "chart" },
+        name: {
+          kind: "text",
+          label: "Size",
+          required: true,
+          max: 10,
+          names: "thing",
+          sample: { pool: ["Small", "Medium", "Large"] },
+        },
+      },
+    },
+    reading: {
+      name: "Size measurement",
+      plural: "Size measurements",
+      title: "note",
+      count: 6,
+      fields: {
+        note: {
+          kind: "text",
+          label: "Note",
+          required: true,
+          max: 20,
+          names: "words",
+          sample: { pool: ["Laid flat"] },
+        },
+        size: { kind: "ref", label: "Size", required: true, entity: "size", sample: { every: true } },
+        dimension: {
+          kind: "ref",
+          label: "Measured",
+          required: true,
+          entity: "dimension",
+          sample: { counts: [3, 3] },
+        },
+        cm: {
+          kind: "number",
+          label: "Centimetres",
+          required: true,
+          min: 0,
+          max: 9999,
+          unit: "cm",
+          sample: { min: 120, max: 230, values: [130, 150, 180, 170, 200, 220] },
+        },
+      },
+    },
   },
   jobs: {
     add_to_cart: {
@@ -500,11 +592,30 @@ export const model = {
         "remove.press": { job: "save_product" },
       },
     },
+    {
+      component: "SizeGuide",
+      roles: ["customer"],
+      shows: "one",
+      type: "chart",
+      props: {
+        columns: { list: "dimension", via: "chart", order: "position", value: "name" },
+        rows: {
+          rows: "size",
+          via: "chart",
+          cells: {
+            size: "name",
+            values: { list: "reading", via: "size", order: "dimension.position", value: "cm" },
+          },
+        },
+      },
+      actions: {
+        "unit.select": { local: "shows the same measurements in inches" },
+        "root.select": { local: "marks one size to compare against" },
+      },
+    },
   ],
   leaves: {
     CartBar:
-      "draws the basket from host device data (`deviceData: basket`), not from props: no record field fills it until a host feeds cart lines in as that data",
-    SizeGuide:
-      "each row is a list of measurements (`values: number[]`) under named columns; a record field holds one value, so a size chart is not records",
+      "its only input is the link; the count and total it draws are the host's basket device data, which no prop carries, so bound from records it draws nothing",
   },
 } satisfies PackModel;
