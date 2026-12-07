@@ -480,7 +480,6 @@ export const model = {
       roles: ["client"],
       shows: "one",
       type: "booking",
-      where: { status: ["requested", "booked"] },
       props: {
         service: "session.service.name",
         with: "session.staff.name",
@@ -489,7 +488,10 @@ export const model = {
         minutes: "session.service.minutes",
         price: "session.service.price",
         place: "session.place",
-        status: { map: "status", to: { requested: "pending", booked: "confirmed" } },
+        status: {
+          map: "status",
+          to: { requested: "pending", booked: "confirmed", checked_in: "checked_in", no_show: "no_show", cancelled: "cancelled" },
+        },
         style: { fixed: "card", why: "a client's own booking, with reschedule and cancel" },
         goto: { goto: "booking" },
       },

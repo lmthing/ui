@@ -29,6 +29,8 @@ it("labels booking states and actions", () => {
     booked: "Booked",
     confirmed: "Confirmed",
     pending: "Pending",
+    checked_in: "Checked in",
+    no_show: "No-show",
     cancelled: "Cancelled",
     done: "Done",
   });
