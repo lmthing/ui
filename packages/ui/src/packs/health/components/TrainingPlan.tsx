@@ -36,10 +36,7 @@ export const meta = {
   live: { checks: { done: "done" }, derive: (p) => planView(p as Parameters<typeof planView>[0]) },
   readSuccess: true,
   successActions: ["week.select", "done.check", "root.press"],
-  read: (input, state, lang) => {
-    const p = input as Parameters<typeof planReading>[0];
-    return planReading({ ...p, ...planView(p) }, state, lang);
-  },
+  read: (input, state, lang) => planReading(input as Parameters<typeof planReading>[0], state, lang),
   actions: { parts: { week: ["select"] }, items: { done: ["check"], root: ["press"] },
     when: { week: { canSelectWeek: true }, done: { rest: false }, root: { opens: true } } },
 } as const satisfies c.Meta;

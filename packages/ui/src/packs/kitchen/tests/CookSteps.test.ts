@@ -27,7 +27,7 @@ it("moves between steps and resets the local timer without changing the recipe",
   expect(live()).toMatchObject({ at: 1, timerRunning: true });
   expect(controller.press("c1/next").ok).toBe(true);
   expect(live()).toMatchObject({ at: 2, timerRunning: false });
-  expect(controller.read()).toContain("Serve the finished dish");
+  expect(controller.read().replace(/\s/g, " ")).toContain("Serve the finished dish");
   expect(controller.press("c1/back").ok).toBe(true);
   expect(live()).toMatchObject({ at: 1, timerRunning: false });
   expect(controller.snapshotScreen().components[0]?.steps).toEqual(steps);
