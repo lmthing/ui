@@ -245,7 +245,11 @@ export function checkModel(
       if ("job" in action) jobs[action.job]?.push(`${use.component} ${key} (${use.roles.join(", ")})`);
   for (const [id, by] of Object.entries(jobs))
     if (!by.length) problems.push(`job ${id}: no component action performs it`);
-  const shown = new Set(model.uses.flatMap((use) => [...shownTypes(model, use.type, use.props)]));
+  // A person a role signs in as is shown wherever a record names them (a booking's client), and is the role's own.
+  const shown = new Set([
+    ...model.uses.flatMap((use) => [...shownTypes(model, use.type, use.props)]),
+    ...Object.values(model.roles).flatMap(({ identity }) => (identity ? [identity] : [])),
+  ]);
   for (const id of Object.keys(model.types))
     if (!shown.has(id)) problems.push(`${id}: no component shows it`);
   return { pack: model.pack, uses, problems, jobs };

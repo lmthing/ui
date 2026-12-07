@@ -39,6 +39,12 @@ export function sourceInfo(
   if (typeof source === "string") {
     const found = resolvePath(model, type, source);
     if (!found) return `no field ${source} on ${type}`;
+    // A reference shows the record it points at by its title (a booking's client by the client's name), as hosts read it.
+    if (found.field.kind === "ref") {
+      const target = model.types[found.field.entity];
+      if (target && target.title !== source.split(".").at(-1))
+        return sourceInfo(model, type, `${source}.${target.title}`, each, where);
+    }
     const only = where?.[source];
     if (only && found.field.kind === "enum")
       return {
