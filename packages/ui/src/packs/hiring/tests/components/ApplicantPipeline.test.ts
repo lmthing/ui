@@ -38,7 +38,7 @@ describe("ApplicantPipeline contract", () => {
       ...first,
       name: "x".repeat(24),
       next: "x".repeat(36),
-      applicationId: `${i}`.padEnd(32, "x"),
+      application_id: `${i}`.padEnd(32, "x"),
     }));
     expect(props.parse({ title: limit, jobId: limit, applicants })).toMatchObject({
       arrange: "strip",
@@ -56,13 +56,13 @@ describe("ApplicantPipeline contract", () => {
       expect(props.safeParse({ ...full, ...input }).success).toBe(false);
     for (const patch of [
       { id: "r1" },
-      { applicationId: "x".repeat(33) },
+      { application_id: "x".repeat(33) },
       { name: "x".repeat(25) },
       { next: "x".repeat(37) },
       { stage: "hired" },
       { outcome: "pending" },
       { applied: "2027-02-29" },
-      { nextAt: "tomorrow" },
+      { next_at: "tomorrow" },
       { goto: "Open review" },
     ])
       expect(props.safeParse({ ...full, applicants: [{ ...first, ...patch }] }).success).toBe(false);

@@ -134,7 +134,7 @@ it("validates each worked-example line and shares one consistent application rec
   expect(feed.jobs).toContainEqual(expect.objectContaining({ job_id: job.jobId, title: job.title }));
   expect(resume).toMatchObject({ name, openToWork: true });
   expect(pipeline.applicants).toContainEqual(
-    expect.objectContaining({ applicationId, name, applied, outcome, stage }),
+    expect.objectContaining({ application_id: applicationId, name, applied, outcome, stage }),
   );
   expect(interview).toMatchObject({ applicationId, candidate: name, role });
   expect(offer).toMatchObject({ applicationId, candidate: name, role, hoursPerWeek: 20 });

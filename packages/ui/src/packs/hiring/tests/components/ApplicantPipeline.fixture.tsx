@@ -22,7 +22,7 @@ export function pipelineWithClosed(): Input {
     applicants: [
       sam!,
       {
-        applicationId: "riley",
+        application_id: "riley",
         name: "Riley Chen",
         stage: "interview",
         outcome: "withdrawn",

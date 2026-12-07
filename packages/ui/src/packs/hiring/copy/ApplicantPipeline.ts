@@ -8,15 +8,15 @@ type Applicant = {
   outcome: (typeof outcomes)[number];
   applied: string;
   next?: string | undefined;
-  nextAt?: string | undefined;
+  next_at?: string | undefined;
 };
 
-export function applicantCopy({ applied, next, nextAt }: Applicant, lang?: string) {
+export function applicantCopy({ applied, next, next_at }: Applicant, lang?: string) {
   const { applications } = hiringWordsFor(lang);
   return {
     applied: applications.applied(appointmentDate(applied, lang)),
     next,
-    nextAt: nextAt && applications.nextAt(appointmentDate(nextAt, lang)),
+    next_at: next_at && applications.next_at(appointmentDate(next_at, lang)),
   };
 }
 
@@ -71,8 +71,8 @@ export function pipelineReading(
     ...(columns.some(({ empty }) => empty) ? [pipeline.emptyStage] : []),
     ...columns.filter(({ id }) => active.some(({ stage }) => stage !== id)).map(({ moveLabel }) => moveLabel),
     ...active.flatMap((row) => {
-      const { applied, next, nextAt } = applicantCopy(row, lang);
-      return [row.name, applied, ...(next ? [next] : []), ...(nextAt ? [nextAt] : [])];
+      const { applied, next, next_at } = applicantCopy(row, lang);
+      return [row.name, applied, ...(next ? [next] : []), ...(next_at ? [next_at] : [])];
     }),
   ];
 }

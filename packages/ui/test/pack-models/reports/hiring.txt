@@ -35,13 +35,13 @@
   jobId <- opening.code (text)
   title <- opening.title (text)
   applicants <- Applications of the Job opening
-  applicants[].applicationId <- application.code (text)
+  applicants[].application_id <- application.code (text)
   applicants[].name <- application.candidate.name (text)
   applicants[].stage <- application.stage (enum)
   applicants[].outcome <- application.outcome (enum)
   applicants[].applied <- application.applied (date)
   applicants[].next <- application.next (text)
-  applicants[].nextAt <- application.follow_up (date)
+  applicants[].next_at <- application.follow_up (date)
   applicants[].goto <- opens application
   root.press -> opens the record
   root.move -> job move_stage (Move to the selected stage, recruiter)
