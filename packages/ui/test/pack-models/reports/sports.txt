@@ -52,11 +52,11 @@
   periods <- the words of slices
   metrics <- Match metrics of the Completed match
   metrics[].label <- metric.label (text)
-  metrics[].homeValue <- metric.home (integer)
-  metrics[].awayValue <- metric.away (integer)
-  metrics[].periodValues <- Half metrics of the Match metric
-  metrics[].periodValues[].homeValue <- half.home (integer)
-  metrics[].periodValues[].awayValue <- half.away (integer)
+  metrics[].home_value <- metric.home (integer)
+  metrics[].away_value <- metric.away (integer)
+  metrics[].period_values <- Half metrics of the Match metric
+  metrics[].period_values[].home_value <- half.home (integer)
+  metrics[].period_values[].away_value <- half.away (integer)
   period.select -> looks only: switches between the match and its two halves
 ## MomentumChart: satisfied (supporter; shows one match)
   home <- match.home (text)

@@ -42,8 +42,8 @@ export const meta = {
 } as const satisfies Meta;
 
 const values = {
-  homeValue: z.number().min(0),
-  awayValue: z.number().min(0),
+  home_value: z.number().min(0),
+  away_value: z.number().min(0),
 };
 
 export const props = z
@@ -59,7 +59,7 @@ export const props = z
           label: text(24),
           ...values,
           unit: z.enum(["count", "percent"]).default("count"),
-          periodValues: z.array(z.strictObject(values)).min(1).max(4).optional(),
+          period_values: z.array(z.strictObject(values)).min(1).max(4).optional(),
         }),
       )
       .min(2)
@@ -75,7 +75,7 @@ export const props = z
   })
   .refine(
     ({ periods, metrics }) =>
-      metrics.every(({ periodValues }) => !periodValues || periodValues.length === periods.length - 1),
+      metrics.every(({ period_values }) => !period_values || period_values.length === periods.length - 1),
     {
       path: ["metrics"],
       message: "Supply one comparison for each period other than periodAt",
@@ -95,7 +95,7 @@ function activeMetrics({ metrics, periods }: MatchStatsProps, selected: number, 
   if (!periods[selected] || selected === initial) return metrics;
   const index = selected < initial ? selected : selected - 1;
   const slice = metrics.flatMap((metric) => {
-    const pair = metric.periodValues?.[index];
+    const pair = metric.period_values?.[index];
     return pair ? [{ ...metric, ...pair }] : [];
   });
   return slice.length === metrics.length ? slice : [];
@@ -112,13 +112,13 @@ function readStats(raw: unknown, state: StateName, lang?: string): string[] {
     words.title,
     ...(period ? [words.selectedPeriod(period)] : []),
     ...(active.length
-      ? active.map(({ label, homeValue, awayValue, unit }) =>
+      ? active.map(({ label, home_value, away_value, unit }) =>
           words.comparison(
             label,
             input.home,
-            matchStatValue(homeValue, unit, lang),
+            matchStatValue(home_value, unit, lang),
             input.away,
-            matchStatValue(awayValue, unit, lang),
+            matchStatValue(away_value, unit, lang),
           ),
         )
       : [words.empty]),
@@ -138,8 +138,8 @@ export function fallback({ cast, lang }: FallbackInput): z.input<typeof props> {
     periods: [],
     metrics: Array.from({ length: 2 }, (_, index) => ({
       label: castTitle(24, index),
-      homeValue: 0,
-      awayValue: 0,
+      home_value: 0,
+      away_value: 0,
     })),
   };
 }
@@ -152,17 +152,17 @@ export const examples = [
     metrics: [
       {
         label: "Possession",
-        homeValue: 58,
-        awayValue: 42,
+        home_value: 58,
+        away_value: 42,
         unit: "percent",
-        periodValues: [{ homeValue: 46, awayValue: 54 }],
+        period_values: [{ home_value: 46, away_value: 54 }],
       },
-      { label: "Shots", homeValue: 13, awayValue: 8, periodValues: [{ homeValue: 5, awayValue: 6 }] },
+      { label: "Shots", home_value: 13, away_value: 8, period_values: [{ home_value: 5, away_value: 6 }] },
       {
         label: "Shots on target",
-        homeValue: 4,
-        awayValue: 4,
-        periodValues: [{ homeValue: 2, awayValue: 3 }],
+        home_value: 4,
+        away_value: 4,
+        period_values: [{ home_value: 2, away_value: 3 }],
       },
     ],
   },
@@ -172,8 +172,8 @@ export const examples = [
     periods: [],
     detail: "brief",
     metrics: [
-      { label: "Shots on target", homeValue: 4, awayValue: 6 },
-      { label: "Fouls", homeValue: 8, awayValue: 8 },
+      { label: "Shots on target", home_value: 4, away_value: 6 },
+      { label: "Fouls", home_value: 8, away_value: 8 },
     ],
   },
 ] satisfies z.input<typeof props>[];
@@ -210,8 +210,8 @@ function MatchMetric({
   loading: boolean;
   lang: string;
 }) {
-  const { homeValue, awayValue, label, unit } = metric;
-  const [homeRatio, awayRatio] = mirroredShares(homeValue, awayValue);
+  const { home_value, away_value, label, unit } = metric;
+  const [homeRatio, awayRatio] = mirroredShares(home_value, away_value);
   const figure = (value: number, other: number) => ({
     text: matchStatValue(value, unit, lang),
     role: "figure" as const,
@@ -220,8 +220,8 @@ function MatchMetric({
     tone: value > other ? ("accent" as const) : ("muted" as const),
   });
   const labelLine = { text: label, role: "meta" } as const;
-  const homeLine = figure(homeValue, awayValue);
-  const awayLine = figure(awayValue, homeValue);
+  const homeLine = figure(home_value, away_value);
+  const awayLine = figure(away_value, home_value);
   if (brief)
     return (
       <kit.KitGrid columns={3}>

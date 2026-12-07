@@ -841,9 +841,9 @@ export const model = {
           via: "match",
           cells: {
             label: "label",
-            homeValue: "home",
-            awayValue: "away",
-            periodValues: { rows: "half", via: "metric", cells: { homeValue: "home", awayValue: "away" } },
+            home_value: "home",
+            away_value: "away",
+            period_values: { rows: "half", via: "metric", cells: { home_value: "home", away_value: "away" } },
           },
         },
       },

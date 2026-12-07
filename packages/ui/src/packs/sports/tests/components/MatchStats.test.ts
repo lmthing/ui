@@ -20,13 +20,13 @@ const invalid = [
   { ...valid, periods: ["Full match"], periodAt: 1 },
   { ...valid, metrics: [] },
   { ...valid, metrics: valid.metrics.slice(0, 1) },
-  { ...valid, metrics: Array.from({ length: 11 }, () => ({ label: "x", homeValue: 0, awayValue: 0 })) },
+  { ...valid, metrics: Array.from({ length: 11 }, () => ({ label: "x", home_value: 0, away_value: 0 })) },
   { ...valid, metrics: valid.metrics.map((metric) => ({ ...metric, label: "x".repeat(25) })) },
-  { ...valid, metrics: valid.metrics.map((metric) => ({ ...metric, homeValue: -1 })) },
+  { ...valid, metrics: valid.metrics.map((metric) => ({ ...metric, home_value: -1 })) },
   { ...valid, metrics: valid.metrics.map((metric) => ({ ...metric, unit: "goals" })) },
   {
     ...valid,
-    metrics: valid.metrics.map((metric) => ({ ...metric, periodValues: [{ homeValue: 2, awayValue: 2 }] })),
+    metrics: valid.metrics.map((metric) => ({ ...metric, period_values: [{ home_value: 2, away_value: 2 }] })),
   },
   { ...valid, style: "not-a-choice!" },
   { ...valid, color: "#ff0000" },
@@ -94,7 +94,7 @@ it("switches to the requested comparison without overwriting the seed or mislabe
     expect(reading()).toContain("Possession: Sunday Kickers 46%, River Rovers 54%");
     expect(select(0).ok).toBe(true);
     expect(reading()).toContain("Selected period: Full match");
-    expect(seed.metrics[0]?.homeValue).toBe(58);
+    expect(seed.metrics[0]?.home_value).toBe(58);
   } finally {
     controller.dispose();
   }
@@ -108,9 +108,9 @@ it("accepts the maximum bounds and maps alternate values around a nonzero initia
   const periods = ["Full match", "Q1", "Q2", "Q3", "Q4"];
   const metric = {
     label: "x".repeat(24),
-    homeValue: 7,
-    awayValue: 5,
-    periodValues: [1, 2, 3, 4].map((homeValue) => ({ homeValue, awayValue: 0 })),
+    home_value: 7,
+    away_value: 5,
+    period_values: [1, 2, 3, 4].map((home_value) => ({ home_value, away_value: 0 })),
   };
   const input = { ...valid, periods, periodAt: 2, home: "x".repeat(20), metrics: Array(10).fill(metric) };
   expect(props.parse(input).metrics).toHaveLength(10);
