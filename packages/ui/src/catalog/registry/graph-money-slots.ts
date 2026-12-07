@@ -41,7 +41,7 @@ export const majorMoneySlots: Paths = {
   RentalApplication: ["monthlyRent", "applicants[].monthlyIncome"],
   RentRoll: ["charges[].amount", "receipts[].amount"],
   SavedItems: ["items[].rate"],
-  SavedList: ["items[].price", "items[].savedPrice"],
+  SavedList: ["items[].price", "items[].saved_price"],
   ServiceMenu: ["services[].price"],
   Split: ["expenses[].amount"],
   StationRates: ["grades[].price"],

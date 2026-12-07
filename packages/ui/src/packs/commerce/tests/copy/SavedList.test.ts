@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { savedItemCopy, savedListReading } from "../../copy";
 
-const item = { name: "Planter", price: 10.01, savedPrice: 10.1, targetPrice: 10 };
+const item = { name: "Planter", price: 10.01, saved_price: 10.1, target_price: 10 };
 
 it("formats the original and current prices, the cent-exact drop, and the target", () => {
   expect(savedItemCopy(item, "en-GB", "GBP")).toEqual({
@@ -16,8 +16,8 @@ it("flags stock first, without treating unknown stock, price rises or ties as di
   expect(savedItemCopy({ ...item, stock: 0 }).badge?.text).toBe("Sold out");
   expect(savedItemCopy({ ...item, stock: 3 }).badge?.text).toBe("Only 3 left");
   expect(savedItemCopy({ ...item, stock: 4 }).badge?.tone).toBe("good");
-  for (const savedPrice of [undefined, 10, 10.01]) {
-    expect(savedItemCopy({ ...item, savedPrice }).badge).toBeUndefined();
+  for (const saved_price of [undefined, 10, 10.01]) {
+    expect(savedItemCopy({ ...item, saved_price }).badge).toBeUndefined();
   }
 });
 

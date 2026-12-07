@@ -4,8 +4,8 @@ import { commerceWordsFor } from "../lang";
 type SavedItem = {
   name: string;
   price: number;
-  savedPrice?: number | undefined;
-  targetPrice?: number | undefined;
+  saved_price?: number | undefined;
+  target_price?: number | undefined;
   stock?: number | undefined;
 };
 
@@ -14,8 +14,8 @@ const lowStock = 3;
 export function savedItemCopy(item: SavedItem, lang?: string, currency?: AppCurrency) {
   const { product, savedList } = commerceWordsFor(lang);
   const money = (amount: number) => moneyLine(amount, currency, undefined, lang);
-  const { price, savedPrice, stock, targetPrice } = item;
-  const drop = savedPrice === undefined ? 0 : Math.round(savedPrice * 100) - Math.round(price * 100);
+  const { price, saved_price, stock, target_price } = item;
+  const drop = saved_price === undefined ? 0 : Math.round(saved_price * 100) - Math.round(price * 100);
   const badge =
     stock === 0
       ? { tone: "bad" as const, text: product.soldOut }
@@ -27,8 +27,8 @@ export function savedItemCopy(item: SavedItem, lang?: string, currency?: AppCurr
   return {
     current: money(price),
     previous:
-      savedPrice === undefined || savedPrice === price ? undefined : savedList.previous(money(savedPrice)),
-    target: targetPrice === undefined ? undefined : money(targetPrice),
+      saved_price === undefined || saved_price === price ? undefined : savedList.previous(money(saved_price)),
+    target: target_price === undefined ? undefined : money(target_price),
     badge,
   };
 }
@@ -37,11 +37,13 @@ export function savedListReading(
   {
     items,
     shared,
-    moved,
+    edits = true,
+    moves = true,
   }: {
     items: (SavedItem & { id: string })[];
     shared: boolean;
-    moved?: boolean;
+    edits?: boolean;
+    moves?: boolean;
   },
   state: StateName,
   lang?: string,
@@ -57,15 +59,15 @@ export function savedListReading(
       current,
       previous,
       badge?.text,
-      savedList.target,
-      target,
+      edits && savedList.target,
+      edits && target,
       shared && savedList.claim,
-      item.stock !== 0 && savedList.move,
+      moves && item.stock !== 0 && savedList.move,
     ]
       .filter(Boolean)
       .join(receiptSeparator);
   });
   if (!items.length) lines.push(emptyLine(undefined, lang));
-  else if (items.some(({ stock }) => stock !== 0)) lines.unshift(savedList.readActions);
-  return state === "success" || moved ? [savedList.success, ...lines] : lines;
+  else if (moves && items.some(({ stock }) => stock !== 0)) lines.unshift(savedList.readActions);
+  return state === "success" ? [savedList.success, ...lines] : lines;
 }
