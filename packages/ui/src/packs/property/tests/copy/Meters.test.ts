@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { meterDate, meterSeries, meterSummary, meterUsage, meterValue } from "../../copy";
 
-const older = { meterRef: "a", at: "2026-01-01T09:00:00+01:00", value: 0.2 };
-const newer = { meterRef: "a", at: "2026-01-02T08:00:00Z", value: 0.3 };
+const older = { meter_ref: "a", at: "2026-01-01T09:00:00+01:00", value: 0.2 };
+const newer = { meter_ref: "a", at: "2026-01-02T08:00:00Z", value: 0.3 };
 
 describe("meter copy", () => {
   it("sorts by instant within a meter without editing the original order", () => {
-    const seed = [newer, { ...newer, meterRef: "b" }, older];
+    const seed = [newer, { ...newer, meter_ref: "b" }, older];
     expect(meterSeries(seed, "a")).toEqual([older, newer]);
     expect(seed[0]).toBe(newer);
   });

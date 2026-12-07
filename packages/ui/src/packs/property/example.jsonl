@@ -17,7 +17,7 @@
 {"id":"i1","c":"Inspections","inspectionRef":"willow_move_in","unitRef":"flat_a","unit":"Willow Flat","date":"2026-11-18","kind":"move_in","rooms":[{"room_ref":"kitchen","title":"Kitchen","checks":[{"check_ref":"worktop","title":"Worktop","condition":"worn","note":"Scuffs by the sink.","photos":["local:1"]}]}]}
 {"id":"n2","c":"Note","text":"Check every feature before finalising."}
 {"id":"h6","c":"Header","style":"back","title":"Willow utilities"}
-{"id":"m1","c":"Meters","unitRef":"flat_a","meters":[{"meterRef":"willow_electric","title":"Electricity","utility":"electricity","unit":"kWh"}],"readings":[{"readingRef":"willow_oct","meterRef":"willow_electric","at":"2026-10-18T08:00:00Z","value":1200},{"readingRef":"willow_nov","meterRef":"willow_electric","at":"2026-11-18T08:00:00Z","value":1246}],"addGoto":"add_reading"}
+{"id":"m1","c":"Meters","unitRef":"flat_a","meters":[{"meter_ref":"willow_electric","title":"Electricity","utility":"electricity","unit":"kWh"}],"readings":[{"reading_ref":"willow_oct","meter_ref":"willow_electric","at":"2026-10-18T08:00:00Z","value":1200},{"reading_ref":"willow_nov","meter_ref":"willow_electric","at":"2026-11-18T08:00:00Z","value":1246}],"addGoto":"add_reading"}
 {"id":"n3","c":"Note","text":"Enter the total shown on the meter."}
 {"id":"b2","c":"Button","label":"Add reading","goto":"add_reading"}
 {"id":"h7","c":"Header","style":"back","title":"Add reading"}

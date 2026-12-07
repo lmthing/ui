@@ -30,7 +30,7 @@ describe("Meters schema", () => {
 
   it.each([
     { meters: [] },
-    { meters: Array.from({ length: 7 }, (_, i) => ({ ...register.meters[0], meterRef: `meter_${i}` })) },
+    { meters: Array.from({ length: 7 }, (_, i) => ({ ...register.meters[0], meter_ref: `meter_${i}` })) },
     { meters: [register.meters[0], register.meters[0]] },
     { meters: [{ ...register.meters[0], title: "x".repeat(33) }] },
     { meters: [{ ...register.meters[0], utility: "heating" }] },
@@ -38,11 +38,11 @@ describe("Meters schema", () => {
     { readings: [{ ...older, id: "r3" }] },
     { readings: [{ ...older, value: -1 }] },
     { readings: [{ ...older, value: Infinity }] },
-    { readings: [{ ...older, meterRef: "unknown" }] },
+    { readings: [{ ...older, meter_ref: "unknown" }] },
     { readings: [{ ...older, at: "2026-10-18T08:00:00" }] },
     { readings: [{ ...older, at: "2026-02-30T08:00:00Z" }] },
     { readings: [{ ...older, at: "2999-01-01T08:00:00Z" }] },
-    { readings: [older, { ...newer, readingRef: older.readingRef }] },
+    { readings: [older, { ...newer, reading_ref: older.reading_ref }] },
     { readings: [older, { ...newer, at: "2026-10-18T09:00:00+01:00" }] },
     { readings: [newer, { ...older, value: newer.value + 1 }] },
     { readings: [{ ...older, photo: "https://example.org/photo" }] },
@@ -50,7 +50,7 @@ describe("Meters schema", () => {
     { unitRef: "a".repeat(33) },
     { addGoto: "bad id" },
     { style: "compact" },
-    { meterRef: older.meterRef },
+    { meter_ref: older.meter_ref },
     { color: "red" },
     { pixels: 4 },
   ])("rejects invalid input %j", (invalid) =>
@@ -62,13 +62,13 @@ describe("Meters count bounds", () => {
   it("accepts six meters and twenty-four readings with exact limits and adjacent equal values", () => {
     const meters = Array.from({ length: 6 }, (_, i) => ({
       ...register.meters[0]!,
-      meterRef: `${"a".repeat(31)}${i}`,
+      meter_ref: `${"a".repeat(31)}${i}`,
       title: "T".repeat(32),
     }));
     const readings = Array.from({ length: 24 }, (_, i) => ({
       ...older,
-      meterRef: meters[0]!.meterRef,
-      readingRef: `sample_${i}`,
+      meter_ref: meters[0]!.meter_ref,
+      reading_ref: `sample_${i}`,
       at: `2025-10-${String(i + 1).padStart(2, "0")}T08:00:00Z`,
       value: 0,
     }));
@@ -176,7 +176,7 @@ describe("Meters actions", () => {
     });
     expect(controller.press("home/m1/r4/photo").ok).toBe(false);
     expect(controller.press("home/m1/r1/root").ok).toBe(true);
-    expect(controller.store.get("home/m1/$meterRef")).toBe(older.meterRef);
+    expect(controller.store.get("home/m1/$meter_ref")).toBe(older.meter_ref);
     expect(controller.press("home/m1/r3/photo").ok).toBe(false);
     expect(controller.press("home/m1/r4/photo").ok).toBe(true);
     expect(onAction).toHaveBeenCalledWith({ address: "home/m1/r4/photo", action: "press" });
@@ -186,7 +186,7 @@ describe("Meters actions", () => {
     expect(onLink).toHaveBeenCalledExactlyOnceWith("add_reading", "home/m1/add");
     expect(requestPhoto).not.toHaveBeenCalled();
     const selected = readComponent(components.Meters, input, "m1", "filled", {
-      "m1/$meterRef": "willow_water",
+      "m1/$meter_ref": "willow_water",
     }).join("\n");
     expect(selected).toContain("Reading history");
     expect(selected).not.toContain("1246");

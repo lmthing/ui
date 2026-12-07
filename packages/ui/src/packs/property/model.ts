@@ -1005,7 +1005,7 @@ export const model = {
           rows: "meter",
           via: "unit",
           cells: {
-            meterRef: "code",
+            meter_ref: "code",
             title: "title",
             utility: "utility",
             unit: { map: "utility", to: { electricity: "kWh", water: "m3" } },
@@ -1014,7 +1014,7 @@ export const model = {
         readings: {
           rows: "reading",
           via: "unit",
-          cells: { readingRef: "code", meterRef: "meter.code", at: "at", value: "value" },
+          cells: { reading_ref: "code", meter_ref: "meter.code", at: "at", value: "value" },
         },
         addGoto: { goto: "add_reading" },
       },

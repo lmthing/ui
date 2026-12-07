@@ -64,13 +64,13 @@
 ## Meters: satisfied (manager; shows one unit)
   unitRef <- unit.code (text)
   meters <- Meters of the Unit
-  meters[].meterRef <- meter.code (text)
+  meters[].meter_ref <- meter.code (text)
   meters[].title <- meter.title (text)
   meters[].utility <- meter.utility (enum)
   meters[].unit <- meter.utility mapped value by value
   readings <- Meter readings of the Unit
-  readings[].readingRef <- reading.code (text)
-  readings[].meterRef <- reading.meter.code (text)
+  readings[].reading_ref <- reading.code (text)
+  readings[].meter_ref <- reading.meter.code (text)
   readings[].at <- reading.at (instant)
   readings[].value <- reading.value (number)
   addGoto <- opens add_reading
