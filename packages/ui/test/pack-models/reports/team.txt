@@ -72,7 +72,7 @@
   balances[].accrued <- balance.accrued (number)
   balances[].used <- balance.used (number)
   balances[].pending <- balance.pending (number)
-  balances[].expiresOn <- balance.expires (date)
+  balances[].expires_on <- balance.expires (date)
   balances[].goto <- opens leave_balance
   request.press -> job leave (Request leave, employee)
   root.press -> opens the record

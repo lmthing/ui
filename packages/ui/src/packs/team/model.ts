@@ -891,7 +891,7 @@ export const model = {
             accrued: "accrued",
             used: "used",
             pending: "pending",
-            expiresOn: "expires",
+            expires_on: "expires",
             goto: { goto: "leave_balance" },
           },
         },

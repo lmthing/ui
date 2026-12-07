@@ -9,7 +9,7 @@ it("subtracts used and pending leave, and shows the fraction of accrued leave st
 });
 
 it("formats fractional amounts and expiration with the requested locale", () => {
-  const row = { label: "PTO", accrued: 2.5, used: 0, pending: 0, expiresOn: "2026-12-31" };
+  const row = { label: "PTO", accrued: 2.5, used: 0, pending: 0, expires_on: "2026-12-31" };
   expect(leaveBalanceFigures(row, "days", "de-DE")).toMatchObject({
     available: "2,5 d",
     expires: "Expires 31.12.2026",
