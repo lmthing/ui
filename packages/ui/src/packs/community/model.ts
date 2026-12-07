@@ -545,7 +545,7 @@ export const model = {
   ],
   leaves: {
     SignUpSheet:
-      "The host sign-up record supplies the current viewer, claim ownership, roster and permission to claim or release; the seed props alone cannot provide those gates.",
+      "The signed-in member, the roster's names and who may claim or release come from the host's sign-up record (community_signups); from props alone it shows member ids where names belong and no claim button.",
     Vote: "Eligibility, viewer identity, decision timing and cancellation permission are projected by the host's vote recordRuntime, not by the ballot seed props.",
   },
 } satisfies PackModel;
