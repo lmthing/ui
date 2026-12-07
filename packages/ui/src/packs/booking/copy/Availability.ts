@@ -34,8 +34,8 @@ export function availabilityReading(
       on: boolean;
       from: string;
       to: string;
-      breakFrom?: string | undefined;
-      breakTo?: string | undefined;
+      break_from?: string | undefined;
+      break_to?: string | undefined;
     }[];
     bufferMinutes?: number | undefined;
     dateOverrides?: readonly { date: string; kind: OverrideKind }[] | undefined;
@@ -46,11 +46,11 @@ export function availabilityReading(
   return [
     availabilityLabels.from,
     availabilityLabels.to,
-    ...days.flatMap(({ day, on, from, to, breakFrom, breakTo }) => [
+    ...days.flatMap(({ day, on, from, to, break_from, break_to }) => [
       availabilityDayLabel(day, on, lang),
       from,
       to,
-      ...(breakFrom && breakTo ? [breakLine(breakFrom, breakTo, lang)] : []),
+      ...(break_from && break_to ? [breakLine(break_from, break_to, lang)] : []),
     ]),
     ...(bufferMinutes === undefined ? [] : [bufferLine(bufferMinutes, lang)]),
     ...(dateOverrides?.length
