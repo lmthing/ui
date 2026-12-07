@@ -574,6 +574,7 @@ export const model = {
       props: {
         items: {
           rows: "product",
+          existingFilterOnly: true,
           where: { saved: ["true"] },
           cells: {
             id: { id: true },

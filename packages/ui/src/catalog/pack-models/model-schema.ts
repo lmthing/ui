@@ -233,6 +233,8 @@ type Filter = {
 };
 export type Rows = Filter & {
   rows: string;
+  /** This specialized list uses a matching query, but must never narrow a general-purpose screen. */
+  existingFilterOnly?: true | undefined;
   /** Only rows whose date field is the day shown (today plus `today` days). */
   day?: { field: string; today: number } | undefined;
   /** A field path; with `desc`, largest first; `limit` keeps the first rows after ordering. */
@@ -351,6 +353,7 @@ export const sourceSchema: z.ZodType<Source> = z.lazy(() =>
 const rowsSchema: z.ZodType<Rows> = z.lazy(() =>
   z.strictObject({
     rows: ref,
+    existingFilterOnly: z.literal(true).optional(),
     via: ref.optional(),
     where: where.optional(),
     day: z.strictObject({ field: ref, today: z.int() }).optional(),
