@@ -44,6 +44,25 @@ export function usePartDisabled(address: string | undefined) {
   );
 }
 
+/** The host's reason a disabled part shows under itself, when it is the row's first part with that reason. */
+export function usePartDisabledReason(address: string | undefined) {
+  const { controller } = useKit();
+  return useSyncExternalStore(
+    (address && controller?.subscribeDisabledParts) || subscribeNone,
+    () => (address ? controller?.disabledReasonAt?.(address) : undefined),
+    () => undefined,
+  );
+}
+
+/** Tell the controller the words a part is drawn with, so its confirmation can name it. */
+export function usePartLabel(address: string | undefined, label: string | undefined) {
+  const { controller } = useKit();
+  useLayoutEffect(
+    () => (address && label ? controller?.registerPartLabel?.(address, label) : undefined),
+    [address, controller, label],
+  );
+}
+
 type Measurable = {
   getBoundingClientRect?: () => { x: number; y: number; width: number; height: number };
   measureLayout?: (

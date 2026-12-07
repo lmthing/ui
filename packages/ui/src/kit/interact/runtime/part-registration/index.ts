@@ -43,6 +43,8 @@ export function driveRefresh(ctx: ControllerContext) {
 
 export function createDisabledParts() {
   const parts = new Map<string, number>();
+  /** Why a part is disabled, when the host says (a graph guard's reason), in registration order. */
+  const reasons = new Map<string, string>();
   const listeners = new Set<() => void>();
   const changed = () => listeners.forEach((listener) => listener());
   return {
@@ -51,10 +53,12 @@ export function createDisabledParts() {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    register(local: string) {
+    register(local: string, reason?: string) {
       const previous = parts.get(local) ?? 0;
       parts.set(local, previous + 1);
-      if (!previous) changed();
+      const said = reason && !reasons.has(local);
+      if (said) reasons.set(local, reason);
+      if (!previous || said) changed();
       let registered = true;
       return () => {
         if (!registered) return;
@@ -63,9 +67,21 @@ export function createDisabledParts() {
         if (count > 1) parts.set(local, count - 1);
         else {
           parts.delete(local);
+          reasons.delete(local);
           changed();
         }
       };
+    },
+    /**
+     * The reason a disabled part shows under itself: once per row, on the first part of the row that has it
+     * (a loan's "Mark returned" and "Remind" share "Available when the loan is Lent").
+     */
+    reasonAt(local: string) {
+      const reason = reasons.get(local);
+      if (!reason) return undefined;
+      const row = local.slice(0, local.lastIndexOf("/") + 1);
+      const first = [...reasons].find(([part, said]) => said === reason && part.startsWith(row));
+      return first?.[0] === local ? reason : undefined;
     },
   };
 }

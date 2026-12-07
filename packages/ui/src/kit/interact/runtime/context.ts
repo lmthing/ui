@@ -185,6 +185,7 @@ export function createControllerContext(options: RuntimeOptions, standalone = fa
     disabledParts,
     attachmentEntries,
     disabledRegistry,
+    partLabels: new Map<string, string>(),
     privateMarks: createPrivateMarks(),
     key: (id: string, part: string) => valueKey(screen.id, id, part),
     relative: (address: string) => relativeAddress(screen.id, address),

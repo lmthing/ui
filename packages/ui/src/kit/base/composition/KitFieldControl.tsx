@@ -181,6 +181,7 @@ function TemporalField({ kind, label, value }: FieldProps) {
           now={preview?.now}
           step={preview?.step}
           autoFocus={open === "keyboard"}
+          reveal={open !== false}
           onCommit={
             live
               ? (wire) => {

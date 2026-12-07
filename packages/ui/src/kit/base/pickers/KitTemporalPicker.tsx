@@ -1,5 +1,5 @@
-import { createContext, useState } from "react";
-import { XStack, YStack, isWeb } from "tamagui";
+import { createContext, useEffect, useRef, useState } from "react";
+import { XStack, YStack, isWeb, type TamaguiElement } from "tamagui";
 import { component, motionProfiles, space } from "../../../catalog";
 import { useReveal } from "../../motion";
 import { useKit, useWords } from "../../provider";
@@ -8,6 +8,7 @@ import { KitDatePicker } from "./KitDatePicker";
 import { KitTimePicker, pickerMinuteStep } from "./KitTimePicker";
 import { PickButton } from "./PickButton";
 import { readTemporal, writeTemporal } from "./temporal-value";
+import { revealPicker } from "./reveal-picker";
 
 export type TemporalStep = "date" | "time";
 
@@ -30,6 +31,7 @@ export function KitTemporalPicker({
   now,
   step: initialStep,
   autoFocus = false,
+  reveal = false,
   onCommit,
   onClose,
 }: {
@@ -40,6 +42,8 @@ export function KitTemporalPicker({
   now?: string | undefined;
   step?: TemporalStep | undefined;
   autoFocus?: boolean;
+  /** Opened by the person: scroll so it shows whole (not in a gallery frame drawn open). */
+  reveal?: boolean;
   onCommit?: ((value: string) => void) | undefined;
   onClose?: (() => void) | undefined;
 }) {
@@ -66,8 +70,21 @@ export function KitTemporalPicker({
     if (wire) onCommit?.(wire);
   };
   const shownDate = date ?? day;
+  const frame = useRef<TamaguiElement>(null);
+  const { nativeHost } = kit;
+  useEffect(() => {
+    const node = frame.current;
+    if (!reveal || !node) return;
+    if (!isWeb) {
+      nativeHost?.ensureVisible?.(node);
+      return;
+    }
+    const id = requestAnimationFrame(() => revealPicker(node as unknown as HTMLElement));
+    return () => cancelAnimationFrame(id);
+  }, [reveal, nativeHost]);
   return (
     <YStack
+      ref={frame}
       gap={space.md}
       paddingTop={space.xs}
       opacity={progress}

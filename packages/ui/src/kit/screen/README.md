@@ -10,7 +10,8 @@ Return a cleanup to retract custom publication on deselection or unmount. Supers
 `agentReadOnly` allows reads but rejects acts and ignores resets without changing human input.
 An inert phone calls `onReady` only if the host explicitly opts into `agentReadOnly`.
 Taps and agent actions share a controller; covered controls cannot act.
-Confirmation defers the original action until `confirm/confirm press`; cancel dismisses it.
+Confirmation defers the original action until `confirm/confirm press`; cancel dismisses it. A row action's
+sheet is titled with its label and the row's (`confirmation-names`); a host-disabled part never confirms.
 `interaction` accepts a host store; otherwise one store is retained per screen id.
 `onChange` receives screen and values, `onSend` gets complete text, `requestPhoto` resolves references.
 `resolveMedia` or a native `MediaAdapter` supplies local playback; unmount disposes it.

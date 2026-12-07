@@ -13,7 +13,7 @@ import {
 } from "../../../catalog";
 import { useKit, useKitStyle, useVariantDensity } from "../../provider";
 import { webActivation } from "../../a11y";
-import { useComponentState, usePart } from "../../part";
+import { useComponentState, usePart, usePartLabel } from "../../part";
 import { NativeClipFrames, useNativeClipFrame } from "../../report";
 import {
   CardStyleContext,
@@ -152,6 +152,7 @@ export function KitCard(props: CardProps) {
   const theme = swatchTheme(useThemeName(), swatch);
   const finish = useCardFinish({ ...props, style });
   const action = useCardPress(root.testID, goto, loading);
+  usePartLabel(part === null ? undefined : root.testID, label);
   return (
     <CardStyleContext.Provider value={style}>
       <Theme name={theme}>

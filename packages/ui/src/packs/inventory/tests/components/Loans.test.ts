@@ -170,6 +170,21 @@ describe("Loans read and act", () => {
     expect(onAction).toHaveBeenCalledExactlyOnceWith({ address: at("r2/returned"), action: "press" });
   });
 
+  it("refuses a host-disabled return without opening a confirmation, and says why once per row", () => {
+    const { controller, onAction } = setup();
+    const reason = "Available when the loan is Lent";
+    const off = controller.registerDisabledPart(at("r2/returned"), reason);
+    controller.registerDisabledPart(at("r2/remind"), reason);
+    expect(controller.press("l1/r2/returned").ok).toBe(false);
+    expect(controller.confirmation).toBeUndefined();
+    expect(onAction).not.toHaveBeenCalled();
+    expect(controller.disabledReasonAt(at("r2/returned"))).toBe(reason);
+    expect(controller.disabledReasonAt(at("r2/remind"))).toBeUndefined();
+    off();
+    expect(controller.press("l1/r2/returned").ok).toBe(true);
+    expect(controller.confirmation?.source).toBe("home/l1/r2/returned");
+  });
+
   it("dispatches reminders without return confirmation and blocks both actions while empty", () => {
     const { controller, onAction } = setup();
     expect(controller.press("l1/r1/remind").ok).toBe(true);
