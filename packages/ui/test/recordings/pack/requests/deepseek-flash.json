@@ -10336,6 +10336,15 @@
       "Composer"
     ]
   },
+  "CannedReplies%2Fchoose%2FGive%20me%20an%20empty%20multiline%20box%20where%20I%20can%20type%20a%20reply%20from%20scratch%2C%20not%20a%20library%20of%20saved%20phrases./6297593c8e573f6d/eeee4d81274e3c5b": {
+    "prompt": "You choose the one UI component that best fits a need on a phone app screen.\nComponents:\n- Actions: Two to four shortcuts to different things the person can do next. Pick: Two to four separate navigation shortcuts together, such as logging, adding and viewing a schedule. Not independent jobs to tick off (Checklist), one main action (Button), or records to browse (List).\n- Amount: One sum of money written properly, with its period, old price or change. Pick: One sum of money is the point: a balance, a price, a total or what is owed. Not several figures side by side (Stats), the screen's headline in words (Hero), or the price on each row of a list (List).\n- Article: Read a long piece with headings, paragraphs, quotes and links. Pick: A long article, guide, or policy with several paragraphs and structured text. Not one short supporting sentence (Note), expandable answers (List), a community post (Post), or terms to sign (Agreement).\n- Banner: Something important to notice now, with an optional link to act. Pick: A separate warning or status strip above the main content, such as a closure or cancellation. Not the screen's main headline even when it counts what needs attention (Hero), a supporting sentence (Note) or a panel with more detail (Sheet).\n- Bars: Compare counts or amounts across days or categories, using the actual counted or measured unit. Pick: Compare one amount across days or categories. Not a few separate summary numbers (Stats), a trend with its latest value (Sparkline) or progress toward targets (Progress).\n- Bubbles: A conversation between you and someone else, with each person's messages kept distinct. Pick: Show an exchange between you and another person, keeping who said each message clear. Not things to browse and tap (List) or one supporting sentence without a reply (Note).\n- Button: A screen's main task action or a quiet secondary action. Pick: One labelled action to press. Not two to four shortcuts (Actions), a tappable summary (Card), or a shortcut to one item in a list.\n- Calendar: See which dates have something planned and open a day. Pick: Days of a week or month, with dates marked for planned activity or a check-in and check-out range. Not events with times in order (Timeline) or separate things to browse (List).\n- Camera: Aim at something to take a photo, record video, or scan it. Pick: Aim at a subject to take a new picture, record video, scan a code or capture both sides of a document. Not showing an existing picture (Photo), or adding a picture to a labelled form value (Field).\n- Canvas: An idea no existing component can express, such as a game or a drawing tool. Pick: Only choose Canvas for an idea no other component can express, such as an interactive game or a drawing tool. Not a message about missing content (Empty), or an existing image to display (Photo).\n- Card: One thing with a little detail, optionally tappable to open it. Pick: A compact preview of one thing, with a title and short detail, optionally opening it. Not several separate things to scan (List) or the screen's main headline (Hero).\n- Checklist: Things to do, with each job ticked off when done. Pick: Tick off independent jobs. Not browsing and opening things (List) or following an ordered sequence (Steps).\n- Chips: Narrow a list by toggling visible labels, or pick one value from a few choices. Pick: One row of short options to tap directly: toggle several filters independently or choose one value from a longer set. Prefer Segmented for a one-of-two or one-of-three choice. Not search with named filter pickers (FilterBar), switching views (Segmented), ticking off jobs (Checklist) or options that each need a sentence (Choice).\n- Choice: Choose among two to five options that each need a sentence to explain. Pick: Choosing among a few options that each carry a short explanation, such as a plan, an answer to a question or a way of doing something. Not one-word filters (Chips), a short value inside a form (Field), switching views of one screen (Segmented), or keep-or-skip one at a time (SwipeStack).\n- Composer: Write several lines of text: an entry, a note, a review or a reply. Pick: Writing more than one line, such as a journal entry, a note, a review or a reply under a conversation. Not one short value on a form (Field), or finding something by name (Search).\n- Counter: Increase or decrease one running count by a fixed step with each tap. Pick: One count whose plus button increments and minus button decrements the number by a fixed step. Not several read-only summary numbers (Stats) or a number entered in a form (Field).\n- Empty: Explain missing content or completed work. Pick: Nothing added, no filter matches or all done. Not a headline (Hero), alert (Banner) or note (Note).\n- Field: Enter one form value. Pick: A labelled input or file picker. Not search (Search), attached files (FileList), filters (Chips), multiline writing (Composer) or explained choices (Choice).\n- FileList: Show attached files and let people preview, download, or remove them. Pick: One to six non-image file attachments with names, formats and sizes, for example PDFs, contracts, spreadsheets, ZIPs or audio files. Not photos (Gallery or Photo), general list records (List), a file explorer (DriveTree or FileBrowser), or an ID vault (Documents).\n- FilterBar: Search records and narrow them by named fields, then clear the filters together. Pick: Search a list and filter it through named fields that each open their own option picker; show sort order and clear filters together. Not one row of visible labels toggled directly (Chips), switching views (Segmented) or search alone (Search).\n- Gallery: Browse several pictures together, optionally opening one. Pick: Several pictures to browse together, in a grid or sideways strip. Not one picture on its own (Photo) or text-led rows of separate things (List).\n- HandoffReceipt: Know who received a shared record and whether the hand-off still needs attention. Pick: One record passed between roles, showing its subject, reference, sender, recipient and delivery outcome. Not a local action confirmation (Success), a conversation (Bubbles), or an audit of many changes (ActivityLog).\n- Hero: Give one important update, decision or measured number. Pick: Use only for one lead statement, decision or measured headline number that adds to the screen title, including an urgent one such as how many items need attention today. Skip it if the title, media, list or progress already leads. Not a separate warning (Banner), a supporting sentence (Note), several numbers (Stats) or one sum of money (Amount).\n- KeyValue: Read the facts of one record. Pick: Labelled facts for one record, not browsing (List, Gallery) or totals (Stats).\n- List: Several things of the same kind, each one tappable. Pick: Browse the person's collection as named, tappable records, even if they will open only one. Supporting photos do not turn records into a photo gallery. Not browsing images themselves (Gallery), one already-chosen featured record (Card), named facts such as the room and water interval of one record (KeyValue), or jobs to tick off (Checklist).\n- MapPins: See where nearby places are and open a place. Pick: Places positioned on a map, with matching numbered labels and optional links. Not places visited in travel order (Route) or things to browse without their locations on a map (List).\n- Note: One short sentence of supporting information. Pick: Add a short supporting sentence. Not something to notice now (Banner), the screen's main statement (Hero) or text the person writes (Composer).\n- PassCard: Keep a membership, coupon, or transit pass ready to show and scan. Pick: A digital membership card, coupon, insurance ID or transit fare pass with a code to show or scan. Not ordinary details of one record without a pass (KeyValue), an event admission ticket (Ticket or EventPass), a travel itinerary (Reservation), or a full tier and reward wallet (RewardsWallet).\n- People: Who else is involved, with their names and roles. Pick: A plain roster of people: several participants, teammates, clients or family members, with names and optional photos or roles. Choose this even for just names and photos, without roles, links or turn controls. Not general non-person records (List) or one person's identity block (Profile).\n- Photo: Show one picture, with an optional caption. Pick: One picture on its own, optionally captioned. Not several pictures (Gallery) or a photo-led main message with a headline (Hero).\n- Player: Listen to or watch one recording, with play, skip and a scrubber. Pick: One recording to listen to or watch now, such as a meditation, a lesson, an episode, an exercise video or a voice memo. Not a list of recordings to choose from (List), one picture (Photo), or timing an activity with no recording (Timer).\n- Profile: Identify the person, pet or plant whose screen this is. Pick: An identity block with a name, short detail and optional portrait. Not the host-drawn screen title or a summary to open another thing (Card).\n- Progress: See measured progress toward one or more targets. Pick: One or more measured amounts against their own targets, whether bars or a single circular goal. Not concentric daily goals (ActivityRings), amounts compared with each other (Bars), independent summary numbers (Stats), or position in an ordered flow (Steps).\n- Review: See what people rated and wrote about a service, item, book, or film. Pick: Customer, visitor, reader, or viewer feedback as an average with five bars or authored reviews and replies. Not logging one's own feeling or rating (Scale) or community comments (Comments).\n- RollupRows: Compare one metric across entities. Pick: Same metric, period and unit for each entity, with breakdowns. Not unrelated totals (Stats) or one record (KeyValue).\n- Route: Follow a path between places, from the first stop to the last. Pick: Show places visited in travel order, with an optional total distance. Not events ordered by time (Timeline) or locations positioned on a map without a visiting order (MapPins).\n- Scale: Log a rating or feeling from one to five. Pick: Rate how something went, feels or looks on five ordered levels. Not switching views (Segmented) or entering information in a general input (Field).\n- Search: Find one thing among many by typing words from its name. Pick: Type a query above a list to find matching things. Not a few fixed filters (Chips), entering one piece of information (Field) or writing several lines (Composer).\n- SectionTitle: Label a group of content and offer one optional link to more. Pick: A short label just above a group within a screen. The host draws the screen title; a main message uses Hero.\n- Segmented: Switch between two to four views of the same screen. Pick: One active view of the same screen, such as today or week. Prefer Segmented over Chips for a one-of-two or one-of-three choice. Not independently combinable filters (Chips) or host-owned navigation between screens.\n- Sheet: A panel over the screen for more detail, a longer pick or a few extra actions. Pick: More about one thing without leaving the screen, picking from six or more options, or a few extra actions behind the header. Not a message that stays on the screen (Banner), two to five options shown inline (Choice, Chips), or a whole new task (a new screen).\n- SignInOptions: Choose a trusted way to log in or create an account. Pick: Offer account sign-in methods such as Apple, Google, email, or phone. Not ordinary screen shortcuts (Actions) or the main submit control for a completed form (Button).\n- Sparkline: See how one measurement is changing, alongside its latest value. Pick: One latest value with its recent rise or fall. Not separate amounts per day or category to compare (Bars), or several summary numbers (Stats).\n- Stats: Up to four known summary numbers, with their units, shared period and optional trends. Pick: Several independent summary measurements shown together, with an optional trend on each. Not amounts compared across days or categories (Bars), one latest measurement with its recent line (Sparkline), one record's details (KeyValue), one headline number (Hero), or one sum of money (Amount).\n- Steps: Know your current place in a short ordered flow. Pick: Show the current position in a short setup or booking flow. Not independent jobs to tick off (Checklist) or progress toward a numeric goal (Progress).\n- Streak: How many days in a row you kept a habit, with this week's completed days. Pick: Consecutive days of a habit with daily completion this week. Not several independent totals (Stats) or your position in an ordered flow (Steps).\n- Success: See a one-time result immediately after your own action. Pick: One-time result after Submit, pending with next owner and step, confirmed, or done. Not booking details (Appointment), warning (Banner), transfer tracking (HandoffReceipt) or empty (Empty).\n- SwipeStack: Choose between things one at a time, swiping the current one to keep or skip. Pick: Decide which of several things to keep or skip, one at a time. Swipe only the top choice. Not browsing several captioned pictures together (Gallery) or opening a single featured preview (Card).\n- Timeline: See timed events in order. Pick: Event schedules, hour blocks with gaps, or one record’s dated history. Not choosing dates (Calendar), browsing (List) or chores (Checklist).\n- Timer: Measure time remaining or elapsed, with controls to start and stop. Pick: Time remaining until an activity ends or elapsed since it began. Not a number manually nudged up or down (Counter) or an amount completed toward a goal (Progress).\n- WorkQueueRow: Find work waiting for a decision. Pick: Tasks by reference, status, owner, due time, priority and review action. Not browsing (List) or SLA inboxes (RequestQueue).\n- CannedReplies: Find a saved reply and put it in a support draft without sending it. Pick: Filter and preview reusable support or repair reply templates, then insert one into the active draft without sending. Not typing a blank reply (Composer), browsing generic rows (List), or showing the request stream (RequestThread).\n- RequestQueue: Find the next service request to work on by urgency and deadline. Pick: An operator's active and completed service tickets, grouped by lifecycle status and ordered by urgency and deadline. Not a short tappable badge list (List), arbitrary stages (Board), or one rental repair (Request).\n- RequestResolution: Verify a repair outcome, accept it or reopen the original request. Pick: Save a proposed repair outcome with evidence and verification checks, then let the requester accept it or reopen the same service ticket. Not a conversation or status updates (RequestThread), a success message (Success), a star rating (Scale), or contract terms (Agreement).\n- RequestThread: Follow one request through staff updates, work events and replies. Pick: One service ticket's replies interleaved with typed status, assignment and work-order events, with staff-only or requester-visible audiences. Not an ordinary chat (Bubbles), read-only history (Timeline), general audit (ActivityLog), or post replies (Comments).\n- RequestTriage: Prioritise and route a report, or link it to an existing request. Pick: Triage one incoming service report: compare reported urgency with impact, set effective priority and route it or link a duplicate. Not a simple form dropdown (Field) or manager permission (Approval).\n- SlaPolicy: Track contractual first-response and resolution deadlines for a request. Pick: Track the service-level policy and both first-response and resolution targets on one ticket, including missed targets. Not a generic countdown (Timer), an operational queue (RequestQueue), or static policy facts (KeyValue).\n- WorkOrder: Carry out a repair with required checks, time and parts used. Pick: One assigned execution record tied to a service request, with required checks, time and consumed parts. Not simple jobs to tick (Checklist), attendance (TimeClock), or a booked visit (Appointment).\n\nNeed, in the person's words: \"Give me an empty multiline box where I can type a reply from scratch, not a library of saved phrases.\"\nReply with only the component id, nothing else.",
+    "reply": "Composer",
+    "replies": [
+      "Composer",
+      "Composer",
+      "Composer"
+    ]
+  },
   "CannedReplies%2Fchoose%2FGive%20me%20an%20empty%20multiline%20box%20where%20I%20can%20type%20a%20reply%20from%20scratch%2C%20not%20a%20library%20of%20saved%20phrases./cafe8f6af057a894/438edeff2dbc6897": {
     "prompt": "You choose the one UI component that best fits a need on a phone app screen.\nComponents:\n- Actions: Two to four shortcuts to different things the person can do next. Pick: Two to four separate navigation shortcuts together, such as logging, adding and viewing a schedule. Not independent jobs to tick off (Checklist), one main action (Button), or records to browse (List).\n- Amount: One sum of money written properly, with its period, old price or change. Pick: One sum of money is the point: a balance, a price, a total or what is owed. Not several figures side by side (Stats), the screen's headline in words (Hero), or the price on each row of a list (List).\n- Article: Read a long piece with headings, paragraphs, quotes and links. Pick: A long article, guide, or policy with several paragraphs and structured text. Not one short supporting sentence (Note), expandable answers (List), a community post (Post), or terms to sign (Agreement).\n- Banner: Something important to notice now, with an optional link to act. Pick: An immediate warning or status update that stands out at the top. Not a supporting sentence (Note), the screen's main statement (Hero) or a panel with more detail (Sheet).\n- Bars: Compare counts or amounts across days or categories, using the actual counted or measured unit. Pick: Compare one amount across days or categories. Not a few separate summary numbers (Stats), a trend with its latest value (Sparkline) or progress toward targets (Progress).\n- Bubbles: A conversation between you and someone else, with each person's messages kept distinct. Pick: Show an exchange between you and another person, keeping who said each message clear. Not things to browse and tap (List) or one supporting sentence without a reply (Note).\n- Button: One main thing the person does next. Pick: One labelled action to press. Not two to four shortcuts (Actions) or a tappable summary of one thing (Card).\n- Calendar: See which dates have something planned and open a day. Pick: Days of a week or month, with dates marked for planned activity. Not events with times in order (Timeline) or separate things to browse (List).\n- Camera: Aim at something to take a photo, record video, or scan it. Pick: Aim at a subject to take a new picture, record video, scan a code or capture both sides of a document. Not showing an existing picture (Photo), or adding a picture to a labelled form value (Field).\n- Canvas: An idea no existing component can express, such as a game or a drawing tool. Pick: Only choose Canvas for an idea no other component can express, such as an interactive game or a drawing tool. Not a message about missing content (Empty), or an existing image to display (Photo).\n- Card: One thing with a little detail, optionally tappable to open it. Pick: A compact preview of one thing, with a title and short detail, optionally opening it. Not several separate things to scan (List) or the screen's main headline (Hero).\n- Checklist: Things to do, with each job ticked off when done. Pick: Tick off independent jobs. Not browsing and opening things (List) or following an ordered sequence (Steps).\n- Chips: Filter things or pick one value from a few short options. Pick: Filter a collection or choose a value. Not switching between views (Segmented), ticking off jobs (Checklist) or options that each need a sentence (Choice).\n- Choice: Choose among two to five options that each need a sentence to explain. Pick: Choosing among a few options that each carry a short explanation, such as a plan, an answer to a question or a way of doing something. Not one-word filters (Chips), a short value inside a form (Field), switching views of one screen (Segmented), or keep-or-skip one at a time (SwipeStack).\n- Composer: Write several lines of text: an entry, a note, a review or a reply. Pick: Writing more than one line, such as a journal entry, a note, a review or a reply under a conversation. Not one short value on a form (Field), or finding something by name (Search).\n- Counter: Increase or decrease one running count by a fixed step with each tap. Pick: One count whose plus button increments and minus button decrements the number by a fixed step. Not several read-only summary numbers (Stats) or a number entered in a form (Field).\n- Empty: A calm message on a screen that has no content yet. Pick: Only when there is no content or no results yet, explaining their absence. Not the screen's main statement about what exists or needs attention (Hero), a separate warning or status notice (Banner), or a supporting sentence (Note).\n- Field: Enter or change one labelled piece of information on a form. Pick: Enter one named value, such as a name, date, amount or form choice. Not finding things by typing a query (Search), standalone collection filters and quick choices (Chips), several lines of writing (Composer) or options that each need a sentence (Choice).\n- FileList: Show attached files and let people preview, download, or remove them. Pick: One to six non-image file attachments with names, formats and sizes, for example PDFs, contracts, spreadsheets, ZIPs or audio files. Not photos (Gallery or Photo), general list records (List), a file explorer (DriveTree or FileBrowser), or an ID vault (Documents).\n- FilterBar: Search and narrow records by several fields, then clear the filters together. Pick: Search many records and filter by named fields, each with its own option picker; show the sort order and clear all filters. Not a few standalone filter chips (Chips), switching views (Segmented) or search alone (Search).\n- Gallery: Browse several pictures together, optionally opening one. Pick: Several pictures to browse together, in a grid or sideways strip. Not one picture on its own (Photo) or text-led rows of separate things (List).\n- Header: Name the screen and offer one optional shortcut. Pick: The title at the top of a screen. Not a label above a group (SectionTitle) or the screen's main message (Hero).\n- Hero: The screen's main statement or headline number, including what needs attention today. Pick: The screen's main message, photo-led introduction or headline number, even when it says something needs attention. Not a separate urgent alert or status update (Banner), a supporting sentence (Note), several numbers (Stats) or one sum of money as the point (Amount).\n- KeyValue: Label and value details of one single thing, like its room or schedule. Pick: Any need about one thing's details or settings. Not several separate things (List) or summary numbers (Stats).\n- List: Several things of the same kind, each one tappable. Pick: Show all the person's entries of one kind so they can scan and tap them, even if they will open only one. Not one featured thing (Card), pictures to browse (Gallery), details of one record (KeyValue), or jobs to tick off (Checklist).\n- MapPins: See where nearby places are and open a place. Pick: Places positioned on a map, with matching numbered labels and optional links. Not places visited in travel order (Route) or things to browse without their locations on a map (List).\n- Note: One short sentence of supporting information. Pick: Add a short supporting sentence. Not something to notice now (Banner), the screen's main statement (Hero) or text the person writes (Composer).\n- PassCard: Keep a membership, coupon, or transit pass ready to show and scan. Pick: A digital membership card, coupon, insurance ID or transit fare pass with a code to show or scan. Not ordinary details of one record without a pass (KeyValue), an event admission ticket (Ticket or EventPass), a travel itinerary (Reservation), or a full tier and reward wallet (RewardsWallet).\n- People: Who else is involved, with their names and roles. Pick: A plain roster of people: several participants, teammates, clients or family members, with names and optional photos or roles. Choose this even for just names and photos, without roles, links or turn controls. Not general non-person records (List) or one person's identity block (Profile).\n- Photo: Show one picture, with an optional caption. Pick: One picture on its own, optionally captioned. Not several pictures (Gallery) or a photo-led main message with a headline (Hero).\n- Player: Listen to or watch one recording, with play, skip and a scrubber. Pick: One recording to listen to or watch now, such as a meditation, a lesson, an episode, an exercise video or a voice memo. Not a list of recordings to choose from (List), one picture (Photo), or timing an activity with no recording (Timer).\n- Profile: Identify the person, pet or plant whose screen this is. Pick: An identity block with a name, short detail and optional portrait. Not a screen title or navigation (Header), or a summary to open another thing (Card).\n- Progress: See measured progress toward one or more targets. Pick: One or more measured amounts against their own targets, whether bars or a single circular goal. Not concentric daily goals (ActivityRings), amounts compared with each other (Bars), independent summary numbers (Stats), or position in an ordered flow (Steps).\n- Review: See what people rated and wrote about a service, item, book, or film. Pick: Customer, visitor, reader, or viewer feedback as an average with five bars or authored reviews and replies. Not logging one's own feeling or rating (Scale) or community comments (Comments).\n- Route: Follow a path between places, from the first stop to the last. Pick: Show places visited in travel order, with an optional total distance. Not events ordered by time (Timeline) or locations positioned on a map without a visiting order (MapPins).\n- Scale: Log a rating or feeling from one to five. Pick: Rate how something went, feels or looks on five ordered levels. Not switching views (Segmented) or entering information in a general input (Field).\n- Search: Find one thing among many by typing words from its name. Pick: Type a query above a list to find matching things. Not a few fixed filters (Chips), entering one piece of information (Field) or writing several lines (Composer).\n- SectionTitle: Label a group of content and offer one optional link to more. Pick: A short label just above a group within a screen. Not the screen's title at the top (Header) or its main message (Hero).\n- Segmented: Switch between two to four views of the same screen. Pick: One active view of the same screen, such as today or week. Not filters or choices among values (Chips), or navigation between screens (TabBar).\n- Sheet: A panel over the screen for more detail, a longer pick or a few extra actions. Pick: More about one thing without leaving the screen, picking from six or more options, or a few extra actions behind the header. Not a message that stays on the screen (Banner), two to five options shown inline (Choice, Chips), or a whole new task (a new screen).\n- Sparkline: See how one measurement is changing, alongside its latest value. Pick: One latest value with its recent rise or fall. Not separate amounts per day or category to compare (Bars), or several summary numbers (Stats).\n- Stats: Two to four independent summary numbers, with labels, units and optional change arrows. Pick: Several independent summary measurements shown together, with an optional change arrow on each. Not amounts compared across days or categories (Bars), one latest measurement with its recent line (Sparkline), one record's details (KeyValue), one headline number (Hero), or one sum of money (Amount).\n- Steps: Know your current place in a short ordered flow. Pick: Show the current position in a short setup or booking flow. Not independent jobs to tick off (Checklist) or progress toward a numeric goal (Progress).\n- Streak: How many days in a row you kept a habit, with this week's completed days. Pick: Consecutive days of a habit with daily completion this week. Not several independent totals (Stats) or your position in an ordered flow (Steps).\n- Success: Know an action worked, with its result and the saved item's details. Pick: A standalone moment after an action worked, with a result title and optional detail. Not an ongoing status or urgent warning at the top (Banner), or a screen with no content yet (Empty).\n- SwipeStack: Choose between things one at a time, swiping the current one to keep or skip. Pick: Decide which of several things to keep or skip, one at a time. Swipe only the top choice. Not browsing several captioned pictures together (Gallery) or opening a single featured preview (Card).\n- Timeline: Events in time order, or activities sized by duration on an hour rail. Pick: Dated or timed events in order. Use hours when start/end times, duration and free gaps matter. Not choosing dates (Calendar), things without times to browse (List), or independent jobs (Checklist).\n- Timer: Measure time remaining or elapsed, with controls to start and stop. Pick: Time remaining until an activity ends or elapsed since it began. Not a number manually nudged up or down (Counter) or an amount completed toward a goal (Progress).\n- CannedReplies: Find a saved reply and put it in a support draft without sending it. Pick: Filter and preview reusable support or repair reply templates, then insert one into the active draft without sending. Not typing a blank reply (Composer), browsing generic rows (List), or showing the request stream (RequestThread).\n- RequestQueue: Find the next service request to work on by urgency and deadline. Pick: An operator's active and completed service tickets, grouped by lifecycle status and ordered by urgency and deadline. Not a short tappable badge list (List), arbitrary stages (Board), or one rental repair (Request).\n- RequestResolution: Verify a repair outcome, accept it or reopen the original request. Pick: Save a proposed repair outcome with evidence and verification checks, then let the requester accept it or reopen the same service ticket. Not a conversation or status updates (RequestThread), a success message (Success), a star rating (Scale), or contract terms (Agreement).\n- RequestThread: Follow one request through staff updates, work events and replies. Pick: One service ticket's replies interleaved with typed status, assignment and work-order events, with staff-only or requester-visible audiences. Not an ordinary chat (Bubbles), read-only history (Timeline), general audit (ActivityLog), or post replies (Comments).\n- RequestTriage: Prioritise and route a report, or link it to an existing request. Pick: Triage one incoming service report: compare reported urgency with impact, set effective priority and route it or link a duplicate. Not a simple form dropdown (Field) or manager permission (Approval).\n- SlaPolicy: Track contractual first-response and resolution deadlines for a request. Pick: Track the service-level policy and both first-response and resolution targets on one ticket, including missed targets. Not a generic countdown (Timer), an operational queue (RequestQueue), or static policy facts (KeyValue).\n- WorkOrder: Carry out a repair with required checks, time and parts used. Pick: One assigned execution record tied to a service request, with required checks, time and consumed parts. Not simple jobs to tick (Checklist), attendance (TimeClock), or a booked visit (Appointment).\n\nNeed, in the person's words: \"Give me an empty multiline box where I can type a reply from scratch, not a library of saved phrases.\"\nReply with only the component id, nothing else.",
     "reply": "Composer",
@@ -10399,6 +10408,24 @@
       "CannedReplies"
     ]
   },
+  "CannedReplies%2Fchoose%2FGive%20the%20repair%20desk%20a%20categorized%20picker%20of%20reusable%20reply%20templates%20that%20staff%20can%20preview%20and%20put%20into%20a%20draft%20without%20sending./f6bbe592c4ae231d/43bba2a1f6cf6a34": {
+    "prompt": "You choose the one UI component that best fits a need on a phone app screen.\nComponents:\n- Actions: Two to four shortcuts to different things the person can do next. Pick: Two to four separate navigation shortcuts together, such as logging, adding and viewing a schedule. Not independent jobs to tick off (Checklist), one main action (Button), or records to browse (List).\n- Amount: One sum of money written properly, with its period, old price or change. Pick: One sum of money is the point: a balance, a price, a total or what is owed. Not several figures side by side (Stats), the screen's headline in words (Hero), or the price on each row of a list (List).\n- Article: Read a long piece with headings, paragraphs, quotes and links. Pick: A long article, guide, or policy with several paragraphs and structured text. Not one short supporting sentence (Note), expandable answers (List), a community post (Post), or terms to sign (Agreement).\n- Banner: Something important to notice now, with an optional link to act. Pick: A separate warning or status strip above the main content, such as a closure or cancellation. Not the screen's main headline even when it counts what needs attention (Hero), a supporting sentence (Note) or a panel with more detail (Sheet).\n- Bars: Compare counts or amounts across days or categories, using the actual counted or measured unit. Pick: Compare one amount across days or categories. Not a few separate summary numbers (Stats), a trend with its latest value (Sparkline) or progress toward targets (Progress).\n- Bubbles: A conversation between you and someone else, with each person's messages kept distinct. Pick: Show an exchange between you and another person, keeping who said each message clear. Not things to browse and tap (List) or one supporting sentence without a reply (Note).\n- Button: A screen's main task action or a quiet secondary action. Pick: One labelled action to press. Not two to four shortcuts (Actions), a tappable summary (Card), or a shortcut to one item in a list.\n- Calendar: See which dates have something planned and open a day. Pick: Days of a week or month, with dates marked for planned activity or a check-in and check-out range. Not events with times in order (Timeline) or separate things to browse (List).\n- Camera: Aim at something to take a photo, record video, or scan it. Pick: Aim at a subject to take a new picture, record video, scan a code or capture both sides of a document. Not showing an existing picture (Photo), or adding a picture to a labelled form value (Field).\n- Canvas: An idea no existing component can express, such as a game or a drawing tool. Pick: Only choose Canvas for an idea no other component can express, such as an interactive game or a drawing tool. Not a message about missing content (Empty), or an existing image to display (Photo).\n- Card: One thing with a little detail, optionally tappable to open it. Pick: A compact preview of one thing, with a title and short detail, optionally opening it. Not several separate things to scan (List) or the screen's main headline (Hero).\n- Checklist: Things to do, with each job ticked off when done. Pick: Tick off independent jobs. Not browsing and opening things (List) or following an ordered sequence (Steps).\n- Chips: Narrow a list by toggling visible labels, or pick one value from a few choices. Pick: One row of short options to tap directly: toggle several filters independently or choose one value from a longer set. Prefer Segmented for a one-of-two or one-of-three choice. Not search with named filter pickers (FilterBar), switching views (Segmented), ticking off jobs (Checklist) or options that each need a sentence (Choice).\n- Choice: Choose among two to five options that each need a sentence to explain. Pick: Choosing among a few options that each carry a short explanation, such as a plan, an answer to a question or a way of doing something. Not one-word filters (Chips), a short value inside a form (Field), switching views of one screen (Segmented), or keep-or-skip one at a time (SwipeStack).\n- Composer: Write several lines of text: an entry, a note, a review or a reply. Pick: Writing more than one line, such as a journal entry, a note, a review or a reply under a conversation. Not one short value on a form (Field), or finding something by name (Search).\n- Counter: Increase or decrease one running count by a fixed step with each tap. Pick: One count whose plus button increments and minus button decrements the number by a fixed step. Not several read-only summary numbers (Stats) or a number entered in a form (Field).\n- Empty: Explain missing content or completed work. Pick: Nothing added, no filter matches or all done. Not a headline (Hero), alert (Banner) or note (Note).\n- Field: Enter one form value. Pick: A labelled input or file picker. Not search (Search), attached files (FileList), filters (Chips), multiline writing (Composer) or explained choices (Choice).\n- FileList: Show attached files and let people preview, download, or remove them. Pick: One to six non-image file attachments with names, formats and sizes, for example PDFs, contracts, spreadsheets, ZIPs or audio files. Not photos (Gallery or Photo), general list records (List), a file explorer (DriveTree or FileBrowser), or an ID vault (Documents).\n- FilterBar: Search records and narrow them by named fields, then clear the filters together. Pick: Search a list and filter it through named fields that each open their own option picker; show sort order and clear filters together. Not one row of visible labels toggled directly (Chips), switching views (Segmented) or search alone (Search).\n- Gallery: Browse several pictures together, optionally opening one. Pick: Several pictures to browse together, in a grid or sideways strip. Not one picture on its own (Photo) or text-led rows of separate things (List).\n- HandoffReceipt: Know who received a shared record and whether the hand-off still needs attention. Pick: One record passed between roles, showing its subject, reference, sender, recipient and delivery outcome. Not a local action confirmation (Success), a conversation (Bubbles), or an audit of many changes (ActivityLog).\n- Hero: Give one important update, decision or measured number. Pick: Use only for one lead statement, decision or measured headline number that adds to the screen title, including an urgent one such as how many items need attention today. Skip it if the title, media, list or progress already leads. Not a separate warning (Banner), a supporting sentence (Note), several numbers (Stats) or one sum of money (Amount).\n- KeyValue: Read the facts of one record. Pick: Labelled facts for one record, not browsing (List, Gallery) or totals (Stats).\n- List: Several things of the same kind, each one tappable. Pick: Browse the person's collection as named, tappable records, even if they will open only one. Supporting photos do not turn records into a photo gallery. Not browsing images themselves (Gallery), one already-chosen featured record (Card), named facts such as the room and water interval of one record (KeyValue), or jobs to tick off (Checklist).\n- MapPins: See where nearby places are and open a place. Pick: Places positioned on a map, with matching numbered labels and optional links. Not places visited in travel order (Route) or things to browse without their locations on a map (List).\n- Note: One short sentence of supporting information. Pick: Add a short supporting sentence. Not something to notice now (Banner), the screen's main statement (Hero) or text the person writes (Composer).\n- PassCard: Keep a membership, coupon, or transit pass ready to show and scan. Pick: A digital membership card, coupon, insurance ID or transit fare pass with a code to show or scan. Not ordinary details of one record without a pass (KeyValue), an event admission ticket (Ticket or EventPass), a travel itinerary (Reservation), or a full tier and reward wallet (RewardsWallet).\n- People: Who else is involved, with their names and roles. Pick: A plain roster of people: several participants, teammates, clients or family members, with names and optional photos or roles. Choose this even for just names and photos, without roles, links or turn controls. Not general non-person records (List) or one person's identity block (Profile).\n- Photo: Show one picture, with an optional caption. Pick: One picture on its own, optionally captioned. Not several pictures (Gallery) or a photo-led main message with a headline (Hero).\n- Player: Listen to or watch one recording, with play, skip and a scrubber. Pick: One recording to listen to or watch now, such as a meditation, a lesson, an episode, an exercise video or a voice memo. Not a list of recordings to choose from (List), one picture (Photo), or timing an activity with no recording (Timer).\n- Profile: Identify the person, pet or plant whose screen this is. Pick: An identity block with a name, short detail and optional portrait. Not the host-drawn screen title or a summary to open another thing (Card).\n- Progress: See measured progress toward one or more targets. Pick: One or more measured amounts against their own targets, whether bars or a single circular goal. Not concentric daily goals (ActivityRings), amounts compared with each other (Bars), independent summary numbers (Stats), or position in an ordered flow (Steps).\n- Review: See what people rated and wrote about a service, item, book, or film. Pick: Customer, visitor, reader, or viewer feedback as an average with five bars or authored reviews and replies. Not logging one's own feeling or rating (Scale) or community comments (Comments).\n- RollupRows: Compare one metric across entities. Pick: Same metric, period and unit for each entity, with breakdowns. Not unrelated totals (Stats) or one record (KeyValue).\n- Route: Follow a path between places, from the first stop to the last. Pick: Show places visited in travel order, with an optional total distance. Not events ordered by time (Timeline) or locations positioned on a map without a visiting order (MapPins).\n- Scale: Log a rating or feeling from one to five. Pick: Rate how something went, feels or looks on five ordered levels. Not switching views (Segmented) or entering information in a general input (Field).\n- Search: Find one thing among many by typing words from its name. Pick: Type a query above a list to find matching things. Not a few fixed filters (Chips), entering one piece of information (Field) or writing several lines (Composer).\n- SectionTitle: Label a group of content and offer one optional link to more. Pick: A short label just above a group within a screen. The host draws the screen title; a main message uses Hero.\n- Segmented: Switch between two to four views of the same screen. Pick: One active view of the same screen, such as today or week. Prefer Segmented over Chips for a one-of-two or one-of-three choice. Not independently combinable filters (Chips) or host-owned navigation between screens.\n- Sheet: A panel over the screen for more detail, a longer pick or a few extra actions. Pick: More about one thing without leaving the screen, picking from six or more options, or a few extra actions behind the header. Not a message that stays on the screen (Banner), two to five options shown inline (Choice, Chips), or a whole new task (a new screen).\n- SignInOptions: Choose a trusted way to log in or create an account. Pick: Offer account sign-in methods such as Apple, Google, email, or phone. Not ordinary screen shortcuts (Actions) or the main submit control for a completed form (Button).\n- Sparkline: See how one measurement is changing, alongside its latest value. Pick: One latest value with its recent rise or fall. Not separate amounts per day or category to compare (Bars), or several summary numbers (Stats).\n- Stats: Up to four known summary numbers, with their units, shared period and optional trends. Pick: Several independent summary measurements shown together, with an optional trend on each. Not amounts compared across days or categories (Bars), one latest measurement with its recent line (Sparkline), one record's details (KeyValue), one headline number (Hero), or one sum of money (Amount).\n- Steps: Know your current place in a short ordered flow. Pick: Show the current position in a short setup or booking flow. Not independent jobs to tick off (Checklist) or progress toward a numeric goal (Progress).\n- Streak: How many days in a row you kept a habit, with this week's completed days. Pick: Consecutive days of a habit with daily completion this week. Not several independent totals (Stats) or your position in an ordered flow (Steps).\n- Success: See a one-time result immediately after your own action. Pick: One-time result after Submit, pending with next owner and step, confirmed, or done. Not booking details (Appointment), warning (Banner), transfer tracking (HandoffReceipt) or empty (Empty).\n- SwipeStack: Choose between things one at a time, swiping the current one to keep or skip. Pick: Decide which of several things to keep or skip, one at a time. Swipe only the top choice. Not browsing several captioned pictures together (Gallery) or opening a single featured preview (Card).\n- Timeline: See timed events in order. Pick: Event schedules, hour blocks with gaps, or one record’s dated history. Not choosing dates (Calendar), browsing (List) or chores (Checklist).\n- Timer: Measure time remaining or elapsed, with controls to start and stop. Pick: Time remaining until an activity ends or elapsed since it began. Not a number manually nudged up or down (Counter) or an amount completed toward a goal (Progress).\n- WorkQueueRow: Find work waiting for a decision. Pick: Tasks by reference, status, owner, due time, priority and review action. Not browsing (List) or SLA inboxes (RequestQueue).\n- CannedReplies: Find a saved reply and put it in a support draft without sending it. Pick: Filter and preview reusable support or repair reply templates, then insert one into the active draft without sending. Not typing a blank reply (Composer), browsing generic rows (List), or showing the request stream (RequestThread).\n- RequestQueue: Find the next service request to work on by urgency and deadline. Pick: An operator's active and completed service tickets, grouped by lifecycle status and ordered by urgency and deadline. Not a short tappable badge list (List), arbitrary stages (Board), or one rental repair (Request).\n- RequestResolution: Verify a repair outcome, accept it or reopen the original request. Pick: Save a proposed repair outcome with evidence and verification checks, then let the requester accept it or reopen the same service ticket. Not a conversation or status updates (RequestThread), a success message (Success), a star rating (Scale), or contract terms (Agreement).\n- RequestThread: Follow one request through staff updates, work events and replies. Pick: One service ticket's replies interleaved with typed status, assignment and work-order events, with staff-only or requester-visible audiences. Not an ordinary chat (Bubbles), read-only history (Timeline), general audit (ActivityLog), or post replies (Comments).\n- RequestTriage: Prioritise and route a report, or link it to an existing request. Pick: Triage one incoming service report: compare reported urgency with impact, set effective priority and route it or link a duplicate. Not a simple form dropdown (Field) or manager permission (Approval).\n- SlaPolicy: Track contractual first-response and resolution deadlines for a request. Pick: Track the service-level policy and both first-response and resolution targets on one ticket, including missed targets. Not a generic countdown (Timer), an operational queue (RequestQueue), or static policy facts (KeyValue).\n- WorkOrder: Carry out a repair with required checks, time and parts used. Pick: One assigned execution record tied to a service request, with required checks, time and consumed parts. Not simple jobs to tick (Checklist), attendance (TimeClock), or a booked visit (Appointment).\n\nNeed, in the person's words: \"Give the repair desk a categorized picker of reusable reply templates that staff can preview and put into a draft without sending.\"\nReply with only the component id, nothing else.",
+    "reply": "CannedReplies",
+    "replies": [
+      "CannedReplies",
+      "CannedReplies",
+      "CannedReplies"
+    ]
+  },
+  "CannedReplies%2Fread%2FInsert%20the%20saved%20reply%20titled%20Ask%20for%20a%20leaf%20photo%20into%20the%20draft.%20Do%20not%20preview%20or%20send%20it./3637ba97f895baaa/b38fad3fb75ba665": {
+    "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nc1 CannedReplies Saved replies — All — Diagnosis — Update — Insert — r1: Could you send a close photo of the underside of a spotted leaf? — r2: I’ve ordered the replacement grow light. [c1/category select choices [\"Diagnosis\",\"Update\",\"All\"]]\n  r1 \"Ask for a leaf photo\" [c1/r1/insert press] [c1/r1 press]\n  r2 \"Grow light ordered\" [c1/r2/insert press] [c1/r2 press]\nthread RequestThread Request LG-41 — Who can see this? — To requester — Keep internal — Could you send some details? — Send reply [thread/field type] [thread/audience select = \"requester\"; choices [\"requester\",\"internal\"] !needs-people] [thread/send send !needs-people]\n\nTask: Insert the saved reply titled Ask for a leaf photo into the draft. Do not preview or send it.\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
+    "reply": "{\"address\": \"c1/r1/insert\", \"action\": \"press\"}",
+    "replies": [
+      "{\"address\": \"c1/r1/insert\", \"action\": \"press\"}",
+      "{\"address\": \"c1/r1/insert\", \"action\": \"press\"}",
+      "{\"address\": \"c1/r1/insert\", \"action\": \"press\"}"
+    ]
+  },
   "CannedReplies%2Fread%2FInsert%20the%20saved%20reply%20titled%20Ask%20for%20a%20leaf%20photo%20into%20the%20draft.%20Do%20not%20preview%20or%20send%20it./e831830a06229ae1/b38fad3fb75ba665": {
     "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nc1 CannedReplies Saved replies — All — Diagnosis — Update — Insert — r1: Could you send a close photo of the underside of a spotted leaf? — r2: I’ve ordered the replacement grow light. [c1/category select choices [\"Diagnosis\",\"Update\",\"All\"]]\n  r1 \"Ask for a leaf photo\" [c1/r1/insert press] [c1/r1 press]\n  r2 \"Grow light ordered\" [c1/r2/insert press] [c1/r2 press]\nthread RequestThread Request LG-41 — Who can see this? — To requester — Keep internal — Could you send some details? — Send reply [thread/field type] [thread/audience select = \"requester\"; choices [\"requester\",\"internal\"] !needs-people] [thread/send send !needs-people]\n\nTask: Insert the saved reply titled Ask for a leaf photo into the draft. Do not preview or send it.\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
     "reply": "{\"address\": \"c1/r1/insert\", \"action\": \"press\"}",
@@ -10406,6 +10433,15 @@
       "{\"address\": \"c1/r1/insert\", \"action\": \"press\"}",
       "{\"address\": \"c1/r1/insert\", \"action\": \"press\"}",
       "{\"address\": \"c1/r1/insert\", \"action\": \"press\"}"
+    ]
+  },
+  "CannedReplies%2Fread%2FPreview%20the%20full%20text%20of%20Ask%20for%20a%20leaf%20photo%2C%20without%20inserting%20it/0721c6019b0cc76d/4785b8c281369177": {
+    "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nc1 CannedReplies Saved replies — All — Diagnosis — Update — Insert — r1: Could you send a close photo of the underside of a spotted leaf? — r2: I’ve ordered the replacement grow light. [c1/category select choices [\"Diagnosis\",\"Update\",\"All\"]]\n  r1 \"Ask for a leaf photo\" [c1/r1 press]\n  r2 \"Grow light ordered\" [c1/r2 press]\n\nTask: Preview the full text of Ask for a leaf photo, without inserting it\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
+    "reply": "{\"address\": \"c1/r1\", \"action\": \"press\"}",
+    "replies": [
+      "{\"address\": \"c1/r1\", \"action\": \"press\"}",
+      "{\"address\": \"c1/r1\", \"action\": \"press\"}",
+      "{\"address\": \"c1/r1\", \"action\": \"press\"}"
     ]
   },
   "CannedReplies%2Fread%2FPreview%20the%20full%20text%20of%20Ask%20for%20a%20leaf%20photo%2C%20without%20inserting%20it/1063614ead3821c4/4785b8c281369177": {
@@ -10436,6 +10472,15 @@
     ]
   },
   "CannedReplies%2Fread%2FSwitch%20the%20saved%20reply%20templates%20to%20the%20Update%20category/d1c0644f40c1e89e/845b535b795a26fa": {
+    "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nc1 CannedReplies Saved replies — All — Diagnosis — Update — Insert — r1: Could you send a close photo of the underside of a spotted leaf? — r2: I’ve ordered the replacement grow light. [c1/category select choices [\"Diagnosis\",\"Update\",\"All\"]]\n  r1 \"Ask for a leaf photo\" [c1/r1 press]\n  r2 \"Grow light ordered\" [c1/r2 press]\n\nTask: Switch the saved reply templates to the Update category\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
+    "reply": "{\"address\": \"c1/category\", \"action\": \"select\"}",
+    "replies": [
+      "{\"address\": \"c1/category\", \"action\": \"select\"}",
+      "{\"address\": \"c1/category\", \"action\": \"select\"}",
+      "{\"address\": \"c1/category\", \"action\": \"select\"}"
+    ]
+  },
+  "CannedReplies%2Fread%2FSwitch%20the%20saved%20reply%20templates%20to%20the%20Update%20category/f0d4ff67fd7f9ede/845b535b795a26fa": {
     "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nc1 CannedReplies Saved replies — All — Diagnosis — Update — Insert — r1: Could you send a close photo of the underside of a spotted leaf? — r2: I’ve ordered the replacement grow light. [c1/category select choices [\"Diagnosis\",\"Update\",\"All\"]]\n  r1 \"Ask for a leaf photo\" [c1/r1 press]\n  r2 \"Grow light ordered\" [c1/r2 press]\n\nTask: Switch the saved reply templates to the Update category\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
     "reply": "{\"address\": \"c1/category\", \"action\": \"select\"}",
     "replies": [
@@ -10584,6 +10629,127 @@
       "{\"c\":\"CannedReplies\",\"categories\":[\"Diagnosis\"],\"templates\":[{\"title\":\"Ask for a leaf photo\",\"category\":\"Diagnosis\",\"body\":\"Could you send a clear photo of the spotted leaf?\"}],\"activeCategory\":null,\"detail\":\"brief\",\"surface\":\"card\",\"density\":null}"
     ]
   },
+  "CannedReplies%2Fwrite%2FSet%20up%20one%20saved%20template%20for%20the%20Diagnosis%20category.%20Title%3A%20Ask%20for%20a%20leaf%20photo.%20Body%3A%20Could%20you%20send%20a%20clear%20photo%20of%20the%20spotted%20leaf%3F%20Start%20with%20all%20categories%20visible./5afa116d91e99481/cb4852106e5f5467": {
+    "prompt": "You write one UI component of a phone app as a single JSON line.\nUse only the listed props. Respect every limit (≤N is a maximum length, [a..b] an item count).\nUse null for an optional prop (name?) when you have nothing for it: never write an empty string.\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\nCannedReplies: Find a saved reply and put it in a support draft without sending it.\nprops: { categories: [0..5 text≤16], templates: [1..12 { title: text≤28, category?: text≤16, body: text≤240 }], activeCategory?: text≤16, previewOnly?: boolean=false, detail?: full|brief=\"full\" }\nRule: Every template category and activeCategory must match a declared category. Use null for an uncategorized template or to start on All. All is a built-in filter, not a category to write.\nRule: For title chips with no initial snippets set detail to \"brief\" and keep every template body.\nexample: {\"c\":\"CannedReplies\",\"categories\":[\"Diagnosis\",\"Update\"],\"templates\":[{\"title\":\"Ask for a leaf photo\",\"category\":\"Diagnosis\",\"body\":\"Could you send a close photo of the underside of a spotted leaf? A photo in daylight helps me check for pests.\"},{\"title\":\"Grow light ordered\",\"category\":\"Update\",\"body\":\"I’ve ordered the replacement grow light. I’ll confirm the installation time once it arrives.\"}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\nBrief: Set up one saved template for the Diagnosis category. Title: Ask for a leaf photo. Body: Could you send a clear photo of the spotted leaf? Start with all categories visible.",
+    "format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "writer_line",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "c": {
+              "type": "string",
+              "const": "CannedReplies",
+              "enum": [
+                "CannedReplies"
+              ]
+            },
+            "categories": {
+              "minItems": 0,
+              "maxItems": 5,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16
+              }
+            },
+            "templates": {
+              "minItems": 1,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 28
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 16
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  }
+                },
+                "required": [
+                  "title",
+                  "category",
+                  "body"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "activeCategory": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "previewOnly": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "detail": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "brief"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "c",
+            "categories",
+            "templates",
+            "activeCategory",
+            "previewOnly",
+            "detail"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply": "{\"c\":\"CannedReplies\",\"categories\":[\"Diagnosis\"],\"templates\":[{\"title\":\"Ask for a leaf photo\",\"category\":\"Diagnosis\",\"body\":\"Could you send a clear photo of the spotted leaf?\"}],\"activeCategory\":null,\"previewOnly\":null,\"detail\":null}",
+    "replies": [
+      "{\"c\":\"CannedReplies\",\"categories\":[\"Diagnosis\"],\"templates\":[{\"title\":\"Ask for a leaf photo\",\"category\":\"Diagnosis\",\"body\":\"Could you send a clear photo of the spotted leaf?\"}],\"activeCategory\":null,\"previewOnly\":null,\"detail\":null}",
+      "{\"c\":\"CannedReplies\",\"categories\":[\"Diagnosis\"],\"templates\":[{\"title\":\"Ask for a leaf photo\",\"category\":\"Diagnosis\",\"body\":\"Could you send a clear photo of the spotted leaf?\"}],\"activeCategory\":null,\"previewOnly\":null,\"detail\":\"brief\"}",
+      "{\"c\":\"CannedReplies\",\"categories\":[\"Diagnosis\"],\"templates\":[{\"title\":\"Ask for a leaf photo\",\"category\":\"Diagnosis\",\"body\":\"Could you send a clear photo of the spotted leaf?\"}],\"activeCategory\":null,\"previewOnly\":null,\"detail\":\"brief\"}"
+    ]
+  },
   "CannedReplies%2Fwrite%2FSet%20up%20one%20saved%20template%20for%20the%20Diagnosis%20category.%20Title%3A%20Ask%20for%20a%20leaf%20photo.%20Body%3A%20Could%20you%20send%20a%20clear%20photo%20of%20the%20spotted%20leaf%3F%20Start%20with%20all%20categories%20visible./bc0f98b1941fdb64/c7228dd51ed01ee3": {
     "prompt": "You write one UI component of a phone app as a single JSON line.\nUse only the listed props. Respect every limit (≤N is a maximum length, [a..b] an item count).\nUse null for an optional prop (name?) when you have nothing for it: never write an empty string.\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\nCannedReplies: Find a saved reply and put it in a support draft without sending it.\nprops: { categories: [0..5 text≤16], templates: [1..12 { title: text≤28, category?: text≤16, body: text≤240 }], activeCategory?: text≤16, detail?: full|brief=\"full\" }\nRule: Every template category and activeCategory must match a declared category. Use null for an uncategorized template or to start on All. All is a built-in filter, not a category to write.\nRule: For title chips with no initial snippets set detail to \"brief\" and keep every template body.\nexample: {\"c\":\"CannedReplies\",\"categories\":[\"Diagnosis\",\"Update\"],\"templates\":[{\"title\":\"Ask for a leaf photo\",\"category\":\"Diagnosis\",\"body\":\"Could you send a close photo of the underside of a spotted leaf? A photo in daylight helps me check for pests.\"},{\"title\":\"Grow light ordered\",\"category\":\"Update\",\"body\":\"I’ve ordered the replacement grow light. I’ll confirm the installation time once it arrives.\"}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\nBrief: Set up one saved template for the Diagnosis category. Title: Ask for a leaf photo. Body: Could you send a clear photo of the spotted leaf? Start with all categories visible.",
     "format": {
@@ -10692,6 +10858,127 @@
       "{\"c\":\"CannedReplies\",\"categories\":[\"Diagnosis\"],\"templates\":[{\"title\":\"Ask for a leaf photo\",\"category\":\"Diagnosis\",\"body\":\"Could you send a clear photo of the spotted leaf?\"}],\"activeCategory\":null,\"detail\":null}",
       "{\"c\":\"CannedReplies\",\"categories\":[\"Diagnosis\"],\"templates\":[{\"title\":\"Ask for a leaf photo\",\"category\":\"Diagnosis\",\"body\":\"Could you send a clear photo of the spotted leaf?\"}],\"activeCategory\":null,\"detail\":null}",
       "{\"c\":\"CannedReplies\",\"categories\":[\"Diagnosis\"],\"templates\":[{\"title\":\"Ask for a leaf photo\",\"category\":\"Diagnosis\",\"body\":\"Could you send a clear photo of the spotted leaf?\"}],\"activeCategory\":null,\"detail\":null}"
+    ]
+  },
+  "CannedReplies%2Fwrite%2FShow%20saved%20reply%20templates%20as%20title-only%20insertion%20chips%2C%20not%20snippet%20rows%3A%20Diagnosis%2C%20Ask%20for%20a%20leaf%20photo%2C%20body%20Could%20you%20send%20a%20photo%20of%20the%20spotted%20leaf%3F%20Leave%20surface%20and%20density%20unchanged./0b5e7c8104b0d504/f56eed815d55fe50": {
+    "prompt": "You write one UI component of a phone app as a single JSON line.\nUse only the listed props. Respect every limit (≤N is a maximum length, [a..b] an item count).\nUse null for an optional prop (name?) when you have nothing for it: never write an empty string.\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\nCannedReplies: Find a saved reply and put it in a support draft without sending it.\nprops: { categories: [0..5 text≤16], templates: [1..12 { title: text≤28, category?: text≤16, body: text≤240 }], activeCategory?: text≤16, previewOnly?: boolean=false, detail?: full|brief=\"full\" }\nRule: Every template category and activeCategory must match a declared category. Use null for an uncategorized template or to start on All. All is a built-in filter, not a category to write.\nRule: For title chips with no initial snippets set detail to \"brief\" and keep every template body.\nexample: {\"c\":\"CannedReplies\",\"categories\":[\"Diagnosis\",\"Update\"],\"templates\":[{\"title\":\"Ask for a leaf photo\",\"category\":\"Diagnosis\",\"body\":\"Could you send a close photo of the underside of a spotted leaf? A photo in daylight helps me check for pests.\"},{\"title\":\"Grow light ordered\",\"category\":\"Update\",\"body\":\"I’ve ordered the replacement grow light. I’ll confirm the installation time once it arrives.\"}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\nBrief: Show saved reply templates as title-only insertion chips, not snippet rows: Diagnosis, Ask for a leaf photo, body Could you send a photo of the spotted leaf? Leave surface and density unchanged.",
+    "format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "writer_line",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "c": {
+              "type": "string",
+              "const": "CannedReplies",
+              "enum": [
+                "CannedReplies"
+              ]
+            },
+            "categories": {
+              "minItems": 0,
+              "maxItems": 5,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16
+              }
+            },
+            "templates": {
+              "minItems": 1,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 28
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 16
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  }
+                },
+                "required": [
+                  "title",
+                  "category",
+                  "body"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "activeCategory": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "previewOnly": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "detail": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "brief"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "c",
+            "categories",
+            "templates",
+            "activeCategory",
+            "previewOnly",
+            "detail"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply": "{\"c\":\"CannedReplies\",\"categories\":[\"Diagnosis\"],\"templates\":[{\"title\":\"Ask for a leaf photo\",\"category\":\"Diagnosis\",\"body\":\"Could you send a photo of the spotted leaf?\"}],\"activeCategory\":null,\"previewOnly\":null,\"detail\":\"brief\"}",
+    "replies": [
+      "{\"c\":\"CannedReplies\",\"categories\":[\"Diagnosis\"],\"templates\":[{\"title\":\"Ask for a leaf photo\",\"category\":\"Diagnosis\",\"body\":\"Could you send a photo of the spotted leaf?\"}],\"activeCategory\":null,\"previewOnly\":null,\"detail\":\"brief\"}",
+      "{\"c\":\"CannedReplies\",\"categories\":[\"Diagnosis\"],\"templates\":[{\"title\":\"Ask for a leaf photo\",\"category\":\"Diagnosis\",\"body\":\"Could you send a photo of the spotted leaf?\"}],\"activeCategory\":\"Diagnosis\",\"previewOnly\":null,\"detail\":\"brief\"}",
+      "{\n  \"c\": \"CannedReplies\",\n  \"categories\": [\"Diagnosis\"],\n  \"templates\": [\n    {\n      \"title\": \"Ask for a leaf photo\",\n      \"category\": \"Diagnosis\",\n      \"body\": \"Could you send a photo of the spotted leaf?\"\n    }\n  ],\n  \"activeCategory\": \"Diagnosis\",\n  \"previewOnly\": null,\n  \"detail\": \"brief\"\n}"
     ]
   },
   "CannedReplies%2Fwrite%2FShow%20saved%20reply%20templates%20as%20title-only%20insertion%20chips%2C%20not%20snippet%20rows%3A%20Diagnosis%2C%20Ask%20for%20a%20leaf%20photo%2C%20body%20Could%20you%20send%20a%20photo%20of%20the%20spotted%20leaf%3F%20Leave%20surface%20and%20density%20unchanged./37e3446793dea1cd/674e815d8632dbfe": {
@@ -80194,6 +80481,921 @@
       "{\n  \"id\": \"request_detail_requests_updates\",\n  \"title\": null,\n  \"components\": [\n    {\n      \"id\": \"header_back\",\n      \"c\": \"Header\",\n      \"density\": null,\n      \"emphasis\": null,\n      \"detail\": null,\n      \"style\": \"back\",\n      \"title\": \"SR-41\",\n      \"sub\": null,\n      \"action\": null\n    },\n    {\n      \"id\": \"summary_card\",\n      \"c\": \"Card\",\n      \"density\": null,\n      \"emphasis\": null,\n      \"surface\": null,\n      \"media\": null,\n      \"detail\": null,\n      \"tone\": null,\n      \"title\": \"Slipping chain report\",\n      \"body\": \"Chain slipped on unit 3. Part due tomorrow.\",\n      \"meta\": null,\n      \"badge\": null,\n      \"reward\": null,\n      \"duration\": null,\n      \"icon\": null,\n      \"photo\": null,\n      \"goto\": null\n    },\n    {\n      \"id\": \"request_thread\",\n      \"c\": \"RequestThread\",\n      \"density\": null,\n      \"detail\": null,\n      \"number\": \"SR-41\",\n      \"entries\": [\n        {\n          \"by\": \"Ella\",\n          \"date\": \"2026-11-19\",\n          \"time\": \"10:00\",\n          \"audience\": \"requester\",\n          \"kind\": \"message\",\n          \"text\": \"The part is due tomorrow.\",\n          \"photo\": null,\n          \"file\": null,\n          \"goto\": null,\n          \"from\": null,\n          \"to\": null,\n          \"who\": null,\n          \"order\": null\n        },\n        {\n          \"by\": \"Ella\",\n          \"date\": \"2026-11-19\",\n          \"time\": \"10:10\",\n          \"audience\": \"internal\",\n          \"kind\": \"status\",\n          \"text\": null,\n          \"photo\": null,\n          \"file\": null,\n          \"goto\": null,\n          \"from\": \"working\",\n          \"to\": \"waiting\",\n          \"who\": null,\n          \"order\": null\n        }\n      ],\n      \"draft\": null,\n      \"audience\": null,\n      \"cannedGoto\": null\n    }\n  ]\n}",
       "{\n  \"id\": \"request_detail_requests_updates\",\n  \"title\": null,\n  \"components\": [\n    {\n      \"id\": \"header_back\",\n      \"c\": \"Header\",\n      \"density\": null,\n      \"emphasis\": null,\n      \"detail\": null,\n      \"style\": \"back\",\n      \"title\": \"Request SR-41\",\n      \"sub\": null,\n      \"action\": null\n    },\n    {\n      \"id\": \"card_summary\",\n      \"c\": \"Card\",\n      \"density\": null,\n      \"emphasis\": null,\n      \"surface\": \"card\",\n      \"media\": null,\n      \"detail\": null,\n      \"tone\": \"neutral\",\n      \"title\": \"Slipping Chain Report\",\n      \"body\": \"The chain is slipping on the drive sprocket. Replacement part is due tomorrow.\",\n      \"meta\": \"SR-41\",\n      \"badge\": \"Verified\",\n      \"reward\": null,\n      \"duration\": null,\n      \"icon\": null,\n      \"photo\": null,\n      \"goto\": null\n    },\n    {\n      \"id\": \"thread_sr41\",\n      \"c\": \"RequestThread\",\n      \"density\": null,\n      \"detail\": null,\n      \"number\": \"SR-41\",\n      \"entries\": [\n        {\n          \"by\": \"Ella\",\n          \"date\": \"2026-11-19\",\n          \"time\": \"10:00\",\n          \"audience\": \"requester\",\n          \"kind\": \"message\",\n          \"text\": \"The part is due tomorrow.\",\n          \"photo\": null,\n          \"file\": null,\n          \"goto\": null,\n          \"from\": null,\n          \"to\": null,\n          \"who\": null,\n          \"order\": null\n        },\n        {\n          \"by\": \"Ella\",\n          \"date\": \"2026-11-19\",\n          \"time\": \"10:10\",\n          \"audience\": \"internal\",\n          \"kind\": \"status\",\n          \"text\": null,\n          \"photo\": null,\n          \"file\": null,\n          \"goto\": null,\n          \"from\": \"working\",\n          \"to\": \"waiting\",\n          \"who\": null,\n          \"order\": null\n        }\n      ],\n      \"draft\": null,\n      \"audience\": null,\n      \"cannedGoto\": null\n    }\n  ]\n}",
       "{\n  \"id\": \"request_detail_requests_updates\",\n  \"title\": \"SR-41 Updates\",\n  \"components\": [\n    {\"id\": \"header_sr41\", \"c\": \"Header\", \"density\": null, \"emphasis\": null, \"detail\": null, \"style\": \"back\", \"title\": \"SR-41 Request Details\", \"sub\": null, \"action\": null},\n    {\"id\": \"card_chain_summary\", \"c\": \"Card\", \"density\": null, \"emphasis\": null, \"surface\": \"card\", \"media\": null, \"detail\": null, \"tone\": \"neutral\", \"title\": \"Slipping Chain Report\", \"body\": \"Summary of the slipping chain issue\", \"meta\": null, \"badge\": null, \"reward\": null, \"duration\": null, \"icon\": null, \"photo\": null, \"goto\": null},\n    {\"id\": \"canned_replies_updates\", \"c\": \"CannedReplies\", \"categories\": [\"Status\", \"Parts\"], \"templates\": [{\"title\": \"Part ETA\", \"category\": \"Parts\", \"body\": \"The part is due tomorrow.\"}, {\"title\": \"Waiting on part\", \"category\": \"Status\", \"body\": \"We are currently waiting for the part to arrive.\"}], \"activeCategory\": null, \"detail\": \"brief\", \"surface\": null, \"density\": null},\n    {\"id\": \"thread_sr41\", \"c\": \"RequestThread\", \"density\": null, \"detail\": null, \"number\": \"SR-41\", \"entries\": [\n      {\"by\": \"Ella\", \"date\": \"2026-11-19\", \"time\": \"10:00\", \"audience\": \"requester\", \"kind\": \"message\", \"text\": \"The part is due tomorrow.\", \"photo\": null, \"file\": null, \"goto\": null, \"from\": null, \"to\": null, \"who\": null, \"order\": null},\n      {\"by\": \"Ella\", \"date\": \"2026-11-19\", \"time\": \"10:10\", \"audience\": \"internal\", \"kind\": \"status\", \"text\": null, \"photo\": null, \"file\": null, \"goto\": null, \"from\": \"working\", \"to\": \"waiting\", \"who\": null, \"order\": null}\n    ], \"draft\": null, \"audience\": null, \"cannedGoto\": \"canned_replies_updates\"}\n  ]\n}"
+    ]
+  },
+  "compose%2Frequest_detail%2Frequests_updates%2FShow%20a%20back%20heading%2C%20the%20slipping%20chain%20report%20summary%20card%2C%20then%20a%20request%20thread%20for%20SR-41%20with%20Ella's%20requester-visible%20message%20at%2010%3A00%20on%202026-11-19%20saying%20the%20part%20is%20due%20tomorrow%2C%20followed%20by%20an%20internal%20status%20change%20from%20working%20to%20waiting%20by%20Ella%20at%2010%3A10./773521faac654506/20d1eef60cfd03c5": {
+    "prompt": "Write one complete phone screen as JSON: {id,title?,components:[{id,c,...props}]}. Use unique snake_case ids for components; never put ids on array items. Use only listed props. Use null for absent optional fields, never write empty strings.\n\nLayout: request_detail/requests_updates. Job: Follow a request through verified resolution.\n\nBrief: Show a back heading, the slipping chain report summary card, then a request thread for SR-41 with Ella's requester-visible message at 10:00 on 2026-11-19 saying the part is due tomorrow, followed by an internal status change from working to waiting by Ella at 10:10.\nReturn compact JSON. When a layout says to omit a field the schema requires, write null for it instead.\n\nRecipe slots: [{\"id\":\"slot_0\",\"allow\":[\"Card\"],\"min\":1,\"max\":1},{\"id\":\"slot_1\",\"allow\":[\"CannedReplies\"],\"min\":0,\"max\":1},{\"id\":\"slot_2\",\"allow\":[\"RequestThread\"],\"min\":1,\"max\":1},{\"id\":\"slot_3\",\"allow\":[\"FileList\"],\"min\":0,\"max\":1}]. Match every required slot in order. Variants such as shelf, reply, month or mood are the component's style; Field/Camera variants are kind. prices means every Choice option has a price value; toggle means every List row has trail: toggle.\n\nScreen rules: two to nine content components outside overlays, total weight at most twelve, at most two weight-three components. One primary Button at most. Hero first in the body; a SectionTitle needs following content. Repeated types cannot be adjacent except Card and Field. Reply Composer is last after Bubbles. The host draws the screen title, navigation and toolbar. Write only content components. Do not invent color, size or layout props.\n\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\n\nAn explicit layout rule can request an axis. Catalog examples show JSON shape, not requested styling. Never infer an axis from the data alone. Variant limits: one hero emphasis and one cover collection per screen.\n\nLayout rule: Use an optional FileList only for authorized attachments on visible messages; reuse those messages' opaque file references.\n\nReal app content: {\"things\":[],\"items\":[]}\n\nCard: One thing with a little detail, optionally tappable to open it.\nprops: { emphasis?: normal|quiet|hero=\"normal\", media?: thumb|none|icon|cover=\"thumb\", detail?: full|brief=\"full\", tone?: neutral|good|warn|bad=\"neutral\", title: text≤40, body?: text≤120, meta?: text≤24, badge?: text≤40, reward?: text≤12, duration?: text≤12, icon?: dot|leaf|drop|dog|cat|calendar|calendar_days|clock|check|chevron_right|plus|minus|close|menu|search|settings|bell|bell_off|heart|star|bookmark|share|send|message|mail|phone|camera|image|video|mic|music|play|pause|square|undo|timer|alarm_clock|sun|moon|cloud|cloud_rain|thermometer|wind|flame|zap|battery|wifi|pin|map|navigation|compass|home|building|store|shopping_cart|shopping_bag|tag|gift|credit_card|wallet|banknote|piggy_bank|receipt|trending_up|trending_down|bar_chart|pie_chart|activity|target|trophy|medal|award|flag|user|users|user_plus|baby|smile|dumbbell|bike|footprints|heart_pulse|pill|stethoscope|apple|coffee|utensils|wine|pizza|carrot|sprout|flower|tree|mountain|waves|car|bus|plane|train|briefcase|graduation_cap|book_open|book|pencil|file_text|clipboard|clipboard_list|checklist|lock|unlock|key|shield|eye|link|paperclip|download|upload|trash|edit|filter|sliders|info|alert|help|sparkles|lightbulb|palette|scissors|wrench|hammer|package|truck|recycle|globe|languages|gamepad|ticket|paw|shirt|bed|bath|sofa|lamp|chevron_left|arrow_left|more|external_link|quote|circle_check, photo?: photo lib:<tag>|local:<n> or { kind: product|dish|plant|pet|place|room|item|media_cover|poster|cover, subject: text≤80 }, goto?: id snake_case }\nRule: Use null for every unrequested Card axis. Ordinary photos, icons and status text go in the content fields; they do not request a cover, tint or hidden detail.\nRule: A wide photo above the text changes media to cover only; leave other axes null unless explicitly requested.\nRule: Leave detail null for short copy; use brief only when asked to hide the body and meta. Keep both in the data.\nRule: Use badge for a short corner status. Put reward and duration pills in their own fields, using the requested wording verbatim (for example, keep \"20 points\", not \"20 pts\").\nRule: For a generated image that helps identify the record, use an accepted kind in `photo` and omit the icon. Keep `media` null for a normal thumbnail, or use `cover` only when the art leads. Preserve supplied photos. In an image slot, use a short plain noun phrase from the app’s world for `subject`; no style, camera, palette or layout words.\nexample: {\"c\":\"Card\",\"media\":null,\"title\":\"Fern\",\"body\":\"Bathroom · soft indirect light\",\"meta\":\"Water today\",\"photo\":\"lib:plants\",\"goto\":\"fern\"}\nweight: 2\n\nCannedReplies: Find a saved reply and put it in a support draft without sending it.\nprops: { categories: [0..5 text≤16], templates: [1..12 { title: text≤28, category?: text≤16, body: text≤240 }], activeCategory?: text≤16, previewOnly?: boolean=false, detail?: full|brief=\"full\" }\nRule: Every template category and activeCategory must match a declared category. Use null for an uncategorized template or to start on All. All is a built-in filter, not a category to write.\nRule: For title chips with no initial snippets set detail to \"brief\" and keep every template body.\nexample: {\"c\":\"CannedReplies\",\"categories\":[\"Diagnosis\",\"Update\"],\"templates\":[{\"title\":\"Ask for a leaf photo\",\"category\":\"Diagnosis\",\"body\":\"Could you send a close photo of the underside of a spotted leaf? A photo in daylight helps me check for pests.\"},{\"title\":\"Grow light ordered\",\"category\":\"Update\",\"body\":\"I’ve ordered the replacement grow light. I’ll confirm the installation time once it arrives.\"}]}\nweight: 3\n\nRequestThread: Follow one request through staff updates, work events and replies.\nprops: { detail?: full|brief=\"full\", number: text≤12, entries: [0..6 { by: text≤24, date: date YYYY-MM-DD, time: time HH:MM, audience: requester|internal, kind: message|status|assignment|work, text?: text≤240, photo?: photo lib:<tag>|local:<n>, file?: text≤32, goto?: id snake_case, from?: new|queued|working|waiting|resolved|closed, to?: new|queued|working|waiting|resolved|closed, who?: text≤24, order?: text≤12 }], draft?: text≤240, audience?: requester|internal=\"requester\", cannedGoto?: id snake_case }\nRule: Each entry has by, date, time and audience. Set only fields for its kind: message = text and optional photo or opaque file reference; status = from/to; assignment = who; work = order/goto. Other fields must be null.\nRule: Set cannedGoto only when given a screen id for opening saved reply templates. A message's file is the supplied opaque FileList reference, not a filename, URL, or path.\nRule: For shorter event details but the same reply text, use detail \"brief\". The host filters internal entries for requesters and authors new operational events.\nexample: {\"c\":\"RequestThread\",\"number\":\"LG-41\",\"draft\":\"The replacement grow light is due tomorrow.\",\"entries\":[{\"by\":\"Noor\",\"date\":\"2026-11-19\",\"time\":\"09:00\",\"audience\":\"internal\",\"kind\":\"assignment\",\"who\":\"Ella\"},{\"by\":\"Ella\",\"date\":\"2026-11-19\",\"time\":\"09:30\",\"audience\":\"internal\",\"kind\":\"work\",\"order\":\"WO-14\",\"goto\":\"work\"},{\"by\":\"Ella\",\"date\":\"2026-11-19\",\"time\":\"10:00\",\"audience\":\"requester\",\"kind\":\"status\",\"from\":\"working\",\"to\":\"waiting\"},{\"by\":\"Ella\",\"date\":\"2026-11-19\",\"time\":\"10:15\",\"audience\":\"internal\",\"kind\":\"message\",\"text\":\"The grow light cable is loose.\",\"photo\":\"local:1\"}]}\nweight: 2\n\nFileList: Show attached files and let people preview, download, or remove them.\nprops: { detail?: full|brief=\"full\", files: [1..6 { fileRef: text≤32, name: text≤48, ext: pdf|doc|sheet|zip|audio|other, sizeBytes: num 0.., pages?: int 1..9007199254740991, status: ready|downloading|missing|uploading|failed, goto?: id snake_case }], removable?: boolean=false, style?: rows|cards=\"rows\" }\nRule: Use only the supplied opaque fileRef, never a download URL or device path. Give sizeBytes in bytes. Use status \"ready\" for available demo or attached files; use \"downloading\" or \"missing\" only when stated. Keep goto null unless a preview screen id is supplied.\nRule: Use detail \"brief\" only if asked to hide the page count; keep pages in the data. Use style \"cards\" for stacked preview tiles, otherwise null for rows. Leave other axes null unless requested.\nRule: Use status \"uploading\" only for an active upload, and \"failed\" when an upload failed. Neither permits preview or download. A picker on a form is Field with kind \"file\"; don't represent it as a filename input.\nexample: {\"c\":\"FileList\",\"files\":[{\"fileRef\":\"demo_care\",\"name\":\"Fern care guide.pdf\",\"ext\":\"pdf\",\"sizeBytes\":240000,\"pages\":4,\"status\":\"ready\"},{\"fileRef\":\"demo_light\",\"name\":\"Light log.xlsx\",\"ext\":\"sheet\",\"sizeBytes\":18000,\"status\":\"ready\"},{\"fileRef\":\"demo_mixes\",\"name\":\"Potting recipes.zip\",\"ext\":\"zip\",\"sizeBytes\":4200000,\"status\":\"downloading\"}],\"removable\":true}\nweight: 2\n\nA valid default for this layout: {\"id\":\"request_detail_requests_updates\",\"components\":[{\"id\":\"c1\",\"c\":\"Card\",\"title\":\"Item one\",\"body\":\"Details\"},{\"id\":\"r1\",\"c\":\"RequestThread\",\"number\":\"0\",\"entries\":[]}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\n\nUse the supplied facts, not content from examples. Do not invent dates, status, measurements, or zero values for missing data. Keep all components focused on the screen's job; give the main action a clear label and avoid duplicate or unrelated actions. If a list explains a chart, show the corresponding details in chart order. For a grouped or filtered list, make instructions and action destinations clear enough to follow without guessing. Reply with JSON only.",
+    "format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "writer_screen",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "Card",
+                        "enum": [
+                          "Card"
+                        ]
+                      },
+                      "emphasis": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "quiet",
+                              "hero"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "media": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "thumb",
+                              "none",
+                              "icon",
+                              "cover"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "detail": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "full",
+                              "brief"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "tone": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "neutral",
+                              "good",
+                              "warn",
+                              "bad"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "body": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "badge": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "reward": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 12
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "duration": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 12
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "icon": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "dot",
+                              "leaf",
+                              "drop",
+                              "dog",
+                              "cat",
+                              "calendar",
+                              "calendar_days",
+                              "clock",
+                              "check",
+                              "chevron_right",
+                              "plus",
+                              "minus",
+                              "close",
+                              "menu",
+                              "search",
+                              "settings",
+                              "bell",
+                              "bell_off",
+                              "heart",
+                              "star",
+                              "bookmark",
+                              "share",
+                              "send",
+                              "message",
+                              "mail",
+                              "phone",
+                              "camera",
+                              "image",
+                              "video",
+                              "mic",
+                              "music",
+                              "play",
+                              "pause",
+                              "square",
+                              "undo",
+                              "timer",
+                              "alarm_clock",
+                              "sun",
+                              "moon",
+                              "cloud",
+                              "cloud_rain",
+                              "thermometer",
+                              "wind",
+                              "flame",
+                              "zap",
+                              "battery",
+                              "wifi",
+                              "pin",
+                              "map",
+                              "navigation",
+                              "compass",
+                              "home",
+                              "building",
+                              "store",
+                              "shopping_cart",
+                              "shopping_bag",
+                              "tag",
+                              "gift",
+                              "credit_card",
+                              "wallet",
+                              "banknote",
+                              "piggy_bank",
+                              "receipt",
+                              "trending_up",
+                              "trending_down",
+                              "bar_chart",
+                              "pie_chart",
+                              "activity",
+                              "target",
+                              "trophy",
+                              "medal",
+                              "award",
+                              "flag",
+                              "user",
+                              "users",
+                              "user_plus",
+                              "baby",
+                              "smile",
+                              "dumbbell",
+                              "bike",
+                              "footprints",
+                              "heart_pulse",
+                              "pill",
+                              "stethoscope",
+                              "apple",
+                              "coffee",
+                              "utensils",
+                              "wine",
+                              "pizza",
+                              "carrot",
+                              "sprout",
+                              "flower",
+                              "tree",
+                              "mountain",
+                              "waves",
+                              "car",
+                              "bus",
+                              "plane",
+                              "train",
+                              "briefcase",
+                              "graduation_cap",
+                              "book_open",
+                              "book",
+                              "pencil",
+                              "file_text",
+                              "clipboard",
+                              "clipboard_list",
+                              "checklist",
+                              "lock",
+                              "unlock",
+                              "key",
+                              "shield",
+                              "eye",
+                              "link",
+                              "paperclip",
+                              "download",
+                              "upload",
+                              "trash",
+                              "edit",
+                              "filter",
+                              "sliders",
+                              "info",
+                              "alert",
+                              "help",
+                              "sparkles",
+                              "lightbulb",
+                              "palette",
+                              "scissors",
+                              "wrench",
+                              "hammer",
+                              "package",
+                              "truck",
+                              "recycle",
+                              "globe",
+                              "languages",
+                              "gamepad",
+                              "ticket",
+                              "paw",
+                              "shirt",
+                              "bed",
+                              "bath",
+                              "sofa",
+                              "lamp",
+                              "chevron_left",
+                              "arrow_left",
+                              "more",
+                              "external_link",
+                              "quote",
+                              "circle_check"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "photo": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^(lib:[a-z][a-z0-9_]*|local:[1-9][0-9]*)$"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "product",
+                                  "dish",
+                                  "plant",
+                                  "pet",
+                                  "place",
+                                  "room",
+                                  "item",
+                                  "media_cover",
+                                  "poster",
+                                  "cover"
+                                ]
+                              },
+                              "subject": {
+                                "type": "string",
+                                "minLength": 2,
+                                "maxLength": 80
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "subject"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "goto": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "emphasis",
+                      "media",
+                      "detail",
+                      "tone",
+                      "title",
+                      "body",
+                      "meta",
+                      "badge",
+                      "reward",
+                      "duration",
+                      "icon",
+                      "photo",
+                      "goto"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "CannedReplies",
+                        "enum": [
+                          "CannedReplies"
+                        ]
+                      },
+                      "categories": {
+                        "minItems": 0,
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 16
+                        }
+                      },
+                      "templates": {
+                        "minItems": 1,
+                        "maxItems": 12,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 28
+                            },
+                            "category": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 16
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "body": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "category",
+                            "body"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "activeCategory": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 16
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "previewOnly": {
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "detail": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "full",
+                              "brief"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "categories",
+                      "templates",
+                      "activeCategory",
+                      "previewOnly",
+                      "detail"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "RequestThread",
+                        "enum": [
+                          "RequestThread"
+                        ]
+                      },
+                      "detail": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "full",
+                              "brief"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "number": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 12
+                      },
+                      "entries": {
+                        "minItems": 0,
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "by": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 24
+                            },
+                            "date": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "time": {
+                              "type": "string",
+                              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                            },
+                            "audience": {
+                              "type": "string",
+                              "enum": [
+                                "requester",
+                                "internal"
+                              ]
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "message",
+                                "status",
+                                "assignment",
+                                "work"
+                              ]
+                            },
+                            "text": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 240
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "photo": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^(lib:[a-z][a-z0-9_]*|local:[1-9][0-9]*)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "file": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 32
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "goto": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]*$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "from": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "new",
+                                    "queued",
+                                    "working",
+                                    "waiting",
+                                    "resolved",
+                                    "closed"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "to": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "new",
+                                    "queued",
+                                    "working",
+                                    "waiting",
+                                    "resolved",
+                                    "closed"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "who": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 24
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "order": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 12
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "by",
+                            "date",
+                            "time",
+                            "audience",
+                            "kind",
+                            "text",
+                            "photo",
+                            "file",
+                            "goto",
+                            "from",
+                            "to",
+                            "who",
+                            "order"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "draft": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "audience": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "requester",
+                              "internal"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "cannedGoto": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "detail",
+                      "number",
+                      "entries",
+                      "draft",
+                      "audience",
+                      "cannedGoto"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "FileList",
+                        "enum": [
+                          "FileList"
+                        ]
+                      },
+                      "detail": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "full",
+                              "brief"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "files": {
+                        "minItems": 1,
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "fileRef": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 48
+                            },
+                            "ext": {
+                              "type": "string",
+                              "enum": [
+                                "pdf",
+                                "doc",
+                                "sheet",
+                                "zip",
+                                "audio",
+                                "other"
+                              ]
+                            },
+                            "sizeBytes": {
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            "pages": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "ready",
+                                "downloading",
+                                "missing",
+                                "uploading",
+                                "failed"
+                              ]
+                            },
+                            "goto": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]*$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "fileRef",
+                            "name",
+                            "ext",
+                            "sizeBytes",
+                            "pages",
+                            "status",
+                            "goto"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "removable": {
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "style": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "rows",
+                              "cards"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "detail",
+                      "files",
+                      "removable",
+                      "style"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "components"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply": "{\n  \"id\": \"request_detail_requests_updates\",\n  \"title\": null,\n  \"components\": [\n    {\n      \"id\": \"slipping_chain_summary\",\n      \"c\": \"Card\",\n      \"emphasis\": null,\n      \"media\": null,\n      \"detail\": \"brief\",\n      \"tone\": \"warn\",\n      \"title\": \"Slipping chain report\",\n      \"body\": \"Parts delayed, rescheduled delivery\",\n      \"meta\": null,\n      \"badge\": null,\n      \"reward\": null,\n      \"duration\": null,\n      \"icon\": null,\n      \"photo\": null,\n      \"goto\": null\n    },\n    {\n      \"id\": \"request_thread\",\n      \"c\": \"RequestThread\",\n      \"detail\": null,\n      \"number\": \"SR-41\",\n      \"entries\": [\n        {\n          \"by\": \"Ella\",\n          \"date\": \"2026-11-19\",\n          \"time\": \"10:00\",\n          \"audience\": \"requester\",\n          \"kind\": \"message\",\n          \"text\": \"The part is due tomorrow.\",\n          \"photo\": null,\n          \"file\": null,\n          \"goto\": null,\n          \"from\": null,\n          \"to\": null,\n          \"who\": null,\n          \"order\": null\n        },\n        {\n          \"by\": \"Ella\",\n          \"date\": \"2026-11-19\",\n          \"time\": \"10:10\",\n          \"audience\": \"internal\",\n          \"kind\": \"status\",\n          \"text\": null,\n          \"photo\": null,\n          \"file\": null,\n          \"goto\": null,\n          \"from\": \"working\",\n          \"to\": \"waiting\",\n          \"who\": null,\n          \"order\": null\n        }\n      ],\n      \"draft\": null,\n      \"audience\": null,\n      \"cannedGoto\": null\n    }\n  ]\n}",
+    "replies": [
+      "{\n  \"id\": \"request_detail_requests_updates\",\n  \"title\": null,\n  \"components\": [\n    {\n      \"id\": \"slipping_chain_summary\",\n      \"c\": \"Card\",\n      \"emphasis\": null,\n      \"media\": null,\n      \"detail\": \"brief\",\n      \"tone\": \"warn\",\n      \"title\": \"Slipping chain report\",\n      \"body\": \"Parts delayed, rescheduled delivery\",\n      \"meta\": null,\n      \"badge\": null,\n      \"reward\": null,\n      \"duration\": null,\n      \"icon\": null,\n      \"photo\": null,\n      \"goto\": null\n    },\n    {\n      \"id\": \"request_thread\",\n      \"c\": \"RequestThread\",\n      \"detail\": null,\n      \"number\": \"SR-41\",\n      \"entries\": [\n        {\n          \"by\": \"Ella\",\n          \"date\": \"2026-11-19\",\n          \"time\": \"10:00\",\n          \"audience\": \"requester\",\n          \"kind\": \"message\",\n          \"text\": \"The part is due tomorrow.\",\n          \"photo\": null,\n          \"file\": null,\n          \"goto\": null,\n          \"from\": null,\n          \"to\": null,\n          \"who\": null,\n          \"order\": null\n        },\n        {\n          \"by\": \"Ella\",\n          \"date\": \"2026-11-19\",\n          \"time\": \"10:10\",\n          \"audience\": \"internal\",\n          \"kind\": \"status\",\n          \"text\": null,\n          \"photo\": null,\n          \"file\": null,\n          \"goto\": null,\n          \"from\": \"working\",\n          \"to\": \"waiting\",\n          \"who\": null,\n          \"order\": null\n        }\n      ],\n      \"draft\": null,\n      \"audience\": null,\n      \"cannedGoto\": null\n    }\n  ]\n}",
+      "{\"id\":\"request_detail_requests_updates\",\"title\":\"Requests · Updates\",\"components\":[{\"id\":\"back_heading\",\"c\":\"Card\",\"emphasis\":null,\"media\":null,\"detail\":null,\"tone\":null,\"title\":\"Back\",\"body\":null,\"meta\":null,\"badge\":null,\"reward\":null,\"duration\":null,\"icon\":null,\"photo\":null,\"goto\":null},{\"id\":\"slipping_chain_report\",\"c\":\"Card\",\"emphasis\":null,\"media\":null,\"detail\":null,\"tone\":\"warn\",\"title\":\"Slipping chain report\",\"body\":\"Chain is delayed; part due tomorrow.\",\"meta\":null,\"badge\":null,\"reward\":null,\"duration\":null,\"icon\":\"alert\",\"photo\":null,\"goto\":null},{\"id\":\"request_thread\",\"c\":\"RequestThread\",\"detail\":null,\"number\":\"SR-41\",\"entries\":[{\"by\":\"Ella\",\"date\":\"2026-11-19\",\"time\":\"10:00\",\"audience\":\"requester\",\"kind\":\"message\",\"text\":\"The part is due tomorrow.\",\"photo\":null,\"file\":null,\"goto\":null,\"from\":null,\"to\":null,\"who\":null,\"order\":null},{\"by\":\"Ella\",\"date\":\"2026-11-19\",\"time\":\"10:10\",\"audience\":\"internal\",\"kind\":\"status\",\"text\":null,\"photo\":null,\"file\":null,\"goto\":null,\"from\":\"working\",\"to\":\"waiting\",\"who\":null,\"order\":null}],\"draft\":null,\"audience\":\"requester\",\"cannedGoto\":null}]}",
+      "{\"id\":\"request_detail_requests_updates\",\"title\":\"Slipping Chain Report\",\"components\":[{\"id\":\"summary_card\",\"c\":\"Card\",\"emphasis\":null,\"media\":null,\"detail\":null,\"tone\":\"warn\",\"title\":\"Slipping chain report\",\"body\":\"Chain slipped 3 times during the last shift. Inspect and replace as needed.\",\"meta\":null,\"badge\":null,\"reward\":null,\"duration\":null,\"icon\":null,\"photo\":null,\"goto\":null},{\"id\":\"thread\",\"c\":\"RequestThread\",\"detail\":null,\"number\":\"SR-41\",\"entries\":[{\"by\":\"Ella\",\"date\":\"2026-11-19\",\"time\":\"10:00\",\"audience\":\"requester\",\"kind\":\"message\",\"text\":\"The part is due tomorrow.\",\"photo\":null,\"file\":null,\"goto\":null,\"from\":null,\"to\":null,\"who\":null,\"order\":null},{\"by\":\"Ella\",\"date\":\"2026-11-19\",\"time\":\"10:10\",\"audience\":\"internal\",\"kind\":\"status\",\"text\":null,\"photo\":null,\"file\":null,\"goto\":null,\"from\":\"working\",\"to\":\"waiting\",\"who\":null,\"order\":null}],\"draft\":null,\"audience\":null,\"cannedGoto\":null}]}"
     ]
   },
   "compose%2Frequest_detail%2Frequests_updates%2FShow%20a%20back%20heading%2C%20the%20slipping%20chain%20report%20summary%20card%2C%20then%20a%20request%20thread%20for%20SR-41%20with%20Ella's%20requester-visible%20message%20at%2010%3A00%20on%202026-11-19%20saying%20the%20part%20is%20due%20tomorrow%2C%20followed%20by%20an%20internal%20status%20change%20from%20working%20to%20waiting%20by%20Ella%20at%2010%3A10./9ca30337b948cfa6/f712b35586578c8c": {
