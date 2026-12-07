@@ -130,7 +130,22 @@ export const variantMoves: Readonly<Partial<Record<string, readonly VariantMove[
   ],
   AccountCard: [{ from: "style", values: { stacked: { arrange: "rows" } } }],
   Loan: [{ from: "style", values: { summary: { detail: "brief" }, schedule: { detail: "full" } } }],
-  Payoff: [{ from: "style", values: { plan: { detail: "full" }, compact: { detail: "brief" } } }],
+  Payoff: [
+    {
+      from: "style",
+      values: { plan: { detail: "full" }, compact: { detail: "brief" } },
+      prepare: (props) => ({
+        ...props,
+        ...(Array.isArray(props.debts) && {
+          debts: props.debts.map((debt: unknown) => {
+            if (!debt || typeof debt !== "object" || !("firstDue" in debt)) return debt;
+            const { firstDue, ...rest } = debt;
+            return { first_due: firstDue, ...rest };
+          }),
+        }),
+      }),
+    },
+  ],
   Slots: [{ from: "style", values: { grid: { arrange: "grid" }, list: { arrange: "rows" } } }],
   Library: [
     {
