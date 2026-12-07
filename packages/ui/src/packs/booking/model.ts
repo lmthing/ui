@@ -34,7 +34,11 @@ export const model = {
       purpose: "Books a service or a class, joins a waitlist, uses a session pack.",
       identity: "client",
     },
-    staff: { name: "Staff", purpose: "Runs the sessions: sets working hours, checks people in.", identity: "staff" },
+    staff: {
+      name: "Staff",
+      purpose: "Runs the sessions: sets working hours, checks people in.",
+      identity: "staff",
+    },
   },
   types: {
     service: {
@@ -501,7 +505,13 @@ export const model = {
         place: "session.place",
         status: {
           map: "status",
-          to: { requested: "pending", booked: "confirmed", checked_in: "checked_in", no_show: "no_show", cancelled: "cancelled" },
+          to: {
+            requested: "pending",
+            booked: "confirmed",
+            checked_in: "checked_in",
+            no_show: "no_show",
+            cancelled: "cancelled",
+          },
         },
         style: { fixed: "card", why: "a client's own booking, with reschedule and cancel" },
         goto: { goto: "booking" },
@@ -604,6 +614,7 @@ export const model = {
       shows: "one",
       type: "pass",
       props: {
+        fromRecords: { fixed: true, why: "the pass balance is the current graph record" },
         packId: { id: true },
         title: "title",
         total: "total",

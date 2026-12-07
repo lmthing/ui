@@ -30,7 +30,11 @@ export const meta = {
   parts: ["root", "title", "follow", "lines", "empty"],
   items: { key: "lines", parts: ["root", "at", "speaker", "text", "save"] },
   states: ["filled", "empty", "loading"],
-  actions: { parts: { follow: ["toggle"] }, items: { root: ["press"], save: ["press"] } },
+  actions: {
+    parts: { follow: ["toggle"] },
+    items: { root: ["press"], save: ["press"] },
+    when: { follow: { fromRecords: false }, root: { fromRecords: false }, save: { fromRecords: false } },
+  },
   hostCommands: {
     identity: ({ row }) => row && transcriptLineIdentity(row),
     items: {
@@ -64,6 +68,7 @@ const line = z.strictObject({
 export const props = z
   .strictObject({
     ...c.variantProps(meta.variants),
+    fromRecords: z.boolean().default(false),
     lines: z.array(line).min(2).max(maxLines),
     current: z
       .int()
@@ -140,6 +145,7 @@ type Line = TranscriptProps["lines"][number];
 type TranscriptRowProps = Layout & {
   line: Line;
   active: boolean;
+  fromRecords: boolean;
   status: c.HostOperation["status"] | undefined;
 };
 const hourInSeconds = 3600;
@@ -183,7 +189,7 @@ function TranscriptTime({ detail, showsHours, density }: Layout, time: string, l
 }
 
 function TranscriptRow(row: TranscriptRowProps) {
-  const { line, active, density, style, showsHours, status } = row;
+  const { line, active, density, style, showsHours, status, fromRecords } = row;
   const { screen, component } = kit.usePartContext();
   const { controller } = kit.useKit();
   const {
@@ -200,7 +206,7 @@ function TranscriptRow(row: TranscriptRowProps) {
   const speaker = line.speaker
     ? { text: line.speaker, part: "speaker", role: "meta" as const, tone: "muted" as const }
     : undefined;
-  const save = loading ? (
+  const save = fromRecords ? null : loading ? (
     <kit.KitAction icon="bookmark" part={null} kind="quiet" />
   ) : (
     <SaveLine {...{ line, status }} />
@@ -247,19 +253,22 @@ function TranscriptHeader(
   words: ReturnType<typeof mediaWordsFor>["transcript"],
   follow: boolean,
   density: c.ThemeDensity,
+  fromRecords: boolean,
 ) {
   return (
     <kit.KitGrid fitLast density={density}>
       <kit.KitHeader density={density} title={{ text: words.label, part: "title" }} />
-      <kit.KitRow
-        inset="none"
-        inline
-        label={words.follow}
-        density={density}
-        trailing={<kit.KitTrail kind="toggle" part="follow" label={words.follow} on={follow} />}
-      >
-        <kit.KitLayoutText density={density} line={{ text: words.follow, role: "meta", tone: "muted" }} />
-      </kit.KitRow>
+      {!fromRecords && (
+        <kit.KitRow
+          inset="none"
+          inline
+          label={words.follow}
+          density={density}
+          trailing={<kit.KitTrail kind="toggle" part="follow" label={words.follow} on={follow} />}
+        >
+          <kit.KitLayoutText density={density} line={{ text: words.follow, role: "meta", tone: "muted" }} />
+        </kit.KitRow>
+      )}
     </kit.KitGrid>
   );
 }
@@ -269,7 +278,7 @@ export function Transcript(input: TranscriptProps) {
   const {
     words: { transcript: words },
   } = kit.useWords(mediaWordsFor);
-  const { style, detail, lines } = input;
+  const { style, detail, lines, fromRecords } = input;
   const { density } = kit.useKit();
   const live = kit.useLiveControls(meta, input);
   const operations = kit.useHostOperations();
@@ -279,12 +288,12 @@ export function Transcript(input: TranscriptProps) {
     playhead: typeof live.playhead === "number" ? live.playhead : undefined,
   });
   const item = lines[active]?.id;
-  const follow = live.follow === true;
+  const follow = !fromRecords && live.follow === true;
   const loading = state === "loading";
   const showsHours = lines.some(({ at }) => at >= hourInSeconds);
   const content = (
     <>
-      {TranscriptHeader(words, follow, density)}
+      {TranscriptHeader(words, follow, density, fromRecords)}
       <kit.KitScroll
         part="lines"
         label={words.label}
@@ -298,7 +307,7 @@ export function Transcript(input: TranscriptProps) {
           {(loading ? lines.slice(0, 3) : lines).map((line, index) => (
             <TranscriptRow
               key={line.id}
-              {...{ line, density, style, detail, showsHours }}
+              {...{ line, density, style, detail, showsHours, fromRecords }}
               active={index === active}
               status={operations.find(({ row }) => row === line.id)?.status}
             />

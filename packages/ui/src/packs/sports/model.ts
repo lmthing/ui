@@ -763,6 +763,7 @@ export const model = {
       shows: "one",
       type: "match",
       props: {
+        fromRecords: { fixed: true, why: "the final score comes from recorded match incidents" },
         home: "home",
         away: "away",
         homeScore: { count: "incident", via: "match", where: { kind: ["goal"], side: ["home"] } },
@@ -865,6 +866,7 @@ export const model = {
       shows: "one",
       type: "match",
       props: {
+        fromRecords: { fixed: true, why: "the feed reads incidents already stored in the graph" },
         events: {
           rows: "incident",
           via: "match",

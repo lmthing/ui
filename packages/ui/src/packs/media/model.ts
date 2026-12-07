@@ -447,6 +447,7 @@ export const model = {
       type: "episode",
       where: { captions: ["ready"] },
       props: {
+        fromRecords: { fixed: true, why: "the episode page draws captions without a connected player" },
         style: { fixed: "spoken", why: "a podcast is narration and dialogue" },
         lines: {
           rows: "line",

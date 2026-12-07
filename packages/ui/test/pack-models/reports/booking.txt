@@ -81,6 +81,7 @@
   leave.press -> job leave_waitlist (Leave the waitlist, client)
   review.press -> not drawn: no offer deadline is bound
 ## SessionPack: satisfied (client; shows one pass)
+  fromRecords <- fixed true: the pass balance is the current graph record
   packId <- pass id
   title <- pass.title (text)
   total <- pass.total (integer)

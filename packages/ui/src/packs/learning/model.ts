@@ -796,6 +796,7 @@ export const model = {
       shows: "one",
       type: "solution",
       props: {
+        fromRecords: { fixed: true, why: "the worked steps were already written and need no solver" },
         subject: "course.title",
         problem: "problem",
         answer: "answer",

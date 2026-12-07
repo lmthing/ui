@@ -44,7 +44,7 @@ export const meta = {
   actions: {
     parts: { edit: ["press"] },
     items: { root: ["press"], open: ["press"] },
-    when: { root: { internal: true }, open: { kind: "url" } },
+    when: { root: { internal: true }, open: { kind: "url", fromRecords: false } },
     noGoto: { items: ["open"] },
   },
   partTiers: { open: "service" },
@@ -107,6 +107,7 @@ const link = z
 export const props = z
   .strictObject({
     ...c.variantProps(meta.variants),
+    fromRecords: z.boolean().default(false),
     projectRef: c.text(32).meta({ read: false }),
     title: c.text(40).meta({ read: false }),
     objective: c.text(240).meta({ read: false }),
@@ -116,6 +117,10 @@ export const props = z
     sections: z.array(z.strictObject({ heading: c.text(24), body: c.text(160) })).max(3),
     links: z.array(link).max(5),
     editGoto: c.screenId.optional(),
+  })
+  .refine(({ fromRecords, links }) => !fromRecords || links.every(({ kind }) => kind !== "url"), {
+    path: ["links"],
+    message: "Record-fed briefs list internal project resources only",
   })
   .refine(({ start, target }) => !start || !target || start <= target, {
     path: ["target"],

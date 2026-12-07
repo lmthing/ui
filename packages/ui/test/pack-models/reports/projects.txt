@@ -1,5 +1,6 @@
 # projects
 ## ProjectBrief: satisfied (lead; shows one project)
+  fromRecords <- fixed true: the graph supplies the brief and internal links
   projectRef <- project.code (text)
   title <- project.title (text)
   objective <- project.objective (text)

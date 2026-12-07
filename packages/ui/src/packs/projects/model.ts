@@ -501,6 +501,7 @@ export const model = {
       shows: "one",
       type: "project",
       props: {
+        fromRecords: { fixed: true, why: "the graph supplies the brief and internal links" },
         projectRef: "code",
         title: "title",
         objective: "objective",

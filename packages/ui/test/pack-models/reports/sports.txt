@@ -10,6 +10,7 @@
   style <- fixed "list": show every fixture, not just the next match
   root.press -> opens the record
 ## Scoreboard: satisfied (supporter; shows one match)
+  fromRecords <- fixed true: the final score comes from recorded match incidents
   home <- match.home (text)
   away <- match.away (text)
   homeScore <- count of Match incidents
@@ -68,6 +69,7 @@
   points[].event <- momentum.event (text)
   root.select -> looks only: inspects the recorded estimate at that point in the match
 ## MatchFeed: satisfied (captain; shows one match)
+  fromRecords <- fixed true: the feed reads incidents already stored in the graph
   events <- Match incidents of the Completed match
   events[].minute <- incident.minute (integer)
   events[].side <- incident.side (enum)

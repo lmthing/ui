@@ -56,7 +56,11 @@ export const meta = {
   },
   confirmParts: ["home", "away"],
   ...scoreboardRecord,
-  live: { derive: () => ({ $liveClock: true }) },
+  recordRuntime: {
+    ...scoreboardRecord.recordRuntime,
+    project: (context) => (context.props.fromRecords ? {} : scoreboardRecord.recordRuntime.project(context)),
+  },
+  live: { derive: ({ fromRecords }) => ({ $liveClock: !fromRecords }) },
   clocks: [
     {
       id: "match_clock",
@@ -74,6 +78,7 @@ export const meta = {
 export const props = z
   .strictObject({
     ...c.variantProps(meta.variants),
+    fromRecords: z.boolean().default(false),
     home: c.text(20),
     away: c.text(20),
     homeScore: number,
@@ -100,7 +105,7 @@ export const props = z
   )
   .refine(({ bases }) => !bases || new Set(bases).size === bases.length, { path: ["bases"] })
   // Mark parsed inputs for the clock without adding a field to wire snapshots or pack validators.
-  .overwrite((value) => Object.defineProperty(value, "$liveClock", { value: true }));
+  .overwrite((value) => Object.defineProperty(value, "$liveClock", { value: !value.fromRecords }));
 
 export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props> {
   const thing = c.thingOf(cast);
@@ -311,7 +316,7 @@ function ScoreDetails({ input, density }: { input: ScoreView; density: c.ThemeDe
 
 export function Scoreboard(seed: c.Props<typeof props, typeof meta>) {
   // React copies enumerable props, so opt in again at the view's projection boundary.
-  const input = kit.useLiveControls(meta, { ...seed, $liveClock: true }) as ScoreView;
+  const input = kit.useLiveControls(meta, { ...seed, $liveClock: !seed.fromRecords }) as ScoreView;
   const loading = kit.useComponentState() === "loading";
   const {
     lang,

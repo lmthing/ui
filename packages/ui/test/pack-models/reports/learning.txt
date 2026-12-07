@@ -122,6 +122,7 @@
   overflow = "all" (look)
   subject <- solution.course.title (text)
   problem <- solution.problem (text)
+  fromRecords <- fixed true: the worked steps were already written and need no solver
   steps <- Solution steps of the Worked example
   steps[].title <- step.title (text)
   steps[].explanation <- step.explanation (text)
