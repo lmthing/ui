@@ -9,15 +9,15 @@ import type { ledgerRows } from "../ledger";
 import { propertyWordsFor } from "../lang";
 
 type Charge = {
-  chargeRef: string;
-  unitRef: string;
+  charge_ref: string;
+  unit_ref: string;
   unit: string;
   occupant: string;
   due: string;
   amount: number;
 };
 type Receipt = {
-  chargeRef: string;
+  charge_ref: string;
   date: string;
   amount: number;
   method: "cash" | "transfer" | "card";
@@ -76,13 +76,13 @@ export function rentGroups<T extends LedgerLine>(lines: readonly T[]) {
   const byCharge = new Map<string, Extract<T, { kind: "receipt" }>[]>();
   for (const line of lines) {
     if (!line.visible || line.kind !== "receipt") continue;
-    const receipts = byCharge.get(line.chargeRef) ?? [];
+    const receipts = byCharge.get(line.charge_ref) ?? [];
     receipts.push(line as Extract<T, { kind: "receipt" }>);
-    byCharge.set(line.chargeRef, receipts);
+    byCharge.set(line.charge_ref, receipts);
   }
   return lines.flatMap((line) =>
     line.visible && line.kind === "charge"
-      ? [{ charge: line as Extract<T, { kind: "charge" }>, receipts: byCharge.get(line.chargeRef) ?? [] }]
+      ? [{ charge: line as Extract<T, { kind: "charge" }>, receipts: byCharge.get(line.charge_ref) ?? [] }]
       : [],
   );
 }

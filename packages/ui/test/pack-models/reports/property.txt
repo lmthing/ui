@@ -100,16 +100,16 @@
 ## RentRoll: satisfied (manager; shows one charge)
   month <- the month of charge.due
   charges <- Rent charges
-  charges[].chargeRef <- charge.code (text)
-  charges[].letRef <- charge.tenancy.code (text)
-  charges[].unitRef <- charge.tenancy.unit.code (text)
+  charges[].charge_ref <- charge.code (text)
+  charges[].let_ref <- charge.tenancy.code (text)
+  charges[].unit_ref <- charge.tenancy.unit.code (text)
   charges[].unit <- charge.tenancy.unit.title (text)
   charges[].occupant <- charge.tenancy.occupant (text)
   charges[].due <- charge.due (date)
   charges[].amount <- charge.amount (money)
   receipts <- Rent receipts
-  receipts[].receiptRef <- rent_receipt.code (text)
-  receipts[].chargeRef <- rent_receipt.charge.code (text)
+  receipts[].receipt_ref <- rent_receipt.code (text)
+  receipts[].charge_ref <- rent_receipt.charge.code (text)
   receipts[].date <- rent_receipt.date (date)
   receipts[].amount <- rent_receipt.amount (money)
   receipts[].method <- rent_receipt.method (enum)

@@ -133,10 +133,10 @@ it("keeps precisely paid charges settled and isolates future charges", () => {
   const receipt = sample.receipts[0]!;
   const input = {
     ...sample,
-    charges: [settled, { ...settled, chargeRef: "future", due: "2026-12-01" }],
+    charges: [settled, { ...settled, charge_ref: "future", due: "2026-12-01" }],
     receipts: [
       { ...receipt, amount: 0.7 },
-      { ...receipt, receiptRef: "second", amount: 0.1 },
+      { ...receipt, receipt_ref: "second", amount: 0.1 },
     ],
   };
   const ledger = readComponent(RentRoll, input, "r1").join("\n");
@@ -147,7 +147,7 @@ it("keeps precisely paid charges settled and isolates future charges", () => {
   const outstanding = readComponent(RentRoll, { ...input, style: "outstanding" }, "r1").join("\n");
   expect(outstanding).not.toContain("/record press");
   expect(
-    RentRoll.props.safeParse({ ...input, receipts: [{ ...receipt, chargeRef: "missing" }] }).success,
+    RentRoll.props.safeParse({ ...input, receipts: [{ ...receipt, charge_ref: "missing" }] }).success,
   ).toBe(false);
 });
 

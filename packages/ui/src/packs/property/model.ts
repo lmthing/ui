@@ -1061,9 +1061,9 @@ export const model = {
           rows: "charge",
           order: "due",
           cells: {
-            chargeRef: "code",
-            letRef: "tenancy.code",
-            unitRef: "tenancy.unit.code",
+            charge_ref: "code",
+            let_ref: "tenancy.code",
+            unit_ref: "tenancy.unit.code",
             unit: "tenancy.unit.title",
             occupant: "tenancy.occupant",
             due: "due",
@@ -1074,8 +1074,8 @@ export const model = {
           rows: "rent_receipt",
           order: "date",
           cells: {
-            receiptRef: "code",
-            chargeRef: "charge.code",
+            receipt_ref: "code",
+            charge_ref: "charge.code",
             date: "date",
             amount: "amount",
             method: "method",

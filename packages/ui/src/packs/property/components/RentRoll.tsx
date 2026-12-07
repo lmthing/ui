@@ -38,12 +38,12 @@ export const meta = {
 } as const satisfies c.Meta;
 // prettier-ignore
 const charge = z.strictObject({
-  chargeRef: ref, letRef: ref, unitRef: ref, unit: c.text(32), occupant: c.text(24),
+  charge_ref: ref, let_ref: ref, unit_ref: ref, unit: c.text(32), occupant: c.text(24),
   due: c.isoDate, amount: z.number().positive(),
 });
 // prettier-ignore
 const receipt = z.strictObject({
-  receiptRef: ref, chargeRef: ref, date: c.isoDate, amount: z.number().positive(),
+  receipt_ref: ref, charge_ref: ref, date: c.isoDate, amount: z.number().positive(),
   method: z.enum(["cash", "transfer", "card"]), voided: z.boolean().default(false),
 });
 // prettier-ignore
@@ -54,20 +54,20 @@ const schema = z.strictObject({
   tenantLetRef: ref.meta({ kind: "ref" }).optional(), autopay: z.boolean().optional(),
 });
 const validate = schema
-  .refine(({ charges }) => distinct(charges, ({ chargeRef }) => chargeRef), { path: ["charges"] })
+  .refine(({ charges }) => distinct(charges, ({ charge_ref }) => charge_ref), { path: ["charges"] })
   .refine(validReceipts, { path: ["receipts"] })
   .refine(
     ({ style, tenantLetRef, charges, autopay }) =>
       style === "tenant"
-        ? tenantLetRef !== undefined && charges.every((row) => row.letRef === tenantLetRef)
+        ? tenantLetRef !== undefined && charges.every((row) => row.let_ref === tenantLetRef)
         : tenantLetRef === undefined && autopay === undefined,
     { path: ["tenantLetRef"] },
   );
 function validReceipts({ charges, receipts }: z.output<typeof schema>) {
-  const refs = new Set(charges.map(({ chargeRef }) => chargeRef));
+  const refs = new Set(charges.map(({ charge_ref }) => charge_ref));
   return (
-    distinct(receipts, ({ receiptRef }) => receiptRef) &&
-    receipts.every(({ chargeRef }) => refs.has(chargeRef))
+    distinct(receipts, ({ receipt_ref }) => receipt_ref) &&
+    receipts.every(({ charge_ref }) => refs.has(charge_ref))
   );
 }
 const withRows = (value: z.output<typeof schema>) => ({
@@ -86,9 +86,9 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
   return {
     month: seedDate.slice(0, 7),
     charges: seedLabels(input).map(({ ref, title, short }) => ({
-      chargeRef: `${ref}_charge`,
-      letRef: `${ref}_let`,
-      unitRef: ref,
+      charge_ref: `${ref}_charge`,
+      let_ref: `${ref}_let`,
+      unit_ref: ref,
       unit: title,
       occupant: short,
       due: seedDate,
@@ -103,9 +103,9 @@ const cedar = {
   figures: "short",
   charges: [
     {
-      chargeRef: "oct_cedar",
-      letRef: "lee_let",
-      unitRef: "flat_b",
+      charge_ref: "oct_cedar",
+      let_ref: "lee_let",
+      unit_ref: "flat_b",
       unit: "Cedar Flat",
       occupant: "Lee",
       due: "2026-10-01",
@@ -114,8 +114,8 @@ const cedar = {
   ],
   receipts: [
     {
-      receiptRef: "oct_cedar_one",
-      chargeRef: "oct_cedar",
+      receipt_ref: "oct_cedar_one",
+      charge_ref: "oct_cedar",
       date: "2026-10-02",
       amount: 500,
       method: "cash",
@@ -128,9 +128,9 @@ export const examples = [
     month: "2026-11",
     charges: [
       {
-        chargeRef: "nov_willow",
-        letRef: "asha_let",
-        unitRef: "flat_a",
+        charge_ref: "nov_willow",
+        let_ref: "asha_let",
+        unit_ref: "flat_a",
         unit: "Willow Flat",
         occupant: "Asha",
         due: "2026-11-01",
@@ -139,8 +139,8 @@ export const examples = [
     ],
     receipts: [
       {
-        receiptRef: "nov_willow_one",
-        chargeRef: "nov_willow",
+        receipt_ref: "nov_willow_one",
+        charge_ref: "nov_willow",
         date: "2026-11-05",
         amount: 600,
         method: "transfer",
