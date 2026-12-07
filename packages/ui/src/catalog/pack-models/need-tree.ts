@@ -103,7 +103,9 @@ function needNode(
  * or a month. */
 function clockOrDay(need: FieldNeed, raw: z.ZodType): ScalarNeed {
   if (need.kind !== "text" && need.kind !== "id" && need.kind !== "other") return need;
-  if (!(raw instanceof z.ZodString) || raw.safeParse("Example").success) return need;
+  // A short text ("Q1", a bus line "N7") takes words too, so it stays text however few characters it allows.
+  if (!(raw instanceof z.ZodString) || raw.safeParse("Example").success || raw.safeParse("Q1").success)
+    return need;
   if (raw.safeParse("09:30").success) return { ...need, kind: "time" };
   if (raw.safeParse("2026-11-21").success) return { ...need, kind: "date" };
   if (raw.safeParse("2026-11").success && !raw.safeParse("2026-13").success)
