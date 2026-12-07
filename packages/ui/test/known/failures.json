@@ -1,8 +1,1 @@
-[
-  {
-    "file": "test/probes.test.ts",
-    "test": "pack probes on deepseek-flash > home passes selection, component and composition probes",
-    "reason": "compose house/rooms fails live on main as on this branch (0/3 both, S.data_view option panel, 2026-12-05); re-recorded because the List entry gained paging.",
-    "owner": "ui-refresh-pack-home"
-  }
-]
+[]
