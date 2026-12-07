@@ -62,12 +62,40 @@
   report.press -> not drawn: no lost-bag report route is bound
   report_error.press -> not drawn: no lost-bag report route is bound
   root.select -> looks only: selects which checked bag to read
-## FlightStatus: left out (Required four-character airport-code props are classified as unsupported by the engine: its text/ID probes are longer than the schema permits. Live refresh also needs the carrier status command.)
-## Reservation: left out (The required start input and optional end input are nested date/time objects. The model binds scalar fields and rows, but cannot construct these object props.)
-## Weather: left out (Only the place and optional date range are props; temperatures, conditions, precipitation and forecast days come from the host's weather data.)
-## Converter: left out (The seed amount is a prop, but the home and destination currencies, the rate and its effective date all need the host's exchange_rates quote.)
-## CabinSeats: left out (The required positional columns are an array of a seat-letter-or-empty-aisle union, not a supported scalar-list input. Current availability and reservation settlement also need the carrier's cabin_inventory data and reserve_seat command.)
+## Reservation: satisfied (traveller; shows one booking)
+  kind <- booking.kind (enum)
+  title <- booking.title (text)
+  from <- booking.from (text)
+  to <- booking.to (text)
+  start <- built field by field
+  start.date <- booking.start_date (date)
+  start.time <- booking.start_time (time)
+  end <- built field by field
+  end.date <- booking.end_date (date)
+  end.time <- booking.end_time (time)
+  ref <- booking.ref (text)
+  seat <- booking.seat (text)
+  ref.press -> looks only: copies the booking reference
+  root.press -> opens the record
+## FlightStatus: satisfied (traveller; shows one flight)
+  flight <- flight.number (text)
+  airline <- flight.airline (text)
+  origin <- flight.origin (text)
+  originCity <- flight.origin_city (text)
+  destination <- flight.destination (text)
+  destinationCity <- flight.destination_city (text)
+  scheduledDep <- flight.departs (time)
+  scheduledArr <- flight.arrives (time)
+  status <- flight.status (enum)
+  terminal <- flight.terminal (text)
+  refresh.press -> job refresh_flight (Refresh the flight status, traveller)
+  refresh_error.press -> job refresh_flight (Refresh the flight status, traveller)
+  inbound.press -> not drawn: no inbound flight is linked
+## Weather: left out (Temperatures, conditions and forecast days come only from the host's weather feed; the props name a place and dates, so with records alone it draws no forecast.)
+## Converter: left out (The currencies, the rate and its date all come from the host's exchange_rates quote; an app never stores a live rate as a record, and the seed amount alone converts nothing.)
+## CabinSeats: left out (Which seats are open is the carrier's live cabin_inventory and choosing one runs the carrier's reserve_seat command; a seat map from records would offer seats that may be gone.)
 ## jobs
+  refresh_flight: traveller updates flight, sets status, terminal; by FlightStatus refresh.press (traveller); FlightStatus refresh_error.press (traveller)
   pack_item: traveller updates packing, sets packed; by PackingList packed_1.check (traveller); PackingList packed_2.check (traveller); PackingList packed_3.check (traveller); PackingList packed_4.check (traveller); PackingList packed_5.check (traveller); PackingList packed_6.check (traveller); PackingList packed_7.check (traveller); PackingList packed_8.check (traveller); PackingList packed_9.check (traveller); PackingList packed_10.check (traveller)
   add_item: traveller creates packing, sets name, group, quantity, packed; by PackingList add.type (traveller)
   refresh_bag: traveller updates scan, sets at, location, done; by BagTracker refresh.press (traveller); BagTracker refresh_error.press (traveller)
