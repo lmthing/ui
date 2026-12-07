@@ -19,6 +19,16 @@
   reveal.press -> looks only: shows the current answer to the room
   next.press -> looks only: advances the quiz without changing the question records
   restart.press -> looks only: returns the quiz to the first question
+## ScoreSheet: satisfied (host; shows one game)
+  players <- Players of the Game night
+  players[].name <- player.name (text)
+  rounds <- Rounds of the Game night
+  rounds[].label <- round.label (text)
+  rounds[].points <- points of each score of the round by player.name
+  root.select -> looks only: picks the round shown when one round is on screen
+  reset.press -> job clear (Clear the score sheet, host)
+  share.press -> not drawn: sharing is off: the sheet stays on this phone
+  score.set -> job score (Enter a score, host)
 ## TurnOrder: satisfied (host; shows one game)
   players <- Players of the Game night
   players[].name <- player.name (text)
@@ -72,5 +82,6 @@
   prompt <- game.buzzer (text)
   reset.press -> looks only: clears the local buzzer result for the next question
   buzz.press -> looks only: records the tap against the device's round clock
-## ScoreSheet: left out (Each round requires a numeric array in player order, with one point value and optionally one bid per player. The engine cannot project these positional cells from score records.)
 ## jobs
+  score: host updates score, sets points; by ScoreSheet score.set (host)
+  clear: host deletes score; by ScoreSheet reset.press (host)

@@ -121,6 +121,55 @@ export const model = {
         },
       },
     },
+    round: {
+      name: "Round",
+      plural: "Rounds",
+      title: "label",
+      count: 3,
+      fields: {
+        game: { kind: "ref", label: "Game", required: true, entity: "game" },
+        label: {
+          kind: "text",
+          label: "Round",
+          required: true,
+          max: 16,
+          names: "words",
+          sample: { pool: ["Round 1", "Round 2", "Round 3"] },
+        },
+      },
+    },
+    score: {
+      name: "Score",
+      plural: "Scores",
+      title: "note",
+      count: 12,
+      fields: {
+        round: {
+          kind: "ref",
+          label: "Round",
+          required: true,
+          entity: "round",
+          sample: { counts: [4, 4, 4] },
+        },
+        player: { kind: "ref", label: "Player", required: true, entity: "player" },
+        points: {
+          kind: "integer",
+          label: "Points",
+          required: true,
+          min: -999,
+          max: 999,
+          sample: { min: 0, max: 15, values: [8, 3, 12, 5, 10, 7, 2, 9, 4, 11, 6, 1] },
+        },
+        note: {
+          kind: "text",
+          label: "Note",
+          required: true,
+          max: 24,
+          names: "words",
+          sample: { pool: ["Scored at the table"] },
+        },
+      },
+    },
     team: {
       name: "Team",
       plural: "Teams",
@@ -289,7 +338,10 @@ export const model = {
     },
   },
   // These placements use saved setups, but only mutate the in-progress game on the phone.
-  jobs: {},
+  jobs: {
+    score: { name: "Enter a score", role: "host", op: "update", on: "score", sets: ["points"] },
+    clear: { name: "Clear the score sheet", role: "host", op: "delete", on: "score" },
+  },
   uses: [
     {
       component: "Dice",
@@ -333,6 +385,30 @@ export const model = {
         "reveal.press": { local: "shows the current answer to the room" },
         "next.press": { local: "advances the quiz without changing the question records" },
         "restart.press": { local: "returns the quiz to the first question" },
+      },
+    },
+    {
+      component: "ScoreSheet",
+      roles: ["host"],
+      shows: "one",
+      type: "game",
+      props: {
+        players: { rows: "player", via: "game", order: "name", cells: { name: "name" } },
+        rounds: {
+          rows: "round",
+          via: "game",
+          order: "label",
+          cells: {
+            label: "label",
+            points: { list: "score", via: "round", order: "player.name", value: "points" },
+          },
+        },
+      },
+      actions: {
+        "root.select": { local: "picks the round shown when one round is on screen" },
+        "reset.press": { job: "clear" },
+        "share.press": { hidden: "sharing is off: the sheet stays on this phone" },
+        "score.set": { job: "score" },
       },
     },
     {
@@ -435,8 +511,5 @@ export const model = {
       },
     },
   ],
-  leaves: {
-    ScoreSheet:
-      "Each round requires a numeric array in player order, with one point value and optionally one bid per player. The engine cannot project these positional cells from score records.",
-  },
+  leaves: {},
 } satisfies PackModel;
