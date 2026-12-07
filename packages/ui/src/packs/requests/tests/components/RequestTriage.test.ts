@@ -1,3 +1,4 @@
+import { componentNeeds } from "@lmthing/ui/catalog";
 import { describe, expect, it, vi } from "vitest";
 import {
   components,
@@ -214,4 +215,10 @@ describe("RequestTriage read and act", () => {
     for (const step of [queue, open, priority("low"), type("note"), save])
       expect(planAct(screen, defs, {}, [step])).toMatchObject({ ok: false, code: "not_actionable" });
   });
+});
+
+it("binds the request number as record text", () => {
+  expect(componentNeeds(components.RequestTriage).props).toContainEqual(
+    expect.objectContaining({ name: "number", required: true, kind: "text" }),
+  );
 });
