@@ -56,7 +56,8 @@ it("projects date edits into the addressed field, rows and both readers, rejecti
     const reading = readScreen(screen, defs, plan.ok ? plan.values : {}, undefined, undefined, "GBP");
     expect(controller.read()).toBe(reading);
     expect(reading).toContain(`North Cabin · ${label}${occupant ? " · Lee · £85 / night" : ""}`);
-    expect(reading).toContain(`[u1/date set = "${date}"]`);
+    expect(reading).toContain(`[u1/date set]`);
+    expect(reading).toContain(`(${date})`);
   }
   const before = controller.snapshotScreen();
   const invalid = set("2026-02-30");
