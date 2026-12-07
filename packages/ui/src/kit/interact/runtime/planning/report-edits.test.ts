@@ -30,8 +30,8 @@ const def: Definition = {
       },
       editPath: (item, wire) => {
         const rooms = wire.rooms as (typeof Inspections.examples)[number]["rooms"];
-        const room = rooms.findIndex(({ roomRef }) => roomRef === item.roomRef);
-        const check = rooms[room]?.checks.findIndex(({ checkRef }) => checkRef === item.checkRef);
+        const room = rooms.findIndex(({ room_ref }) => room_ref === item.room_ref);
+        const check = rooms[room]?.checks.findIndex(({ check_ref }) => check_ref === item.check_ref);
         return check !== undefined && check >= 0 ? ["rooms", room, "checks", check] : undefined;
       },
     },
@@ -47,7 +47,7 @@ const input = {
     { ...room, checks: [{ ...check, condition: "unrecorded" }] },
     {
       ...room,
-      roomRef: "other",
+      room_ref: "other",
       title: "Other room",
       checks: [{ ...check, note: "Other note", photos: [] }],
     },

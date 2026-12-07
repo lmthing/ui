@@ -58,28 +58,28 @@ export const meta = {
       sign: { canSign: true }, dispute: { canDispute: true },
     },
   },
-  select: { prop: "roomRef", value: { field: "roomRef" } },
+  select: { prop: "room_ref", value: { field: "room_ref" } },
   read: readInspection, readSuccess: true,
   live: { derive: inspectionDisplay },
 } as const satisfies c.Meta;
 
 // prettier-ignore
 const check = z.strictObject({
-  checkRef: ref, title: c.text(32), condition: z.enum(inspectionConditions),
+  check_ref: ref, title: c.text(32), condition: z.enum(inspectionConditions),
   note: c.text(inspectionNoteLimit).optional(), photos: z.array(c.photo).min(0).max(inspectionPhotoParts.length),
   tenantSignoff: z.enum(["pending", "signed"]).optional(), disputeComment: c.text(inspectionNoteLimit).optional(),
 }).refine(({ tenantSignoff, disputeComment, condition }) =>
   !(tenantSignoff === "signed" && (disputeComment || condition === "unrecorded")),
   { path: ["tenantSignoff"], message: "A disputed or unrecorded check cannot be co-signed" });
 // prettier-ignore
-const room = z.strictObject({ roomRef: ref, title: c.text(32), checks: z.array(check).min(1).max(6) })
-  .refine(({ checks }) => distinct(checks, ({ checkRef }) => checkRef), { path: ["checks"] });
+const room = z.strictObject({ room_ref: ref, title: c.text(32), checks: z.array(check).min(1).max(6) })
+  .refine(({ checks }) => distinct(checks, ({ check_ref }) => check_ref), { path: ["checks"] });
 // prettier-ignore
 const schema = z.strictObject({
   ...c.variantProps(meta.variants), inspectionRef: recordRef, unitRef: recordRef, unit: c.text(32), date: c.isoDate,
   kind: z.enum(["move_in", "move_out", "periodic"]), rooms: z.array(room).min(1).max(8),
   previousRef: recordRef.optional(), finalisedAt: dateTime.optional(), style: z.enum(["rooms", "report"]).default("rooms"),
-}).refine(({ rooms }) => distinct(rooms, ({ roomRef }) => roomRef), { path: ["rooms"] })
+}).refine(({ rooms }) => distinct(rooms, ({ room_ref }) => room_ref), { path: ["rooms"] })
   .refine(({ inspectionRef, previousRef }) => inspectionRef !== previousRef, { path: ["previousRef"] })
   .refine((value) => !value.finalisedAt || inspectionProgress(value).complete, {
     path: ["finalisedAt"], message: "Every check needs a condition before sign-off",
@@ -102,11 +102,11 @@ export function fallback(input: c.FallbackInput): z.input<typeof props> {
     kind: "periodic",
     rooms: [
       {
-        roomRef: `${ref}_room`,
+        room_ref: `${ref}_room`,
         title: c.placeholderTitle(1, input.lang),
         checks: [
           {
-            checkRef: `${ref}_check`,
+            check_ref: `${ref}_check`,
             title: c.placeholderTitle(2, input.lang),
             condition: "unrecorded",
             photos: [],
@@ -127,11 +127,11 @@ export const examples = [
     previousRef: "willow_move_out",
     rooms: [
       {
-        roomRef: "kitchen",
+        room_ref: "kitchen",
         title: "Kitchen",
         checks: [
           {
-            checkRef: "worktop",
+            check_ref: "worktop",
             title: "Worktop",
             condition: "worn",
             note: "Light scuffs beside the sink, with no chips.",
@@ -152,16 +152,16 @@ export const examples = [
     style: "report",
     rooms: [
       {
-        roomRef: "hall",
+        room_ref: "hall",
         title: "Hall",
-        checks: [{ checkRef: "skirting", title: "Skirting", condition: "good", photos: [] }],
+        checks: [{ check_ref: "skirting", title: "Skirting", condition: "good", photos: [] }],
       },
       {
-        roomRef: "bedroom",
+        room_ref: "bedroom",
         title: "Bedroom",
         checks: [
           {
-            checkRef: "door",
+            check_ref: "door",
             title: "Door",
             condition: "worn",
             note: "The latch still closes smoothly.",
@@ -179,12 +179,12 @@ export const examples = [
     kind: "move_in",
     rooms: [
       {
-        roomRef: "hall",
+        room_ref: "hall",
         title: "Hall",
         checks: [
-          { checkRef: "door", title: "Door", condition: "worn", photos: [], tenantSignoff: "pending" },
+          { check_ref: "door", title: "Door", condition: "worn", photos: [], tenantSignoff: "pending" },
           {
-            checkRef: "wall",
+            check_ref: "wall",
             title: "Wall",
             condition: "good",
             photos: [],
@@ -226,15 +226,15 @@ export const probes = [
     expectProps: {
       rooms: [
         {
-          roomRef: "hall",
-          checks: [{ checkRef: "door", tenantSignoff: "pending", disputeComment: "The latch sticks." }],
+          room_ref: "hall",
+          checks: [{ check_ref: "door", tenantSignoff: "pending", disputeComment: "The latch sticks." }],
         },
       ],
     },
   },
 ] satisfies c.Probe[];
 
-type InspectionProps = c.Props<typeof props, typeof meta> & { roomRef?: string };
+type InspectionProps = c.Props<typeof props, typeof meta> & { room_ref?: string };
 type Entry = InspectionProps["entries"][number];
 type Check = Extract<Entry, { entryKind: "check" }>;
 type Density = c.ThemeDensity;
@@ -553,7 +553,7 @@ function InspectionRoomSelector(rooms: InspectionRoom[], current: string | undef
           disabled={false}
           labelPart="room_name"
           label={row.title}
-          on={row.roomRef === current}
+          on={row.room_ref === current}
         />
       ))}
     </kit.KitTrack>
@@ -580,7 +580,7 @@ function InspectionRoomView(
         ))}
       <kit.KitRowGroup {...{ density }} spacing="groups">
         {visible
-          .filter((row): row is Check => row.entryKind === "check" && row.roomRef === room.roomRef)
+          .filter((row): row is Check => row.entryKind === "check" && row.room_ref === room.room_ref)
           .map((row, index) => (
             <kit.KitRow
               key={row.id}
@@ -619,7 +619,7 @@ function InspectionReport({
   } = kit.useWords(propertyWordsFor);
   const summary = inspectionSummary(input, lang);
   const rooms = input.entries.filter((row) => row.entryKind === "room");
-  const current = input.roomRef ?? rooms[0]?.roomRef;
+  const current = input.room_ref ?? rooms[0]?.room_ref;
   const visible = input.entries.filter((row) => row.visible);
   const loading = state === "loading",
     edit = state !== "success",
@@ -629,7 +629,7 @@ function InspectionReport({
       {InspectionHeading(input.unit, summary, state, density, words.finalised)}
       {selector && InspectionRoomSelector(rooms, current, words.rooms)}
       {rooms
-        .filter((room) => input.style === "report" || room.roomRef === current)
+        .filter((room) => input.style === "report" || room.room_ref === current)
         .map((room) => InspectionRoomView(room, visible, { selector, edit, loading, density }))}
       {edit && input.canFinalise && (
         <kit.KitActionFooter {...{ density }}>

@@ -44,10 +44,10 @@
   date <- inspection.date (date)
   kind <- inspection.kind (move_out)
   rooms <- Inspection rooms of the Inspection
-  rooms[].roomRef <- room.code (text)
+  rooms[].room_ref <- room.code (text)
   rooms[].title <- room.title (text)
   rooms[].checks <- Condition checks of the Inspection room
-  rooms[].checks[].checkRef <- condition.code (text)
+  rooms[].checks[].check_ref <- condition.code (text)
   rooms[].checks[].title <- condition.title (text)
   rooms[].checks[].condition <- condition.condition (enum)
   rooms[].checks[].note <- condition.note (text)

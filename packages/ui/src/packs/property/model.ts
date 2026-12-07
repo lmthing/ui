@@ -966,13 +966,13 @@ export const model = {
           rows: "room",
           via: "inspection",
           cells: {
-            roomRef: "code",
+            room_ref: "code",
             title: "title",
             checks: {
               rows: "condition",
               via: "room",
               cells: {
-                checkRef: "code",
+                check_ref: "code",
                 title: "title",
                 condition: "condition",
                 note: "note",

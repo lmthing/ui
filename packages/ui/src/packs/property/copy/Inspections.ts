@@ -18,7 +18,7 @@ export const inspectionChoices = inspectionConditions.map((value) => ({
 }));
 
 type Check = {
-  checkRef: string;
+  check_ref: string;
   title: string;
   condition: (typeof inspectionConditions)[number];
   note?: string | undefined;
@@ -26,7 +26,7 @@ type Check = {
   tenantSignoff?: "pending" | "signed" | undefined;
   disputeComment?: string | undefined;
 };
-type Room = { roomRef: string; title: string; checks: readonly Check[] };
+type Room = { room_ref: string; title: string; checks: readonly Check[] };
 type Report = {
   unit: string;
   date: string;
@@ -46,20 +46,20 @@ export function inspectionProgress({ rooms }: Pick<Report, "rooms">) {
 
 export function inspectionEditPath(item: Readonly<Values>, wire: Readonly<Values>) {
   const rooms = wire.rooms as Room[];
-  const room = rooms.findIndex(({ roomRef }) => roomRef === item.roomRef);
-  const check = rooms[room]?.checks.findIndex(({ checkRef }) => checkRef === item.checkRef);
+  const room = rooms.findIndex(({ room_ref }) => room_ref === item.room_ref);
+  const check = rooms[room]?.checks.findIndex(({ check_ref }) => check_ref === item.check_ref);
   return check !== undefined && check >= 0 ? ["rooms", room, "checks", check] : undefined;
 }
 
 export function inspectionEntries(input: Report) {
   const editable = input.style === "rooms" && !input.finalisedAt;
-  return input.rooms.flatMap(({ roomRef, title, checks }) => [
-    { roomRef, title, entryKind: "room", visible: true } as const,
+  return input.rooms.flatMap(({ room_ref, title, checks }) => [
+    { room_ref, title, entryKind: "room", visible: true } as const,
     ...checks.map((check) => ({
       ...check,
-      roomRef,
+      room_ref,
       entryKind: "check" as const,
-      visible: input.style === "report" || roomRef === input.rooms[0]?.roomRef,
+      visible: input.style === "report" || room_ref === input.rooms[0]?.room_ref,
       editable: editable && check.tenantSignoff !== "signed",
       note: check.note ?? "",
       hasPhoto: check.photos.length > 0,
@@ -75,16 +75,16 @@ export function inspectionEntries(input: Report) {
 }
 
 export function inspectionDisplay(input: Values): Values {
-  const { style, rooms, roomRef, entries } = input as Report & {
-    roomRef?: string;
+  const { style, rooms, room_ref, entries } = input as Report & {
+    room_ref?: string;
     entries: ReturnType<typeof inspectionEntries>;
   };
-  const selected = rooms.find((room) => room.roomRef === roomRef)?.roomRef ?? rooms[0]?.roomRef;
+  const selected = rooms.find((room) => room.room_ref === room_ref)?.room_ref ?? rooms[0]?.room_ref;
   return {
-    roomRef: selected,
+    room_ref: selected,
     entries: entries.map((row) => ({
       ...row,
-      visible: row.entryKind === "room" || style === "report" || row.roomRef === selected,
+      visible: row.entryKind === "room" || style === "report" || row.room_ref === selected,
     })),
   };
 }
