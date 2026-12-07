@@ -46,7 +46,7 @@ export const majorMoneySlots: Paths = {
   Split: ["expenses[].amount"],
   StationRates: ["grades[].price"],
   Transactions: ["entries[].amount"],
-  Units: ["units[].askingRent", "lets[].rent"],
+  Units: ["units[].asking_rent", "lets[].rent"],
   VariantPicker: ["options[].extra"],
   Vendors: ["vendors[].cost", "vendors[].paid"],
   Warranties: ["items[].price"],

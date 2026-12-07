@@ -890,19 +890,19 @@ export const model = {
         units: {
           rows: "unit",
           cells: {
-            unitRef: "code",
+            unit_ref: "code",
             title: "title",
             address: "address",
-            askingRent: "rent",
-            askingPer: "per",
+            asking_rent: "rent",
+            asking_per: "per",
             goto: { goto: "unit" },
           },
         },
         lets: {
           rows: "tenancy",
           cells: {
-            letRef: "code",
-            unitRef: "unit.code",
+            let_ref: "code",
+            unit_ref: "unit.code",
             occupant: "occupant",
             kind: "kind",
             start: "start",

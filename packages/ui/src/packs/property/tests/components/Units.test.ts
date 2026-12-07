@@ -30,23 +30,23 @@ describe("Units schema", () => {
   });
   it.each([
     { units: [] },
-    { units: Array.from({ length: 13 }, (_, i) => ({ ...unit, unitRef: `unit_${i}` })), lets: [] },
+    { units: Array.from({ length: 13 }, (_, i) => ({ ...unit, unit_ref: `unit_${i}` })), lets: [] },
     { units: [unit, unit] },
     ...[
       { id: "r1" },
       { linked: true },
       { title: "a".repeat(33) },
       { address: "a".repeat(37) },
-      { unitRef: "bad-ref" },
-      { askingRent: 0 },
-      { askingPer: "day" },
-      { askingRent: -1, askingPer: "month" },
+      { unit_ref: "bad-ref" },
+      { asking_rent: 0 },
+      { asking_per: "day" },
+      { asking_rent: -1, asking_per: "month" },
       { photo: "https://example.org/photo.jpg" },
       { goto: "bad link" },
       { occupancy: "occupied" },
     ].map((edit) => ({ units: [{ ...unit, ...edit }] })),
     ...[
-      { unitRef: "missing" },
+      { unit_ref: "missing" },
       { kind: "stay", per: "night" },
       { kind: "stay", end: "2026-11-01" },
       { end: letRecord.start },
@@ -57,7 +57,7 @@ describe("Units schema", () => {
       { rent: Infinity },
     ].map((edit) => ({ lets: [{ ...letRecord, ...edit }] })),
     { lets: [letRecord, { ...letRecord, cancelled: true }] },
-    { lets: [letRecord, { ...letRecord, letRef: "conflict" }] },
+    { lets: [letRecord, { ...letRecord, let_ref: "conflict" }] },
     { media: "cover" },
     { on: "2026-11-31" },
     { occupancy: "occupied" },
@@ -70,14 +70,14 @@ describe("Units schema", () => {
 describe("Units boundaries", () => {
   it("accepts 12 units and 48 distinct lets, but not 49", () => {
     const units = Array.from({ length: 12 }, (_, i) => ({
-      unitRef: `unit_${i}`,
+      unit_ref: `unit_${i}`,
       title: "t".repeat(32),
       address: "a".repeat(36),
     }));
     const lets = Array.from({ length: 49 }, (_, i) => ({
       ...letRecord,
-      unitRef: units[0]!.unitRef,
-      letRef: `let_${i}`,
+      unit_ref: units[0]!.unit_ref,
+      let_ref: `let_${i}`,
       occupant: "o".repeat(24),
       cancelled: true,
     }));

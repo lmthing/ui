@@ -17,17 +17,17 @@ describe("property model relationships", () => {
         );
       const { on, lets } = bind("Units") as {
         on: string;
-        lets: { unitRef: string; occupant: string; start: string; end: string; rent: number }[];
+        lets: { unit_ref: string; occupant: string; start: string; end: string; rent: number }[];
       };
       const moveOut = bind("Inspections");
       const offer = bind("LeaseRenewal");
-      const ended = lets.find(({ unitRef }) => unitRef === moveOut.unitRef)!;
-      const current = lets.find(({ unitRef }) => unitRef === offer.unitRef)!;
+      const ended = lets.find(({ unit_ref }) => unit_ref === moveOut.unitRef)!;
+      const current = lets.find(({ unit_ref }) => unit_ref === offer.unitRef)!;
 
       expect(on).toBe(today);
       expect(ended.end).toBe(shiftDay(today, -3));
       expect(moveOut.date).toBe(ended.end);
-      expect(ended.unitRef).not.toBe(current.unitRef);
+      expect(ended.unit_ref).not.toBe(current.unit_ref);
       expect(offer.tenant).toBe(current.occupant);
       expect(offer.currentRent).toBe(current.rent);
       expect(current.start < on && on < String(offer.deadline) && String(offer.deadline) < current.end).toBe(

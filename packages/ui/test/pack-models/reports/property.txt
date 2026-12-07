@@ -1,15 +1,15 @@
 # property
 ## Units: satisfied (manager; lists unit)
   units <- Units
-  units[].unitRef <- unit.code (text)
+  units[].unit_ref <- unit.code (text)
   units[].title <- unit.title (text)
   units[].address <- unit.address (text)
-  units[].askingRent <- unit.rent (money)
-  units[].askingPer <- unit.per (enum)
+  units[].asking_rent <- unit.rent (money)
+  units[].asking_per <- unit.per (enum)
   units[].goto <- opens unit
   lets <- Tenancies
-  lets[].letRef <- tenancy.code (text)
-  lets[].unitRef <- tenancy.unit.code (text)
+  lets[].let_ref <- tenancy.code (text)
+  lets[].unit_ref <- tenancy.unit.code (text)
   lets[].occupant <- tenancy.occupant (text)
   lets[].kind <- tenancy.kind (enum)
   lets[].start <- tenancy.start (date)

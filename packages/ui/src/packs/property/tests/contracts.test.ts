@@ -55,7 +55,7 @@ it("uses half-open let dates, ignores cancelled lets and only opens linked unit 
     Units.props.safeParse({ ...input, lets: [first!, { ...next!, start: "2026-11-20", cancelled: false }] })
       .success,
   ).toBe(false);
-  expect(Units.props.safeParse({ ...input, lets: [{ ...first!, unitRef: "unknown" }] }).success).toBe(false);
+  expect(Units.props.safeParse({ ...input, lets: [{ ...first!, unit_ref: "unknown" }] }).success).toBe(false);
   expect(readComponent(Units, Units.examples[0], "u1").join("\n")).toContain(
     "[u1/r1 press→property_unit_detail]",
   );
