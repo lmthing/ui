@@ -111,8 +111,8 @@ it("validates the worked Patch example and its linked seeds", () => {
   expect(ballots.every(({ memberId }) => register.get(memberId)?.voting_rights)).toBe(true);
   expect(claims.every(({ memberId }) => register.has(memberId))).toBe(true);
   expect(register.has(chairId)).toBe(true);
-  expect(decisions[0]?.voteId).toBe(voteId);
-  expect(actions.map(({ ownerId, done }) => [ownerId, done])).toEqual([
+  expect(decisions[0]?.vote_id).toBe(voteId);
+  expect(actions.map(({ owner_id, done }) => [owner_id, done])).toEqual([
     ["ana", true],
     ["lee", false],
   ]);

@@ -39,9 +39,9 @@
   decisions[].text <- decision.text (text)
   actions <- Committee actions of the Committee meeting
   actions[].id <- follow_up id
-  actions[].decisionId <- follow_up.decision.code (text)
+  actions[].decision_id <- follow_up.decision.code (text)
   actions[].text <- follow_up.text (text)
-  actions[].ownerId <- follow_up.owner.handle (text)
+  actions[].owner_id <- follow_up.owner.handle (text)
   actions[].due <- follow_up.due (date)
   actions[].done <- follow_up.done (boolean)
   approvedAt <- meeting.approved (instant)

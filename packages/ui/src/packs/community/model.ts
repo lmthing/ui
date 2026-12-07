@@ -499,9 +499,9 @@ export const model = {
           via: "meeting",
           cells: {
             id: { id: true },
-            decisionId: "decision.code",
+            decision_id: "decision.code",
             text: "text",
-            ownerId: "owner.handle",
+            owner_id: "owner.handle",
             due: "due",
             done: "done",
           },
