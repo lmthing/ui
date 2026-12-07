@@ -75,8 +75,8 @@ function withTies(input: z.output<typeof schema>) {
   }
   return {
     ...input,
-    rounds: input.rounds!,
-    ties: input.rounds!.flatMap(({ label, ties }) => ties.map((row) => ({ ...row, round: label }))),
+    rounds: input.rounds ?? [],
+    ties: (input.rounds ?? []).flatMap(({ label, ties }) => ties.map((row) => ({ ...row, round: label }))),
   };
 }
 export const props = schema

@@ -20,7 +20,7 @@ const fixtures = [
     layout: "agenda",
     id: "a1",
     c: "Agenda",
-    fields: ["c", "days", "goto", "group"],
+    fields: ["c", "days", "entries", "goto", "group"],
     part: "r1/who",
     action: "[a1/add press→add_event]",
   },
