@@ -147,10 +147,11 @@ export const model = {
       title: "note",
       count: 3,
       fields: {
+        // A line's note is the person's choice: adding to the cart never asks for one (P2c round 3).
         note: {
           kind: "text",
           label: "Note",
-          required: true,
+          required: false,
           max: 20,
           names: "words",
           sample: { pool: ["Gift", "For me", "For Jo"] },
