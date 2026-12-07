@@ -78,13 +78,13 @@ export const props = z
   .overwrite((value) => {
     const periods =
       value.periods ??
-      value.days!.flatMap(({ day, periods }) => periods.map((period) => ({ day, ...period })));
+      (value.days ?? []).flatMap(({ day, periods }) => periods.map((period) => ({ day, ...period })));
     const scheduled_days = [...new Set(periods.map(({ day }) => day))];
     return {
       ...value,
       selected_day: scheduled_days.includes(value.selected_day!) ? value.selected_day : undefined,
       scheduled_days,
-      periods,
+      periods: value.detail === "brief" ? periods.map((row) => ({ ...row, room: undefined, teacher: undefined })) : periods,
     };
   });
 
