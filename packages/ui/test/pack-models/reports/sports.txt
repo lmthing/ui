@@ -84,7 +84,24 @@
   rows[].against <- the sum of league results' conceded
   rows[].form <- outcome of each league result of the league side by date, the last 5
   root.press -> opens the record
-## BoxScore: left out (Its period labels ("Q1", "1st") are read by the engine's need tree as clock times, because a six-character text that rejects "Example" passes the clock probe; no time field can honestly fill a period name.)
+## BoxScore: satisfied (supporter; shows one match)
+  home <- match.home (text)
+  away <- match.away (text)
+  periods <- Match periods of the Completed match
+  periods[].label <- period.label (text)
+  periods[].home <- period.home (integer)
+  periods[].away <- period.away (integer)
+  columns <- the words of stat_columns
+  homePlayers <- Match players of the Completed match
+  homePlayers[].name <- box_player.name (text)
+  homePlayers[].pos <- box_player.pos (text)
+  homePlayers[].stats <- value of each player stat of the match player by column
+  awayPlayers <- Match players of the Completed match
+  awayPlayers[].name <- box_player.name (text)
+  awayPlayers[].pos <- box_player.pos (text)
+  awayPlayers[].stats <- value of each player stat of the match player by column
+  team.select -> looks only: switches the player table between the two sides
+  root.press -> not drawn: players have no screen of their own here
 ## jobs
   reply: captain updates reply, sets reply; by Squad answer.select (captain)
   log: captain creates incident, sets minute, side, kind, text; by MatchFeed add.press (captain)
