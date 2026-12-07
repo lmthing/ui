@@ -89,7 +89,9 @@
   days[].rest <- planned_day.rest (boolean)
   days[].done <- planned_day.done (boolean)
   days[].goto <- opens training_day
-  week.select -> looks only: switches the week displayed without editing the plan
+  fromRecords <- fixed true: the selected week is a view of the saved plan, not an edit
+  week.select -> not drawn: the graph uses the local week browser
+  browse_week.select -> looks only: switches the week displayed without editing the plan
   done.check -> job tick_day (Mark a training day, member)
   root.press -> opens the record
 ## Measurements: satisfied (member; shows one metric)

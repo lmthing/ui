@@ -930,6 +930,7 @@ export const model = {
       shows: "one",
       type: "plan",
       props: {
+        fromRecords: { fixed: true, why: "the selected week is a view of the saved plan, not an edit" },
         title: "title",
         weeks: "weeks",
         currentWeek: "current",
@@ -948,7 +949,8 @@ export const model = {
         },
       },
       actions: {
-        "week.select": { local: "switches the week displayed without editing the plan" },
+        "week.select": { hidden: "the graph uses the local week browser" },
+        "browse_week.select": { local: "switches the week displayed without editing the plan" },
         "done.check": { job: "tick_day" },
         "root.press": { open: true },
       },

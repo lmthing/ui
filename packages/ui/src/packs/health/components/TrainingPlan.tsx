@@ -17,28 +17,32 @@ export const meta = {
   writeHints: prompt.writeHints,
   variants: { detail: ["full", "brief"] },
   variantParts: { "detail.brief": { hides: ["minutes"] } },
-  parts: ["root", "title", "week", "progress", "progress_bar", "week_progress", "notice", "empty_week"],
+  parts: ["root", "title", "week", "browse_week", "progress", "progress_bar", "week_progress", "notice", "empty_week"],
   items: { key: "days", parts: ["root", "label", "day", "minutes", "rest", "done", "trail"],
     addressedWhen: { hasVisibleDays: true }, visibleWhen: { visible: true } },
   states: ["filled", "empty", "loading", "success", "error"],
-  selections: { week: { prop: "currentWeek", choices: { prop: "weekChoices" } } },
+  selections: {
+    week: { prop: "currentWeek", choices: { prop: "weekChoices" } },
+    browse_week: { prop: "currentWeek", choices: { prop: "weekChoices" } },
+  },
   localState: c.defineLocalState({
-    schema: z.strictObject({ currentWeek: z.int().min(1).max(12), weeks: z.int().min(1).max(12) }),
-    initial: (input) => ({ currentWeek: Number(input.currentWeek), weeks: Number(input.weeks) }),
-    events: ["week.select"],
+    schema: z.strictObject({ currentWeek: z.int().min(1).max(12), weeks: z.int().min(1).max(12), fromRecords: z.boolean() }),
+    initial: (input) => ({ currentWeek: Number(input.currentWeek), weeks: Number(input.weeks), fromRecords: input.fromRecords === true }),
+    events: ["browse_week.select"],
     reduce: (state, { value }) => {
       const currentWeek = Number(value);
       return { state: Number.isInteger(currentWeek) && currentWeek >= 1 && currentWeek <= state.weeks
         ? { ...state, currentWeek } : state };
     },
-    project: ({ currentWeek }) => ({ currentWeek }),
+    project: ({ currentWeek, fromRecords }) => fromRecords ? { currentWeek } : {},
   }),
   live: { checks: { done: "done" }, derive: (p) => planView(p as Parameters<typeof planView>[0]) },
   readSuccess: true,
-  successActions: ["week.select", "done.check", "root.press"],
+  successActions: ["week.select", "browse_week.select", "done.check", "root.press"],
   read: (input, state, lang) => planReading(input as Parameters<typeof planReading>[0], state, lang),
-  actions: { parts: { week: ["select"] }, items: { done: ["check"], root: ["press"] },
-    when: { week: { canSelectWeek: true }, done: { rest: false }, root: { opens: true } } },
+  actions: { parts: { week: ["select"], browse_week: ["select"] }, items: { done: ["check"], root: ["press"] },
+    when: { week: { canSelectWeek: true, fromRecords: false }, browse_week: { canSelectWeek: true, fromRecords: true },
+      done: { rest: false }, root: { opens: true } } },
 } as const satisfies c.Meta;
 
 const week = z.int().min(1).max(12);
@@ -51,6 +55,7 @@ const day = z.strictObject({
 // prettier-ignore
 export const props = z.strictObject({
   ...c.variantProps(meta.variants), title: c.text(32), weeks: week, currentWeek: week, days: z.array(day).min(1).max(28),
+  fromRecords: z.boolean().default(false),
   style: z.enum(["week", "list"]).default("week"),
 }).refine(({ currentWeek, weeks }) => currentWeek <= weeks, { path: ["currentWeek"], message: "Select a week in the plan" })
   .refine(({ days, weeks }) => days.every((item) => item.week <= weeks) &&
@@ -319,7 +324,7 @@ export function TrainingPlan(input: Seed) {
     <>
       <Program p={view} {...{ w, lang, loading }} />
       {p.canSelectWeek && (
-        <kit.KitTrack part="week" role="radiogroup" label={w.weeks}>
+        <kit.KitTrack part={input.fromRecords ? "browse_week" : "week"} role="radiogroup" label={w.weeks}>
           {p.weekChoices.map(({ value, label }) => (
             <kit.KitChip
               key={value}
