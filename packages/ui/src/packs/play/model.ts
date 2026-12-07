@@ -454,6 +454,8 @@ export const model = {
         "life_plus_5.increment": { local: "adds five life to this seat in the active game" },
         "life_minus_5.decrement": { local: "subtracts five life from this seat in the active game" },
         "reset.press": { local: "returns all seats to starting life" },
+        "counters[].less.decrement": { local: "subtracts one from a seat counter in the active game" },
+        "counters[].more.increment": { local: "adds one to a seat counter in the active game" },
       },
     },
     {

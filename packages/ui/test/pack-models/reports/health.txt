@@ -112,7 +112,22 @@
   day_5.check -> job check_habit (Mark a habit done for a day, member)
   day_6.check -> job check_habit (Mark a habit done for a day, member)
   day_7.check -> job check_habit (Mark a habit done for a day, member)
-## Workout: left out (its set controls (done, weight, reps) are nested item actions that `catalog/needs` does not declare, so no model job can be mapped to them and a logged set would not be saved)
+## Workout: satisfied (member; shows one workout)
+  exercises <- Logged exercises of the Workout
+  exercises[].name <- workout_exercise.name (text)
+  exercises[].sets <- Workout sets of the Logged exercise
+  exercises[].sets[].weight <- workout_set.weight (number)
+  exercises[].sets[].reps <- workout_set.reps (integer)
+  exercises[].sets[].done <- workout_set.done (boolean)
+  rest <- workout.rest (integer)
+  unit <- workout.unit (enum)
+  elapsed <- workout.elapsed (integer)
+  note <- workout.note (text)
+  rest.stop -> looks only: stops the rest countdown
+  finish.press -> job finish_workout (Finish workout, member)
+  sets[].done.toggle -> job mark_set (Mark set done or undone, member)
+  sets[].weight.set -> job set_weight (Log set weight, member)
+  sets[].reps.set -> job set_reps (Log set reps, member)
 ## jobs
   add_exercise: member updates exercise, status -> planned; by Exercise start.press (member)
   take_dose: member updates dose, status -> taken; by Medication taken.check (member)
@@ -124,3 +139,7 @@
   tick_day: member updates planned_day, sets done; by TrainingPlan done.check (member)
   log_measurement: member creates weigh_in, sets metric, date, value; by Measurements add.press (member)
   check_habit: member creates check_in, sets habit, date; by HabitGrid day_1.check (member); HabitGrid day_2.check (member); HabitGrid day_3.check (member); HabitGrid day_4.check (member); HabitGrid day_5.check (member); HabitGrid day_6.check (member); HabitGrid day_7.check (member)
+  mark_set: member updates workout_set, sets done; by Workout sets[].done.toggle (member)
+  set_weight: member updates workout_set, sets weight; by Workout sets[].weight.set (member)
+  set_reps: member updates workout_set, sets reps; by Workout sets[].reps.set (member)
+  finish_workout: member updates workout, status -> finished; by Workout finish.press (member)

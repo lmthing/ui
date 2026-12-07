@@ -43,6 +43,7 @@ export type ComponentNeeds = {
   key?: string;
   rows: readonly FieldNeed[];
   props: readonly FieldNeed[];
+  /** A nested part uses `collection[].part` when it has no existing indexed item declarations. */
   actions: readonly { part: string; action: string; item: boolean }[];
   blocked: readonly string[];
 };
@@ -133,13 +134,27 @@ export function componentNeeds(def: Definition): ComponentNeeds {
   const props = Object.entries(shape)
     .filter(([name]) => name !== key && !axes.has(name) && !name.startsWith("$"))
     .map(([name, schema]) => asMoney(fieldNeed(name, schema), name));
+  const nested = meta.items?.nested;
+  const itemActions = Object.entries(meta.actions?.items ?? {}).flatMap(([part, list]) =>
+    (list as readonly string[]).map((action) => ({ part, action, item: true })),
+  );
   const actions = [
     ...Object.entries(meta.actions?.parts ?? {}).flatMap(([part, list]) =>
       (list as readonly string[]).map((action) => ({ part, action, item: false })),
     ),
-    ...Object.entries(meta.actions?.items ?? {}).flatMap(([part, list]) =>
-      (list as readonly string[]).map((action) => ({ part, action, item: true })),
-    ),
+    ...itemActions,
+    ...(nested
+      ? Object.entries(nested.parts).flatMap(([part, { action }]) => {
+          // Older components already expose the same controls as indexed item parts.
+          const indexed = itemActions.some(
+            (item) =>
+              item.action === action &&
+              item.part.startsWith(`${part}_`) &&
+              /^[1-9]\d*$/.test(item.part.slice(part.length + 1)),
+          );
+          return indexed ? [] : [{ part: `${nested.key}[].${part}`, action, item: true }];
+        })
+      : []),
   ];
   const blocked = [
     ...(meta.codeOwned ? ["code owned"] : []),

@@ -55,6 +55,8 @@
   life.decrement -> looks only: subtracts one life from this seat in the active game
   life_minus_5.decrement -> looks only: subtracts five life from this seat in the active game
   life_plus_5.increment -> looks only: adds five life to this seat in the active game
+  counters[].less.decrement -> looks only: subtracts one from a seat counter in the active game
+  counters[].more.increment -> looks only: adds one to a seat counter in the active game
 ## PassReveal: satisfied (host; shows one game)
   players <- Players of the Game night
   players[].name <- player.name (text)
