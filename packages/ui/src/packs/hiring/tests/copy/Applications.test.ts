@@ -6,10 +6,10 @@ const example = { stage: "interview", outcome: "active", next: "Follow up" } as 
 
 it("sorts overdue then due today without changing the rest or restamping ids", () => {
   const rows = [
-    { ...example, id: "r1", nextAt: "2027-04-14" },
-    { ...example, id: "r2", nextAt: "2027-04-13" },
-    { ...example, id: "r3", nextAt: "2027-04-11" },
-    { ...example, id: "r4", nextAt: "2027-04-10", outcome: "withdrawn" as const },
+    { ...example, id: "r1", next_at: "2027-04-14" },
+    { ...example, id: "r2", next_at: "2027-04-13" },
+    { ...example, id: "r3", next_at: "2027-04-11" },
+    { ...example, id: "r4", next_at: "2027-04-10", outcome: "withdrawn" as const },
     { ...example, id: "r5", next: undefined },
   ];
   const projected = projectApplications(rows, today);
@@ -25,16 +25,16 @@ it("sorts overdue then due today without changing the rest or restamping ids", (
 
 it("uses local calendar days rather than elapsed hours to format dates and notices", () => {
   expect(
-    applicationCopy({ ...example, nextAt: "2027-04-13", lastContact: "2027-04-12" }, "en-GB", today),
+    applicationCopy({ ...example, next_at: "2027-04-13", last_contact: "2027-04-12" }, "en-GB", today),
   ).toMatchObject({
     due: "Due today",
-    lastContact: "Last contact 12 Apr 2027 · 1 day ago",
-    nextAt: "By 13 Apr 2027",
+    last_contact: "Last contact 12 Apr 2027 · 1 day ago",
+    next_at: "By 13 Apr 2027",
   });
   expect(
-    applicationCopy({ ...example, nextAt: "2027-04-12", lastContact: "2027-04-11" }, "en-US", today),
-  ).toMatchObject({ due: "Overdue", lastContact: "Last contact Apr 11, 2027 · 2 days ago" });
+    applicationCopy({ ...example, next_at: "2027-04-12", last_contact: "2027-04-11" }, "en-US", today),
+  ).toMatchObject({ due: "Overdue", last_contact: "Last contact Apr 11, 2027 · 2 days ago" });
   expect(
-    applicationCopy({ ...example, nextAt: "2027-04-12", outcome: "rejected" }, undefined, today).due,
+    applicationCopy({ ...example, next_at: "2027-04-12", outcome: "rejected" }, undefined, today).due,
   ).toBeUndefined();
 });

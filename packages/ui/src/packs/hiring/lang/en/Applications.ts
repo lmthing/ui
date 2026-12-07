@@ -5,7 +5,7 @@ export const words = {
     contact: (date: string, ago?: string) => `Last contact ${date}${ago ? ` · ${ago}` : ""}`,
     daysAgo: (days: string, plural: Intl.LDMLPluralRule) =>
       `${days} ${plural === "one" ? "day" : "days"} ago`,
-    nextAt: (date: string) => `By ${date}`,
+    next_at: (date: string) => `By ${date}`,
     dueToday: "Due today",
     overdue: "Overdue",
     log: "Log follow-up",

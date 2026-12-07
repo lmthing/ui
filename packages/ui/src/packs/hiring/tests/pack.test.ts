@@ -140,6 +140,6 @@ it("validates each worked-example line and shares one consistent application rec
   expect(offer).toMatchObject({ applicationId, candidate: name, role, hoursPerWeek: 20 });
   expect(tracker.applications).toHaveLength(6);
   expect(tracker.applications).toContainEqual(
-    expect.objectContaining({ applicationId, role, applied, outcome, stage }),
+    expect.objectContaining({ application_id: applicationId, role, applied, outcome, stage }),
   );
 });

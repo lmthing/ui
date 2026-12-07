@@ -110,15 +110,15 @@
   withdraw.press -> not drawn: this placement is a draft
 ## Applications: satisfied (seeker; shows one person)
   applications <- Applications of the Candidate profile
-  applications[].applicationId <- application.code (text)
+  applications[].application_id <- application.code (text)
   applications[].role <- application.opening.title (text)
   applications[].employer <- application.opening.employer (text)
   applications[].stage <- application.stage (enum)
   applications[].outcome <- application.outcome (enum)
   applications[].applied <- application.applied (date)
-  applications[].lastContact <- application.contacted (date)
+  applications[].last_contact <- application.contacted (date)
   applications[].next <- application.next (text)
-  applications[].nextAt <- application.follow_up (date)
+  applications[].next_at <- application.follow_up (date)
   applications[].goto <- opens application
   root.press -> opens the record
   followup.check -> job follow_up (Log a follow-up and clear the reminder, seeker)
