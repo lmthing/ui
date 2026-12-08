@@ -18,6 +18,7 @@ export const meta = {
   weight: 3,
   dense: true,
   tier: "people",
+  partTiers: { root: "phone" },
   realPath: "Posts in a shared app.",
   variants: {
     media: ["thumb", "none"],

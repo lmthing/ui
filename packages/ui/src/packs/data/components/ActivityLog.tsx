@@ -43,6 +43,7 @@ export const meta = {
   region: "body",
   weight: 2,
   tier: "people",
+  partTiers: { root: "phone" },
   realPath: "A change log kept by a shared app.",
   variants: {
     lead: ["avatar", "none"],
