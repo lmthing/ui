@@ -17,7 +17,6 @@ export const meta = {
   region: "body",
   weight: 2,
   tier: "phone",
-  partTiers: { root: "people" },
   realPath: "The captain enters fixtures on one phone; teammates following them need a shared app.",
   variants: { detail: ["full", "brief"] },
   variantParts: { "detail.brief": { hides: ["venue", "meet", "kit"] } },
