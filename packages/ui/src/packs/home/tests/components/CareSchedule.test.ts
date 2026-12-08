@@ -64,6 +64,15 @@ describe("CareSchedule contract and boundaries", () => {
     expectTypeOf<Props<typeof props, typeof meta>["tasks"][number]["id"]>().toEqualTypeOf<string>();
   });
 
+  it("can render an unwatered plant and accepts a typed next date", () => {
+    const plant = { ...task, title: "Boston Fern", for: "Boston Fern", category: "plant" as const };
+    const unwatered = { ...plant, last: undefined };
+    expect(props.safeParse({ tasks: [unwatered] }).success).toBe(true);
+    expect(renderInstance("CareSchedule", { tasks: [unwatered] }, "filled", theme))
+      .toContain("Not watered yet");
+    expect(props.safeParse({ tasks: [{ ...plant, next: "2026-12-01" }] }).success).toBe(true);
+  });
+
   it.each([
     {},
     { tasks: [] },
@@ -78,11 +87,10 @@ describe("CareSchedule contract and boundaries", () => {
       { every: 1.5 },
       { repeat: "sometimes" },
       { last: "2026-02-29" },
-      { last: undefined },
       { goto: "Bad destination" },
       { icon: "invalid" },
       { id: "r1" },
-      { next: "2026-12-01" },
+      { next: "2026-02-30" },
       { overdue: true },
       { done: true },
       { pixels: 4 },
