@@ -179,7 +179,7 @@ describe("Roster fallback and metadata", () => {
   });
   it("keeps the dense people tier, core near miss, variant write and read probes", () => {
     expect(meta).toMatchObject({ tier: "people", dense: true, weight: 3 });
-    expect(partTierAt(meta, "root")).toBe("phone");
+    expect(partTierAt(meta, props.parse(first), "root")).toBe("phone");
     expect(meta.realPath).not.toBe("");
     expect(meta.purpose.split(/\s+/).length).toBeLessThanOrEqual(16);
     expect(meta.pick).toContain("Timeline");
