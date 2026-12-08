@@ -119,12 +119,15 @@ it("changes the frame aspect but keeps the media part when its photo is unresolv
 });
 
 // Coordinator, 2026-12-07: list photos still being made were blank green tiles that read as broken.
-it("shows a generated picture that has not arrived as its monogram or a picture mark, never a blank tile", () => {
+it("shows initials or nothing in place of a missing generated picture, never a generic picture icon", () => {
   const subject = { kind: "place", subject: "Sunlit loft" } as const;
   const named = render(<KitPhoto shape="thumb" part="photo" photo={subject} monogram="Aurora Loft" decorative />);
   expect(named).toContain("AL");
   const unnamed = render(<KitPhoto shape="thumb" part="photo" photo={subject} decorative />);
-  expect(unnamed).toContain("data-kit-photo-pending");
+  expect(unnamed).toContain('data-kit-photo-initial="SL"');
+  expect(unnamed).not.toContain("data-kit-photo-pending");
+  const withoutName = render(<KitPhoto part="photo" photo={{ ...subject, subject: "…" }} />);
+  expect(withoutName).not.toContain('data-testid="home/base/photo"');
 });
 
 it("arranges the same addressed cells as rows, grid or strip", () => {
