@@ -41865,6 +41865,486 @@
       "{\n  \"id\": \"rent_month_property_rent_ledger\",\n  \"title\": \"Rent ledger\",\n  \"components\": [\n    {\n      \"id\": \"header_rent_ledger\",\n      \"c\": \"Header\",\n      \"density\": null,\n      \"emphasis\": null,\n      \"detail\": null,\n      \"style\": null,\n      \"title\": \"November Rent\",\n      \"sub\": \"Asha · Willow Flat\",\n      \"action\": {\n        \"icon\": \"plus\",\n        \"label\": \"Add\",\n        \"goto\": null\n      }\n    },\n    {\n      \"id\": \"rentroll_november\",\n      \"c\": \"RentRoll\",\n      \"density\": null,\n      \"figures\": null,\n      \"month\": \"2026-11\",\n      \"charges\": [\n        {\n          \"chargeRef\": \"nov_willow\",\n          \"letRef\": \"asha_let\",\n          \"unitRef\": \"flat_a\",\n          \"unit\": \"Willow Flat\",\n          \"occupant\": \"Asha\",\n          \"due\": \"2026-11-01\",\n          \"amount\": 900\n        }\n      ],\n      \"receipts\": [\n        {\n          \"receiptRef\": \"willow_part\",\n          \"chargeRef\": \"nov_willow\",\n          \"date\": \"2026-11-05\",\n          \"amount\": 600,\n          \"method\": \"transfer\"\n       \n      ,\n          \"voided\": null\n        }\n      ],\n      \"style\": \"ledger\",\n      \"tenantLetRef\": null,\n      \"autopay\": null\n    },\n    {\n      \"id\": \"note_receipt\",\n      \"c\": \"Note\",\n      \"density\": null,\n      \"emphasis\": null,\n      \"media\": null,\n      \"tone\": null,\n      \"text\": \"Recording a receipt does not move money.\",\n      \"icon\": null\n    }\n  ]\n}"
     ]
   },
+  "compose%2Frent_month%2Fproperty_rent_ledger%2FBuild%20a%20November%20rent%20heading%2C%20a%20ledger%20for%202026-11%20with%20charge%20nov_willow%20of%20900%20due%202026-11-01%20for%20Asha%20(asha_let)%20in%20Willow%20Flat%20(flat_a)%20and%20a%20600%20transfer%20receipt%20willow_part%20dated%202026-11-05%20allocated%20to%20it%2C%20and%20a%20note%20that%20recording%20a%20receipt%20does%20not%20move%20money./f239352ebbdb6c59/78342dd966468949": {
+    "prompt": "Write one complete phone screen as JSON: {id,title?,components:[{id,c,...props}]}. Use unique snake_case ids for components; never put ids on array items. Use only listed props. Use null for absent optional fields, never write empty strings.\n\nLayout: rent_month/property_rent_ledger. Job: Reconcile monthly rent and record a receipt.\n\nBrief: Build a November rent heading, a ledger for 2026-11 with charge nov_willow of 900 due 2026-11-01 for Asha (asha_let) in Willow Flat (flat_a) and a 600 transfer receipt willow_part dated 2026-11-05 allocated to it, and a note that recording a receipt does not move money.\nReturn compact JSON. When a layout says to omit a field the schema requires, write null for it instead.\n\nRecipe slots: [{\"id\":\"slot_0\",\"allow\":[\"RentRoll\"],\"min\":1,\"max\":1},{\"id\":\"slot_1\",\"allow\":[\"Note\"],\"min\":1,\"max\":1}]. Match every required slot in order. Variants such as shelf, reply, month or mood are the component's style; Field/Camera variants are kind. prices means every Choice option has a price value; toggle means every List row has trail: toggle.\n\nScreen rules: two to nine content components outside overlays, total weight at most twelve, at most two weight-three components. One primary Button at most. Hero first in the body; a SectionTitle needs following content. Repeated types cannot be adjacent except Card and Field. Reply Composer is last after Bubbles. The host draws the screen title, navigation and toolbar. Write only content components. Do not invent color, size or layout props.\n\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\n\nAn explicit layout rule can request an axis. Catalog examples show JSON shape, not requested styling. Never infer an axis from the data alone. Variant limits: one hero emphasis and one cover collection per screen.\n\nLayout rule: Return compact JSON with just the RentRoll and one Note. Keep references, dates and amounts exactly as supplied; account totals come from the charges and allocated receipts.\n\nReal app content: {\"things\":[],\"items\":[]}\n\nRentRoll: Reconcile monthly rent charges and receipts across units, including part payments and arrears.\nprops: { figures?: exact|short=\"exact\", month: id snake_case, charges: [1..24 { charge_ref: id snake_case, let_ref: id snake_case, unit_ref: id snake_case, unit: text≤32, occupant: text≤24, due: date YYYY-MM-DD, amount: number }], receipts: [0..48 { receipt_ref: id snake_case, charge_ref: id snake_case, date: date YYYY-MM-DD, amount: number, method: cash|transfer|card, voided?: boolean=false }], readOnly?: boolean=false, style?: ledger|outstanding|tenant=\"ledger\", tenantLetRef?: id snake_case, autopay?: boolean }\nRule: Every receipt references a charge in this line; keep older charges when needed for arrears. Seed obligations and allocations only, not computed receipt totals, outstanding, arrears, credit or statuses.\nRule: Give each charge and each receipt its own snake_case reference. Charges and receipts use positive numbers, not currency text. Use style \"outstanding\" only to filter unpaid units.\nRule: If asked to shorten numbers, set figures to \"short\".\nRule: Use style \"tenant\" only for a resident’s own rent ledger. Supply their tenantLetRef and only charges from that let and receipts allocated to them. Write autopay only when its on/off status is supplied.\nexample: {\"c\":\"RentRoll\",\"month\":\"2026-11\",\"charges\":[{\"charge_ref\":\"nov_willow\",\"let_ref\":\"asha_let\",\"unit_ref\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receipt_ref\":\"nov_willow_one\",\"charge_ref\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\"}]}\nweight: 3\n\nNote: One short sentence of supporting information.\nprops: { emphasis?: normal|quiet|hero=\"normal\", media?: icon|none=\"icon\", tone?: neutral|good|warn|bad=\"neutral\", text: text≤120, icon?: dot|leaf|drop|dog|cat|calendar|calendar_days|clock|check|chevron_right|plus|minus|close|menu|search|settings|bell|bell_off|heart|star|bookmark|share|send|message|mail|phone|camera|image|video|mic|music|play|pause|square|undo|timer|alarm_clock|sun|moon|cloud|cloud_rain|thermometer|wind|flame|zap|battery|wifi|pin|map|navigation|compass|home|building|store|shopping_cart|shopping_bag|tag|gift|credit_card|wallet|banknote|piggy_bank|receipt|trending_up|trending_down|bar_chart|pie_chart|activity|target|trophy|medal|award|flag|user|users|user_plus|baby|smile|dumbbell|bike|footprints|heart_pulse|pill|stethoscope|apple|coffee|utensils|wine|pizza|carrot|sprout|flower|tree|mountain|waves|car|bus|plane|train|briefcase|graduation_cap|book_open|book|pencil|file_text|clipboard|clipboard_list|checklist|lock|unlock|key|shield|eye|link|paperclip|download|upload|trash|edit|filter|sliders|info|alert|help|sparkles|lightbulb|palette|scissors|wrench|hammer|package|truck|recycle|globe|languages|gamepad|ticket|paw|shirt|bed|bath|sofa|lamp|chevron_left|arrow_left|more|external_link|quote|circle_check }\nRule: An ordinary icon uses the icon field alone. To hide a supplied icon, keep the icon field and use media \"none\"; emphasis and tone remain null unless specifically requested.\nRule: A supporting line is a normal Note, not a request for quiet emphasis. Use \"quiet\" only for a smaller, muted treatment, or \"hero\" for an explicitly prominent quotation with the quote icon.\nexample: {\"c\":\"Note\",\"text\":\"Keep your fern in indirect light.\",\"icon\":\"sun\"}\nweight: 1\n\nA valid default for this layout: {\"id\":\"rent_month_property_rent_ledger\",\"components\":[{\"id\":\"r1\",\"c\":\"RentRoll\",\"month\":\"2026-11\",\"charges\":[{\"charge_ref\":\"item_1_charge\",\"let_ref\":\"item_1_let\",\"unit_ref\":\"item_1\",\"unit\":\"Item one\",\"occupant\":\"Item one\",\"due\":\"2026-11-18\",\"amount\":1}],\"receipts\":[]},{\"id\":\"n1\",\"c\":\"Note\",\"text\":\"Details\"}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\n\nUse the supplied facts, not content from examples. Do not invent dates, status, measurements, or zero values for missing data. Keep all components focused on the screen's job; give the main action a clear label and avoid duplicate or unrelated actions. If a list explains a chart, show the corresponding details in chart order. For a grouped or filtered list, make instructions and action destinations clear enough to follow without guessing. Reply with JSON only.",
+    "format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "writer_screen",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "RentRoll",
+                        "enum": [
+                          "RentRoll"
+                        ]
+                      },
+                      "figures": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "exact",
+                              "short"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "month": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$"
+                      },
+                      "charges": {
+                        "minItems": 1,
+                        "maxItems": 24,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "charge_ref": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                            },
+                            "let_ref": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                            },
+                            "unit_ref": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                            },
+                            "unit": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "occupant": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 24
+                            },
+                            "due": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "amount": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            }
+                          },
+                          "required": [
+                            "charge_ref",
+                            "let_ref",
+                            "unit_ref",
+                            "unit",
+                            "occupant",
+                            "due",
+                            "amount"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "receipts": {
+                        "minItems": 0,
+                        "maxItems": 48,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "receipt_ref": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                            },
+                            "charge_ref": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                            },
+                            "date": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "amount": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            },
+                            "method": {
+                              "type": "string",
+                              "enum": [
+                                "cash",
+                                "transfer",
+                                "card"
+                              ]
+                            },
+                            "voided": {
+                              "anyOf": [
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "receipt_ref",
+                            "charge_ref",
+                            "date",
+                            "amount",
+                            "method",
+                            "voided"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "readOnly": {
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "style": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "ledger",
+                              "outstanding",
+                              "tenant"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "tenantLetRef": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "autopay": {
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "figures",
+                      "month",
+                      "charges",
+                      "receipts",
+                      "readOnly",
+                      "style",
+                      "tenantLetRef",
+                      "autopay"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "Note",
+                        "enum": [
+                          "Note"
+                        ]
+                      },
+                      "emphasis": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "quiet",
+                              "hero"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "media": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "icon",
+                              "none"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "tone": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "neutral",
+                              "good",
+                              "warn",
+                              "bad"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "icon": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "dot",
+                              "leaf",
+                              "drop",
+                              "dog",
+                              "cat",
+                              "calendar",
+                              "calendar_days",
+                              "clock",
+                              "check",
+                              "chevron_right",
+                              "plus",
+                              "minus",
+                              "close",
+                              "menu",
+                              "search",
+                              "settings",
+                              "bell",
+                              "bell_off",
+                              "heart",
+                              "star",
+                              "bookmark",
+                              "share",
+                              "send",
+                              "message",
+                              "mail",
+                              "phone",
+                              "camera",
+                              "image",
+                              "video",
+                              "mic",
+                              "music",
+                              "play",
+                              "pause",
+                              "square",
+                              "undo",
+                              "timer",
+                              "alarm_clock",
+                              "sun",
+                              "moon",
+                              "cloud",
+                              "cloud_rain",
+                              "thermometer",
+                              "wind",
+                              "flame",
+                              "zap",
+                              "battery",
+                              "wifi",
+                              "pin",
+                              "map",
+                              "navigation",
+                              "compass",
+                              "home",
+                              "building",
+                              "store",
+                              "shopping_cart",
+                              "shopping_bag",
+                              "tag",
+                              "gift",
+                              "credit_card",
+                              "wallet",
+                              "banknote",
+                              "piggy_bank",
+                              "receipt",
+                              "trending_up",
+                              "trending_down",
+                              "bar_chart",
+                              "pie_chart",
+                              "activity",
+                              "target",
+                              "trophy",
+                              "medal",
+                              "award",
+                              "flag",
+                              "user",
+                              "users",
+                              "user_plus",
+                              "baby",
+                              "smile",
+                              "dumbbell",
+                              "bike",
+                              "footprints",
+                              "heart_pulse",
+                              "pill",
+                              "stethoscope",
+                              "apple",
+                              "coffee",
+                              "utensils",
+                              "wine",
+                              "pizza",
+                              "carrot",
+                              "sprout",
+                              "flower",
+                              "tree",
+                              "mountain",
+                              "waves",
+                              "car",
+                              "bus",
+                              "plane",
+                              "train",
+                              "briefcase",
+                              "graduation_cap",
+                              "book_open",
+                              "book",
+                              "pencil",
+                              "file_text",
+                              "clipboard",
+                              "clipboard_list",
+                              "checklist",
+                              "lock",
+                              "unlock",
+                              "key",
+                              "shield",
+                              "eye",
+                              "link",
+                              "paperclip",
+                              "download",
+                              "upload",
+                              "trash",
+                              "edit",
+                              "filter",
+                              "sliders",
+                              "info",
+                              "alert",
+                              "help",
+                              "sparkles",
+                              "lightbulb",
+                              "palette",
+                              "scissors",
+                              "wrench",
+                              "hammer",
+                              "package",
+                              "truck",
+                              "recycle",
+                              "globe",
+                              "languages",
+                              "gamepad",
+                              "ticket",
+                              "paw",
+                              "shirt",
+                              "bed",
+                              "bath",
+                              "sofa",
+                              "lamp",
+                              "chevron_left",
+                              "arrow_left",
+                              "more",
+                              "external_link",
+                              "quote",
+                              "circle_check"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "emphasis",
+                      "media",
+                      "tone",
+                      "text",
+                      "icon"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "components"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply": "{\n  \"id\": \"rent_month_property_rent_ledger\",\n  \"title\": null,\n  \"components\": [\n    {\n      \"id\": \"rent_ledger\",\n      \"c\": \"RentRoll\",\n      \"figures\": null,\n      \"month\": \"2026-11\",\n      \"charges\": [\n        {\n          \"charge_ref\": \"nov_willow\",\n          \"let_ref\": \"asha_let\",\n          \"unit_ref\": \"flat_a\",\n          \"unit\": \"Willow Flat\",\n          \"occupant\": \"Asha\",\n          \"due\": \"2026-11-01\",\n          \"amount\": 900\n        }\n      ],\n      \"receipts\": [\n        {\n          \"receipt_ref\": \"willow_part\",\n          \"charge_ref\": \"nov_willow\",\n          \"date\": \"2026-11-05\",\n          \"amount\": 600,\n          \"method\": \"transfer\",\n          \"voided\": null\n        }\n      ],\n      \"readOnly\": null,\n      \"style\": null,\n      \"tenantLetRef\": null,\n      \"autopay\": null\n    },\n    {\n      \"id\": \"note_info\",\n      \"c\": \"Note\",\n      \"emphasis\": null,\n      \"media\": null,\n      \"tone\": null,\n      \"text\": \"Recording a receipt does not move money.\",\n      \"icon\": null\n    }\n  ]\n}",
+    "replies": [
+      "{\n  \"id\": \"rent_month_property_rent_ledger\",\n  \"title\": null,\n  \"components\": [\n    {\n      \"id\": \"rent_ledger\",\n      \"c\": \"RentRoll\",\n      \"figures\": null,\n      \"month\": \"2026-11\",\n      \"charges\": [\n        {\n          \"charge_ref\": \"nov_willow\",\n          \"let_ref\": \"asha_let\",\n          \"unit_ref\": \"flat_a\",\n          \"unit\": \"Willow Flat\",\n          \"occupant\": \"Asha\",\n          \"due\": \"2026-11-01\",\n          \"amount\": 900\n        }\n      ],\n      \"receipts\": [\n        {\n          \"receipt_ref\": \"willow_part\",\n          \"charge_ref\": \"nov_willow\",\n          \"date\": \"2026-11-05\",\n          \"amount\": 600,\n          \"method\": \"transfer\",\n          \"voided\": null\n        }\n      ],\n      \"readOnly\": null,\n      \"style\": null,\n      \"tenantLetRef\": null,\n      \"autopay\": null\n    },\n    {\n      \"id\": \"note_info\",\n      \"c\": \"Note\",\n      \"emphasis\": null,\n      \"media\": null,\n      \"tone\": null,\n      \"text\": \"Recording a receipt does not move money.\",\n      \"icon\": null\n    }\n  ]\n}",
+      "{\"id\":\"rent_month_property_rent_ledger\",\"title\":null,\"components\":[{\"id\":\"rent_ledger_nov\",\"c\":\"RentRoll\",\"figures\":null,\"month\":\"2026-11\",\"charges\":[{\"charge_ref\":\"nov_willow\",\"let_ref\":\"asha_let\",\"unit_ref\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receipt_ref\":\"willow_part\",\"charge_ref\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\",\"voided\":null}],\"readOnly\":null,\"style\":null,\"tenantLetRef\":null,\"autopay\":null},{\"id\":\"note_receipt_info\",\"c\":\"Note\",\"emphasis\":null,\"media\":null,\"tone\":null,\"text\":\"Recording a receipt does not move money.\",\"icon\":null}]}",
+      "{\"id\":\"rent_month_property_rent_ledger\",\"title\":null,\"components\":[{\"id\":\"rent_roll_nov\",\"c\":\"RentRoll\",\"figures\":null,\"month\":\"2026-11\",\"charges\":[{\"charge_ref\":\"nov_willow\",\"let_ref\":\"asha_let\",\"unit_ref\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receipt_ref\":\"willow_part\",\"charge_ref\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\",\"voided\":null}],\"readOnly\":null,\"style\":null,\"tenantLetRef\":null,\"autopay\":null},{\"id\":\"note_record\",\"c\":\"Note\",\"emphasis\":null,\"media\":null,\"tone\":null,\"text\":\"Recording a receipt does not move money.\",\"icon\":null}]}"
+    ]
+  },
   "compose%2Frent_month%2Fproperty_rent_receipt%2FUse%20a%20Record%20receipt%20heading%20with%20back%20navigation%2C%20a%20numeric%20Amount%20field%2C%20a%20Receipt%20date%20field%2C%20a%20Payment%20method%20choice%20field%20with%20Cash%2C%20Transfer%20and%20Card%2C%20then%20a%20Save%20receipt%20button./1a3fd0835b2bcd86/dc594efd7c024e61": {
     "prompt": "Write one complete phone screen as JSON: {id,title?,components:[{id,c,...props}]}. Use unique snake_case ids for components; never put ids on array items. Use only listed props. Use null for absent optional fields, never write empty strings.\n\nLayout: rent_month/property_rent_receipt. Job: Reconcile monthly rent and record a receipt.\n\nBrief: Use a Record receipt heading with back navigation, a numeric Amount field, a Receipt date field, a Payment method choice field with Cash, Transfer and Card, then a Save receipt button.\nReturn compact JSON. When a layout says to omit a field the schema requires, write null for it instead.\n\nRecipe slots: [{\"id\":\"slot_0\",\"allow\":[\"Header\"],\"min\":1,\"max\":1,\"variant\":\"back\"},{\"id\":\"slot_1\",\"allow\":[\"Field\"],\"min\":1,\"max\":1,\"variant\":\"number\"},{\"id\":\"slot_2\",\"allow\":[\"Field\"],\"min\":1,\"max\":1,\"variant\":\"date\"},{\"id\":\"slot_3\",\"allow\":[\"Field\"],\"min\":1,\"max\":1,\"variant\":\"choice\"},{\"id\":\"slot_4\",\"allow\":[\"Button\"],\"min\":1,\"max\":1}]. Match every required slot in order. Variants such as shelf, reply, month or mood are the component's style; Field/Camera variants are kind. prices means every Choice option has a price value; toggle means every List row has trail: toggle.\n\nScreen rules: three to nine components outside overlays, total weight at most twelve, at most two weight-three components. One primary Button at most. Hero first in the body; a SectionTitle needs following content. Repeated types cannot be adjacent except Card and Field. Reply Composer is last after Bubbles. Do not invent color, size or layout props.\n\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\n\nAn explicit layout rule can request an axis. Catalog examples show JSON shape, not requested styling. Never infer an axis from the data alone. Variant limits: one hero emphasis and one cover collection per screen.\n\nReal app content: {\"things\":[],\"items\":[]}\n\nHeader: Name the screen and offer one optional shortcut.\nprops: { emphasis?: normal|quiet=\"normal\", detail?: full|brief=\"full\", style?: back, title: text≤28, sub?: text≤40, action?: { icon: dot|leaf|drop|dog|cat|calendar|calendar_days|clock|check|chevron_right|plus|minus|close|search|settings|bell|bell_off|heart|star|bookmark|share|send|message|mail|phone|camera|image|video|mic|music|play|pause|square|undo|timer|alarm_clock|sun|moon|cloud|cloud_rain|thermometer|wind|flame|zap|battery|wifi|pin|map|navigation|compass|home|building|store|shopping_cart|shopping_bag|tag|gift|credit_card|wallet|banknote|piggy_bank|receipt|trending_up|trending_down|bar_chart|pie_chart|activity|target|trophy|medal|award|flag|user|users|user_plus|baby|smile|dumbbell|bike|footprints|heart_pulse|pill|stethoscope|apple|coffee|utensils|wine|pizza|carrot|sprout|flower|tree|mountain|waves|car|bus|plane|train|briefcase|graduation_cap|book_open|book|pencil|file_text|clipboard|clipboard_list|checklist|lock|unlock|key|shield|eye|link|paperclip|download|upload|trash|edit|filter|sliders|info|alert|help|sparkles|lightbulb|palette|scissors|wrench|hammer|package|truck|recycle|globe|languages|gamepad|ticket|paw|shirt|bed|bath|sofa|lamp|chevron_left|arrow_left|more|external_link|quote|circle_check, label: text≤16, goto?: id snake_case } }\nRule: On a pushed screen use style \"back\" for the single return control; do not add a second return action. Leave style null on a root screen.\nRule: To hide a subtitle, use detail \"brief\" and keep the supplied subtitle in sub. Hiding it does not request a smaller title or a denser header: set emphasis to null unless the brief explicitly asks for those changes.\nexample: {\"c\":\"Header\",\"title\":\"My plants\",\"sub\":\"Three need water today\",\"action\":{\"icon\":\"plus\",\"label\":\"Add a plant\",\"goto\":\"new_plant\"}}\nweight: 1\n\nField: Enter or change one labelled piece of information on a form.\nprops: { detail?: full|brief=\"full\", kind?: text|number|date|time|choice|repeat|toggle|slider|photo|range|voice|email|password|code|phone=\"text\", label: text≤24, value?: text≤40, length?: int 4..8, repeat?: never|daily|weekdays|weekly|monthly|yearly, hint?: text≤60, options?: [2..4 text≤16], min?: int -1000000..1000000, max?: int -1000000..1000000, lower?: int -1000000..1000000, upper?: int -1000000..1000000 }\nRule: For a recurring schedule use kind: \"repeat\" and repeat: \"weekly\" (or another repeat enum). Omit value; never use kind: \"text\" with repeat.\nRule: Date values use YYYY-MM-DD, time values HH:MM and photo values lib:<tag> or local:<n>. Fields are one line.\nRule: For a two-ended numeric field use kind \"range\" with integers min, max, lower and upper, in that order (min <= lower <= upper <= max, min < max). For a microphone input use kind \"voice\"; omit value for either kind.\nRule: To hide an authored helper hint, keep its text in hint and set detail to \"brief\".\nRule: Use kind \"email\" for an email address and \"phone\" for a phone number, not \"text\", even on a general contact form.\nRule: Use \"password\" for a masked, revealable input and \"code\" for a numeric one-time code. Never prefill either. For \"code\" only, set length to the requested number of digits (4–8); omit it for six boxes.\nexample: {\"c\":\"Field\",\"kind\":\"text\",\"label\":\"Plant name\",\"value\":\"Fern\"}\nweight: 1\n\nButton: A screen's main task action or a quiet secondary action.\nprops: { emphasis?: normal|quiet=\"normal\", media?: icon|none=\"icon\", label: text≤24, kind?: text≤?, icon?: dot|leaf|drop|dog|cat|calendar|calendar_days|clock|check|chevron_right|plus|minus|close|search|settings|bell|bell_off|heart|star|bookmark|share|send|message|mail|phone|camera|image|video|mic|music|play|pause|square|undo|timer|alarm_clock|sun|moon|cloud|cloud_rain|thermometer|wind|flame|zap|battery|wifi|pin|map|navigation|compass|home|building|store|shopping_cart|shopping_bag|tag|gift|credit_card|wallet|banknote|piggy_bank|receipt|trending_up|trending_down|bar_chart|pie_chart|activity|target|trophy|medal|award|flag|user|users|user_plus|baby|smile|dumbbell|bike|footprints|heart_pulse|pill|stethoscope|apple|coffee|utensils|wine|pizza|carrot|sprout|flower|tree|mountain|waves|car|bus|plane|train|briefcase|graduation_cap|book_open|book|pencil|file_text|clipboard|clipboard_list|checklist|lock|unlock|key|shield|eye|link|paperclip|download|upload|trash|edit|filter|sliders|info|alert|help|sparkles|lightbulb|palette|scissors|wrench|hammer|package|truck|recycle|globe|languages|gamepad|ticket|paw|shirt|bed|bath|sofa|lamp|chevron_left|arrow_left|more|external_link|quote|circle_check, goto?: id snake_case, confirm?: text≤60 }\nRule: Set media to \"none\" only to hide an icon explicitly supplied and kept in icon. If no icon was requested, both icon and media are null. Hiding an icon does not change a filled Button's emphasis.\nRule: Use emphasis \"quiet\" for a secondary action or link in the scrolling content. Leave emphasis null for the screen's own main action. Use a row link to open its record and the Header back control to return.\nRule: For a link to a supplied screen id, copy the id to goto.\nRule: For a destructive action, set kind to \"danger\" and supply confirm. Otherwise leave kind null.\nexample: {\"c\":\"Button\",\"label\":\"Log watering\",\"icon\":\"drop\"}\nweight: 1\n\nA valid default for this layout: {\"id\":\"rent_month_property_rent_receipt\",\"components\":[{\"id\":\"h1\",\"c\":\"Header\",\"title\":\"Item one\",\"style\":\"back\"},{\"id\":\"f1\",\"c\":\"Field\",\"kind\":\"number\",\"label\":\"Details\"},{\"id\":\"f2\",\"c\":\"Field\",\"kind\":\"date\",\"label\":\"Details\"},{\"id\":\"f3\",\"c\":\"Field\",\"kind\":\"choice\",\"label\":\"Details\",\"options\":[\"Item one\",\"Item two\"]},{\"id\":\"b1\",\"c\":\"Button\",\"label\":\"Continue\"}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\n\nUse the supplied facts, not content from examples. Do not invent dates, status, measurements, or zero values for missing data. Keep all components focused on the screen's job; give the main action a clear label and avoid duplicate or unrelated actions. If a list explains a chart, show the corresponding details in chart order. For a grouped or filtered list, make instructions and action destinations clear enough to follow without guessing. Reply with JSON only.",
     "format": {
@@ -71453,6 +71933,15 @@
       "{\"c\":\"RentalApplication\",\"detail\":\"brief\",\"applicationRef\":\"noor_cedar\",\"unitRef\":\"flat_b\",\"unit\":\"Cedar Flat\",\"monthlyRent\":1400,\"applicants\":[{\"name\":\"Noor Desai\",\"monthly_income\":3200,\"goto\":null},{\"name\":\"Sam Ortiz\",\"monthly_income\":1700,\"goto\":null}],\"moveIn\":\"2027-01-12\",\"checks\":[{\"kind\":\"credit\",\"status\":\"passed\",\"note\":null,\"goto\":null},{\"kind\":\"income\",\"status\":\"pending\",\"note\":null,\"goto\":null},{\"kind\":\"refs\",\"status\":\"pending\",\"note\":null,\"goto\":null},{\"kind\":\"background\",\"status\":\"pending\",\"note\":null,\"goto\":null}],\"decision\":null,\"note\":null}"
     ]
   },
+  "RentRoll%2Fchoose%2FReconcile%20this%20month's%20rent%20across%20my%20flats%20with%20separate%20dated%20charges%2C%20partial%20receipts%20and%20older%20arrears/1c1eea6d0d353df9/0678fc038624abec": {
+    "prompt": "You choose the one UI component that best fits a need on a phone app screen.\nComponents:\n- Actions: Two to four shortcuts to different things the person can do next. Pick: Two to four separate navigation shortcuts together, such as logging, adding and viewing a schedule. Not independent jobs to tick off (Checklist), one main action (Button), or records to browse (List).\n- Amount: One sum of money written properly, with its period, old price or change. Pick: One sum of money is the point: a balance, a price, a total or what is owed. Not several figures side by side (Stats), the screen's headline in words (Hero), or the price on each row of a list (List).\n- Article: Read a long piece with headings, paragraphs, quotes and links. Pick: A long article, guide, or policy with several paragraphs and structured text. Not one short supporting sentence (Note), expandable answers (List), a community post (Post), or terms to sign (Agreement).\n- Banner: Something important to notice now, with an optional link to act. Pick: A separate warning or status strip above the main content, such as a closure or cancellation. Not the screen's main headline even when it counts what needs attention (Hero), a supporting sentence (Note) or a panel with more detail (Sheet).\n- Bars: Compare counts or amounts across days or categories, using the actual counted or measured unit. Pick: Compare one amount across days or categories. Not a few separate summary numbers (Stats), a trend with its latest value (Sparkline) or progress toward targets (Progress).\n- Bubbles: A conversation between you and someone else, with each person's messages kept distinct. Pick: Show an exchange between you and another person, keeping who said each message clear. Not things to browse and tap (List) or one supporting sentence without a reply (Note).\n- Button: A screen's main task action or a quiet secondary action. Pick: One labelled action to press. Not two to four shortcuts (Actions), a tappable summary (Card), or a shortcut to one item in a list.\n- Calendar: See which dates have something planned and open a day. Pick: Days of a week or month, with dates marked for planned activity or a check-in and check-out range. Not events with times in order (Timeline) or separate things to browse (List).\n- Camera: Aim at something to take a photo, record video, or scan it. Pick: Aim at a subject to take a new picture, record video, scan a code or capture both sides of a document. Not showing an existing picture (Photo), or adding a picture to a labelled form value (Field).\n- Canvas: An idea no existing component can express, such as a game or a drawing tool. Pick: Only choose Canvas for an idea no other component can express, such as an interactive game or a drawing tool. Not a message about missing content (Empty), or an existing image to display (Photo).\n- Card: One thing with a little detail, optionally tappable to open it. Pick: A compact preview of one thing, with a title and short detail, optionally opening it. Not several separate things to scan (List) or the screen's main headline (Hero).\n- Checklist: Things to do, with each job ticked off when done. Pick: Tick off independent jobs. Not browsing and opening things (List) or following an ordered sequence (Steps).\n- Chips: Narrow a list by toggling visible labels, or pick one value from a few choices. Pick: One row of short options to tap directly: toggle several filters independently or choose one value from a longer set. Prefer Segmented for a one-of-two or one-of-three choice. Not search with named filter pickers (FilterBar), switching views (Segmented), ticking off jobs (Checklist) or options that each need a sentence (Choice).\n- Choice: Choose among two to five options that each need a sentence to explain. Pick: Choosing among a few options that each carry a short explanation, such as a plan, an answer to a question or a way of doing something. Not one-word filters (Chips), a short value inside a form (Field), switching views of one screen (Segmented), or keep-or-skip one at a time (SwipeStack).\n- Composer: Write several lines of text: an entry, a note, a review or a reply. Pick: Writing more than one line, such as a journal entry, a note, a review or a reply under a conversation. Not one short value on a form (Field), or finding something by name (Search).\n- Counter: Increase or decrease one running count by a fixed step with each tap. Pick: One count whose plus button increments and minus button decrements the number by a fixed step. Not several read-only summary numbers (Stats) or a number entered in a form (Field).\n- Empty: Explain missing content or completed work. Pick: Nothing added, no filter matches or all done. Not a headline (Hero), alert (Banner) or note (Note).\n- Field: Enter one form value. Pick: A labelled input or file picker. Not search (Search), attached files (FileList), filters (Chips), multiline writing (Composer) or explained choices (Choice).\n- FileList: Show attached files and let people preview, download, or remove them. Pick: One to six non-image file attachments with names, formats and sizes, for example PDFs, contracts, spreadsheets, ZIPs or audio files. Not photos (Gallery or Photo), general list records (List), a file explorer (DriveTree or FileBrowser), or an ID vault (Documents).\n- FilterBar: Search records and narrow them by named fields, then clear the filters together. Pick: Search a list and filter it through named fields that each open their own option picker; show sort order and clear filters together. Not one row of visible labels toggled directly (Chips), switching views (Segmented) or search alone (Search).\n- Gallery: Browse several pictures together, optionally opening one. Pick: Several pictures to browse together, in a grid or sideways strip. Not one picture on its own (Photo) or text-led rows of separate things (List).\n- HandoffReceipt: Know who received a shared record and whether the hand-off still needs attention. Pick: One record passed between roles, showing its subject, reference, sender, recipient and delivery outcome. Not a local action confirmation (Success), a conversation (Bubbles), or an audit of many changes (ActivityLog).\n- Hero: Give one important update, decision or measured number. Pick: Use only for one lead statement, decision or measured headline number that adds to the screen title, including an urgent one such as how many items need attention today. Skip it if the title, media, list or progress already leads. Not a separate warning (Banner), a supporting sentence (Note), several numbers (Stats) or one sum of money (Amount).\n- KeyValue: Read the facts of one record. Pick: Labelled facts for one record, not browsing (List, Gallery) or totals (Stats).\n- List: Several things of the same kind, each one tappable. Pick: Browse the person's collection as named, tappable records, even if they will open only one. Supporting photos do not turn records into a photo gallery. Not browsing images themselves (Gallery), one already-chosen featured record (Card), named facts such as the room and water interval of one record (KeyValue), or jobs to tick off (Checklist).\n- MapPins: See where nearby places are and open a place. Pick: Places positioned on a map, with matching numbered labels and optional links. Not places visited in travel order (Route) or things to browse without their locations on a map (List).\n- Note: One short sentence of supporting information. Pick: Add a short supporting sentence. Not something to notice now (Banner), the screen's main statement (Hero) or text the person writes (Composer).\n- PassCard: Keep a membership, coupon, or transit pass ready to show and scan. Pick: A digital membership card, coupon, insurance ID or transit fare pass with a code to show or scan. Not ordinary details of one record without a pass (KeyValue), an event admission ticket (Ticket or EventPass), a travel itinerary (Reservation), or a full tier and reward wallet (RewardsWallet).\n- People: Who else is involved, with their names and roles. Pick: A plain roster of people: several participants, teammates, clients or family members, with names and optional photos or roles. Choose this even for just names and photos, without roles, links or turn controls. Not general non-person records (List) or one person's identity block (Profile).\n- Photo: Show one picture, with an optional caption. Pick: One picture on its own, optionally captioned. Not several pictures (Gallery) or a photo-led main message with a headline (Hero).\n- Player: Listen to or watch one recording, with play, skip and a scrubber. Pick: One recording to listen to or watch now, such as a meditation, a lesson, an episode, an exercise video or a voice memo. Not a list of recordings to choose from (List), one picture (Photo), or timing an activity with no recording (Timer).\n- Profile: Identify the person, pet or plant whose screen this is. Pick: An identity block with a name, short detail and optional portrait. Not the host-drawn screen title or a summary to open another thing (Card).\n- Progress: See measured progress toward one or more targets. Pick: One or more measured amounts against their own targets, whether bars or a single circular goal. Not concentric daily goals (ActivityRings), amounts compared with each other (Bars), independent summary numbers (Stats), or position in an ordered flow (Steps).\n- Review: See what people rated and wrote about a service, item, book, or film. Pick: Customer, visitor, reader, or viewer feedback as an average with five bars or authored reviews and replies. Not logging one's own feeling or rating (Scale) or community comments (Comments).\n- RollupRows: Compare one metric across entities. Pick: Same metric, period and unit for each entity, with breakdowns. Not unrelated totals (Stats) or one record (KeyValue).\n- Route: Follow a path between places, from the first stop to the last. Pick: Show places visited in travel order, with an optional total distance. Not events ordered by time (Timeline) or locations positioned on a map without a visiting order (MapPins).\n- Scale: Log a rating or feeling from one to five. Pick: Rate how something went, feels or looks on five ordered levels. Not switching views (Segmented) or entering information in a general input (Field).\n- Search: Find one thing among many by typing words from its name. Pick: Type a query above a list to find matching things. Not a few fixed filters (Chips), entering one piece of information (Field) or writing several lines (Composer).\n- SectionTitle: Label a group of content and offer one optional link to more. Pick: A short label just above a group within a screen. The host draws the screen title; a main message uses Hero.\n- Segmented: Switch between two to four views of the same screen. Pick: One active view of the same screen, such as today or week. Prefer Segmented over Chips for a one-of-two or one-of-three choice. Not independently combinable filters (Chips) or host-owned navigation between screens.\n- Sheet: A panel over the screen for more detail, a longer pick or a few extra actions. Pick: More about one thing without leaving the screen, picking from six or more options, or a few extra actions behind the header. Not a message that stays on the screen (Banner), two to five options shown inline (Choice, Chips), or a whole new task (a new screen).\n- SignInOptions: Choose a trusted way to log in or create an account. Pick: Offer account sign-in methods such as Apple, Google, email, or phone. Not ordinary screen shortcuts (Actions) or the main submit control for a completed form (Button).\n- Sparkline: See how one measurement is changing, alongside its latest value. Pick: One latest value with its recent rise or fall. Not separate amounts per day or category to compare (Bars), or several summary numbers (Stats).\n- Stats: Up to four known summary numbers, with their units, shared period and optional trends. Pick: Several independent summary measurements shown together, with an optional trend on each. Not amounts compared across days or categories (Bars), one latest measurement with its recent line (Sparkline), one record's details (KeyValue), one headline number (Hero), or one sum of money (Amount).\n- Steps: Know your current place in a short ordered flow. Pick: Show the current position in a short setup or booking flow. Not independent jobs to tick off (Checklist) or progress toward a numeric goal (Progress).\n- Streak: How many days in a row you kept a habit, with this week's completed days. Pick: Consecutive days of a habit with daily completion this week. Not several independent totals (Stats) or your position in an ordered flow (Steps).\n- Success: See a one-time result immediately after your own action. Pick: One-time result after Submit, pending with next owner and step, confirmed, or done. Not booking details (Appointment), warning (Banner), transfer tracking (HandoffReceipt) or empty (Empty).\n- SwipeStack: Choose between things one at a time, swiping the current one to keep or skip. Pick: Decide which of several things to keep or skip, one at a time. Swipe only the top choice. Not browsing several captioned pictures together (Gallery) or opening a single featured preview (Card).\n- Timeline: See timed events in order. Pick: Event schedules, hour blocks with gaps, or one record’s dated history. Not choosing dates (Calendar), browsing (List) or chores (Checklist).\n- Timer: Measure time remaining or elapsed, with controls to start and stop. Pick: Time remaining until an activity ends or elapsed since it began. Not a number manually nudged up or down (Counter) or an amount completed toward a goal (Progress).\n- WorkQueueRow: Find work waiting for a decision. Pick: Tasks by reference, status, owner, due time, priority and review action. Not browsing (List) or SLA inboxes (RequestQueue).\n- Inspections: Record and sign off dated room conditions and evidence for a unit. Pick: Dated room-by-room condition report with feature notes, photos, prior-report comparison and sign-off. Not jobs to tick (Checklist), photos alone (Gallery), or a repair to request (RequestQueue).\n- LeaseRenewal: Compare rent and term choices for an occupied unit and respond to the renewal offer. Pick: An occupied unit’s lease renewal proposal: compare current and offered rent, choose a renewal term and accept, counter or decline by a deadline. Not a standalone choice (Choice), a policy expiry reminder (Renewals), a monthly rent ledger (RentRoll), or existing lease terms (Lease).\n- Meters: Record cumulative utility readings and compare usage between readings for each meter. Pick: Cumulative utility meter readings and computed consumption between dated readings by meter. Not entering one number (Field), a short trend (Sparkline), body measurements (Measurements), or smart device controls (Devices).\n- RentRoll: Reconcile monthly rent charges and receipts across units, including part payments and arrears. Pick: Reconcile rent charges and allocated or voided receipts by unit and period, or show a resident their own rent ledger. Not one sum (Amount), one client's payment (PaymentStatus), an invoice (Invoice), or personal bills (Bills).\n- RentalApplication: Review prospective tenants, compare stated income to rent, and record a screening decision. Pick: Screening prospective tenants for a specific rental unit with move-in, household income against rent, verification checks and a waitlist, approval or decline. Not a static facts card (KeyValue), job recruiting (Candidate), viewing appointments (Viewings), or active tenancies (Units).\n- Units: See who occupies each rental unit and the agreed rent on a chosen date. Pick: A tenant directory of names and profile links is List, not Units. Choose Units only to calculate rental-unit occupancy or agreed rent on a date from tenancy or stay records. Not owned stock (Things), an advertised place (Listing), or one agreement (Lease).\n- Viewings: Arrange property viewings and track each prospect’s confirmation and attendance. Pick: Property viewing appointments with a unit, prospect, confirmation, invitation or attendance outcome. Not a day's timed agenda (Timeline), free slots (Slots), or a booked service (Appointment).\n\nNeed, in the person's words: \"Reconcile this month's rent across my flats with separate dated charges, partial receipts and older arrears\"\nReply with only the component id, nothing else.",
+    "reply": "RentRoll",
+    "replies": [
+      "RentRoll",
+      "RentRoll",
+      "RentRoll"
+    ]
+  },
   "RentRoll%2Fchoose%2FReconcile%20this%20month's%20rent%20across%20my%20flats%20with%20separate%20dated%20charges%2C%20partial%20receipts%20and%20older%20arrears/83454a9c3f575de1/369bd809c16fa29a": {
     "prompt": "You choose the one UI component that best fits a need on a phone app screen.\nComponents:\n- Actions: Two to four shortcuts to different things the person can do next. Pick: Two to four separate navigation shortcuts together, such as logging, adding and viewing a schedule. Not independent jobs to tick off (Checklist), one main action (Button), or records to browse (List).\n- Amount: One sum of money written properly, with its period, old price or change. Pick: One sum of money is the point: a balance, a price, a total or what is owed. Not several figures side by side (Stats), the screen's headline in words (Hero), or the price on each row of a list (List).\n- Article: Read a long piece with headings, paragraphs, quotes and links. Pick: A long article, guide, or policy with several paragraphs and structured text. Not one short supporting sentence (Note), expandable answers (List), a community post (Post), or terms to sign (Agreement).\n- Banner: Something important to notice now, with an optional link to act. Pick: A separate warning or status strip above the main content, such as a closure or cancellation. Not the screen's main headline even when it counts what needs attention (Hero), a supporting sentence (Note) or a panel with more detail (Sheet).\n- Bars: Compare counts or amounts across days or categories, using the actual counted or measured unit. Pick: Compare one amount across days or categories. Not a few separate summary numbers (Stats), a trend with its latest value (Sparkline) or progress toward targets (Progress).\n- Bubbles: A conversation between you and someone else, with each person's messages kept distinct. Pick: Show an exchange between you and another person, keeping who said each message clear. Not things to browse and tap (List) or one supporting sentence without a reply (Note).\n- Button: A screen's main task action or a quiet secondary action. Pick: One labelled action to press. Not two to four shortcuts (Actions), a tappable summary (Card), or a shortcut to one item in a list.\n- Calendar: See which dates have something planned and open a day. Pick: Days of a week or month, with dates marked for planned activity or a check-in and check-out range. Not events with times in order (Timeline) or separate things to browse (List).\n- Camera: Aim at something to take a photo, record video, or scan it. Pick: Aim at a subject to take a new picture, record video, scan a code or capture both sides of a document. Not showing an existing picture (Photo), or adding a picture to a labelled form value (Field).\n- Canvas: An idea no existing component can express, such as a game or a drawing tool. Pick: Only choose Canvas for an idea no other component can express, such as an interactive game or a drawing tool. Not a message about missing content (Empty), or an existing image to display (Photo).\n- Card: One thing with a little detail, optionally tappable to open it. Pick: A compact preview of one thing, with a title and short detail, optionally opening it. Not several separate things to scan (List) or the screen's main headline (Hero).\n- Checklist: Things to do, with each job ticked off when done. Pick: Tick off independent jobs. Not browsing and opening things (List) or following an ordered sequence (Steps).\n- Chips: Narrow a list by toggling visible labels, or pick one value from a few choices. Pick: One row of short options to tap directly: toggle several filters independently or choose one value from a longer set. Prefer Segmented for a one-of-two or one-of-three choice. Not search with named filter pickers (FilterBar), switching views (Segmented), ticking off jobs (Checklist) or options that each need a sentence (Choice).\n- Choice: Choose among two to five options that each need a sentence to explain. Pick: Choosing among a few options that each carry a short explanation, such as a plan, an answer to a question or a way of doing something. Not one-word filters (Chips), a short value inside a form (Field), switching views of one screen (Segmented), or keep-or-skip one at a time (SwipeStack).\n- Composer: Write several lines of text: an entry, a note, a review or a reply. Pick: Writing more than one line, such as a journal entry, a note, a review or a reply under a conversation. Not one short value on a form (Field), or finding something by name (Search).\n- Counter: Increase or decrease one running count by a fixed step with each tap. Pick: One count whose plus button increments and minus button decrements the number by a fixed step. Not several read-only summary numbers (Stats) or a number entered in a form (Field).\n- Empty: A calm message on a screen that has no content yet. Pick: Only when there is no content or no results yet, explaining their absence. Not the screen's main statement about what exists or needs attention (Hero), a separate warning or status notice (Banner), or a supporting sentence (Note).\n- Field: Enter or change one labelled piece of information on a form. Pick: Enter one named value, such as a name, date, amount or form choice. Not finding things by typing a query (Search), standalone collection filters and quick choices (Chips), several lines of writing (Composer) or options that each need a sentence (Choice).\n- FileList: Show attached files and let people preview, download, or remove them. Pick: One to six non-image file attachments with names, formats and sizes, for example PDFs, contracts, spreadsheets, ZIPs or audio files. Not photos (Gallery or Photo), general list records (List), a file explorer (DriveTree or FileBrowser), or an ID vault (Documents).\n- FilterBar: Search records and narrow them by named fields, then clear the filters together. Pick: Search a list and filter it through named fields that each open their own option picker; show sort order and clear filters together. Not one row of visible labels toggled directly (Chips), switching views (Segmented) or search alone (Search).\n- Gallery: Browse several pictures together, optionally opening one. Pick: Several pictures to browse together, in a grid or sideways strip. Not one picture on its own (Photo) or text-led rows of separate things (List).\n- Header: Name the screen and offer one optional shortcut. Pick: The title at the top of a screen. Not a label above a group (SectionTitle) or the screen's main message (Hero).\n- Hero: Give one important update, decision or measured number. Pick: Use only for one lead statement, decision or measured headline number that adds to the Header. Skip it if the page title, media, list or progress already leads. Not a separate warning (Banner), a supporting sentence (Note), several numbers (Stats) or one sum of money (Amount).\n- KeyValue: Label and value details of one single thing, like its room or schedule. Pick: Any need about one thing's details or settings. Not several separate things (List) or summary numbers (Stats).\n- List: Several things of the same kind, each one tappable. Pick: The person's collection in tappable rows, even if they will open only one of the records. Photos can support the rows. Not browsing the photos themselves (Gallery), a single already-chosen featured record (Card), details of one record (KeyValue), or jobs to tick off (Checklist).\n- MapPins: See where nearby places are and open a place. Pick: Places positioned on a map, with matching numbered labels and optional links. Not places visited in travel order (Route) or things to browse without their locations on a map (List).\n- Note: One short sentence of supporting information. Pick: Add a short supporting sentence. Not something to notice now (Banner), the screen's main statement (Hero) or text the person writes (Composer).\n- PassCard: Keep a membership, coupon, or transit pass ready to show and scan. Pick: A digital membership card, coupon, insurance ID or transit fare pass with a code to show or scan. Not ordinary details of one record without a pass (KeyValue), an event admission ticket (Ticket or EventPass), a travel itinerary (Reservation), or a full tier and reward wallet (RewardsWallet).\n- People: Who else is involved, with their names and roles. Pick: A plain roster of people: several participants, teammates, clients or family members, with names and optional photos or roles. Choose this even for just names and photos, without roles, links or turn controls. Not general non-person records (List) or one person's identity block (Profile).\n- Photo: Show one picture, with an optional caption. Pick: One picture on its own, optionally captioned. Not several pictures (Gallery) or a photo-led main message with a headline (Hero).\n- Player: Listen to or watch one recording, with play, skip and a scrubber. Pick: One recording to listen to or watch now, such as a meditation, a lesson, an episode, an exercise video or a voice memo. Not a list of recordings to choose from (List), one picture (Photo), or timing an activity with no recording (Timer).\n- Profile: Identify the person, pet or plant whose screen this is. Pick: An identity block with a name, short detail and optional portrait. Not a screen title or navigation (Header), or a summary to open another thing (Card).\n- Progress: See measured progress toward one or more targets. Pick: One or more measured amounts against their own targets, whether bars or a single circular goal. Not concentric daily goals (ActivityRings), amounts compared with each other (Bars), independent summary numbers (Stats), or position in an ordered flow (Steps).\n- Review: See what people rated and wrote about a service, item, book, or film. Pick: Customer, visitor, reader, or viewer feedback as an average with five bars or authored reviews and replies. Not logging one's own feeling or rating (Scale) or community comments (Comments).\n- Route: Follow a path between places, from the first stop to the last. Pick: Show places visited in travel order, with an optional total distance. Not events ordered by time (Timeline) or locations positioned on a map without a visiting order (MapPins).\n- Scale: Log a rating or feeling from one to five. Pick: Rate how something went, feels or looks on five ordered levels. Not switching views (Segmented) or entering information in a general input (Field).\n- Search: Find one thing among many by typing words from its name. Pick: Type a query above a list to find matching things. Not a few fixed filters (Chips), entering one piece of information (Field) or writing several lines (Composer).\n- SectionTitle: Label a group of content and offer one optional link to more. Pick: A short label just above a group within a screen. Not the screen's title at the top (Header) or its main message (Hero).\n- Segmented: Switch between two to four views of the same screen. Pick: One active view of the same screen, such as today or week. Prefer Segmented over Chips for a one-of-two or one-of-three choice. Not independently combinable filters (Chips) or navigation between screens (TabBar).\n- Sheet: A panel over the screen for more detail, a longer pick or a few extra actions. Pick: More about one thing without leaving the screen, picking from six or more options, or a few extra actions behind the header. Not a message that stays on the screen (Banner), two to five options shown inline (Choice, Chips), or a whole new task (a new screen).\n- Sparkline: See how one measurement is changing, alongside its latest value. Pick: One latest value with its recent rise or fall. Not separate amounts per day or category to compare (Bars), or several summary numbers (Stats).\n- Stats: Up to four available summary numbers, with labels, units and optional change arrows. Pick: Several independent summary measurements shown together, with an optional change arrow on each. Not amounts compared across days or categories (Bars), one latest measurement with its recent line (Sparkline), one record's details (KeyValue), one headline number (Hero), or one sum of money (Amount).\n- Steps: Know your current place in a short ordered flow. Pick: Show the current position in a short setup or booking flow. Not independent jobs to tick off (Checklist) or progress toward a numeric goal (Progress).\n- Streak: How many days in a row you kept a habit, with this week's completed days. Pick: Consecutive days of a habit with daily completion this week. Not several independent totals (Stats) or your position in an ordered flow (Steps).\n- Success: Know an action worked, with its result and the saved item's details. Pick: A standalone moment after an action worked, with a result title and optional detail. Not an ongoing status or urgent warning at the top (Banner), or a screen with no content yet (Empty).\n- SwipeStack: Choose between things one at a time, swiping the current one to keep or skip. Pick: Decide which of several things to keep or skip, one at a time. Swipe only the top choice. Not browsing several captioned pictures together (Gallery) or opening a single featured preview (Card).\n- Timeline: Events in time order, or activities sized by duration on an hour rail. Pick: Dated or timed events in order. Use hours when start/end times, duration and free gaps matter. Not choosing dates (Calendar), things without times to browse (List), or independent jobs (Checklist).\n- Timer: Measure time remaining or elapsed, with controls to start and stop. Pick: Time remaining until an activity ends or elapsed since it began. Not a number manually nudged up or down (Counter) or an amount completed toward a goal (Progress).\n- Inspections: Record and sign off dated room conditions and evidence for a unit. Pick: Dated room-by-room condition report with feature notes, photos, prior-report comparison and sign-off. Not jobs to tick (Checklist), photos alone (Gallery), or a repair to request (RequestQueue).\n- LeaseRenewal: Compare rent and term choices for an occupied unit and respond to the renewal offer. Pick: An occupied unit’s lease renewal proposal: compare current and offered rent, choose a renewal term and accept, counter or decline by a deadline. Not a standalone choice (Choice), a policy expiry reminder (Renewals), a monthly rent ledger (RentRoll), or existing lease terms (Lease).\n- Meters: Record cumulative utility readings and compare usage between readings for each meter. Pick: Cumulative utility meter readings and computed consumption between dated readings by meter. Not entering one number (Field), a short trend (Sparkline), body measurements (Measurements), or smart device controls (Devices).\n- RentRoll: Reconcile monthly rent charges and receipts across units, including part payments and arrears. Pick: Reconcile rent charges and allocated or voided receipts by unit and period, or show a resident their own rent ledger. Not one sum (Amount), one client's payment (PaymentStatus), an invoice (Invoice), or personal bills (Bills).\n- RentalApplication: Review prospective tenants, compare stated income to rent, and record a screening decision. Pick: Screening prospective tenants for a specific rental unit with move-in, household income against rent, verification checks and a waitlist, approval or decline. Not a static facts card (KeyValue), job recruiting (Candidate), viewing appointments (Viewings), or active tenancies (Units).\n- Units: See who occupies each rental unit and the agreed rent on a chosen date. Pick: A tenant directory of names and profile links is List, not Units. Choose Units only to calculate rental-unit occupancy or agreed rent on a date from tenancy or stay records. Not owned stock (Things), an advertised place (Listing), or one agreement (Lease).\n- Viewings: Arrange property viewings and track each prospect’s confirmation and attendance. Pick: Property viewing appointments with a unit, prospect, confirmation, invitation or attendance outcome. Not a day's timed agenda (Timeline), free slots (Slots), or a booked service (Appointment).\n\nNeed, in the person's words: \"Reconcile this month's rent across my flats with separate dated charges, partial receipts and older arrears\"\nReply with only the component id, nothing else.",
     "reply": "RentRoll",
@@ -71543,6 +72032,15 @@
       "Amount"
     ]
   },
+  "RentRoll%2Fchoose%2FShow%20one%20amount%2C%20900%20per%20month%2C%20with%20no%20ledger%2C%20payments%20or%20balance/9caec301c893b3a7/05d32a7a24d5da53": {
+    "prompt": "You choose the one UI component that best fits a need on a phone app screen.\nComponents:\n- Actions: Two to four shortcuts to different things the person can do next. Pick: Two to four separate navigation shortcuts together, such as logging, adding and viewing a schedule. Not independent jobs to tick off (Checklist), one main action (Button), or records to browse (List).\n- Amount: One sum of money written properly, with its period, old price or change. Pick: One sum of money is the point: a balance, a price, a total or what is owed. Not several figures side by side (Stats), the screen's headline in words (Hero), or the price on each row of a list (List).\n- Article: Read a long piece with headings, paragraphs, quotes and links. Pick: A long article, guide, or policy with several paragraphs and structured text. Not one short supporting sentence (Note), expandable answers (List), a community post (Post), or terms to sign (Agreement).\n- Banner: Something important to notice now, with an optional link to act. Pick: A separate warning or status strip above the main content, such as a closure or cancellation. Not the screen's main headline even when it counts what needs attention (Hero), a supporting sentence (Note) or a panel with more detail (Sheet).\n- Bars: Compare counts or amounts across days or categories, using the actual counted or measured unit. Pick: Compare one amount across days or categories. Not a few separate summary numbers (Stats), a trend with its latest value (Sparkline) or progress toward targets (Progress).\n- Bubbles: A conversation between you and someone else, with each person's messages kept distinct. Pick: Show an exchange between you and another person, keeping who said each message clear. Not things to browse and tap (List) or one supporting sentence without a reply (Note).\n- Button: A screen's main task action or a quiet secondary action. Pick: One labelled action to press. Not two to four shortcuts (Actions), a tappable summary (Card), or a shortcut to one item in a list.\n- Calendar: See which dates have something planned and open a day. Pick: Days of a week or month, with dates marked for planned activity or a check-in and check-out range. Not events with times in order (Timeline) or separate things to browse (List).\n- Camera: Aim at something to take a photo, record video, or scan it. Pick: Aim at a subject to take a new picture, record video, scan a code or capture both sides of a document. Not showing an existing picture (Photo), or adding a picture to a labelled form value (Field).\n- Canvas: An idea no existing component can express, such as a game or a drawing tool. Pick: Only choose Canvas for an idea no other component can express, such as an interactive game or a drawing tool. Not a message about missing content (Empty), or an existing image to display (Photo).\n- Card: One thing with a little detail, optionally tappable to open it. Pick: A compact preview of one thing, with a title and short detail, optionally opening it. Not several separate things to scan (List) or the screen's main headline (Hero).\n- Checklist: Things to do, with each job ticked off when done. Pick: Tick off independent jobs. Not browsing and opening things (List) or following an ordered sequence (Steps).\n- Chips: Narrow a list by toggling visible labels, or pick one value from a few choices. Pick: One row of short options to tap directly: toggle several filters independently or choose one value from a longer set. Prefer Segmented for a one-of-two or one-of-three choice. Not search with named filter pickers (FilterBar), switching views (Segmented), ticking off jobs (Checklist) or options that each need a sentence (Choice).\n- Choice: Choose among two to five options that each need a sentence to explain. Pick: Choosing among a few options that each carry a short explanation, such as a plan, an answer to a question or a way of doing something. Not one-word filters (Chips), a short value inside a form (Field), switching views of one screen (Segmented), or keep-or-skip one at a time (SwipeStack).\n- Composer: Write several lines of text: an entry, a note, a review or a reply. Pick: Writing more than one line, such as a journal entry, a note, a review or a reply under a conversation. Not one short value on a form (Field), or finding something by name (Search).\n- Counter: Increase or decrease one running count by a fixed step with each tap. Pick: One count whose plus button increments and minus button decrements the number by a fixed step. Not several read-only summary numbers (Stats) or a number entered in a form (Field).\n- Empty: Explain missing content or completed work. Pick: Nothing added, no filter matches or all done. Not a headline (Hero), alert (Banner) or note (Note).\n- Field: Enter one form value. Pick: A labelled input or file picker. Not search (Search), attached files (FileList), filters (Chips), multiline writing (Composer) or explained choices (Choice).\n- FileList: Show attached files and let people preview, download, or remove them. Pick: One to six non-image file attachments with names, formats and sizes, for example PDFs, contracts, spreadsheets, ZIPs or audio files. Not photos (Gallery or Photo), general list records (List), a file explorer (DriveTree or FileBrowser), or an ID vault (Documents).\n- FilterBar: Search records and narrow them by named fields, then clear the filters together. Pick: Search a list and filter it through named fields that each open their own option picker; show sort order and clear filters together. Not one row of visible labels toggled directly (Chips), switching views (Segmented) or search alone (Search).\n- Gallery: Browse several pictures together, optionally opening one. Pick: Several pictures to browse together, in a grid or sideways strip. Not one picture on its own (Photo) or text-led rows of separate things (List).\n- HandoffReceipt: Know who received a shared record and whether the hand-off still needs attention. Pick: One record passed between roles, showing its subject, reference, sender, recipient and delivery outcome. Not a local action confirmation (Success), a conversation (Bubbles), or an audit of many changes (ActivityLog).\n- Hero: Give one important update, decision or measured number. Pick: Use only for one lead statement, decision or measured headline number that adds to the screen title, including an urgent one such as how many items need attention today. Skip it if the title, media, list or progress already leads. Not a separate warning (Banner), a supporting sentence (Note), several numbers (Stats) or one sum of money (Amount).\n- KeyValue: Read the facts of one record. Pick: Labelled facts for one record, not browsing (List, Gallery) or totals (Stats).\n- List: Several things of the same kind, each one tappable. Pick: Browse the person's collection as named, tappable records, even if they will open only one. Supporting photos do not turn records into a photo gallery. Not browsing images themselves (Gallery), one already-chosen featured record (Card), named facts such as the room and water interval of one record (KeyValue), or jobs to tick off (Checklist).\n- MapPins: See where nearby places are and open a place. Pick: Places positioned on a map, with matching numbered labels and optional links. Not places visited in travel order (Route) or things to browse without their locations on a map (List).\n- Note: One short sentence of supporting information. Pick: Add a short supporting sentence. Not something to notice now (Banner), the screen's main statement (Hero) or text the person writes (Composer).\n- PassCard: Keep a membership, coupon, or transit pass ready to show and scan. Pick: A digital membership card, coupon, insurance ID or transit fare pass with a code to show or scan. Not ordinary details of one record without a pass (KeyValue), an event admission ticket (Ticket or EventPass), a travel itinerary (Reservation), or a full tier and reward wallet (RewardsWallet).\n- People: Who else is involved, with their names and roles. Pick: A plain roster of people: several participants, teammates, clients or family members, with names and optional photos or roles. Choose this even for just names and photos, without roles, links or turn controls. Not general non-person records (List) or one person's identity block (Profile).\n- Photo: Show one picture, with an optional caption. Pick: One picture on its own, optionally captioned. Not several pictures (Gallery) or a photo-led main message with a headline (Hero).\n- Player: Listen to or watch one recording, with play, skip and a scrubber. Pick: One recording to listen to or watch now, such as a meditation, a lesson, an episode, an exercise video or a voice memo. Not a list of recordings to choose from (List), one picture (Photo), or timing an activity with no recording (Timer).\n- Profile: Identify the person, pet or plant whose screen this is. Pick: An identity block with a name, short detail and optional portrait. Not the host-drawn screen title or a summary to open another thing (Card).\n- Progress: See measured progress toward one or more targets. Pick: One or more measured amounts against their own targets, whether bars or a single circular goal. Not concentric daily goals (ActivityRings), amounts compared with each other (Bars), independent summary numbers (Stats), or position in an ordered flow (Steps).\n- Review: See what people rated and wrote about a service, item, book, or film. Pick: Customer, visitor, reader, or viewer feedback as an average with five bars or authored reviews and replies. Not logging one's own feeling or rating (Scale) or community comments (Comments).\n- RollupRows: Compare one metric across entities. Pick: Same metric, period and unit for each entity, with breakdowns. Not unrelated totals (Stats) or one record (KeyValue).\n- Route: Follow a path between places, from the first stop to the last. Pick: Show places visited in travel order, with an optional total distance. Not events ordered by time (Timeline) or locations positioned on a map without a visiting order (MapPins).\n- Scale: Log a rating or feeling from one to five. Pick: Rate how something went, feels or looks on five ordered levels. Not switching views (Segmented) or entering information in a general input (Field).\n- Search: Find one thing among many by typing words from its name. Pick: Type a query above a list to find matching things. Not a few fixed filters (Chips), entering one piece of information (Field) or writing several lines (Composer).\n- SectionTitle: Label a group of content and offer one optional link to more. Pick: A short label just above a group within a screen. The host draws the screen title; a main message uses Hero.\n- Segmented: Switch between two to four views of the same screen. Pick: One active view of the same screen, such as today or week. Prefer Segmented over Chips for a one-of-two or one-of-three choice. Not independently combinable filters (Chips) or host-owned navigation between screens.\n- Sheet: A panel over the screen for more detail, a longer pick or a few extra actions. Pick: More about one thing without leaving the screen, picking from six or more options, or a few extra actions behind the header. Not a message that stays on the screen (Banner), two to five options shown inline (Choice, Chips), or a whole new task (a new screen).\n- SignInOptions: Choose a trusted way to log in or create an account. Pick: Offer account sign-in methods such as Apple, Google, email, or phone. Not ordinary screen shortcuts (Actions) or the main submit control for a completed form (Button).\n- Sparkline: See how one measurement is changing, alongside its latest value. Pick: One latest value with its recent rise or fall. Not separate amounts per day or category to compare (Bars), or several summary numbers (Stats).\n- Stats: Up to four known summary numbers, with their units, shared period and optional trends. Pick: Several independent summary measurements shown together, with an optional trend on each. Not amounts compared across days or categories (Bars), one latest measurement with its recent line (Sparkline), one record's details (KeyValue), one headline number (Hero), or one sum of money (Amount).\n- Steps: Know your current place in a short ordered flow. Pick: Show the current position in a short setup or booking flow. Not independent jobs to tick off (Checklist) or progress toward a numeric goal (Progress).\n- Streak: How many days in a row you kept a habit, with this week's completed days. Pick: Consecutive days of a habit with daily completion this week. Not several independent totals (Stats) or your position in an ordered flow (Steps).\n- Success: See a one-time result immediately after your own action. Pick: One-time result after Submit, pending with next owner and step, confirmed, or done. Not booking details (Appointment), warning (Banner), transfer tracking (HandoffReceipt) or empty (Empty).\n- SwipeStack: Choose between things one at a time, swiping the current one to keep or skip. Pick: Decide which of several things to keep or skip, one at a time. Swipe only the top choice. Not browsing several captioned pictures together (Gallery) or opening a single featured preview (Card).\n- Timeline: See timed events in order. Pick: Event schedules, hour blocks with gaps, or one record’s dated history. Not choosing dates (Calendar), browsing (List) or chores (Checklist).\n- Timer: Measure time remaining or elapsed, with controls to start and stop. Pick: Time remaining until an activity ends or elapsed since it began. Not a number manually nudged up or down (Counter) or an amount completed toward a goal (Progress).\n- WorkQueueRow: Find work waiting for a decision. Pick: Tasks by reference, status, owner, due time, priority and review action. Not browsing (List) or SLA inboxes (RequestQueue).\n- Inspections: Record and sign off dated room conditions and evidence for a unit. Pick: Dated room-by-room condition report with feature notes, photos, prior-report comparison and sign-off. Not jobs to tick (Checklist), photos alone (Gallery), or a repair to request (RequestQueue).\n- LeaseRenewal: Compare rent and term choices for an occupied unit and respond to the renewal offer. Pick: An occupied unit’s lease renewal proposal: compare current and offered rent, choose a renewal term and accept, counter or decline by a deadline. Not a standalone choice (Choice), a policy expiry reminder (Renewals), a monthly rent ledger (RentRoll), or existing lease terms (Lease).\n- Meters: Record cumulative utility readings and compare usage between readings for each meter. Pick: Cumulative utility meter readings and computed consumption between dated readings by meter. Not entering one number (Field), a short trend (Sparkline), body measurements (Measurements), or smart device controls (Devices).\n- RentRoll: Reconcile monthly rent charges and receipts across units, including part payments and arrears. Pick: Reconcile rent charges and allocated or voided receipts by unit and period, or show a resident their own rent ledger. Not one sum (Amount), one client's payment (PaymentStatus), an invoice (Invoice), or personal bills (Bills).\n- RentalApplication: Review prospective tenants, compare stated income to rent, and record a screening decision. Pick: Screening prospective tenants for a specific rental unit with move-in, household income against rent, verification checks and a waitlist, approval or decline. Not a static facts card (KeyValue), job recruiting (Candidate), viewing appointments (Viewings), or active tenancies (Units).\n- Units: See who occupies each rental unit and the agreed rent on a chosen date. Pick: A tenant directory of names and profile links is List, not Units. Choose Units only to calculate rental-unit occupancy or agreed rent on a date from tenancy or stay records. Not owned stock (Things), an advertised place (Listing), or one agreement (Lease).\n- Viewings: Arrange property viewings and track each prospect’s confirmation and attendance. Pick: Property viewing appointments with a unit, prospect, confirmation, invitation or attendance outcome. Not a day's timed agenda (Timeline), free slots (Slots), or a booked service (Appointment).\n\nNeed, in the person's words: \"Show one amount, 900 per month, with no ledger, payments or balance\"\nReply with only the component id, nothing else.",
+    "reply": "Amount",
+    "replies": [
+      "Amount",
+      "Amount",
+      "Amount"
+    ]
+  },
   "RentRoll%2Fchoose%2FShow%20one%20amount%2C%20900%20per%20month%2C%20with%20no%20ledger%2C%20payments%20or%20balance/b20a3c78e4bc71f4/1fde53fa5073668a": {
     "prompt": "You choose the one UI component that best fits a need on a phone app screen.\nComponents:\n- Actions: Two to four shortcuts to different things the person can do next. Pick: Two to four separate navigation shortcuts together, such as logging, adding and viewing a schedule. Not independent jobs to tick off (Checklist), one main action (Button), or records to browse (List).\n- Amount: One sum of money written properly, with its period, old price or change. Pick: One sum of money is the point: a balance, a price, a total or what is owed. Not several figures side by side (Stats), the screen's headline in words (Hero), or the price on each row of a list (List).\n- Article: Read a long piece with headings, paragraphs, quotes and links. Pick: A long article, guide, or policy with several paragraphs and structured text. Not one short supporting sentence (Note), expandable answers (List), a community post (Post), or terms to sign (Agreement).\n- Banner: Something important to notice now, with an optional link to act. Pick: An immediate warning or status update that stands out at the top. Not a supporting sentence (Note), the screen's main statement (Hero) or a panel with more detail (Sheet).\n- Bars: Compare counts or amounts across days or categories, using the actual counted or measured unit. Pick: Compare one amount across days or categories. Not a few separate summary numbers (Stats), a trend with its latest value (Sparkline) or progress toward targets (Progress).\n- Bubbles: A conversation between you and someone else, with each person's messages kept distinct. Pick: Show an exchange between you and another person, keeping who said each message clear. Not things to browse and tap (List) or one supporting sentence without a reply (Note).\n- Button: One main thing the person does next. Pick: One labelled action to press. Not two to four shortcuts (Actions) or a tappable summary of one thing (Card).\n- Calendar: See which dates have something planned and open a day. Pick: Days of a week or month, with dates marked for planned activity. Not events with times in order (Timeline) or separate things to browse (List).\n- Camera: Aim at something to take a photo, record video, or scan it. Pick: Aim at a subject to take a new picture, record video, scan a code or capture both sides of a document. Not showing an existing picture (Photo), or adding a picture to a labelled form value (Field).\n- Canvas: An idea no existing component can express, such as a game or a drawing tool. Pick: Only choose Canvas for an idea no other component can express, such as an interactive game or a drawing tool. Not a message about missing content (Empty), or an existing image to display (Photo).\n- Card: One thing with a little detail, optionally tappable to open it. Pick: A compact preview of one thing, with a title and short detail, optionally opening it. Not several separate things to scan (List) or the screen's main headline (Hero).\n- Checklist: Things to do, with each job ticked off when done. Pick: Tick off independent jobs. Not browsing and opening things (List) or following an ordered sequence (Steps).\n- Chips: Filter things or pick one value from a few short options. Pick: Filter a collection or choose a value. Not switching between views (Segmented), ticking off jobs (Checklist) or options that each need a sentence (Choice).\n- Choice: Choose among two to five options that each need a sentence to explain. Pick: Choosing among a few options that each carry a short explanation, such as a plan, an answer to a question or a way of doing something. Not one-word filters (Chips), a short value inside a form (Field), switching views of one screen (Segmented), or keep-or-skip one at a time (SwipeStack).\n- Composer: Write several lines of text: an entry, a note, a review or a reply. Pick: Writing more than one line, such as a journal entry, a note, a review or a reply under a conversation. Not one short value on a form (Field), or finding something by name (Search).\n- Counter: Increase or decrease one running count by a fixed step with each tap. Pick: One count whose plus button increments and minus button decrements the number by a fixed step. Not several read-only summary numbers (Stats) or a number entered in a form (Field).\n- Empty: A calm message on a screen that has no content yet. Pick: Only when there is no content or no results yet, explaining their absence. Not the screen's main statement about what exists or needs attention (Hero), a separate warning or status notice (Banner), or a supporting sentence (Note).\n- Field: Enter or change one labelled piece of information on a form. Pick: Enter one named value, such as a name, date, amount or form choice. Not finding things by typing a query (Search), standalone collection filters and quick choices (Chips), several lines of writing (Composer) or options that each need a sentence (Choice).\n- FileList: Show attached files and let people preview, download, or remove them. Pick: One to six non-image file attachments with names, formats and sizes, for example PDFs, contracts, spreadsheets, ZIPs or audio files. Not photos (Gallery or Photo), general list records (List), a file explorer (DriveTree or FileBrowser), or an ID vault (Documents).\n- FilterBar: Search and narrow records by several fields, then clear the filters together. Pick: Search many records and filter by named fields, each with its own option picker; show the sort order and clear all filters. Not a few standalone filter chips (Chips), switching views (Segmented) or search alone (Search).\n- Gallery: Browse several pictures together, optionally opening one. Pick: Several pictures to browse together, in a grid or sideways strip. Not one picture on its own (Photo) or text-led rows of separate things (List).\n- Header: Name the screen and offer one optional shortcut. Pick: The title at the top of a screen. Not a label above a group (SectionTitle) or the screen's main message (Hero).\n- Hero: The screen's main statement or headline number, including what needs attention today. Pick: The screen's main message, photo-led introduction or headline number, even when it says something needs attention. Not a separate urgent alert or status update (Banner), a supporting sentence (Note), several numbers (Stats) or one sum of money as the point (Amount).\n- KeyValue: Label and value details of one single thing, like its room or schedule. Pick: Any need about one thing's details or settings. Not several separate things (List) or summary numbers (Stats).\n- List: Several things of the same kind, each one tappable. Pick: Show all the person's entries of one kind so they can scan and tap them, even if they will open only one. Not one featured thing (Card), pictures to browse (Gallery), details of one record (KeyValue), or jobs to tick off (Checklist).\n- MapPins: See where nearby places are and open a place. Pick: Places positioned on a map, with matching numbered labels and optional links. Not places visited in travel order (Route) or things to browse without their locations on a map (List).\n- Note: One short sentence of supporting information. Pick: Add a short supporting sentence. Not something to notice now (Banner), the screen's main statement (Hero) or text the person writes (Composer).\n- PassCard: Keep a membership, coupon, or transit pass ready to show and scan. Pick: A digital membership card, coupon, insurance ID or transit fare pass with a code to show or scan. Not ordinary details of one record without a pass (KeyValue), an event admission ticket (Ticket or EventPass), a travel itinerary (Reservation), or a full tier and reward wallet (RewardsWallet).\n- People: Who else is involved, with their names and roles. Pick: A plain roster of people: several participants, teammates, clients or family members, with names and optional photos or roles. Choose this even for just names and photos, without roles, links or turn controls. Not general non-person records (List) or one person's identity block (Profile).\n- Photo: Show one picture, with an optional caption. Pick: One picture on its own, optionally captioned. Not several pictures (Gallery) or a photo-led main message with a headline (Hero).\n- Player: Listen to or watch one recording, with play, skip and a scrubber. Pick: One recording to listen to or watch now, such as a meditation, a lesson, an episode, an exercise video or a voice memo. Not a list of recordings to choose from (List), one picture (Photo), or timing an activity with no recording (Timer).\n- Profile: Identify the person, pet or plant whose screen this is. Pick: An identity block with a name, short detail and optional portrait. Not a screen title or navigation (Header), or a summary to open another thing (Card).\n- Progress: See measured progress toward one or more targets. Pick: One or more measured amounts against their own targets, whether bars or a single circular goal. Not concentric daily goals (ActivityRings), amounts compared with each other (Bars), independent summary numbers (Stats), or position in an ordered flow (Steps).\n- Review: See what people rated and wrote about a service, item, book, or film. Pick: Customer, visitor, reader, or viewer feedback as an average with five bars or authored reviews and replies. Not logging one's own feeling or rating (Scale) or community comments (Comments).\n- Route: Follow a path between places, from the first stop to the last. Pick: Show places visited in travel order, with an optional total distance. Not events ordered by time (Timeline) or locations positioned on a map without a visiting order (MapPins).\n- Scale: Log a rating or feeling from one to five. Pick: Rate how something went, feels or looks on five ordered levels. Not switching views (Segmented) or entering information in a general input (Field).\n- Search: Find one thing among many by typing words from its name. Pick: Type a query above a list to find matching things. Not a few fixed filters (Chips), entering one piece of information (Field) or writing several lines (Composer).\n- SectionTitle: Label a group of content and offer one optional link to more. Pick: A short label just above a group within a screen. Not the screen's title at the top (Header) or its main message (Hero).\n- Segmented: Switch between two to four views of the same screen. Pick: One active view of the same screen, such as today or week. Not filters or choices among values (Chips), or navigation between screens (TabBar).\n- Sheet: A panel over the screen for more detail, a longer pick or a few extra actions. Pick: More about one thing without leaving the screen, picking from six or more options, or a few extra actions behind the header. Not a message that stays on the screen (Banner), two to five options shown inline (Choice, Chips), or a whole new task (a new screen).\n- Sparkline: See how one measurement is changing, alongside its latest value. Pick: One latest value with its recent rise or fall. Not separate amounts per day or category to compare (Bars), or several summary numbers (Stats).\n- Stats: Two to four independent summary numbers, with labels, units and optional change arrows. Pick: Several independent summary measurements shown together, with an optional change arrow on each. Not amounts compared across days or categories (Bars), one latest measurement with its recent line (Sparkline), one record's details (KeyValue), one headline number (Hero), or one sum of money (Amount).\n- Steps: Know your current place in a short ordered flow. Pick: Show the current position in a short setup or booking flow. Not independent jobs to tick off (Checklist) or progress toward a numeric goal (Progress).\n- Streak: How many days in a row you kept a habit, with this week's completed days. Pick: Consecutive days of a habit with daily completion this week. Not several independent totals (Stats) or your position in an ordered flow (Steps).\n- Success: Know an action worked, with its result and the saved item's details. Pick: A standalone moment after an action worked, with a result title and optional detail. Not an ongoing status or urgent warning at the top (Banner), or a screen with no content yet (Empty).\n- SwipeStack: Choose between things one at a time, swiping the current one to keep or skip. Pick: Decide which of several things to keep or skip, one at a time. Swipe only the top choice. Not browsing several captioned pictures together (Gallery) or opening a single featured preview (Card).\n- Timeline: Events in time order, or activities sized by duration on an hour rail. Pick: Dated or timed events in order. Use hours when start/end times, duration and free gaps matter. Not choosing dates (Calendar), things without times to browse (List), or independent jobs (Checklist).\n- Timer: Measure time remaining or elapsed, with controls to start and stop. Pick: Time remaining until an activity ends or elapsed since it began. Not a number manually nudged up or down (Counter) or an amount completed toward a goal (Progress).\n- Inspections: Record and sign off dated room conditions and evidence for a unit. Pick: Dated room-by-room condition report with feature notes, photos, prior-report comparison and sign-off. Not jobs to tick (Checklist), photos alone (Gallery), or a repair to request (RequestQueue).\n- LeaseRenewal: Compare rent and term choices for an occupied unit and respond to the renewal offer. Pick: An occupied unit’s lease renewal proposal: compare current and offered rent, choose a renewal term and accept, counter or decline by a deadline. Not a standalone choice (Choice), a policy expiry reminder (Renewals), a monthly rent ledger (RentRoll), or existing lease terms (Lease).\n- Meters: Record cumulative utility readings and compare usage between readings for each meter. Pick: Cumulative utility meter readings and computed consumption between dated readings by meter. Not entering one number (Field), a short trend (Sparkline), body measurements (Measurements), or smart device controls (Devices).\n- RentRoll: Reconcile monthly rent charges and receipts across units, including part payments and arrears. Pick: Reconcile rent charges and allocated or voided receipts by unit and period, or show a resident their own rent ledger. Not one sum (Amount), one client's payment (PaymentStatus), an invoice (Invoice), or personal bills (Bills).\n- RentalApplication: Review prospective tenants, compare stated income to rent, and record a screening decision. Pick: Screening prospective tenants for a specific rental unit with move-in, household income against rent, verification checks and a waitlist, approval or decline. Not a static facts card (KeyValue), job recruiting (Candidate), viewing appointments (Viewings), or active tenancies (Units).\n- Units: See who occupies each rental unit and the agreed rent on a chosen date. Pick: A tenant directory of names and profile links is List, not Units. Choose Units only to calculate rental-unit occupancy or agreed rent on a date from tenancy or stay records. Not owned stock (Things), an advertised place (Listing), or one agreement (Lease).\n- Viewings: Arrange property viewings and track each prospect’s confirmation and attendance. Pick: Property viewing appointments with a unit, prospect, confirmation, invitation or attendance outcome. Not a day's timed agenda (Timeline), free slots (Slots), or a booked service (Appointment).\n\nNeed, in the person's words: \"Show one amount, 900 per month, with no ledger, payments or balance\"\nReply with only the component id, nothing else.",
     "reply": "Amount",
@@ -71579,6 +72077,15 @@
       "Amount"
     ]
   },
+  "RentRoll%2Fread%2FVoid%20the%20recorded%20600%20transfer%20for%20Willow%20Flat/5a1ae24129db9cb2/8e8d15cf3cc92bdd": {
+    "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nr1 RentRoll November 2026 · assessed $900 · received $600 · outstanding $300 · arrears $300 — Assessed — Received — Outstanding — Arrears — r1 Willow Flat · Asha · Due 1 Nov 2026 · Charge $900 · Paid $600 · Outstanding $300 · Record receipt · Remind — Receipts — r2 Willow Flat · 5 Nov 2026 · Transfer · $600 · Void\n  r1 [r1/r1/record press→property_rent_receipt] [r1/r1/remind press !needs-service]\n  r2 [r1/r2/void press]\n\nTask: Void the recorded 600 transfer for Willow Flat\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
+    "reply": "{\"address\": \"r1/r2/void\", \"action\": \"press\"}",
+    "replies": [
+      "{\"address\": \"r1/r2/void\", \"action\": \"press\"}",
+      "{\"address\": \"r1/r2/void\", \"action\": \"press\"}",
+      "{\"address\": \"r1/r2/void\", \"action\": \"press\"}"
+    ]
+  },
   "RentRoll%2Fread%2FVoid%20the%20recorded%20600%20transfer%20for%20Willow%20Flat/6970008b48460bf4/8e8d15cf3cc92bdd": {
     "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nr1 RentRoll November 2026 · assessed $900 · received $600 · outstanding $300 · arrears $300 — Assessed — Received — Outstanding — Arrears — r1 Willow Flat · Asha · Due 1 Nov 2026 · Charge $900 · Paid $600 · Outstanding $300 · Record receipt · Remind — Receipts — r2 Willow Flat · 5 Nov 2026 · Transfer · $600 · Void\n  r1 [r1/r1/record press→property_rent_receipt] [r1/r1/remind press !needs-service]\n  r2 [r1/r2/void press]\n\nTask: Void the recorded 600 transfer for Willow Flat\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
     "reply": "{\"address\": \"r1/r2/void\", \"action\": \"press\"}",
@@ -71613,6 +72120,213 @@
       "{\"address\": \"r1/r2/void\", \"action\": \"press\"}",
       "{\"address\": \"r1/r2/void\", \"action\": \"press\"}",
       "{\"address\": \"r1/r2/void\", \"action\": \"press\"}"
+    ]
+  },
+  "RentRoll%2Fwrite%2FFor%202026-10%2C%20show%20charge%20oct_cedar%20of%2011000%20due%202026-10-01%20for%20Lee%20(lee_let)%20in%20Cedar%20Flat%20(flat_b).%20No%20receipts.%20Abbreviate%20large%20figures%20rather%20than%20showing%20all%20digits./1e29084d35d836b8/f47439683b3bf988": {
+    "prompt": "You write one UI component of a phone app as a single JSON line.\nUse only the listed props. Respect every limit (≤N is a maximum length, [a..b] an item count).\nUse null for an optional prop (name?) when you have nothing for it: never write an empty string.\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\nRentRoll: Reconcile monthly rent charges and receipts across units, including part payments and arrears.\nprops: { figures?: exact|short=\"exact\", month: id snake_case, charges: [1..24 { charge_ref: id snake_case, let_ref: id snake_case, unit_ref: id snake_case, unit: text≤32, occupant: text≤24, due: date YYYY-MM-DD, amount: number }], receipts: [0..48 { receipt_ref: id snake_case, charge_ref: id snake_case, date: date YYYY-MM-DD, amount: number, method: cash|transfer|card, voided?: boolean=false }], readOnly?: boolean=false, style?: ledger|outstanding|tenant=\"ledger\", tenantLetRef?: id snake_case, autopay?: boolean }\nRule: Every receipt references a charge in this line; keep older charges when needed for arrears. Seed obligations and allocations only, not computed receipt totals, outstanding, arrears, credit or statuses.\nRule: Give each charge and each receipt its own snake_case reference. Charges and receipts use positive numbers, not currency text. Use style \"outstanding\" only to filter unpaid units.\nRule: If asked to shorten numbers, set figures to \"short\".\nRule: Use style \"tenant\" only for a resident’s own rent ledger. Supply their tenantLetRef and only charges from that let and receipts allocated to them. Write autopay only when its on/off status is supplied.\nexample: {\"c\":\"RentRoll\",\"month\":\"2026-11\",\"charges\":[{\"charge_ref\":\"nov_willow\",\"let_ref\":\"asha_let\",\"unit_ref\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receipt_ref\":\"nov_willow_one\",\"charge_ref\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\"}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\nBrief: For 2026-10, show charge oct_cedar of 11000 due 2026-10-01 for Lee (lee_let) in Cedar Flat (flat_b). No receipts. Abbreviate large figures rather than showing all digits.",
+    "format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "writer_line",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "c": {
+              "type": "string",
+              "const": "RentRoll",
+              "enum": [
+                "RentRoll"
+              ]
+            },
+            "figures": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "short"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "month": {
+              "type": "string",
+              "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$"
+            },
+            "charges": {
+              "minItems": 1,
+              "maxItems": 24,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "charge_ref": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                  },
+                  "let_ref": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                  },
+                  "unit_ref": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "occupant": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "due": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "charge_ref",
+                  "let_ref",
+                  "unit_ref",
+                  "unit",
+                  "occupant",
+                  "due",
+                  "amount"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "receipts": {
+              "minItems": 0,
+              "maxItems": 48,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "receipt_ref": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                  },
+                  "charge_ref": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "cash",
+                      "transfer",
+                      "card"
+                    ]
+                  },
+                  "voided": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "receipt_ref",
+                  "charge_ref",
+                  "date",
+                  "amount",
+                  "method",
+                  "voided"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "readOnly": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "style": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "ledger",
+                    "outstanding",
+                    "tenant"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tenantLetRef": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "autopay": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "c",
+            "figures",
+            "month",
+            "charges",
+            "receipts",
+            "readOnly",
+            "style",
+            "tenantLetRef",
+            "autopay"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply": "{\"c\":\"RentRoll\",\"figures\":\"short\",\"month\":\"2026-10\",\"charges\":[{\"charge_ref\":\"oct_cedar\",\"let_ref\":\"lee_let\",\"unit_ref\":\"flat_b\",\"unit\":\"Cedar Flat\",\"occupant\":\"Lee\",\"due\":\"2026-10-01\",\"amount\":11000}],\"receipts\":[],\"readOnly\":null,\"style\":null,\"tenantLetRef\":null,\"autopay\":null}",
+    "replies": [
+      "{\"c\":\"RentRoll\",\"figures\":\"short\",\"month\":\"2026-10\",\"charges\":[{\"charge_ref\":\"oct_cedar\",\"let_ref\":\"lee_let\",\"unit_ref\":\"flat_b\",\"unit\":\"Cedar Flat\",\"occupant\":\"Lee\",\"due\":\"2026-10-01\",\"amount\":11000}],\"receipts\":[],\"readOnly\":null,\"style\":null,\"tenantLetRef\":null,\"autopay\":null}",
+      "{\"c\":\"RentRoll\",\"figures\":\"short\",\"month\":\"2026-10\",\"charges\":[{\"charge_ref\":\"oct_cedar\",\"let_ref\":\"lee_let\",\"unit_ref\":\"flat_b\",\"unit\":\"Cedar Flat\",\"occupant\":\"Lee\",\"due\":\"2026-10-01\",\"amount\":11000}],\"receipts\":[],\"readOnly\":null,\"style\":null,\"tenantLetRef\":null,\"autopay\":null}",
+      "{\"c\":\"RentRoll\",\"figures\":\"short\",\"month\":\"2026-10\",\"charges\":[{\"charge_ref\":\"oct_cedar\",\"let_ref\":\"lee_let\",\"unit_ref\":\"flat_b\",\"unit\":\"Cedar Flat\",\"occupant\":\"Lee\",\"due\":\"2026-10-01\",\"amount\":11000}],\"receipts\":[],\"readOnly\":null,\"style\":null,\"tenantLetRef\":null,\"autopay\":null}"
     ]
   },
   "RentRoll%2Fwrite%2FFor%202026-10%2C%20show%20charge%20oct_cedar%20of%2011000%20due%202026-10-01%20for%20Lee%20(lee_let)%20in%20Cedar%20Flat%20(flat_b).%20No%20receipts.%20Abbreviate%20large%20figures%20rather%20than%20showing%20all%20digits./40938c0b8acafc82/af9a16d4460c7b7e": {
@@ -73241,6 +73955,420 @@
       "{\"c\":\"RentRoll\",\"figures\":null,\"month\":\"2026-11\",\"charges\":[{\"chargeRef\":\"nov_willow\",\"letRef\":\"asha_let\",\"unitRef\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receiptRef\":\"nov_willow_one\",\"chargeRef\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\",\"voided\":null}],\"style\":null,\"tenantLetRef\":null,\"autopay\":null}",
       "{\"c\":\"RentRoll\",\"figures\":null,\"month\":\"2026-11\",\"charges\":[{\"chargeRef\":\"nov_willow\",\"letRef\":\"asha_let\",\"unitRef\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receiptRef\":\"nov_willow_one\",\"chargeRef\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\",\"voided\":null}],\"style\":null,\"tenantLetRef\":null,\"autopay\":null}",
       "{\"c\":\"RentRoll\",\"figures\":null,\"month\":\"2026-11\",\"charges\":[{\"chargeRef\":\"nov_willow\",\"letRef\":\"asha_let\",\"unitRef\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receiptRef\":\"nov_willow_one\",\"chargeRef\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\",\"voided\":null}],\"style\":null,\"tenantLetRef\":null,\"autopay\":null}"
+    ]
+  },
+  "RentRoll%2Fwrite%2FFor%202026-11%2C%20charge%20nov_willow%3A%20Willow%20Flat%20(flat_a)%2C%20Asha%20(asha_let)%2C%20due%202026-11-01%2C%20amount%20900.%20Allocate%20transfer%20receipt%20nov_willow_one%20for%20600%20on%202026-11-05%20to%20it./e4c557cc750a0cbb/35d7d63a59ee546e": {
+    "prompt": "You write one UI component of a phone app as a single JSON line.\nUse only the listed props. Respect every limit (≤N is a maximum length, [a..b] an item count).\nUse null for an optional prop (name?) when you have nothing for it: never write an empty string.\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\nRentRoll: Reconcile monthly rent charges and receipts across units, including part payments and arrears.\nprops: { figures?: exact|short=\"exact\", month: id snake_case, charges: [1..24 { charge_ref: id snake_case, let_ref: id snake_case, unit_ref: id snake_case, unit: text≤32, occupant: text≤24, due: date YYYY-MM-DD, amount: number }], receipts: [0..48 { receipt_ref: id snake_case, charge_ref: id snake_case, date: date YYYY-MM-DD, amount: number, method: cash|transfer|card, voided?: boolean=false }], readOnly?: boolean=false, style?: ledger|outstanding|tenant=\"ledger\", tenantLetRef?: id snake_case, autopay?: boolean }\nRule: Every receipt references a charge in this line; keep older charges when needed for arrears. Seed obligations and allocations only, not computed receipt totals, outstanding, arrears, credit or statuses.\nRule: Give each charge and each receipt its own snake_case reference. Charges and receipts use positive numbers, not currency text. Use style \"outstanding\" only to filter unpaid units.\nRule: If asked to shorten numbers, set figures to \"short\".\nRule: Use style \"tenant\" only for a resident’s own rent ledger. Supply their tenantLetRef and only charges from that let and receipts allocated to them. Write autopay only when its on/off status is supplied.\nexample: {\"c\":\"RentRoll\",\"month\":\"2026-11\",\"charges\":[{\"charge_ref\":\"nov_willow\",\"let_ref\":\"asha_let\",\"unit_ref\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receipt_ref\":\"nov_willow_one\",\"charge_ref\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\"}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\nBrief: For 2026-11, charge nov_willow: Willow Flat (flat_a), Asha (asha_let), due 2026-11-01, amount 900. Allocate transfer receipt nov_willow_one for 600 on 2026-11-05 to it.",
+    "format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "writer_line",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "c": {
+              "type": "string",
+              "const": "RentRoll",
+              "enum": [
+                "RentRoll"
+              ]
+            },
+            "figures": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "short"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "month": {
+              "type": "string",
+              "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$"
+            },
+            "charges": {
+              "minItems": 1,
+              "maxItems": 24,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "charge_ref": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                  },
+                  "let_ref": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                  },
+                  "unit_ref": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "occupant": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "due": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "charge_ref",
+                  "let_ref",
+                  "unit_ref",
+                  "unit",
+                  "occupant",
+                  "due",
+                  "amount"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "receipts": {
+              "minItems": 0,
+              "maxItems": 48,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "receipt_ref": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                  },
+                  "charge_ref": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "cash",
+                      "transfer",
+                      "card"
+                    ]
+                  },
+                  "voided": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "receipt_ref",
+                  "charge_ref",
+                  "date",
+                  "amount",
+                  "method",
+                  "voided"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "readOnly": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "style": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "ledger",
+                    "outstanding",
+                    "tenant"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tenantLetRef": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "autopay": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "c",
+            "figures",
+            "month",
+            "charges",
+            "receipts",
+            "readOnly",
+            "style",
+            "tenantLetRef",
+            "autopay"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply": "{\"c\":\"RentRoll\",\"figures\":null,\"month\":\"2026-11\",\"charges\":[{\"charge_ref\":\"nov_willow\",\"let_ref\":\"asha_let\",\"unit_ref\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receipt_ref\":\"nov_willow_one\",\"charge_ref\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\",\"voided\":null}],\"readOnly\":null,\"style\":null,\"tenantLetRef\":null,\"autopay\":null}",
+    "replies": [
+      "{\"c\":\"RentRoll\",\"figures\":null,\"month\":\"2026-11\",\"charges\":[{\"charge_ref\":\"nov_willow\",\"let_ref\":\"asha_let\",\"unit_ref\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receipt_ref\":\"nov_willow_one\",\"charge_ref\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\",\"voided\":null}],\"readOnly\":null,\"style\":null,\"tenantLetRef\":null,\"autopay\":null}",
+      "{\"c\":\"RentRoll\",\"figures\":null,\"month\":\"2026-11\",\"charges\":[{\"charge_ref\":\"nov_willow\",\"let_ref\":\"asha_let\",\"unit_ref\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receipt_ref\":\"nov_willow_one\",\"charge_ref\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\",\"voided\":null}],\"readOnly\":null,\"style\":null,\"tenantLetRef\":null,\"autopay\":null}",
+      "{\"c\":\"RentRoll\",\"figures\":null,\"month\":\"2026-11\",\"charges\":[{\"charge_ref\":\"nov_willow\",\"let_ref\":\"asha_let\",\"unit_ref\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receipt_ref\":\"nov_willow_one\",\"charge_ref\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\",\"voided\":null}],\"readOnly\":null,\"style\":null,\"tenantLetRef\":null,\"autopay\":null}"
+    ]
+  },
+  "RentRoll%2Fwrite%2FShow%20Asha%20the%20signed-in%20resident's%20own%20November%202026%20rent%20ledger%2C%20with%20autopay%20on.%20Tenancy%20asha_let%2C%20Willow%20Flat%20(flat_a)%2C%20charge%20nov_willow%20for%20900%20due%202026-11-01.%20Include%20her%20600%20transfer%20receipt%20willow_part%20dated%202026-11-05%20toward%20that%20charge%20so%20she%20can%20pay%20the%20rest./2580334bb1d31ea4/9bce78dea2f5585d": {
+    "prompt": "You write one UI component of a phone app as a single JSON line.\nUse only the listed props. Respect every limit (≤N is a maximum length, [a..b] an item count).\nUse null for an optional prop (name?) when you have nothing for it: never write an empty string.\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\nRentRoll: Reconcile monthly rent charges and receipts across units, including part payments and arrears.\nprops: { figures?: exact|short=\"exact\", month: id snake_case, charges: [1..24 { charge_ref: id snake_case, let_ref: id snake_case, unit_ref: id snake_case, unit: text≤32, occupant: text≤24, due: date YYYY-MM-DD, amount: number }], receipts: [0..48 { receipt_ref: id snake_case, charge_ref: id snake_case, date: date YYYY-MM-DD, amount: number, method: cash|transfer|card, voided?: boolean=false }], readOnly?: boolean=false, style?: ledger|outstanding|tenant=\"ledger\", tenantLetRef?: id snake_case, autopay?: boolean }\nRule: Every receipt references a charge in this line; keep older charges when needed for arrears. Seed obligations and allocations only, not computed receipt totals, outstanding, arrears, credit or statuses.\nRule: Give each charge and each receipt its own snake_case reference. Charges and receipts use positive numbers, not currency text. Use style \"outstanding\" only to filter unpaid units.\nRule: If asked to shorten numbers, set figures to \"short\".\nRule: Use style \"tenant\" only for a resident’s own rent ledger. Supply their tenantLetRef and only charges from that let and receipts allocated to them. Write autopay only when its on/off status is supplied.\nexample: {\"c\":\"RentRoll\",\"month\":\"2026-11\",\"charges\":[{\"charge_ref\":\"nov_willow\",\"let_ref\":\"asha_let\",\"unit_ref\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receipt_ref\":\"nov_willow_one\",\"charge_ref\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\"}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\nBrief: Show Asha the signed-in resident's own November 2026 rent ledger, with autopay on. Tenancy asha_let, Willow Flat (flat_a), charge nov_willow for 900 due 2026-11-01. Include her 600 transfer receipt willow_part dated 2026-11-05 toward that charge so she can pay the rest.",
+    "format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "writer_line",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "c": {
+              "type": "string",
+              "const": "RentRoll",
+              "enum": [
+                "RentRoll"
+              ]
+            },
+            "figures": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "short"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "month": {
+              "type": "string",
+              "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$"
+            },
+            "charges": {
+              "minItems": 1,
+              "maxItems": 24,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "charge_ref": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                  },
+                  "let_ref": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                  },
+                  "unit_ref": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "occupant": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "due": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "charge_ref",
+                  "let_ref",
+                  "unit_ref",
+                  "unit",
+                  "occupant",
+                  "due",
+                  "amount"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "receipts": {
+              "minItems": 0,
+              "maxItems": 48,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "receipt_ref": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                  },
+                  "charge_ref": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "amount": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "cash",
+                      "transfer",
+                      "card"
+                    ]
+                  },
+                  "voided": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "receipt_ref",
+                  "charge_ref",
+                  "date",
+                  "amount",
+                  "method",
+                  "voided"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "readOnly": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "style": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "ledger",
+                    "outstanding",
+                    "tenant"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tenantLetRef": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "autopay": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "c",
+            "figures",
+            "month",
+            "charges",
+            "receipts",
+            "readOnly",
+            "style",
+            "tenantLetRef",
+            "autopay"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply": "{\"c\":\"RentRoll\",\"figures\":null,\"month\":\"2026-11\",\"charges\":[{\"charge_ref\":\"nov_willow\",\"let_ref\":\"asha_let\",\"unit_ref\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receipt_ref\":\"willow_part\",\"charge_ref\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\",\"voided\":false}],\"readOnly\":true,\"style\":\"tenant\",\"tenantLetRef\":\"asha_let\",\"autopay\":true}",
+    "replies": [
+      "{\"c\":\"RentRoll\",\"figures\":null,\"month\":\"2026-11\",\"charges\":[{\"charge_ref\":\"nov_willow\",\"let_ref\":\"asha_let\",\"unit_ref\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receipt_ref\":\"willow_part\",\"charge_ref\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\",\"voided\":false}],\"readOnly\":true,\"style\":\"tenant\",\"tenantLetRef\":\"asha_let\",\"autopay\":true}",
+      "{\"c\":\"RentRoll\",\"figures\":null,\"month\":\"2026-11\",\"charges\":[{\"charge_ref\":\"nov_willow\",\"let_ref\":\"asha_let\",\"unit_ref\":\"flat_a\",\"unit\":\"Willow Flat\",\"occupant\":\"Asha\",\"due\":\"2026-11-01\",\"amount\":900}],\"receipts\":[{\"receipt_ref\":\"willow_part\",\"charge_ref\":\"nov_willow\",\"date\":\"2026-11-05\",\"amount\":600,\"method\":\"transfer\",\"voided\":null}],\"readOnly\":null,\"style\":\"tenant\",\"tenantLetRef\":\"asha_let\",\"autopay\":true}",
+      "{\n  \"c\": \"RentRoll\",\n  \"figures\": null,\n  \"month\": \"2026-11\",\n  \"charges\": [\n    {\n      \"charge_ref\": \"nov_willow\",\n      \"let_ref\": \"asha_let\",\n      \"unit_ref\": \"flat_a\",\n      \"unit\": \"Willow Flat\",\n      \"occupant\": \"Asha\",\n      \"due\": \"2026-11-01\",\n      \"amount\": 900\n    }\n  ],\n  \"receipts\": [\n    {\n      \"receipt_ref\": \"willow_part\",\n      \"charge_ref\": \"nov_willow\",\n      \"date\": \"2026-11-05\",\n      \"amount\": 600,\n      \"method\": \"transfer\",\n      \"voided\": false\n    }\n  ],\n  \"readOnly\": true,\n  \"style\": \"tenant\",\n  \"tenantLetRef\": \"asha_let\",\n  \"autopay\": true\n}"
     ]
   },
   "RentRoll%2Fwrite%2FShow%20Asha%20the%20signed-in%20resident's%20own%20November%202026%20rent%20ledger%2C%20with%20autopay%20on.%20Tenancy%20asha_let%2C%20Willow%20Flat%20(flat_a)%2C%20charge%20nov_willow%20for%20900%20due%202026-11-01.%20Include%20her%20600%20transfer%20receipt%20willow_part%20dated%202026-11-05%20toward%20that%20charge%20so%20she%20can%20pay%20the%20rest./7a0f9304fbc696af/8f394f2aae2efa10": {
