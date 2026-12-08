@@ -96,6 +96,7 @@ function enumField(model: PackModel, type: string, path: string) {
 
 /** The records of a type that a filter keeps, pointing at the record in scope when `via` is given. */
 export function related(
+  model: PackModel,
   fixture: SampleFixture,
   scope: Scope,
   type: string,
@@ -104,12 +105,12 @@ export function related(
   return (fixture.records[type] ?? []).filter(
     (record) =>
       matches(record, filter.where, scope.me) &&
-      (!filter.via || record.values[filter.via] === scope.record?.id),
+      (!filter.via || (scope.record && read(model, fixture, { type, record }, filter.via) === scope.record.id)),
   );
 }
 
 function rowsOf(model: PackModel, fixture: SampleFixture, scope: Scope, source: Rows): SampleRecord[] {
-  const all = related(fixture, scope, source.rows, source).filter(
+  const all = related(model, fixture, scope, source.rows, source).filter(
     (record) =>
       !source.day ||
       String(record.values[source.day.field] ?? "").slice(0, 10) ===
@@ -168,12 +169,12 @@ export function evaluate(model: PackModel, fixture: SampleFixture, scope: Scope,
   }
   if ("host" in source) return model.hosts?.[source.host]?.sample;
   if ("per" in source)
-    return perPeriod(source, fixture.today, related(fixture, scope, source.rows, source), (record) =>
+    return perPeriod(source, fixture.today, related(model, fixture, scope, source.rows, source), (record) =>
       read(model, fixture, { type: source.rows, record }, source.sum ?? ""),
     );
   if ("object" in source) return cellsOf(model, fixture, scope, source.object);
   if ("sum" in source)
-    return related(fixture, scope, source.sum, source).reduce((total, record) => {
+    return related(model, fixture, scope, source.sum, source).reduce((total, record) => {
       const value = read(model, fixture, { type: source.sum, record }, source.field);
       return typeof value === "number" ? Math.round((total + value) * 1000) / 1000 : total;
     }, 0);
@@ -182,7 +183,7 @@ export function evaluate(model: PackModel, fixture: SampleFixture, scope: Scope,
       model,
       fixture,
       source.list,
-      related(fixture, scope, source.list, source),
+      related(model, fixture, scope, source.list, source),
       source.order,
       source.desc,
     );

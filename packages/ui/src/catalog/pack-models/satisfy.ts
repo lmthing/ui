@@ -83,7 +83,7 @@ function checkFilter(walk: Walk, rows: string, type: string, filter: Filter, at:
   if (!target) return walk.problems.push(`${at}: no type ${rows}`);
   walk.types.add(rows);
   if (filter.via) {
-    const via = target.fields[filter.via];
+    const via = resolvePath(walk.model, rows, filter.via)?.field;
     if (via?.kind !== "ref" || via.entity !== type)
       walk.problems.push(`${at}: ${rows}.${filter.via} does not point at ${type}`);
   }

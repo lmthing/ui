@@ -233,6 +233,8 @@ type Filter = {
 };
 export type Rows = Filter & {
   rows: string;
+  /** A separate read-only collection, not joined to the subject (e.g. candidates for a duplicate link). */
+  independent?: true | undefined;
   /** This specialized list uses a matching query, but must never narrow a general-purpose screen. */
   existingFilterOnly?: true | undefined;
   /** Only rows whose date field is the day shown (today plus `today` days). */
@@ -354,7 +356,8 @@ const rowsSchema: z.ZodType<Rows> = z.lazy(() =>
   z.strictObject({
     rows: ref,
     existingFilterOnly: z.literal(true).optional(),
-    via: ref.optional(),
+    independent: z.literal(true).optional(),
+    via: path.optional(),
     where: where.optional(),
     day: z.strictObject({ field: ref, today: z.int() }).optional(),
     order: path.optional(),
