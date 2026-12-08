@@ -81,6 +81,7 @@ export const meta = {
     when: {
       root: { kind: "work" },
       field: { replyable: true },
+      audience: { replyable: true },
       send: { sendable: true },
       retry: { retryable: true },
       retry_field: { canRetryEdit: true },
@@ -131,6 +132,7 @@ const entry = z.strictObject({
 // prettier-ignore
 export const props = z.strictObject({
   ...c.variantProps(meta.variants), number: c.text(12).meta({ read: false }), entries: z.array(entry).min(0).max(6),
+  fromRecords: z.boolean().default(false),
   draft: c.text(draftLimit).meta({ kind: undefined }).optional(), audience: z.enum(threadAudiences).default("requester"),
   cannedGoto: c.screenId.optional(),
 }).overwrite((value) => ({

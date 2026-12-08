@@ -44,7 +44,7 @@ export const meta = {
   partTiers: { apply: "service" },
   actions: {
     items: { root: ["press"], save: ["toggle"], apply: ["press"] },
-    when: { apply: { easy_apply: true } },
+    when: { apply: { easy_apply: true, inlineApply: true } },
     noGoto: { items: ["apply"] },
   },
   states: ["filled", "empty", "loading", "success", "error"],
@@ -90,6 +90,7 @@ const job = z.strictObject({
 });
 export const props = z.strictObject({
   ...c.variantProps(meta.variants),
+  inlineApply: z.boolean().default(true),
   jobs: z
     .array(job)
     .min(1)
@@ -169,7 +170,7 @@ type Job = Feed["jobs"][number];
 type JobWords = ReturnType<typeof hiringWordsFor>["jobFeed"];
 type Copy = ReturnType<typeof jobFeedCopy>;
 
-function jobActions(job: Job, copy: Copy, words: JobWords) {
+function jobActions(job: Job, copy: Copy, words: JobWords, inlineApply: boolean) {
   return [
     {
       part: "save",
@@ -179,7 +180,7 @@ function jobActions(job: Job, copy: Copy, words: JobWords) {
       icon: job.saved ? "check" : "bookmark",
       kind: "quiet",
     } as const,
-    ...(copy.apply
+    ...(copy.apply && inlineApply
       ? [{ part: "apply", label: copy.apply, a11y: words.applyFor(job.title), kind: "secondary" } as const]
       : []),
   ];
@@ -201,11 +202,13 @@ function JobEntry({
   density,
   cards,
   brief,
+  inlineApply,
 }: {
   job: Job;
   density: c.ThemeDensity;
   cards: boolean;
   brief: boolean;
+  inlineApply: boolean;
 }) {
   const context = kit.usePartContext();
   const {
@@ -227,7 +230,7 @@ function JobEntry({
       status: { part: "place", role: "meta", tone: "muted", text: copy.place },
     }),
     body: { part: "pay", role: "figure", compact: true, tabular: true, text: copy.pay, tone: "muted" },
-    accessories: jobActions({ ...job, saved }, copy, words),
+    accessories: jobActions({ ...job, saved }, copy, words, inlineApply),
   };
   const content = (
     <kit.KitGrid fitLast density={density}>
@@ -248,7 +251,7 @@ function JobEntry({
   );
 }
 
-export function JobFeed({ jobs, style, detail }: Feed) {
+export function JobFeed({ jobs, style, detail, inlineApply }: Feed) {
   const state = kit.useComponentState();
   const density = kit.useKit().density;
   const brief = kit.useVariant("detail", meta.variants.detail, detail) === "brief";
@@ -261,7 +264,7 @@ export function JobFeed({ jobs, style, detail }: Feed) {
   const content = (
     <kit.KitRowGroup density={density} separators={!cards} spacing="groups">
       {jobs.map((job) => (
-        <JobEntry key={job.id} {...{ job, density, cards, brief }} />
+        <JobEntry key={job.id} {...{ job, density, cards, brief, inlineApply }} />
       ))}
     </kit.KitRowGroup>
   );

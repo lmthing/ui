@@ -52,7 +52,7 @@ export const meta = {
   states: ["filled", "empty"],
   actions: {
     items: { add: ["press"], root: ["press"] },
-    when: { add: { entry: "meal" }, root: { entry: "food" } },
+    when: { add: { entry: "meal", showAdd: true }, root: { entry: "food" } },
   },
   read: (input, state, lang?: string): string[] =>
     state === "filled" ? foodLogRead(input as z.output<typeof props>, lang) : [],
@@ -91,6 +91,7 @@ const schema = z
       .max(4)
       .optional(),
     target: z.number().min(1).max(20000).optional(),
+    showAdd: z.boolean().default(true),
     goto: screenId.optional(),
   })
   .refine(
@@ -113,7 +114,7 @@ const withRows = (
   ...value,
   meals,
   rows: meals.flatMap((meal) => [
-    { entry: "meal" as const, meal: meal.meal, goto: value.goto },
+    { entry: "meal" as const, meal: meal.meal, goto: value.showAdd ? value.goto : undefined },
     ...meal.items.map((item) => ({
       entry: "food" as const, ...item, ...(value.detail === "brief" && { amount: undefined }),
     })),

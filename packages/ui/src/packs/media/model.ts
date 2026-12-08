@@ -457,9 +457,9 @@ export const model = {
         },
       },
       actions: {
-        "follow.toggle": { local: "keeps the active line in view while the same-screen Player plays" },
-        "root.press": { local: "seeks the same-screen Player to the line without editing the recording" },
-        "save.press": { job: "save_line" },
+        "follow.toggle": { hidden: "the transcript has no connected player" },
+        "root.press": { hidden: "the transcript has no connected player" },
+        "save.press": { hidden: "saving a line belongs to the connected player" },
       },
     },
   ],

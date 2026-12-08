@@ -30,9 +30,10 @@ export const meta = {
   actions: {
     items: { record: ["press"], remind: ["press"], void: ["press"], pay: ["press"] },
     when: {
-      record: { kind: "charge", landlord: true }, remind: { kind: "charge", unpaid: true, landlord: true },
-      void: { kind: "receipt", voided: false, landlord: true },
-      pay: { kind: "charge", unpaid: true, landlord: false },
+      record: { kind: "charge", landlord: true, readOnly: false },
+      remind: { kind: "charge", unpaid: true, landlord: true, readOnly: false },
+      void: { kind: "receipt", voided: false, landlord: true, readOnly: false },
+      pay: { kind: "charge", unpaid: true, landlord: false, readOnly: false },
     },
   },
 } as const satisfies c.Meta;
@@ -50,6 +51,7 @@ const receipt = z.strictObject({
 const schema = z.strictObject({
   ...c.variantProps(meta.variants), month: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/),
   charges: z.array(charge).min(1).max(24), receipts: z.array(receipt).min(0).max(48),
+  readOnly: z.boolean().default(false),
   style: z.enum(["ledger", "outstanding", "tenant"]).default("ledger"),
   tenantLetRef: ref.meta({ kind: "ref" }).optional(), autopay: z.boolean().optional(),
 });
@@ -289,6 +291,7 @@ type Finish = {
   words: ReturnType<typeof propertyWordsFor>["rentRoll"];
   loading: boolean;
   tenant: boolean;
+  readOnly: boolean;
 };
 function RentAction({
   loading,
@@ -316,6 +319,7 @@ function ChargeRow({
   words,
   loading,
   tenant,
+  readOnly,
 }: Finish & { line: Extract<Line, { kind: "charge" }> }) {
   const { due, fields } = copy.charge(line);
   return (
@@ -329,7 +333,7 @@ function ChargeRow({
             <Metric key={field.part} {...field} {...{ density }} />
           ))}
         </kit.KitContent>
-        {tenant ? (
+        {readOnly ? null : tenant ? (
           line.unpaid && (
             <kit.KitActionFooter {...{ density }}>
               <RentAction part="pay" label={words.pay} kind="primary" {...{ loading }} />
@@ -360,6 +364,7 @@ function ReceiptRow({
   words,
   loading,
   tenant,
+  readOnly,
 }: Finish & { line: Extract<Line, { kind: "receipt" }> }) {
   const { date, method, value } = copy.receipt(line);
   return (
@@ -375,7 +380,7 @@ function ReceiptRow({
           {line.voided && !loading ? (
             <kit.KitTrail part="voided" kind="badge" tone="muted" value={words.voided} {...{ density }} />
           ) : (
-            !tenant && (
+            !tenant && !readOnly && (
               <RentAction
                 part="void"
                 label={line.voided ? words.voided : words.void}
@@ -465,7 +470,7 @@ export function RentRoll(input: RollProps) {
     autopay = tenant ? autopayLabel(input.autopay, lang) : undefined;
   const copy = rentCopy(figures, lang, kit.useAppCurrency()),
     groups = rentGroups(lines),
-    finish = { density, copy, words, loading, tenant };
+    finish = { density, copy, words, loading, tenant, readOnly: input.readOnly };
   const content = (
     <>
       {tenant ? (

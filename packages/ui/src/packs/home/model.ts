@@ -573,8 +573,8 @@ export const model = {
         },
       },
       actions: {
-        "root.start": { job: "log_feed" },
-        "root.stop": { job: "end_feed" },
+        "root.start": { hidden: "the history shows completed feeds; the timer is a separate job" },
+        "root.stop": { hidden: "the history shows completed feeds; the timer is a separate job" },
         "root.press": { open: true },
       },
     },

@@ -31,12 +31,13 @@ export type DuesRow = { id: string; entryId: string; visible: boolean } & (
         can_pay: boolean;
       })
   | (Omit<Receipt, "id"> & { kind: "receipt"; member_id: string; household_id?: string | undefined })
-);
+) & { readOnly?: boolean };
 type Ledger = {
   assessments: Assessment[];
   receipts: Receipt[];
   entries: DuesRow[];
   style: "ledger" | "member";
+  readOnly?: boolean;
   cadence?: Cadence;
 };
 type Host = {
@@ -77,7 +78,7 @@ export function duesProjection(hostFor?: (instance: string) => Host | undefined)
     const entries = ledger.entries.map((row): DuesRow => {
       if (row.kind === "receipt") {
         const { member_id, household_id } = assessments.get(row.assessment_id)!;
-        return { ...row, member_id, household_id, visible: visible(member_id) };
+        return { ...row, member_id, household_id, visible: visible(member_id), readOnly: ledger.readOnly === true };
       }
       const balance = byAssessment.get(row.entryId)!;
       const { outstanding, paid } = balance;
@@ -95,6 +96,7 @@ export function duesProjection(hostFor?: (instance: string) => Host | undefined)
         ...balance,
         status,
         visible: visible(row.member_id),
+        readOnly: ledger.readOnly === true,
         can_record: !row.waived,
         can_remind: Boolean(host?.reminders && outstanding),
         can_pay: Boolean(host?.payments && host.member_id === row.member_id && outstanding),
@@ -161,7 +163,7 @@ export function duesRowCopy(row: DuesRow, ledger: boolean, lang?: string, curren
           ],
         ];
   const controls =
-    row.kind === "assessment"
+    row.readOnly ? [] : row.kind === "assessment"
       ? ([
           ledger && !row.waived && "record",
           ledger && row.can_remind && "remind",

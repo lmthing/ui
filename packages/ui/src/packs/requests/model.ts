@@ -596,6 +596,7 @@ export const model = {
         queues: { each: "queue", cells: { label: { word: true } } },
         duplicates: {
           rows: "request",
+          independent: true,
           where: { status: ["resolved", "closed"] },
           cells: { number: "number", title: "title", goto: { goto: "request" } },
         },
@@ -615,6 +616,7 @@ export const model = {
       shows: "one",
       type: "request",
       props: {
+        fromRecords: { fixed: true, why: "the thread reads earlier replies; sending starts a separate job" },
         number: "number",
         entries: {
           rows: "message",
@@ -631,9 +633,9 @@ export const model = {
         },
       },
       actions: {
-        "field.type": { input: "send_message" },
-        "audience.select": { input: "send_message" },
-        "send.send": { job: "send_message" },
+        "field.type": { hidden: "the graph uses a separate reply form" },
+        "audience.select": { hidden: "the graph uses a separate reply form" },
+        "send.send": { hidden: "the graph uses a separate reply form" },
         "canned.press": { hidden: "no saved replies link is bound" },
         "retry.send": { hidden: "only after a failed send" },
         "retry_field.type": { hidden: "only after a failed send" },
@@ -705,6 +707,7 @@ export const model = {
       shows: "one",
       type: "order",
       props: {
+        editQuantity: { fixed: false, why: "the worksheet shows issued parts; stock changes use a separate form" },
         number: "number",
         request: "request.number",
         title: "title",
@@ -723,7 +726,7 @@ export const model = {
         "sign_off.check": { hidden: "no sign-off is asked for" },
         "finish.press": { job: "finish_work" },
         "check.check": { job: "tick_task" },
-        "qty.set": { job: "use_part" },
+        "qty.set": { hidden: "changing issued quantity belongs to its own job" },
       },
     },
     {

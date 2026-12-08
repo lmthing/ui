@@ -760,6 +760,7 @@ export const model = {
       shows: "list",
       type: "opening",
       props: {
+        inlineApply: { fixed: false, why: "applying starts on the full job post" },
         jobs: {
           rows: "opening",
           cells: {
@@ -778,7 +779,7 @@ export const model = {
       actions: {
         "root.press": { open: true },
         "save.toggle": { job: "save" },
-        "apply.press": { job: "apply" },
+        "apply.press": { hidden: "applying starts on the full job post" },
       },
     },
     {

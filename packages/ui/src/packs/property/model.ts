@@ -1056,11 +1056,13 @@ export const model = {
       component: "RentRoll",
       roles: ["manager"],
       shows: "one",
-      type: "charge",
+      type: "tenancy",
       props: {
-        month: { month: "due" },
+        readOnly: { fixed: true, why: "the rent ledger reconciles receipts without changing them" },
+        month: { today: 0, month: true },
         charges: {
           rows: "charge",
+          via: "tenancy",
           order: "due",
           cells: {
             charge_ref: "code",
@@ -1074,6 +1076,7 @@ export const model = {
         },
         receipts: {
           rows: "rent_receipt",
+          via: "charge.tenancy",
           order: "date",
           cells: {
             receipt_ref: "code",
@@ -1086,9 +1089,9 @@ export const model = {
         },
       },
       actions: {
-        "record.press": { job: "record_receipt" },
-        "remind.press": { job: "remind_rent" },
-        "void.press": { job: "void_receipt" },
+        "record.press": { hidden: "posting a receipt uses its own form" },
+        "remind.press": { hidden: "reminding a tenant starts on their charge" },
+        "void.press": { hidden: "correcting a receipt starts on that receipt" },
         "pay.press": { hidden: "the manager's ledger never draws the tenant's pay control" },
       },
     },

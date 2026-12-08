@@ -60,10 +60,10 @@ export const meta = {
   actions: {
     items: { record: ["press"], remind: ["press"], pay: ["press"], void: ["press"] },
     when: {
-      record: { kind: "assessment", style: "ledger", treasurer: true, can_record: true },
-      remind: { kind: "assessment", style: "ledger", treasurer: true, can_remind: true },
-      pay: { kind: "assessment", style: "member", can_pay: true },
-      void: { kind: "receipt", style: "ledger", treasurer: true, voided: false },
+      record: { kind: "assessment", style: "ledger", treasurer: true, can_record: true, readOnly: false },
+      remind: { kind: "assessment", style: "ledger", treasurer: true, can_remind: true, readOnly: false },
+      pay: { kind: "assessment", style: "member", can_pay: true, readOnly: false },
+      void: { kind: "receipt", style: "ledger", treasurer: true, voided: false, readOnly: false },
     },
   },
   partTiers: { remind: "service", pay: "service" },
@@ -93,6 +93,7 @@ const schema = z.strictObject({
   cadence: z.enum(duesCadences).optional(),
   assessments: z.array(assessment).min(1).max(30),
   receipts: z.array(receipt).min(0).max(60),
+  readOnly: z.boolean().default(false),
   style: z.enum(["ledger", "member"]).default("ledger"),
 });
 export const props = schema

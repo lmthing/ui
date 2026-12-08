@@ -28,7 +28,7 @@ export const meta = {
   actions: {
     parts: { clock: ["start", "stop"], blocked: ["select"], note: ["type"], sign_off: ["check"], finish: ["press"] }, items: { check: ["check"], qty: ["set"] },
     when: {
-      check: { editable: true, kind: "task" }, qty: { editable: true, kind: "part" },
+      check: { editable: true, kind: "task" }, qty: { editable: true, kind: "part", editQuantity: true },
       "clock.start": { canStart: true, running: false }, "clock.stop": { editable: true, running: true },
       blocked: { editable: true }, note: { editable: true }, finish: { finishable: true, running: false },
       sign_off: { editable: true, requiresSignOff: true },
@@ -43,7 +43,7 @@ export const props = z.strictObject({
     assetRef: c.text(32).meta({ kind: undefined }).optional(), signOff: z.boolean().optional(),
     who: c.text(24).meta({ kind: undefined }).optional(), date: c.isoDate.optional(), from: c.clock.optional(), to: c.clock.optional(),
     status: z.enum(["ready", "working", "blocked", "done"]), blockedBy: blocker.optional(), note: c.text(maxNote).optional(),
-    tasks: z.array(task).min(1).max(6), parts: z.array(part).min(0).max(8),
+    tasks: z.array(task).min(1).max(6), parts: z.array(part).min(0).max(8), editQuantity: z.boolean().default(true),
     minutes: z.number().min(0), style: z.enum(["worksheet", "summary"]).default("worksheet"),
   })
   .refine(({ date, from, to }) => (!date && !from && !to) || Boolean(date && from && to && from < to), {
@@ -404,7 +404,7 @@ function WorkParts({ p, w, lang, group, loading }: WorkItemsProps) {
       ) : (
         <kit.KitLayoutText line={{ text: w.parts, role: "meta", tone: "muted" }} />
       )}
-      {rows.map((row) => WorkPartRow(row, p.editable, w, lang, loading, currency))}
+      {rows.map((row) => WorkPartRow(row, p.editable && p.editQuantity, w, lang, loading, currency))}
     </kit.KitContent>
   );
 }

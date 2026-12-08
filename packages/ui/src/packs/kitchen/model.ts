@@ -475,14 +475,14 @@ export const model = {
       shows: "list",
       type: "food",
       props: {
-        goto: { goto: "food" },
+        showAdd: { fixed: false, why: "the food log displays meals; logging food starts a separate job" },
         rows: {
           rows: "food",
           day: { field: "date", today: 0 },
           cells: { meal: "meal", name: "name", kcal: "kcal" },
         },
       },
-      actions: { "add.press": { job: "log_food" }, "root.press": { open: true } },
+      actions: { "add.press": { hidden: "logging food starts a separate job" }, "root.press": { open: true } },
     },
     {
       component: "GroceryList",
@@ -517,7 +517,7 @@ export const model = {
           },
         },
       },
-      actions: { "root.press": { open: true }, "add.press": { job: "plan_meal" } },
+      actions: { "root.press": { open: true }, "add.press": { hidden: "empty cells are hidden; planning a meal is a separate job" } },
     },
     {
       component: "KitchenTimers",

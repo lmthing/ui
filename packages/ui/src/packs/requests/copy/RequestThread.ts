@@ -40,7 +40,7 @@ function fileName(data: DeviceData | undefined, ref: unknown) {
 }
 
 export function threadGates(input: Readonly<Values>, access?: ThreadAccess, data?: DeviceData): Values {
-  const choices: readonly string[] = !access?.canReply
+  const choices: readonly string[] = input.fromRecords || !access?.canReply
     ? []
     : access.role === "staff"
       ? threadAudiences
@@ -56,7 +56,7 @@ export function threadGates(input: Readonly<Values>, access?: ThreadAccess, data
     entries,
     audience_choices: choices,
     replyable: choices.length > 0,
-    canBrowseReplies: access?.role === "staff" && access.canReply && typeof input.cannedGoto === "string",
+    canBrowseReplies: !input.fromRecords && access?.role === "staff" && access.canReply && typeof input.cannedGoto === "string",
     sendable: choices.includes(String(input.audience)) && typeof draft === "string" && Boolean(draft.trim()),
     canRetryEdit,
     retryDraft,

@@ -455,6 +455,7 @@ export const model = {
       shows: "one",
       type: "dues_period",
       props: {
+        readOnly: { fixed: true, why: "the dues ledger summarizes receipts; collection and corrections use separate forms" },
         period: "title",
         cadence: "cadence",
         assessments: {
@@ -476,8 +477,8 @@ export const model = {
         },
       },
       actions: {
-        "record.press": { job: "record_receipt" },
-        "void.press": { job: "void_receipt" },
+        "record.press": { hidden: "recording payment starts a separate receipt job" },
+        "void.press": { hidden: "correcting payment starts on the receipt" },
         "remind.press": { hidden: "the ledger has no host reminder service" },
         "pay.press": { hidden: "the ledger is for a treasurer, not member payment" },
       },
