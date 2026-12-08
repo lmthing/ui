@@ -126,8 +126,7 @@ export function KitPhoto(props: PhotoProps) {
   // A generated picture still on its way (or never made, as in a preview without images) shows the item's monogram
   // or a quiet picture mark, never a blank tile that reads as broken (coordinator, 2026-12-07).
   const pending = generated && !layer && !failed && !loading;
-  const fallback =
-    (!generated || pending) && !layer && !loading && props.monogram ? monogramOf(props.monogram) : undefined;
+  const fallback = !layer && !loading && props.monogram ? monogramOf(props.monogram) : undefined;
   const initials = fallback?.initials ?? props.initials;
   const ks = useKitStyle();
   const address = usePart(part ?? undefined, part !== null);
@@ -160,7 +159,7 @@ export function KitPhoto(props: PhotoProps) {
       alignItems="center"
       justifyContent="center"
     >
-      {generated && failed && (
+      {generated && failed && !fallback && (
         <YStack aria-hidden accessibilityElementsHidden>
           <ImageOff size={size.icon.md} color="$muted" />
         </YStack>
@@ -170,7 +169,8 @@ export function KitPhoto(props: PhotoProps) {
           <ImageIcon size={size.icon.md} color="$muted" />
         </YStack>
       )}
-      {!loading && !layer && !(generated && failed) && initials && (!photo || circle || decorative || pending) && (
+      {!loading && !layer && (!(generated && failed) || fallback) && initials &&
+        (!photo || circle || decorative || pending || !!fallback) && (
         <PhotoInitials
           value={initials}
           avatar={shape === "avatar"}

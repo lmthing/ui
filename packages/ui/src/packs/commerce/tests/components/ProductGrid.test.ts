@@ -131,6 +131,15 @@ describe("ProductGrid fallback", () => {
 });
 
 describe("ProductGrid states and parts", () => {
+  it("draws a name placeholder rather than an empty photo tile in menu rows", () => {
+    const html = renderInstance("ProductGrid", {
+      ...menu,
+      items: [{ ...menu.items[0]!, name: "Frosted Pine", photo: { kind: "product", subject: "Frosted Pine candle" } }],
+    }, "filled", theme);
+    expect(html).toContain('data-kit-photo-initial="FP"');
+    expect(html).not.toContain("data-kit-photo-pending");
+  });
+
   it.each([grid, menu])("renders a detail link and a separate, named quick-add button", (input) => {
     const html = renderInstance("ProductGrid", input, "filled", theme);
     const prefix = "home/c1/r1/";

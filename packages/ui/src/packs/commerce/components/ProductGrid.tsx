@@ -198,7 +198,7 @@ type TileDetailsProps = Pick<TileProps, "item" | "menu" | "density"> & {
 
 function ProductTileDetails({ item, menu, density, group, amount, offer }: TileDetailsProps) {
   const photo = (
-    <kit.KitPhoto photo={item.photo} shape={menu ? "thumb" : "square"} part="photo" label={item.name} />
+    <kit.KitPhoto photo={item.photo} shape={menu ? "thumb" : "square"} part="photo" monogram={item.name} decorative />
   );
   const prices = (
     <kit.KitContent {...{ density }}>
