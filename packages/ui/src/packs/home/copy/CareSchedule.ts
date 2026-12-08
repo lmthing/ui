@@ -42,7 +42,7 @@ export function nextCareDate({ last, repeat, every }: CareSeed): string | undefi
   return date.getUTCFullYear() <= 9999 ? date.toISOString().slice(0, 10) : undefined;
 }
 
-export function careLines(seed: CareSeed, today = careToday(), lang?: string) {
+export function careLines(seed: CareSeed, today = careToday(), lang?: string, explicitDate = false) {
   const words = homeWordsFor(lang);
   const labels = words.careLabels;
   const dates = new Intl.DateTimeFormat(dateLocaleOf(lang), {
@@ -60,7 +60,7 @@ export function careLines(seed: CareSeed, today = careToday(), lang?: string) {
     last: seed.last ? format(labels.last, seed.last) : undefined,
     next: !next
       ? !seed.last && seed.category === "plant" ? labels.notWatered : labels.noNext
-      : next === today && !seed.next
+      : next === today && !seed.next && !explicitDate
         ? labels.today
         : format(overdue ? labels.overdue : labels.next, next),
     tone: overdue ? "bad" : next === today ? "accent" : "muted",
@@ -80,11 +80,11 @@ export function careTaskLabel(task: NamedTask, lang?: string): string {
     .join(homeWordsFor(lang).careLabels.categorySeparator);
 }
 
-export function careReading(tasks: readonly (CareSeed & NamedTask)[], lang?: string): string[] {
+export function careReading(tasks: readonly (CareSeed & NamedTask)[], lang?: string, explicitDate = false): string[] {
   const today = careToday();
   const { careLabels: labels } = homeWordsFor(lang);
   return tasks.map((task) => {
-    const { repeat, last, next } = careLines(task, today, lang);
+    const { repeat, last, next } = careLines(task, today, lang, explicitDate);
     return [careTaskLabel(task, lang), repeat, last, next, labels.done].filter(Boolean).join(" · ");
   });
 }

@@ -59,10 +59,10 @@ export const meta = {
   states: ["filled", "empty", "success"],
   // A screen whose rows open the task, not log it, leaves Done off (lmthing decision 39).
   actions: { items: { done: ["press"], root: ["press"] }, when: { done: { logs: true } } },
-  read: (input, state, lang): string[] =>
-    state === "filled"
-      ? careReading((input as { tasks: Parameters<typeof careReading>[0] }).tasks, lang)
-      : [],
+  read: (input, state, lang): string[] => {
+    const { tasks, explicitDate } = input as { tasks: Parameters<typeof careReading>[0]; explicitDate?: boolean };
+    return state === "filled" ? careReading(tasks, lang, explicitDate) : [];
+  },
 } as const satisfies Meta;
 export const props = z
   .strictObject({
@@ -85,6 +85,7 @@ export const props = z
       .min(1)
       .max(12),
     logs: z.boolean().default(true),
+    explicitDate: z.boolean().optional(),
   })
   // Give the completion press its own target so it does not inherit the row's navigation.
   .overwrite((value) => ({ ...value, tasks: value.tasks.map((task) => ({ ...task, done: {} })) }));
@@ -174,19 +175,21 @@ function CareTile({
   wide,
   surface,
   logs,
+  explicitDate,
 }: {
   task: CareTask;
   today: string;
   wide: boolean;
   surface: SurfaceFinish;
   logs: boolean;
+  explicitDate: boolean;
 }) {
   const context = usePartContext();
   const {
     lang,
     words: { careLabels },
   } = useWords(homeWordsFor);
-  const copy = careLines(task, today, lang);
+  const copy = careLines(task, today, lang, explicitDate);
   const category = careCategory(task.category, lang);
   const dates = (
     <KitContent key="dates">
@@ -230,7 +233,7 @@ function CareTile({
     </PartContext.Provider>
   );
 }
-export function CareSchedule({ tasks, arrange, logs }: CareProps) {
+export function CareSchedule({ tasks, arrange, logs, explicitDate }: CareProps) {
   const surface = "card";
   const state = useComponentState();
   const {
@@ -249,7 +252,7 @@ export function CareSchedule({ tasks, arrange, logs }: CareProps) {
   const today = careToday();
   const pairs = arrange === "rows" ? 0 : tasks.length - (tasks.length % 2);
   const tiles = tasks.map((task, index) => (
-    <CareTile key={task.id} {...{ task, today, surface }} wide={index >= pairs} logs={logs !== false} />
+    <CareTile key={task.id} {...{ task, today, surface }} wide={index >= pairs} logs={logs !== false} explicitDate={explicitDate === true} />
   ));
   if (arrange === "rows")
     return (

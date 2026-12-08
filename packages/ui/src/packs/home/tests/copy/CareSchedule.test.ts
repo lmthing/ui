@@ -47,3 +47,11 @@ it("shows a supplied next day, leaves never-watered dates blank, and does not ec
   expect(careTaskLabel({ title: "Boston Fern", for: "Boston Fern", category: "plant" }))
     .toBe("Boston Fern · Plant care");
 });
+
+it("shows a calendar date when a weekly watering is due today without treating a week as a day", () => {
+  const plant = { category: "plant", repeat: "weekly", every: 1, last: "2026-12-01" } as const;
+  expect(careLines(plant, "2026-12-08").next).toBe(careLabels.today);
+  expect(careLines(plant, "2026-12-08", undefined, true).next).toBe("Next 8\u00a0Dec\u00a026");
+  expect(careLines({ category: "plant", repeat: "weekly", every: 1 }, "2026-12-08", undefined, true).next)
+    .toBe("Not watered yet");
+});
