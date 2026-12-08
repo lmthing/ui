@@ -37,7 +37,8 @@
   players[].reason <- reply.reason (text)
   players[].picked <- reply.picked (boolean)
   coach <- fixed true: draw the captain's selection controls
-  answer.select -> job reply (Reply for this fixture, captain)
+  replyEnabled <- fixed false: the first reply does not belong to the captain
+  answer.select -> not drawn: players submit their own replies
   picked.check -> job pick (Pick a player, captain)
 ## Bracket: satisfied (supporter; lists tie)
   ties <- Cup ties
@@ -102,9 +103,10 @@
   awayPlayers[].name <- box_player.name (text)
   awayPlayers[].pos <- box_player.pos (text)
   awayPlayers[].stats <- value of each player stat of the match player by column
+  playerLinks <- fixed false: player totals are shown without a separate player page
   team.select -> looks only: switches the player table between the two sides
   root.press -> not drawn: players have no screen of their own here
 ## jobs
-  reply: captain updates reply, sets reply; by Squad answer.select (captain)
+  reply: captain updates reply, sets reply; by a separate graph workflow
   log: captain creates incident, sets minute, side, kind, text; by MatchFeed add.press (captain)
   pick: captain updates reply, sets picked; by Squad picked.check (captain)

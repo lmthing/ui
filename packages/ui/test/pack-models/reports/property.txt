@@ -97,9 +97,9 @@
   decline.press -> job decline_offer (Decline renewal, tenant)
   note.type -> input of counter_offer (Send counter-offer, tenant)
   root.select -> input of accept_offer (Accept renewal term, tenant)
-## RentRoll: satisfied (manager; shows one charge)
-  month <- the month of charge.due
-  charges <- Rent charges
+## RentRoll: satisfied (manager; shows one tenancy)
+  month <- the month shown (today +0)
+  charges <- Rent charges of the Tenancy
   charges[].charge_ref <- charge.code (text)
   charges[].let_ref <- charge.tenancy.code (text)
   charges[].unit_ref <- charge.tenancy.unit.code (text)
@@ -107,16 +107,17 @@
   charges[].occupant <- charge.tenancy.occupant (text)
   charges[].due <- charge.due (date)
   charges[].amount <- charge.amount (money)
-  receipts <- Rent receipts
+  receipts <- Rent receipts of the Tenancy
   receipts[].receipt_ref <- rent_receipt.code (text)
   receipts[].charge_ref <- rent_receipt.charge.code (text)
   receipts[].date <- rent_receipt.date (date)
   receipts[].amount <- rent_receipt.amount (money)
   receipts[].method <- rent_receipt.method (enum)
   receipts[].voided <- rent_receipt.voided (boolean)
-  record.press -> job record_receipt (Record rent received, manager)
-  remind.press -> job remind_rent (Remind the tenant, manager)
-  void.press -> job void_receipt (Void a receipt, manager)
+  readOnly <- fixed true: the rent ledger reconciles receipts without changing them
+  record.press -> not drawn: posting a receipt uses its own form
+  remind.press -> not drawn: reminding a tenant starts on their charge
+  void.press -> not drawn: correcting a receipt starts on that receipt
   pay.press -> not drawn: the manager's ledger never draws the tenant's pay control
 ## RentalApplication: satisfied (manager; shows one application)
   applicationRef <- application.code (text)
@@ -139,9 +140,9 @@
   note.type -> input of approve_application (Approve the application, manager)
   root.press -> not drawn: screening checks carry no linked screen here
 ## jobs
-  record_receipt: manager creates rent_receipt, sets charge, date, amount, method; by RentRoll record.press (manager)
-  remind_rent: manager updates charge, sets reminded_on; by RentRoll remind.press (manager)
-  void_receipt: manager updates rent_receipt, sets voided; by RentRoll void.press (manager)
+  record_receipt: manager creates rent_receipt, sets charge, date, amount, method; by a separate graph workflow
+  remind_rent: manager updates charge, sets reminded_on; by a separate graph workflow
+  void_receipt: manager updates rent_receipt, sets voided; by a separate graph workflow
   waitlist_application: manager updates application, decision -> waitlisted; by RentalApplication waitlist.press (manager)
   approve_application: manager updates application, decision -> approved; by RentalApplication approve.press (manager)
   decline_application: manager updates application, decision -> declined; by RentalApplication decline.press (manager)

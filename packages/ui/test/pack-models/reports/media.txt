@@ -46,12 +46,12 @@
   lines[].speaker <- line.speaker (text)
   lines[].text <- line.text (text)
   style <- fixed "spoken": a podcast is narration and dialogue
-  follow.toggle -> looks only: keeps the active line in view while the same-screen Player plays
-  root.press -> looks only: seeks the same-screen Player to the line without editing the recording
-  save.press -> job save_line (Save a transcript line as a highlight, listener)
+  follow.toggle -> not drawn: the transcript has no connected player
+  root.press -> not drawn: the transcript has no connected player
+  save.press -> not drawn: saving a line belongs to the connected player
 ## MiniPlayer: left out (Code-owned: the host draws it over every screen for whatever the device is playing, so which episode, its playhead and play or pause are device state; no screen places it.)
 ## AudioMatch: left out (The recognition state and history are projected from host audioRecognition data; starting and stopping use host commands for microphone capture and recognition.)
 ## jobs
   follow: listener updates show, sets followed; by Collection follow.toggle (listener)
-  save_line: listener creates highlight, sets episode, quote, at_label; by Transcript save.press (listener)
+  save_line: listener creates highlight, sets episode, quote, at_label; by a separate graph workflow
   download: listener updates episode, download -> queued; by Playlist trail.press (listener)

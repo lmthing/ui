@@ -96,6 +96,7 @@
 ## Gradebook: satisfied (learner; shows one course)
   course <- course.title (text)
   term <- course.term (text)
+  links <- fixed false: the graph gradebook displays its marks inline
   categories <- Grade categories of the Course
   categories[].label <- category.label (text)
   categories[].weight <- category.weight (integer)
@@ -104,20 +105,19 @@
   categories[].items[].earned <- grade.earned (number)
   categories[].items[].possible <- grade.possible (number)
   categories[].items[].date <- grade.date (date)
-  categories[].items[].goto <- opens grade
   root.toggle -> looks only: expands or collapses a grade category
-  item_1.press -> opens the record
-  item_2.press -> opens the record
-  item_3.press -> not drawn: these grade categories each contain two marked assignments
-  item_4.press -> not drawn: these grade categories each contain two marked assignments
-  item_5.press -> not drawn: these grade categories each contain two marked assignments
-  item_6.press -> not drawn: these grade categories each contain two marked assignments
-  item_7.press -> not drawn: these grade categories each contain two marked assignments
-  item_8.press -> not drawn: these grade categories each contain two marked assignments
-  item_9.press -> not drawn: these grade categories each contain two marked assignments
-  item_10.press -> not drawn: these grade categories each contain two marked assignments
-  item_11.press -> not drawn: these grade categories each contain two marked assignments
-  item_12.press -> not drawn: these grade categories each contain two marked assignments
+  item_1.press -> not drawn: the graph gradebook displays its marks inline
+  item_2.press -> not drawn: the graph gradebook displays its marks inline
+  item_3.press -> not drawn: the graph gradebook displays its marks inline
+  item_4.press -> not drawn: the graph gradebook displays its marks inline
+  item_5.press -> not drawn: the graph gradebook displays its marks inline
+  item_6.press -> not drawn: the graph gradebook displays its marks inline
+  item_7.press -> not drawn: the graph gradebook displays its marks inline
+  item_8.press -> not drawn: the graph gradebook displays its marks inline
+  item_9.press -> not drawn: the graph gradebook displays its marks inline
+  item_10.press -> not drawn: the graph gradebook displays its marks inline
+  item_11.press -> not drawn: the graph gradebook displays its marks inline
+  item_12.press -> not drawn: the graph gradebook displays its marks inline
 ## WorkedSolution: satisfied (learner; shows one solution)
   overflow = "all" (look)
   subject <- solution.course.title (text)
@@ -138,5 +138,5 @@
 ## jobs
   complete_unit: learner updates unit, status -> done; by Lesson next.press (learner)
   rate_card: learner updates flashcard, sets rating; by Flashcard again.press (learner); Flashcard hard.press (learner); Flashcard good.press (learner); Flashcard easy.press (learner)
-  submit_work: learner updates assignment, sets status; by Assignments done.check (learner)
+  submit_work: learner updates assignment, status -> done; by Assignments done.check (learner)
   retry: learner creates attempt, sets course, title; by Result again.press (learner)

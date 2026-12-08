@@ -40,9 +40,10 @@
   entries[].audience <- message.audience (enum)
   entries[].kind <- message.kind (enum)
   entries[].text <- message.text (text)
-  field.type -> input of send_message (Send, staff)
-  audience.select -> input of send_message (Send, staff)
-  send.send -> job send_message (Send, staff)
+  fromRecords <- fixed true: the thread reads earlier replies; sending starts a separate job
+  field.type -> not drawn: the graph uses a separate reply form
+  audience.select -> not drawn: the graph uses a separate reply form
+  send.send -> not drawn: the graph uses a separate reply form
   canned.press -> not drawn: no saved replies link is bound
   retry.send -> not drawn: only after a failed send
   retry_field.type -> not drawn: only after a failed send
@@ -96,6 +97,7 @@
   parts <- Parts of the Work order
   parts[].name <- part.name (text)
   parts[].qty <- part.qty (integer)
+  editQuantity <- fixed false: the worksheet shows issued parts; stock changes use a separate form
   minutes <- order.minutes (integer)
   style <- fixed "worksheet": the worker's own sheet, where the work is done
   clock.start -> job start_work (Start the clock, staff)
@@ -105,7 +107,7 @@
   sign_off.check -> not drawn: no sign-off is asked for
   finish.press -> job finish_work (Finish, staff)
   check.check -> job tick_task (Tick a task, staff)
-  qty.set -> job use_part (Parts used, staff)
+  qty.set -> not drawn: changing issued quantity belongs to its own job
 ## CannedReplies: satisfied (staff; lists reply)
   categories <- the words of category
   templates <- Saved replies
@@ -117,7 +119,7 @@
   insert.press -> not drawn: no message draft is on this screen
   root.press -> looks only: opens the template's local preview
 ## jobs
-  send_message: staff creates message, sets text, audience; by RequestThread send.send (staff)
+  send_message: staff creates message, sets text, audience; by a separate graph workflow
   triage: staff updates request, status -> queued; by RequestTriage priority.select (staff); RequestTriage apply.press (staff)
   link_duplicate: staff updates request, status -> closed; by RequestTriage link.select (staff)
   tick_check: staff updates check, sets done; by RequestResolution check.check (staff)
@@ -129,4 +131,4 @@
   block_work: staff updates order, status -> blocked; by WorkOrder blocked.select (staff)
   finish_work: staff updates order, status -> done; by WorkOrder finish.press (staff)
   tick_task: staff updates task, sets done; by WorkOrder check.check (staff)
-  use_part: staff updates part, sets qty; by WorkOrder qty.set (staff)
+  use_part: staff updates part, sets qty; by a separate graph workflow

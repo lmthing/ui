@@ -1,5 +1,6 @@
 # trips
 ## Itinerary: satisfied (traveller; shows one trip)
+  links <- fixed false: nested stops are an itinerary, not destination links
   days <- Trip days of the Trip
   days[].date <- day.date (date)
   days[].place <- day.place (text)
@@ -8,14 +9,13 @@
   days[].stops[].title <- stop.title (text)
   days[].stops[].kind <- stop.kind (enum)
   days[].stops[].minutes <- stop.minutes (integer)
-  days[].stops[].goto <- opens stop
   root.toggle -> looks only: opens or folds a day without changing the itinerary
-  stop_1.press -> opens the record
-  stop_2.press -> opens the record
-  stop_3.press -> opens the record
-  stop_4.press -> opens the record
-  stop_5.press -> opens the record
-  stop_6.press -> opens the record
+  stop_1.press -> not drawn: the itinerary displays each stop inline
+  stop_2.press -> not drawn: the itinerary displays each stop inline
+  stop_3.press -> not drawn: the itinerary displays each stop inline
+  stop_4.press -> not drawn: the itinerary displays each stop inline
+  stop_5.press -> not drawn: the itinerary displays each stop inline
+  stop_6.press -> not drawn: the itinerary displays each stop inline
 ## PackingList: satisfied (traveller; lists packing)
   groups <- packing grouped by group
   groups[].label <- the word for packing.group

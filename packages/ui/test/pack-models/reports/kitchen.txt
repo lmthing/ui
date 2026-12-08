@@ -40,8 +40,8 @@
   rows[].meal <- food.meal (enum)
   rows[].name <- food.name (text)
   rows[].kcal <- food.kcal (integer)
-  goto <- opens food
-  add.press -> job log_food (Log food, cook)
+  showAdd <- fixed false: the food log displays meals; logging food starts a separate job
+  add.press -> not drawn: logging food starts a separate job
   root.press -> opens the record
 ## GroceryList: satisfied (cook; lists grocery)
   rows <- Shopping list
@@ -62,7 +62,7 @@
   rows[].kcal <- planned.kcal (integer)
   showAdd <- fixed false: the plan lists known meals; empty cells have no record to open
   root.press -> opens the record
-  add.press -> job plan_meal (Plan a meal, cook)
+  add.press -> not drawn: empty cells are hidden; planning a meal is a separate job
 ## KitchenTimers: satisfied (cook; lists timer)
   timers <- Timers
   timers[].label <- timer.label (text)
@@ -80,9 +80,9 @@
   root.press -> opens the record
   used.press -> job use_up (Used up, cook)
 ## jobs
-  log_food: cook creates food, sets name, meal, kcal; by NutritionFacts log.press (cook); FoodLog add.press (cook)
+  log_food: cook creates food, sets name, meal, kcal; by NutritionFacts log.press (cook)
   tick_grocery: cook updates grocery, sets got; by GroceryList got.check (cook)
   add_grocery: cook creates grocery, sets name; by GroceryList add.type (cook)
   shop_recipe: cook creates grocery; by Ingredients shop.press (cook)
-  plan_meal: cook creates planned, sets title, day, meal; by MealPlan add.press (cook)
+  plan_meal: cook creates planned, sets title, day, meal; by a separate graph workflow
   use_up: cook deletes stock; by Pantry used.press (cook)

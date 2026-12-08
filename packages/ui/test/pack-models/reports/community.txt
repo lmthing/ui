@@ -25,10 +25,11 @@
   receipts[].date <- receipt.date (date)
   receipts[].method <- receipt.method (enum)
   receipts[].voided <- receipt.voided (boolean)
-  record.press -> job record_receipt (Record a receipt, treasurer)
+  readOnly <- fixed true: the dues ledger summarizes receipts; collection and corrections use separate forms
+  record.press -> not drawn: recording payment starts a separate receipt job
   remind.press -> not drawn: the ledger has no host reminder service
   pay.press -> not drawn: the ledger is for a treasurer, not member payment
-  void.press -> job void_receipt (Void a receipt, treasurer)
+  void.press -> not drawn: correcting payment starts on the receipt
 ## Minutes: satisfied (member; shows one meeting)
   title <- meeting.title (text)
   date <- meeting.date (date)
@@ -67,8 +68,8 @@
 ## SignUpSheet: left out (The signed-in member, the roster's names and who may claim or release come from the host's sign-up record (community_signups); from props alone it shows member ids where names belong and no claim button.)
 ## Vote: left out (Eligibility, viewer identity, decision timing and cancellation permission are projected by the host's vote recordRuntime, not by the ballot seed props.)
 ## jobs
-  record_receipt: treasurer creates receipt, sets period, assessment, code, amount, date, method; by Dues record.press (treasurer)
-  void_receipt: treasurer updates receipt, sets voided; by Dues void.press (treasurer)
+  record_receipt: treasurer creates receipt, sets period, assessment, code, amount, date, method; by a separate graph workflow
+  void_receipt: treasurer updates receipt, sets voided; by a separate graph workflow
   approve: moderator updates review, status -> approved; by ModQueue approve.press (moderator)
   decline: moderator updates review, status -> declined; by ModQueue decline.press (moderator)
   remove: moderator updates review, status -> removed; by ModQueue remove.press (moderator)

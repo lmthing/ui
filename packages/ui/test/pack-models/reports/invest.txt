@@ -30,6 +30,7 @@
   root.press -> opens the record
   remove.press -> job unwatch (Remove from watchlist, investor)
 ## InvestmentActivity: satisfied (investor; shows one portfolio)
+  fromRecords <- fixed true: activity comes from the graph portfolio's ledger
   portfolioId <- portfolio id
   since <- portfolio.since (instant)
   openingCash <- portfolio.opening_cash (money)

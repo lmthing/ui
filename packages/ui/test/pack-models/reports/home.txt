@@ -15,8 +15,8 @@
   entries[].time <- feed.time (time)
   entries[].minutes <- feed.minutes (integer)
   historyOnly <- fixed true: this list shows recorded entries, not the timer controls
-  root.start -> job log_feed (Start, member)
-  root.stop -> job end_feed (Stop, member)
+  root.start -> not drawn: the history shows completed feeds; the timer is a separate job
+  root.stop -> not drawn: the history shows completed feeds; the timer is a separate job
   root.press -> opens the record
 ## CameraFeed: satisfied (member; shows one camera)
   cameraId <- camera id
@@ -106,8 +106,8 @@
   skip.press -> job skip_turn (Skip, member)
 ## jobs
   add_plan: member creates event, sets title, date, time, who; by Agenda add.press (member)
-  log_feed: member creates feed, sets kind; by BabyLog root.start (member)
-  end_feed: member updates feed, sets minutes; by BabyLog root.stop (member)
+  log_feed: member creates feed, sets kind; by a separate graph workflow
+  end_feed: member updates feed, sets minutes; by a separate graph workflow
   set_camera_mode: member updates camera, sets mode; by CameraFeed mode.select (member)
   care_done: member updates care; by CareSchedule done.press (member)
   chore_done: member updates chore; by Chores done.check (member)

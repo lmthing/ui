@@ -1,5 +1,6 @@
 # hiring
 ## JobFeed: satisfied (seeker; lists opening)
+  inlineApply <- fixed false: applying starts on the full job post
   jobs <- Job openings
   jobs[].job_id <- opening.code (text)
   jobs[].title <- opening.title (text)
@@ -12,7 +13,7 @@
   jobs[].goto <- opens opening
   root.press -> opens the record
   save.toggle -> job save (Toggle bookmark, seeker)
-  apply.press -> job apply (Start an application, seeker)
+  apply.press -> not drawn: applying starts on the full job post
 ## JobPost: satisfied (seeker, recruiter; shows one opening)
   jobId <- opening.code (text)
   title <- opening.title (text)
@@ -146,7 +147,7 @@
   share.press -> looks only: hands the profile to the host share sheet without changing the record
 ## jobs
   save: seeker updates opening, sets saved; by JobFeed save.toggle (seeker); JobPost save.toggle (seeker, recruiter)
-  apply: seeker creates application, stage -> applied; by JobFeed apply.press (seeker); JobPost apply.press (seeker, recruiter)
+  apply: seeker creates application, stage -> applied; by JobPost apply.press (seeker, recruiter)
   publish: recruiter updates opening, sets published; by JobPost publish.press (seeker, recruiter)
   move_stage: recruiter updates application, sets stage; by ApplicantPipeline root.move (recruiter)
   schedule: recruiter creates interview, status -> proposed; by Candidate interview.press (recruiter)
