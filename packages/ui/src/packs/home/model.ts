@@ -507,8 +507,8 @@ export const model = {
       on: "event",
       sets: ["title", "date", "time", "who"],
     },
-    log_feed: { name: "Start", role: "member", op: "create", on: "feed", sets: ["kind"] },
-    end_feed: { name: "Stop", role: "member", op: "update", on: "feed", sets: ["minutes"] },
+    log_feed: { form: true, name: "Start", role: "member", op: "create", on: "feed", sets: ["kind"] },
+    end_feed: { form: true, name: "Stop", role: "member", op: "update", on: "feed", sets: ["minutes"] },
     set_camera_mode: {
       name: "Set the camera mode",
       role: "member",

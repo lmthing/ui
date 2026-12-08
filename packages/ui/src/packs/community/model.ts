@@ -383,6 +383,7 @@ export const model = {
   },
   jobs: {
     record_receipt: {
+      form: true,
       name: "Record a receipt",
       role: "treasurer",
       op: "create",
@@ -390,6 +391,7 @@ export const model = {
       sets: ["period", "assessment", "code", "amount", "date", "method"],
     },
     void_receipt: {
+      form: true,
       name: "Void a receipt",
       role: "treasurer",
       op: "update",

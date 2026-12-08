@@ -489,7 +489,7 @@ export const model = {
     },
   },
   jobs: {
-    send_message: { name: "Send", role: "staff", op: "create", on: "message", sets: ["text", "audience"] },
+    send_message: { form: true, name: "Send", role: "staff", op: "create", on: "message", sets: ["text", "audience"] },
     triage: {
       name: "Triage",
       role: "staff",
@@ -551,7 +551,7 @@ export const model = {
       status: { field: "status", from: ["working"], to: "done" },
     },
     tick_task: { name: "Tick a task", role: "staff", op: "update", on: "task", sets: ["done"] },
-    use_part: { name: "Parts used", role: "staff", op: "update", on: "part", sets: ["qty"] },
+    use_part: { form: true, name: "Parts used", role: "staff", op: "update", on: "part", sets: ["qty"] },
   },
   uses: [
     {

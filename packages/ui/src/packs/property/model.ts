@@ -742,6 +742,7 @@ export const model = {
   },
   jobs: {
     record_receipt: {
+      form: true,
       name: "Record rent received",
       role: "manager",
       op: "create",
@@ -749,6 +750,7 @@ export const model = {
       sets: ["charge", "date", "amount", "method"],
     },
     remind_rent: {
+      form: true,
       name: "Remind the tenant",
       role: "manager",
       op: "update",
@@ -756,6 +758,7 @@ export const model = {
       sets: ["reminded_on"],
     },
     void_receipt: {
+      form: true,
       name: "Void a receipt",
       role: "manager",
       op: "update",

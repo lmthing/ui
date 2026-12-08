@@ -246,7 +246,7 @@ export function checkModel(
     for (const [key, action] of Object.entries(use.actions))
       if ("job" in action) jobs[action.job]?.push(`${use.component} ${key} (${use.roles.join(", ")})`);
   for (const [id, by] of Object.entries(jobs))
-    if (!by.length) problems.push(`job ${id}: no component action performs it`);
+    if (!by.length && !model.jobs[id]!.form) problems.push(`job ${id}: no component action performs it`);
   // A person a role signs in as is shown wherever a record names them (a booking's client), and is the role's own.
   const shown = new Set([
     ...model.uses.flatMap((use) => [...shownTypes(model, use.type, use.props)]),

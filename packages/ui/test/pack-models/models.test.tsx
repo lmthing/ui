@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bindProps,
+  affordancesOf,
   checkModel,
   checkRecords,
   components,
@@ -13,6 +14,7 @@ import {
   packModels,
   packOf,
   sampleRecords,
+  safeParseItemProps,
   type ComponentName,
   type Definition,
   type PackModel,
@@ -80,9 +82,18 @@ describe.each(models.map((model) => [model.pack, model] as const))("%s model", (
       const input = bindProps(model, fixture, use);
       const parsed = def.props.safeParse(input);
       expect(parsed.error?.issues ?? []).toEqual([]);
-      const hidden = Object.entries(use.actions)
-        .filter(([, action]) => "hidden" in action)
-        .map(([key]) => key.split(".")[0]!);
+      const hiddenActions = Object.entries(use.actions).flatMap(([key, action]) => "hidden" in action ? [key] : []);
+      const offered = safeParseItemProps(def, input).parsed;
+      const actions = offered.success
+        ? affordancesOf(def.meta, offered.data, "model", {}, undefined, false, { schema: def.props })
+        : [];
+      // Markup cannot distinguish two actions on the same part (e.g. a log row's
+      // press versus the timer's start). Exact offers above prove the hidden verb.
+      const visibleParts = new Set(Object.entries(use.actions).flatMap(([key, action]) =>
+        "hidden" in action ? [] : [key.split(".")[0]!]));
+      expect(hiddenActions.filter((key) => visibleParts.has(key.split(".")[0]!) &&
+        actions.some(({ part, action }) => `${part}.${action}` === key))).toEqual([]);
+      const hidden = hiddenActions.map((key) => key.split(".")[0]!).filter((part) => !visibleParts.has(part));
       for (const mode of ["light", "dark"] as const) {
         const html = renderInstance(use.component as ComponentName, input, "filled", {
           preset: "calm",

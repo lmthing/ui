@@ -724,7 +724,7 @@ export const model = {
     },
   },
   jobs: {
-    reply: { name: "Reply for this fixture", role: "captain", op: "update", on: "reply", sets: ["reply"] },
+    reply: { name: "Reply for this fixture", role: "captain", op: "update", on: "reply", sets: ["reply"], form: true },
     log: {
       name: "Log a match incident",
       role: "captain",

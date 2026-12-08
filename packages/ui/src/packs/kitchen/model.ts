@@ -400,6 +400,7 @@ export const model = {
     add_grocery: { name: "Add to the list", role: "cook", op: "create", on: "grocery", sets: ["name"] },
     shop_recipe: { name: "Add to the shopping list", role: "cook", op: "create", on: "grocery" },
     plan_meal: {
+      form: true,
       name: "Plan a meal",
       role: "cook",
       op: "create",

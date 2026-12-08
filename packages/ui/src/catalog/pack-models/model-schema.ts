@@ -179,6 +179,8 @@ export const modelJobSchema = z.strictObject({
   role: ref,
   op: z.enum(["create", "update", "delete"]),
   on: ref,
+  /** The graph builds this as its own workflow rather than an inline catalog action. */
+  form: z.literal(true).optional(),
   status: z.strictObject({ field: ref, from: z.array(ref).min(1).optional(), to: ref }).optional(),
   /** Fields the job writes from what the person enters or picks. */
   sets: z.array(ref).optional(),

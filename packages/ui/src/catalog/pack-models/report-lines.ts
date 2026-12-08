@@ -20,7 +20,7 @@ export function modelReportLines(model: PackModel, report: ModelReport): string[
       : job.sets
         ? `, sets ${job.sets.join(", ")}`
         : "";
-    out.push(`  ${id}: ${job.role} ${job.op}s ${job.on}${change}; by ${by.join("; ") || "nothing"}`);
+    out.push(`  ${id}: ${job.role} ${job.op}s ${job.on}${change}; by ${by.join("; ") || (job.form ? "a separate graph workflow" : "nothing")}`);
   }
   out.push(...report.problems.map((line) => `! ${line}`));
   return out;

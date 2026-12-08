@@ -334,6 +334,7 @@ export const model = {
       sets: ["followed"],
     },
     save_line: {
+      form: true,
       name: "Save a transcript line as a highlight",
       role: "listener",
       op: "create",
