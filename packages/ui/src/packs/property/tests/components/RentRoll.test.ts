@@ -145,7 +145,7 @@ describe("RentRoll states and parts", () => {
           charge,
         ],
       };
-      expect(read(input)).toContain("assessed $900 · received $600 · outstanding $300 · arrears $440");
+      expect(read(input)).toContain("assessed $1,040 · received $600 · outstanding $440 · arrears $440");
       expect(read(input)).toContain("[c1/r4/void press]");
       expect(read(input)).not.toContain("[c1/r1/");
       expect(parts(input).has("home/c1/r4/void")).toBe(true);
@@ -160,10 +160,28 @@ describe("RentRoll states and parts", () => {
     expect(parts(paid).has("home/c1/r1/record")).toBe(true);
     expect(parts(paid).has("home/c1/r1/remind")).toBe(false);
     const filtered = { ...paid, style: "outstanding" };
+    expect(props.parse(filtered).totals).toMatchObject({ assessed: 0, received: 0, outstanding: 0, arrears: 0 });
     expect(parts(filtered).has("home/c1/notice")).toBe(true);
     expect(parts(filtered).has("home/c1/r1/root")).toBe(false);
     expect(read(filtered)).not.toContain(" press");
   });
+});
+
+it("includes the partial receipt on a visible prior-month charge in the same summary", () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    vi.setSystemTime(new Date("2026-12-08T12:00:00"));
+    const input = {
+      ...ledger, month: "2026-12",
+      charges: [{ ...charge, amount: 1240 }],
+    };
+    expect(props.parse(input).totals).toEqual({
+      month: "2026-12", assessed: 1240, received: 600, outstanding: 640, arrears: 640,
+    });
+    expect(parts(input).get("home/c1/r1/paid")?.text).toContain("$600");
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("groups receipt dates with their unit before the amount and control", () => {

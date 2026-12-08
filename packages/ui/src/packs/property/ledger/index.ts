@@ -43,16 +43,21 @@ export function ledgerRows<C extends Charge, R extends Receipt>(
       .filter(({ inPeriod, outstanding }) => inPeriod && outstanding > 0n)
       .map(({ charge }) => charge.unit_ref),
   );
-  const chargeLines = entries.map(({ charge, assessed, paid, outstanding, inPeriod }) => ({
+  const visible = ({ charge, inPeriod }: (typeof entries)[number]) =>
+    inPeriod && (style === "ledger" || unpaidUnits.has(charge.unit_ref));
+  const chargeLines = entries.map((entry) => {
+    const { charge, assessed, paid, outstanding } = entry;
+    return {
     ...charge,
     kind: "charge" as const,
-    visible: inPeriod && (style === "ledger" || unpaidUnits.has(charge.unit_ref)),
+    visible: visible(entry),
     paid: amount(paid),
     outstanding: amount(outstanding),
     credit: paid > assessed ? amount(paid - assessed) : 0,
     unpaid: outstanding > 0n,
     record: { goto: "property_rent_receipt" },
-  }));
+    };
+  });
   const lines = [
     ...chargeLines,
     ...receipts.flatMap((receipt) => {
@@ -62,20 +67,18 @@ export function ledgerRows<C extends Charge, R extends Receipt>(
         : [];
     }),
   ];
-  return { lines, totals: periodTotals(entries, month, amount) };
+  return { lines, totals: periodTotals(entries.filter(visible), month, amount) };
 }
 
-type Reconciled = { period: string; assessed: bigint; paid: bigint; outstanding: bigint; arrears: boolean };
+type Reconciled = { assessed: bigint; paid: bigint; outstanding: bigint; arrears: boolean };
 
 function periodTotals(entries: readonly Reconciled[], month: string, amount: (value: bigint) => number) {
   const totals = { assessed: 0n, received: 0n, outstanding: 0n, arrears: 0n };
   for (const entry of entries) {
-    if (entry.period === month) {
-      totals.assessed += entry.assessed;
-      totals.received += entry.paid;
-      totals.outstanding += entry.outstanding;
-    }
-    if (entry.period <= month && entry.arrears) totals.arrears += entry.outstanding;
+    totals.assessed += entry.assessed;
+    totals.received += entry.paid;
+    totals.outstanding += entry.outstanding;
+    if (entry.arrears) totals.arrears += entry.outstanding;
   }
   return {
     month,
