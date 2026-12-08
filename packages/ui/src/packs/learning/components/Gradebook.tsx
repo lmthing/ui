@@ -32,7 +32,7 @@ export const meta = {
   select: { prop: "expanded", value: "index", mode: "flags", runtime: true },
   actions: {
     items: { root: ["toggle"], ...Object.fromEntries(itemParts.map((part) => [part, ["press"] as const])) },
-    when: { root: { canExpand: true } },
+    when: { root: { canExpand: true }, ...Object.fromEntries(itemParts.map((part) => [part, { links: true }])) },
   },
   states: ["filled", "empty", "loading", "error"],
   live: { derive: (value) => projectGradebook(value, itemParts) },
@@ -58,6 +58,7 @@ export const props = z
     ...c.variantProps(meta.variants),
     course: c.text(32),
     term: c.text(20).optional(),
+    links: z.boolean().default(true),
     scale: z.enum(["percent", "letter", "gpa"]).default("percent"),
     categories: z.array(category).min(1).max(6),
     style: z.enum(["categories", "summary"]).default("categories"),
@@ -69,7 +70,11 @@ export const props = z
   .overwrite((value) => ({
     ...value,
     term: value.detail === "brief" ? undefined : value.term,
-    categories: value.categories.map((row, index) => ({ ...row, expanded: index === 0 })),
+    categories: value.categories.map((row, index) => ({
+      ...row,
+      expanded: index === 0,
+      items: value.links ? row.items : row.items.map((item) => ({ ...item, goto: undefined })),
+    })),
   }));
 
 export function fallback({ cast, lang }: c.FallbackInput): z.input<typeof props> {

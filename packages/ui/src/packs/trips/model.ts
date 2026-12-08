@@ -582,6 +582,7 @@ export const model = {
       shows: "one",
       type: "trip",
       props: {
+        links: { fixed: false, why: "nested stops are an itinerary, not destination links" },
         days: {
           rows: "day",
           via: "trip",
@@ -598,7 +599,6 @@ export const model = {
                 title: "title",
                 kind: "kind",
                 minutes: "minutes",
-                goto: { goto: "stop" },
               },
             },
           },
@@ -606,12 +606,9 @@ export const model = {
       },
       actions: {
         "root.toggle": { local: "opens or folds a day without changing the itinerary" },
-        "stop_1.press": { open: true },
-        "stop_2.press": { open: true },
-        "stop_3.press": { open: true },
-        "stop_4.press": { open: true },
-        "stop_5.press": { open: true },
-        "stop_6.press": { open: true },
+        ...Object.fromEntries(Array.from({ length: 6 }, (_, i) => [
+          `stop_${i + 1}.press`, { hidden: "the itinerary displays each stop inline" },
+        ])),
       },
     },
     {

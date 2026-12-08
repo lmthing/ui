@@ -31,7 +31,7 @@ type SummaryRow = {
 export type TimelineRailRow<Part extends string = string> = {
   kind: "rail";
   part: Part;
-  goto: string;
+  goto?: string | undefined;
   slots: { title: Title; icon: IconName; time: TimelineLine; detail?: TimelineLine };
 };
 export type TimelineFlowRow = EventRow | SummaryRow;

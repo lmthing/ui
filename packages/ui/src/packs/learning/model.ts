@@ -612,7 +612,7 @@ export const model = {
       role: "learner",
       op: "update",
       on: "assignment",
-      sets: ["status"],
+      status: { field: "status", from: ["todo"], to: "done" },
     },
     retry: {
       name: "Start a fresh practice attempt",
@@ -758,6 +758,7 @@ export const model = {
       props: {
         course: "title",
         term: "term",
+        links: { fixed: false, why: "the graph gradebook displays its marks inline" },
         categories: {
           rows: "category",
           via: "course",
@@ -772,7 +773,6 @@ export const model = {
                 earned: "earned",
                 possible: "possible",
                 date: "date",
-                goto: { goto: "grade" },
               },
             },
           },
@@ -780,12 +780,10 @@ export const model = {
       },
       actions: {
         "root.toggle": { local: "expands or collapses a grade category" },
-        "item_1.press": { open: true },
-        "item_2.press": { open: true },
         ...Object.fromEntries(
-          Array.from({ length: 10 }, (_, i) => [
-            `item_${i + 3}.press`,
-            { hidden: "these grade categories each contain two marked assignments" },
+          Array.from({ length: 12 }, (_, i) => [
+            `item_${i + 1}.press`,
+            { hidden: "the graph gradebook displays its marks inline" },
           ]),
         ),
       },

@@ -49,7 +49,10 @@ export const meta = {
   parts: ["root", "title"],
   items: { key: "days", parts: ["root", "date", "place", ...stopParts, ...timeParts, ...durationParts] },
   states: ["filled", "empty"],
-  actions: { items: { root: ["toggle"], ...stopActions } },
+  actions: {
+    items: { root: ["toggle"], ...stopActions },
+    when: Object.fromEntries(stopParts.map((part) => [part, { links: true }])),
+  },
   read: (input, state, lang) => {
     if (state !== "filled") return [];
     const { days, detail } = input as { days: z.output<typeof day>[]; detail?: string };
@@ -63,7 +66,7 @@ const stop = z
     title: text(32),
     kind: z.enum(["stop", "travel", "stay", "meal"]),
     minutes: z.int().min(1).max(10080).optional(),
-    goto: screenId,
+    goto: screenId.optional(),
   })
   .refine(({ kind, minutes }) => kind === "travel" || minutes === undefined, { path: ["minutes"] });
 
@@ -80,8 +83,14 @@ const day = z
 
 export const props = z.strictObject({
   ...variantProps(meta.variants),
+  links: z.boolean().default(true),
   days: z.array(day).min(1).max(14),
-});
+}).overwrite((value) => ({
+  ...value,
+  days: value.links ? value.days : value.days.map((day) => ({
+    ...day, stops: day.stops.map((stop) => ({ ...stop, goto: undefined })),
+  })),
+}));
 
 export function fallback({ cast, lang }: FallbackInput): z.input<typeof props> {
   const thing = thingOf(cast);
