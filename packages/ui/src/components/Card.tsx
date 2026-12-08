@@ -220,7 +220,7 @@ export function Card(input: CardProps) {
   const lead = icon ? (
     <kit.KitIcon name={icon} part="icon" scale="md" />
   ) : (
-    thumbnail && <kit.KitPhoto photo={thumbnail} part="photo" />
+    thumbnail && <kit.KitPhoto photo={thumbnail} part="photo" monogram={title} decorative />
   );
   return (
     <kit.KitCard {...frame} part="root" label={title}>
@@ -228,7 +228,7 @@ export function Card(input: CardProps) {
         (loading ? (
           <kit.KitPhoto shape="panorama" part={null} loading />
         ) : (
-          <kit.KitPhoto photo={coverPhoto} shape="panorama" part="photo" label={title} />
+          <kit.KitPhoto photo={coverPhoto} shape="panorama" part="photo" monogram={title} decorative />
         ))}
       {loading ? (
         <kit.KitSkeleton
