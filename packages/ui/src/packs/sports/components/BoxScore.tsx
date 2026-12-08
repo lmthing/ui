@@ -46,6 +46,15 @@ export const meta = {
     },
     project: ({ team }) => ({ team }),
   }),
+  live: {
+    derive: (input) => ({
+      players: (input.players as { visible: boolean }[]).map((row, index) => ({
+        ...row,
+        visible: input.hasPlayers === true &&
+          (index < (input.homePlayers as unknown[]).length ? input.team === "home" : input.team === "away"),
+      })),
+    }),
+  },
   read: (input, state, lang): string[] =>
     state === "empty"
       ? [sportsWordsFor(lang).boxScore.empty]
@@ -317,15 +326,16 @@ export function BoxScore(input: BoxScoreProps) {
   const state = kit.useComponentState();
   const density = kit.useKit().density;
   const loading = state === "loading";
-  const view = { input, density, loading };
+  const live = kit.useLiveControls(meta, input) as BoxScoreProps;
+  const view = { input: live, density, loading };
   const body = (
     <>
       <ScoreHeader {...view} />
       <LineScore {...view} />
-      {input.hasPlayers && (
+      {live.hasPlayers && (
         <kit.KitContent group="response" density={density}>
           <kit.KitTrack part="team" role="radiogroup" look="segments" label={words.switchTeam}>
-            {input.teamChoices.map(({ value, label }) => (
+            {live.teamChoices.map(({ value, label }) => (
               <kit.KitChip
                 key={value}
                 item={null}
@@ -333,7 +343,7 @@ export function BoxScore(input: BoxScoreProps) {
                 look="segment"
                 label={label}
                 value={value}
-                on={input.team === value}
+                on={live.team === value}
                 disabled={loading ? false : undefined}
               />
             ))}
