@@ -168,7 +168,7 @@ describe("ActivityLog read and act", () => {
       for (const { who, text, time } of ledge.entries)
         expect(reading).toContain(`"${who}"${photo} · "${text}" · "${time}"`);
       expect(reading.includes("photo:")).toBe(lead === "avatar");
-      expect(reading).toContain("[s1/r2 press→rubber !needs-people]");
+      expect(reading).toContain("[s1/r2 press→rubber]");
     }
   });
 

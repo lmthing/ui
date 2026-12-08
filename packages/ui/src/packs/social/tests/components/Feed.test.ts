@@ -129,7 +129,7 @@ describe("Feed states, parts and read", () => {
       "r1: 7 likes · 2 comments",
       "r2: 3 likes · 1 comment",
       post.text,
-      "[f1/r1 press→fern_post !needs-people]",
+      "[f1/r1 press→fern_post]",
       "[f1/r1/like toggle:off !needs-people]",
       "[f1/r2/like toggle:on !needs-people]",
     ])
