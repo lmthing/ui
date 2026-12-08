@@ -5,6 +5,7 @@ import {
   createRegistry,
   emptyLine,
   packReady,
+  partTierAt,
   placeholderTitle,
   planAct,
   readComponent,
@@ -77,7 +78,7 @@ describe("Fixtures fallback and metadata", () => {
   });
   it("preserves tiers, the pack gate and the core-first near miss", () => {
     expect(meta.tier).toBe("phone");
-    expect(meta.partTiers).toEqual({ root: "people" });
+    expect(partTierAt(meta, {}, "root")).toBe("phone");
     expect(meta.realPath).not.toBe("");
     expect(createRegistry({ packs: ["sports"] }).ids.includes("Fixtures")).toBe(packReady("sports"));
     expect(probes.filter(({ kind }) => kind === "choose").map(({ expect }) => expect)).toEqual([
