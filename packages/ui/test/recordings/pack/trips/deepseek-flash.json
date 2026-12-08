@@ -33228,6 +33228,622 @@
       "{\n  \"id\": \"prep_tools\",\n  \"title\": null,\n  \"components\": [\n    {\n      \"id\": \"converter_start\",\n      \"c\": \"Converter\",\n      \"detail\": null,\n      \"value\": null\n    },\n    {\n      \"id\": \"clocks_live\",\n      \"c\": \"Clocks\",\n      \"arrange\": null,\n      \"places\": [\n        {\"label\": \"London\", \"zone\": \"Europe/London\"},\n        {\"label\": \"Tokyo\", \"zone\": \"Asia/Tokyo\"}\n      ]\n    }\n  ]\n}"
     ]
   },
+  "compose%2Ftrip%2Foverview%2FOverview%20of%20Japan%3A%20count%20down%20to%20departure%20on%202027-03-04%2C%20show%20Tokyo's%20forecast%2C%20a%20foldable%20itinerary%20for%20Tokyo%20and%20Kyoto%2C%20and%20a%20button%20to%20get%20ready./0b99064441d8c22b/53d94e56d8a4427b": {
+    "prompt": "Write one complete phone screen as JSON: {id,title?,components:[{id,c,...props}]}. Use unique snake_case ids for components; never put ids on array items. Use only listed props. Use null for absent optional fields, never write empty strings.\n\nLayout: trip/overview. Job: One trip at a glance.\n\nBrief: Overview of Japan: count down to departure on 2027-03-04, show Tokyo's forecast, a foldable itinerary for Tokyo and Kyoto, and a button to get ready.\nReturn compact JSON. When a layout says to omit a field the schema requires, write null for it instead.\n\nRecipe slots: [{\"id\":\"slot_0\",\"allow\":[\"Timer\"],\"min\":1,\"max\":1,\"variant\":\"until\"},{\"id\":\"slot_1\",\"allow\":[\"Weather\"],\"min\":1,\"max\":1},{\"id\":\"slot_2\",\"allow\":[\"Itinerary\"],\"min\":1,\"max\":1},{\"id\":\"slot_3\",\"allow\":[\"Button\"],\"min\":1,\"max\":1}]. Match every required slot in order. Variants such as shelf, reply, month or mood are the component's style; Field/Camera variants are kind. prices means every Choice option has a price value; toggle means every List row has trail: toggle.\n\nScreen rules: two to nine content components outside overlays, total weight at most twelve, at most two weight-three components. One primary Button at most. Hero first in the body; a SectionTitle needs following content. Repeated types cannot be adjacent except Card and Field. Reply Composer is last after Bubbles. The host draws the screen title, navigation and toolbar. Write only content components. Do not invent color, size or layout props.\n\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\n\nAn explicit layout rule can request an axis. Catalog examples show JSON shape, not requested styling. Never infer an axis from the data alone. Variant limits: one hero emphasis and one cover collection per screen.\n\nLayout rule: For the countdown use Timer style \"until\", with until as the departure date and no seconds.\n\nReal app content: {\"things\":[],\"items\":[]}\n\nTimer: Measure time remaining or elapsed, with controls to start and stop.\nprops: { figures?: exact|short=\"exact\", style?: down|up|until=\"down\", label: text≤24, seconds?: int 0..86400, goal?: int 1..86400, until?: date YYYY-MM-DD, at?: time HH:MM }\nRule: A shortened running time sets only figures to \"short\"; keep exact seconds. Do not output default axis values.\nRule: A countdown to a calendar date uses style \"until\", a date in until, and null for seconds; down and up use seconds instead.\nRule: A stopwatch with an elapsed-time target uses style \"up\" and goal in seconds. Keep elapsed seconds separate from the goal.\nexample: {\"c\":\"Timer\",\"style\":\"down\",\"label\":\"Soak the orchid\",\"seconds\":600}\nweight: 2\n\nWeather: See the forecast or typical weather for the place and dates of a trip.\nprops: { detail?: full|brief=\"full\", place: text≤24, from?: date YYYY-MM-DD, to?: date YYYY-MM-DD }\nRule: Write the place and optional trip dates. The service supplies all weather data, never the Writer.\nRule: When asked to hide only the main condition text, write detail \"brief\". Keep the icon, temperatures and next days.\nexample: {\"c\":\"Weather\",\"place\":\"Reykjavik\"}\nweight: 2\n\nItinerary: See the whole trip day by day, including stops and travel between them.\nprops: { detail?: full|brief=\"full\", links?: boolean=true, days: [1..14 { date: date YYYY-MM-DD, place: text≤24, stops: [1..6 { time?: time HH:MM, title: text≤32, kind: stop|travel|stay|meal, minutes?: int 1..10080, goto?: id snake_case }] }] }\nRule: Use 1–14 dated days and 1–6 stops per day. Give each stop a title and a goto screen id. Only a travel stop may have minutes.\nRule: To hide travel durations, set only detail to \"brief\" and keep minutes on travel stops.\nexample: {\"c\":\"Itinerary\",\"days\":[{\"date\":\"2027-03-04\",\"place\":\"Tokyo\",\"stops\":[{\"time\":\"09:00\",\"title\":\"Shinjuku Gyoen\",\"kind\":\"stop\",\"goto\":\"garden\"},{\"time\":\"16:00\",\"title\":\"Train to Kyoto\",\"kind\":\"travel\",\"minutes\":130,\"goto\":\"train\"}]},{\"date\":\"2027-03-05\",\"place\":\"Kyoto\",\"stops\":[{\"time\":\"08:30\",\"title\":\"Nanzen-ji\",\"kind\":\"stop\",\"goto\":\"temple\"},{\"title\":\"Inn check-in\",\"kind\":\"stay\",\"goto\":\"inn\"}]}]}\nweight: 3\n\nButton: A screen's main task action or a quiet secondary action.\nprops: { emphasis?: normal|quiet=\"normal\", media?: icon|none=\"icon\", label: text≤40, kind?: text≤?, icon?: dot|leaf|drop|dog|cat|calendar|calendar_days|clock|check|chevron_right|plus|minus|close|menu|search|settings|bell|bell_off|heart|star|bookmark|share|send|message|mail|phone|camera|image|video|mic|music|play|pause|square|undo|timer|alarm_clock|sun|moon|cloud|cloud_rain|thermometer|wind|flame|zap|battery|wifi|pin|map|navigation|compass|home|building|store|shopping_cart|shopping_bag|tag|gift|credit_card|wallet|banknote|piggy_bank|receipt|trending_up|trending_down|bar_chart|pie_chart|activity|target|trophy|medal|award|flag|user|users|user_plus|baby|smile|dumbbell|bike|footprints|heart_pulse|pill|stethoscope|apple|coffee|utensils|wine|pizza|carrot|sprout|flower|tree|mountain|waves|car|bus|plane|train|briefcase|graduation_cap|book_open|book|pencil|file_text|clipboard|clipboard_list|checklist|lock|unlock|key|shield|eye|link|paperclip|download|upload|trash|edit|filter|sliders|info|alert|help|sparkles|lightbulb|palette|scissors|wrench|hammer|package|truck|recycle|globe|languages|gamepad|ticket|paw|shirt|bed|bath|sofa|lamp|chevron_left|arrow_left|more|external_link|quote|circle_check, goto?: id snake_case, confirm?: text≤60 }\nRule: Give the one main Button a short verb-first label that names what happens: \"View saved tracks\", not \"Saved tracks\"; \"Share playlist\", not \"Ready to share\". One action only. Never put a record name, readiness, pending or completion message in a Button; use KeyValue for a record's status.\nRule: Set media to \"none\" only to hide an icon explicitly supplied and kept in icon. If no icon was requested, both icon and media are null. Hiding an icon does not change a filled Button's emphasis.\nRule: Use emphasis \"quiet\" for a secondary action or link in the scrolling content. Leave emphasis null for the screen's own main action. Link each row to its record; the host supplies Back.\nRule: For a link to a supplied screen id, copy the id to goto.\nRule: For a destructive action, set kind to \"danger\" and supply confirm. Otherwise leave kind null.\nexample: {\"c\":\"Button\",\"label\":\"Log watering\",\"icon\":\"drop\"}\nweight: 1\n\nA valid default for this layout: {\"id\":\"trip_overview\",\"components\":[{\"id\":\"t1\",\"c\":\"Timer\",\"style\":\"until\",\"label\":\"Item one\",\"until\":\"2027-03-04\"},{\"id\":\"w1\",\"c\":\"Weather\",\"place\":\"Item one\"},{\"id\":\"i1\",\"c\":\"Itinerary\",\"days\":[{\"date\":\"2026-11-20\",\"place\":\"Item one\",\"stops\":[{\"title\":\"Item one\",\"kind\":\"stop\",\"goto\":\"detail\"}]}]},{\"id\":\"b1\",\"c\":\"Button\",\"label\":\"Continue\"}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\n\nUse the supplied facts, not content from examples. Do not invent dates, status, measurements, or zero values for missing data. Keep all components focused on the screen's job; give the main action a clear label and avoid duplicate or unrelated actions. If a list explains a chart, show the corresponding details in chart order. For a grouped or filtered list, make instructions and action destinations clear enough to follow without guessing. Reply with JSON only.",
+    "format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "writer_screen",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "Timer",
+                        "enum": [
+                          "Timer"
+                        ]
+                      },
+                      "figures": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "exact",
+                              "short"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "style": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "down",
+                              "up",
+                              "until"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 24
+                      },
+                      "seconds": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 86400
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "goal": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 86400
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "until": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "at": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "figures",
+                      "style",
+                      "label",
+                      "seconds",
+                      "goal",
+                      "until",
+                      "at"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "Weather",
+                        "enum": [
+                          "Weather"
+                        ]
+                      },
+                      "detail": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "full",
+                              "brief"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "place": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 24
+                      },
+                      "from": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "to": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "detail",
+                      "place",
+                      "from",
+                      "to"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "Itinerary",
+                        "enum": [
+                          "Itinerary"
+                        ]
+                      },
+                      "detail": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "full",
+                              "brief"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "links": {
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "days": {
+                        "minItems": 1,
+                        "maxItems": 14,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "date": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "place": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 24
+                            },
+                            "stops": {
+                              "minItems": 1,
+                              "maxItems": 6,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "time": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 32
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "stop",
+                                      "travel",
+                                      "stay",
+                                      "meal"
+                                    ]
+                                  },
+                                  "minutes": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 10080
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "goto": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]*$"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "time",
+                                  "title",
+                                  "kind",
+                                  "minutes",
+                                  "goto"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "date",
+                            "place",
+                            "stops"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "detail",
+                      "links",
+                      "days"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "c": {
+                        "type": "string",
+                        "const": "Button",
+                        "enum": [
+                          "Button"
+                        ]
+                      },
+                      "emphasis": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "quiet"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "media": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "icon",
+                              "none"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "kind": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "danger"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "icon": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "dot",
+                              "leaf",
+                              "drop",
+                              "dog",
+                              "cat",
+                              "calendar",
+                              "calendar_days",
+                              "clock",
+                              "check",
+                              "chevron_right",
+                              "plus",
+                              "minus",
+                              "close",
+                              "menu",
+                              "search",
+                              "settings",
+                              "bell",
+                              "bell_off",
+                              "heart",
+                              "star",
+                              "bookmark",
+                              "share",
+                              "send",
+                              "message",
+                              "mail",
+                              "phone",
+                              "camera",
+                              "image",
+                              "video",
+                              "mic",
+                              "music",
+                              "play",
+                              "pause",
+                              "square",
+                              "undo",
+                              "timer",
+                              "alarm_clock",
+                              "sun",
+                              "moon",
+                              "cloud",
+                              "cloud_rain",
+                              "thermometer",
+                              "wind",
+                              "flame",
+                              "zap",
+                              "battery",
+                              "wifi",
+                              "pin",
+                              "map",
+                              "navigation",
+                              "compass",
+                              "home",
+                              "building",
+                              "store",
+                              "shopping_cart",
+                              "shopping_bag",
+                              "tag",
+                              "gift",
+                              "credit_card",
+                              "wallet",
+                              "banknote",
+                              "piggy_bank",
+                              "receipt",
+                              "trending_up",
+                              "trending_down",
+                              "bar_chart",
+                              "pie_chart",
+                              "activity",
+                              "target",
+                              "trophy",
+                              "medal",
+                              "award",
+                              "flag",
+                              "user",
+                              "users",
+                              "user_plus",
+                              "baby",
+                              "smile",
+                              "dumbbell",
+                              "bike",
+                              "footprints",
+                              "heart_pulse",
+                              "pill",
+                              "stethoscope",
+                              "apple",
+                              "coffee",
+                              "utensils",
+                              "wine",
+                              "pizza",
+                              "carrot",
+                              "sprout",
+                              "flower",
+                              "tree",
+                              "mountain",
+                              "waves",
+                              "car",
+                              "bus",
+                              "plane",
+                              "train",
+                              "briefcase",
+                              "graduation_cap",
+                              "book_open",
+                              "book",
+                              "pencil",
+                              "file_text",
+                              "clipboard",
+                              "clipboard_list",
+                              "checklist",
+                              "lock",
+                              "unlock",
+                              "key",
+                              "shield",
+                              "eye",
+                              "link",
+                              "paperclip",
+                              "download",
+                              "upload",
+                              "trash",
+                              "edit",
+                              "filter",
+                              "sliders",
+                              "info",
+                              "alert",
+                              "help",
+                              "sparkles",
+                              "lightbulb",
+                              "palette",
+                              "scissors",
+                              "wrench",
+                              "hammer",
+                              "package",
+                              "truck",
+                              "recycle",
+                              "globe",
+                              "languages",
+                              "gamepad",
+                              "ticket",
+                              "paw",
+                              "shirt",
+                              "bed",
+                              "bath",
+                              "sofa",
+                              "lamp",
+                              "chevron_left",
+                              "arrow_left",
+                              "more",
+                              "external_link",
+                              "quote",
+                              "circle_check"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "goto": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]*$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "confirm": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "c",
+                      "emphasis",
+                      "media",
+                      "label",
+                      "kind",
+                      "icon",
+                      "goto",
+                      "confirm"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "components"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply": "{\n  \"id\": \"trip_overview\",\n  \"title\": null,\n  \"components\": [\n    {\n      \"id\": \"departure_countdown\",\n      \"c\": \"Timer\",\n      \"figures\": \"exact\",\n      \"style\": \"until\",\n      \"label\": \"Departure in\",\n      \"seconds\": null,\n      \"goal\": null,\n      \"until\": \"2027-03-04\",\n      \"at\": null\n    },\n    {\n      \"id\": \"tokyo_forecast\",\n      \"c\": \"Weather\",\n      \"detail\": null,\n      \"place\": \"Tokyo\",\n      \"from\": null,\n      \"to\": null\n    },\n    {\n      \"id\": \"trip_itinerary\",\n      \"c\": \"Itinerary\",\n      \"detail\": null,\n      \"links\": null,\n      \"days\": [\n        {\n          \"date\": \"2027-03-04\",\n          \"place\": \"Tokyo\",\n          \"stops\": [\n            {\n              \"time\": null,\n              \"title\": \"Arrival in Tokyo\",\n              \"kind\": \"travel\",\n              \"minutes\": null,\n              \"goto\": \"tokyo_arrival\"\n            }\n          ]\n        },\n        {\n          \"date\": \"2027-03-05\",\n          \"place\": \"Tokyo\",\n          \"stops\": [\n            {\n              \"time\": \"09:00\",\n              \"title\": \"Senso-ji Temple\",\n              \"kind\": \"stop\",\n              \"minutes\": null,\n              \"goto\": \"sensoji\"\n            },\n            {\n              \"time\": \"16:00\",\n              \"title\": \"Train to Kyoto\",\n              \"kind\": \"travel\",\n              \"minutes\": 130,\n              \"goto\": \"kyoto_train\"\n            }\n          ]\n        },\n        {\n          \"date\": \"2027-03-06\",\n          \"place\": \"Kyoto\",\n          \"stops\": [\n            {\n              \"time\": \"08:30\",\n              \"title\": \"Fushimi Inari Shrine\",\n              \"kind\": \"stop\",\n              \"minutes\": null,\n              \"goto\": \"fushimi_inari\"\n            },\n            {\n              \"time\": null,\n              \"title\": \"Ryokan Check-in\",\n              \"kind\": \"stay\",\n              \"minutes\": null,\n              \"goto\": \"ryokan\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"get_ready_button\",\n      \"c\": \"Button\",\n      \"emphasis\": null,\n      \"media\": null,\n      \"label\": \"Get Ready\",\n      \"kind\": null,\n      \"icon\": null,\n      \"goto\": null,\n      \"confirm\": null\n    }\n  ]\n}",
+    "replies": [
+      "{\n  \"id\": \"trip_overview\",\n  \"title\": null,\n  \"components\": [\n    {\n      \"id\": \"departure_countdown\",\n      \"c\": \"Timer\",\n      \"figures\": \"exact\",\n      \"style\": \"until\",\n      \"label\": \"Departure in\",\n      \"seconds\": null,\n      \"goal\": null,\n      \"until\": \"2027-03-04\",\n      \"at\": null\n    },\n    {\n      \"id\": \"tokyo_forecast\",\n      \"c\": \"Weather\",\n      \"detail\": null,\n      \"place\": \"Tokyo\",\n      \"from\": null,\n      \"to\": null\n    },\n    {\n      \"id\": \"trip_itinerary\",\n      \"c\": \"Itinerary\",\n      \"detail\": null,\n      \"links\": null,\n      \"days\": [\n        {\n          \"date\": \"2027-03-04\",\n          \"place\": \"Tokyo\",\n          \"stops\": [\n            {\n              \"time\": null,\n              \"title\": \"Arrival in Tokyo\",\n              \"kind\": \"travel\",\n              \"minutes\": null,\n              \"goto\": \"tokyo_arrival\"\n            }\n          ]\n        },\n        {\n          \"date\": \"2027-03-05\",\n          \"place\": \"Tokyo\",\n          \"stops\": [\n            {\n              \"time\": \"09:00\",\n              \"title\": \"Senso-ji Temple\",\n              \"kind\": \"stop\",\n              \"minutes\": null,\n              \"goto\": \"sensoji\"\n            },\n            {\n              \"time\": \"16:00\",\n              \"title\": \"Train to Kyoto\",\n              \"kind\": \"travel\",\n              \"minutes\": 130,\n              \"goto\": \"kyoto_train\"\n            }\n          ]\n        },\n        {\n          \"date\": \"2027-03-06\",\n          \"place\": \"Kyoto\",\n          \"stops\": [\n            {\n              \"time\": \"08:30\",\n              \"title\": \"Fushimi Inari Shrine\",\n              \"kind\": \"stop\",\n              \"minutes\": null,\n              \"goto\": \"fushimi_inari\"\n            },\n            {\n              \"time\": null,\n              \"title\": \"Ryokan Check-in\",\n              \"kind\": \"stay\",\n              \"minutes\": null,\n              \"goto\": \"ryokan\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"get_ready_button\",\n      \"c\": \"Button\",\n      \"emphasis\": null,\n      \"media\": null,\n      \"label\": \"Get Ready\",\n      \"kind\": null,\n      \"icon\": null,\n      \"goto\": null,\n      \"confirm\": null\n    }\n  ]\n}",
+      "{\n  \"id\": \"trip_overview\",\n  \"title\": \"Japan Trip\",\n  \"components\": [\n    {\n      \"id\": \"countdown\",\n      \"c\": \"Timer\",\n      \"figures\": null,\n      \"style\": \"until\",\n      \"label\": \"Departure\",\n      \"seconds\": null,\n      \"goal\": null,\n      \"until\": \"2027-03-04\",\n      \"at\": null\n    },\n    {\n      \"id\": \"tokyo_weather\",\n      \"c\": \"Weather\",\n      \"detail\": null,\n      \"place\": \"Tokyo\",\n      \"from\": null,\n      \"to\": null\n    },\n    {\n      \"id\": \"itinerary\",\n      \"c\": \"Itinerary\",\n      \"detail\": null,\n      \"links\": null,\n      \"days\": [\n        {\n          \"date\": \"2027-03-04\",\n          \"place\": \"Tokyo\",\n          \"stops\": [\n            {\n              \"time\": \"09:00\",\n              \"title\": \"Shinjuku Gyoen\",\n              \"kind\": \"stop\",\n              \"minutes\": null,\n              \"goto\": \"garden\"\n            },\n            {\n              \"time\": \"16:00\",\n              \"title\": \"Train to Kyoto\",\n              \"kind\": \"travel\",\n              \"minutes\": 130,\n              \"goto\": \"train\"\n            }\n          ]\n        },\n        {\n          \"date\": \"2027-03-05\",\n          \"place\": \"Kyoto\",\n          \"stops\": [\n            {\n              \"time\": \"08:30\",\n              \"title\": \"Nanzen-ji\",\n              \"kind\": \"stop\",\n              \"minutes\": null,\n              \"goto\": \"temple\"\n            },\n            {\n              \"time\": null,\n              \"title\": \"Inn check-in\",\n              \"kind\": \"stay\",\n              \"minutes\": null,\n              \"goto\": \"inn\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"get_ready\",\n      \"c\": \"Button\",\n      \"emphasis\": null,\n      \"media\": null,\n      \"label\": \"Get ready\",\n      \"kind\": null,\n      \"icon\": null,\n      \"goto\": \"prepare\",\n      \"confirm\": null\n    }\n  ]\n}",
+      "{\n  \"id\": \"trip_overview\",\n  \"title\": \"Japan Trip\",\n  \"components\": [\n    {\n      \"id\": \"countdown\",\n      \"c\": \"Timer\",\n      \"figures\": null,\n      \"style\": \"until\",\n      \"label\": \"Departure\",\n      \"seconds\": null,\n      \"goal\": null,\n      \"until\": \"2027-03-04\",\n      \"at\": null\n    },\n    {\n      \"id\": \"forecast\",\n      \"c\": \"Weather\",\n      \"detail\": null,\n      \"place\": \"Tokyo\",\n      \"from\": null,\n      \"to\": null\n    },\n    {\n      \"id\": \"trip_itinerary\",\n      \"c\": \"Itinerary\",\n      \"detail\": null,\n      \"links\": null,\n      \"days\": [\n        {\n          \"date\": \"2027-03-04\",\n          \"place\": \"Tokyo\",\n          \"stops\": [\n            {\n              \"time\": null,\n              \"title\": \"Arrive Tokyo\",\n              \"kind\": \"travel\",\n              \"minutes\": null,\n              \"goto\": \"arrive_tokyo\"\n            },\n            {\n              \"time\": null,\n              \"title\": \"Check-in\",\n              \"kind\": \"stay\",\n              \"minutes\": null,\n              \"goto\": \"checkin\"\n            }\n          ]\n        },\n        {\n          \"date\": \"2027-03-05\",\n          \"place\": \"Tokyo\",\n          \"stops\": [\n            {\n              \"time\": null,\n              \"title\": \"Explore Tokyo\",\n              \"kind\": \"stop\",\n              \"minutes\": null,\n              \"goto\": \"explore_tokyo\"\n            }\n          ]\n        },\n        {\n          \"date\": \"2027-03-06\",\n          \"place\": \"Kyoto\",\n          \"stops\": [\n            {\n              \"time\": null,\n              \"title\": \"Travel to Kyoto\",\n              \"kind\": \"travel\",\n              \"minutes\": null,\n              \"goto\": \"travel_kyoto\"\n            },\n            {\n              \"time\": null,\n              \"title\": \"Temple visit\",\n              \"kind\": \"stop\",\n              \"minutes\": null,\n              \"goto\": \"temple_visit\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"get_ready\",\n      \"c\": \"Button\",\n      \"emphasis\": null,\n      \"media\": null,\n      \"label\": \"Get ready\",\n      \"kind\": null,\n      \"icon\": null,\n      \"goto\": null,\n      \"confirm\": null\n    }\n  ]\n}"
+    ]
+  },
   "compose%2Ftrip%2Foverview%2FOverview%20of%20Japan%3A%20count%20down%20to%20departure%20on%202027-03-04%2C%20show%20Tokyo's%20forecast%2C%20a%20foldable%20itinerary%20for%20Tokyo%20and%20Kyoto%2C%20and%20a%20button%20to%20get%20ready./35181553d9d9cf23/6ae1c6f7e9c61c18": {
     "prompt": "Write one complete phone screen as JSON: {id,title?,components:[{id,c,...props}]}. Use unique snake_case ids for components; never put ids on array items. Use only listed props. Use null for absent optional fields, never write empty strings.\n\nLayout: trip/overview. Job: One trip at a glance.\n\nBrief: Overview of Japan: count down to departure on 2027-03-04, show Tokyo's forecast, a foldable itinerary for Tokyo and Kyoto, and a button to get ready.\nReturn compact JSON. When a layout says to omit a field the schema requires, write null for it instead.\n\nRecipe slots: [{\"id\":\"slot_0\",\"allow\":[\"Timer\"],\"min\":1,\"max\":1,\"variant\":\"until\"},{\"id\":\"slot_1\",\"allow\":[\"Weather\"],\"min\":1,\"max\":1},{\"id\":\"slot_2\",\"allow\":[\"Itinerary\"],\"min\":1,\"max\":1},{\"id\":\"slot_3\",\"allow\":[\"Button\"],\"min\":1,\"max\":1}]. Match every required slot in order. Variants such as shelf, reply, month or mood are the component's style; Field/Camera variants are kind. prices means every Choice option has a price value; toggle means every List row has trail: toggle.\n\nScreen rules: two to nine content components outside overlays, total weight at most twelve, at most two weight-three components. One primary Button at most. Hero first in the body; a SectionTitle needs following content. Repeated types cannot be adjacent except Card and Field. Reply Composer is last after Bubbles. The host draws the screen title, navigation and toolbar. Write only content components. Do not invent color, size or layout props.\n\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\n\nAn explicit layout rule can request an axis. Catalog examples show JSON shape, not requested styling. Never infer an axis from the data alone. Variant limits: one hero emphasis and one cover collection per screen.\n\nLayout rule: For the countdown use Timer style \"until\", with until as the departure date and no seconds.\n\nReal app content: {\"things\":[],\"items\":[]}\n\nTimer: Measure time remaining or elapsed, with controls to start and stop.\nprops: { figures?: exact|short=\"exact\", style?: down|up|until=\"down\", label: text≤24, seconds?: int 0..86400, goal?: int 1..86400, until?: date YYYY-MM-DD, at?: time HH:MM }\nRule: A shortened running time sets only figures to \"short\"; keep exact seconds. Do not output default axis values.\nRule: A countdown to a calendar date uses style \"until\", a date in until, and null for seconds; down and up use seconds instead.\nRule: A stopwatch with an elapsed-time target uses style \"up\" and goal in seconds. Keep elapsed seconds separate from the goal.\nexample: {\"c\":\"Timer\",\"style\":\"down\",\"label\":\"Soak the orchid\",\"seconds\":600}\nweight: 2\n\nWeather: See the forecast or typical weather for the place and dates of a trip.\nprops: { detail?: full|brief=\"full\", place: text≤24, from?: date YYYY-MM-DD, to?: date YYYY-MM-DD }\nRule: Write the place and optional trip dates. The service supplies all weather data, never the Writer.\nRule: When asked to hide only the main condition text, write detail \"brief\". Keep the icon, temperatures and next days.\nexample: {\"c\":\"Weather\",\"place\":\"Reykjavik\"}\nweight: 2\n\nItinerary: See the whole trip day by day, including stops and travel between them.\nprops: { detail?: full|brief=\"full\", days: [1..14 { date: date YYYY-MM-DD, place: text≤24, stops: [1..6 { time?: time HH:MM, title: text≤32, kind: stop|travel|stay|meal, minutes?: int 1..10080, goto: id snake_case }] }] }\nRule: Use 1–14 dated days and 1–6 stops per day. Give each stop a title and a goto screen id. Only a travel stop may have minutes.\nRule: To hide travel durations, set only detail to \"brief\" and keep minutes on travel stops.\nexample: {\"c\":\"Itinerary\",\"days\":[{\"date\":\"2027-03-04\",\"place\":\"Tokyo\",\"stops\":[{\"time\":\"09:00\",\"title\":\"Shinjuku Gyoen\",\"kind\":\"stop\",\"goto\":\"garden\"},{\"time\":\"16:00\",\"title\":\"Train to Kyoto\",\"kind\":\"travel\",\"minutes\":130,\"goto\":\"train\"}]},{\"date\":\"2027-03-05\",\"place\":\"Kyoto\",\"stops\":[{\"time\":\"08:30\",\"title\":\"Nanzen-ji\",\"kind\":\"stop\",\"goto\":\"temple\"},{\"title\":\"Inn check-in\",\"kind\":\"stay\",\"goto\":\"inn\"}]}]}\nweight: 3\n\nButton: A screen's main task action or a quiet secondary action.\nprops: { emphasis?: normal|quiet=\"normal\", media?: icon|none=\"icon\", label: text≤40, kind?: text≤?, icon?: dot|leaf|drop|dog|cat|calendar|calendar_days|clock|check|chevron_right|plus|minus|close|menu|search|settings|bell|bell_off|heart|star|bookmark|share|send|message|mail|phone|camera|image|video|mic|music|play|pause|square|undo|timer|alarm_clock|sun|moon|cloud|cloud_rain|thermometer|wind|flame|zap|battery|wifi|pin|map|navigation|compass|home|building|store|shopping_cart|shopping_bag|tag|gift|credit_card|wallet|banknote|piggy_bank|receipt|trending_up|trending_down|bar_chart|pie_chart|activity|target|trophy|medal|award|flag|user|users|user_plus|baby|smile|dumbbell|bike|footprints|heart_pulse|pill|stethoscope|apple|coffee|utensils|wine|pizza|carrot|sprout|flower|tree|mountain|waves|car|bus|plane|train|briefcase|graduation_cap|book_open|book|pencil|file_text|clipboard|clipboard_list|checklist|lock|unlock|key|shield|eye|link|paperclip|download|upload|trash|edit|filter|sliders|info|alert|help|sparkles|lightbulb|palette|scissors|wrench|hammer|package|truck|recycle|globe|languages|gamepad|ticket|paw|shirt|bed|bath|sofa|lamp|chevron_left|arrow_left|more|external_link|quote|circle_check, goto?: id snake_case, confirm?: text≤60 }\nRule: Give the one main Button a short verb-first label that names what happens: \"View saved tracks\", not \"Saved tracks\"; \"Share playlist\", not \"Ready to share\". One action only. Never put a record name, readiness, pending or completion message in a Button; use KeyValue for a record's status.\nRule: Set media to \"none\" only to hide an icon explicitly supplied and kept in icon. If no icon was requested, both icon and media are null. Hiding an icon does not change a filled Button's emphasis.\nRule: Use emphasis \"quiet\" for a secondary action or link in the scrolling content. Leave emphasis null for the screen's own main action. Link each row to its record; the host supplies Back.\nRule: For a link to a supplied screen id, copy the id to goto.\nRule: For a destructive action, set kind to \"danger\" and supply confirm. Otherwise leave kind null.\nexample: {\"c\":\"Button\",\"label\":\"Log watering\",\"icon\":\"drop\"}\nweight: 1\n\nA valid default for this layout: {\"id\":\"trip_overview\",\"components\":[{\"id\":\"t1\",\"c\":\"Timer\",\"style\":\"until\",\"label\":\"Item one\",\"until\":\"2027-03-04\"},{\"id\":\"w1\",\"c\":\"Weather\",\"place\":\"Item one\"},{\"id\":\"i1\",\"c\":\"Itinerary\",\"days\":[{\"date\":\"2026-11-20\",\"place\":\"Item one\",\"stops\":[{\"title\":\"Item one\",\"kind\":\"stop\",\"goto\":\"detail\"}]}]},{\"id\":\"b1\",\"c\":\"Button\",\"label\":\"Continue\"}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\n\nUse the supplied facts, not content from examples. Do not invent dates, status, measurements, or zero values for missing data. Keep all components focused on the screen's job; give the main action a clear label and avoid duplicate or unrelated actions. If a list explains a chart, show the corresponding details in chart order. For a grouped or filtered list, make instructions and action destinations clear enough to follow without guessing. Reply with JSON only.",
     "format": {
@@ -48802,6 +49418,15 @@
       "Itinerary"
     ]
   },
+  "Itinerary%2Fchoose%2FGive%20each%20date%20of%20our%20trip%20its%20own%20collapsible%20day%2C%20with%20timed%20visits%20and%20train%20legs%20inside/d4d7e72e199d7ce6/63a54c1279b67b70": {
+    "prompt": "You choose the one UI component that best fits a need on a phone app screen.\nComponents:\n- Actions: Two to four shortcuts to different things the person can do next. Pick: Two to four separate navigation shortcuts together, such as logging, adding and viewing a schedule. Not independent jobs to tick off (Checklist), one main action (Button), or records to browse (List).\n- Amount: One sum of money written properly, with its period, old price or change. Pick: One sum of money is the point: a balance, a price, a total or what is owed. Not several figures side by side (Stats), the screen's headline in words (Hero), or the price on each row of a list (List).\n- Article: Read a long piece with headings, paragraphs, quotes and links. Pick: A long article, guide, or policy with several paragraphs and structured text. Not one short supporting sentence (Note), expandable answers (List), a community post (Post), or terms to sign (Agreement).\n- Banner: Something important to notice now, with an optional link to act. Pick: A separate warning or status strip above the main content, such as a closure or cancellation. Not the screen's main headline even when it counts what needs attention (Hero), a supporting sentence (Note) or a panel with more detail (Sheet).\n- Bars: Compare counts or amounts across days or categories, using the actual counted or measured unit. Pick: Compare one amount across days or categories. Not a few separate summary numbers (Stats), a trend with its latest value (Sparkline) or progress toward targets (Progress).\n- Bubbles: A conversation between you and someone else, with each person's messages kept distinct. Pick: Show an exchange between you and another person, keeping who said each message clear. Not things to browse and tap (List) or one supporting sentence without a reply (Note).\n- Button: A screen's main task action or a quiet secondary action. Pick: One labelled action to press. Not two to four shortcuts (Actions), a tappable summary (Card), or a shortcut to one item in a list.\n- Calendar: See which dates have something planned and open a day. Pick: Days of a week or month, with dates marked for planned activity or a check-in and check-out range. Not events with times in order (Timeline) or separate things to browse (List).\n- Camera: Aim at something to take a photo, record video, or scan it. Pick: Aim at a subject to take a new picture, record video, scan a code or capture both sides of a document. Not showing an existing picture (Photo), or adding a picture to a labelled form value (Field).\n- Canvas: An idea no existing component can express, such as a game or a drawing tool. Pick: Only choose Canvas for an idea no other component can express, such as an interactive game or a drawing tool. Not a message about missing content (Empty), or an existing image to display (Photo).\n- Card: One thing with a little detail, optionally tappable to open it. Pick: A compact preview of one thing, with a title and short detail, optionally opening it. Not several separate things to scan (List) or the screen's main headline (Hero).\n- Checklist: Things to do, with each job ticked off when done. Pick: Tick off independent jobs. Not browsing and opening things (List) or following an ordered sequence (Steps).\n- Chips: Narrow a list by toggling visible labels, or pick one value from a few choices. Pick: One row of short options to tap directly: toggle several filters independently or choose one value from a longer set. Prefer Segmented for a one-of-two or one-of-three choice. Not search with named filter pickers (FilterBar), switching views (Segmented), ticking off jobs (Checklist) or options that each need a sentence (Choice).\n- Choice: Choose among two to five options that each need a sentence to explain. Pick: Choosing among a few options that each carry a short explanation, such as a plan, an answer to a question or a way of doing something. Not one-word filters (Chips), a short value inside a form (Field), switching views of one screen (Segmented), or keep-or-skip one at a time (SwipeStack).\n- Composer: Write several lines of text: an entry, a note, a review or a reply. Pick: Writing more than one line, such as a journal entry, a note, a review or a reply under a conversation. Not one short value on a form (Field), or finding something by name (Search).\n- Counter: Increase or decrease one running count by a fixed step with each tap. Pick: One count whose plus button increments and minus button decrements the number by a fixed step. Not several read-only summary numbers (Stats) or a number entered in a form (Field).\n- Empty: Explain missing content or completed work. Pick: Nothing added, no filter matches or all done. Not a headline (Hero), alert (Banner) or note (Note).\n- Field: Enter one form value. Pick: A labelled input or file picker. Not search (Search), attached files (FileList), filters (Chips), multiline writing (Composer) or explained choices (Choice).\n- FileList: Show attached files and let people preview, download, or remove them. Pick: One to six non-image file attachments with names, formats and sizes, for example PDFs, contracts, spreadsheets, ZIPs or audio files. Not photos (Gallery or Photo), general list records (List), a file explorer (DriveTree or FileBrowser), or an ID vault (Documents).\n- FilterBar: Search records and narrow them by named fields, then clear the filters together. Pick: Search a list and filter it through named fields that each open their own option picker; show sort order and clear filters together. Not one row of visible labels toggled directly (Chips), switching views (Segmented) or search alone (Search).\n- Gallery: Browse several pictures together, optionally opening one. Pick: Several pictures to browse together, in a grid or sideways strip. Not one picture on its own (Photo) or text-led rows of separate things (List).\n- HandoffReceipt: Know who received a shared record and whether the hand-off still needs attention. Pick: One record passed between roles, showing its subject, reference, sender, recipient and delivery outcome. Not a local action confirmation (Success), a conversation (Bubbles), or an audit of many changes (ActivityLog).\n- Hero: Give one important update, decision or measured number. Pick: Use only for one lead statement, decision or measured headline number that adds to the screen title, including an urgent one such as how many items need attention today. Skip it if the title, media, list or progress already leads. Not a separate warning (Banner), a supporting sentence (Note), several numbers (Stats) or one sum of money (Amount).\n- KeyValue: Read the facts of one record. Pick: Labelled facts for one record, not browsing (List, Gallery) or totals (Stats).\n- List: Several things of the same kind, each one tappable. Pick: Browse the person's collection as named, tappable records, even if they will open only one. Supporting photos do not turn records into a photo gallery. Not browsing images themselves (Gallery), one already-chosen featured record (Card), named facts such as the room and water interval of one record (KeyValue), or jobs to tick off (Checklist).\n- MapPins: See where nearby places are and open a place. Pick: Places positioned on a map, with matching numbered labels and optional links. Not places visited in travel order (Route) or things to browse without their locations on a map (List).\n- Note: One short sentence of supporting information. Pick: Add a short supporting sentence. Not something to notice now (Banner), the screen's main statement (Hero) or text the person writes (Composer).\n- PassCard: Keep a membership, coupon, or transit pass ready to show and scan. Pick: A digital membership card, coupon, insurance ID or transit fare pass with a code to show or scan. Not ordinary details of one record without a pass (KeyValue), an event admission ticket (Ticket or EventPass), a travel itinerary (Reservation), or a full tier and reward wallet (RewardsWallet).\n- People: Who else is involved, with their names and roles. Pick: A plain roster of people: several participants, teammates, clients or family members, with names and optional photos or roles. Choose this even for just names and photos, without roles, links or turn controls. Not general non-person records (List) or one person's identity block (Profile).\n- Photo: Show one picture, with an optional caption. Pick: One picture on its own, optionally captioned. Not several pictures (Gallery) or a photo-led main message with a headline (Hero).\n- Player: Listen to or watch one recording, with play, skip and a scrubber. Pick: One recording to listen to or watch now, such as a meditation, a lesson, an episode, an exercise video or a voice memo. Not a list of recordings to choose from (List), one picture (Photo), or timing an activity with no recording (Timer).\n- Profile: Identify the person, pet or plant whose screen this is. Pick: An identity block with a name, short detail and optional portrait. Not the host-drawn screen title or a summary to open another thing (Card).\n- Progress: See measured progress toward one or more targets. Pick: One or more measured amounts against their own targets, whether bars or a single circular goal. Not concentric daily goals (ActivityRings), amounts compared with each other (Bars), independent summary numbers (Stats), or position in an ordered flow (Steps).\n- Review: See what people rated and wrote about a service, item, book, or film. Pick: Customer, visitor, reader, or viewer feedback as an average with five bars or authored reviews and replies. Not logging one's own feeling or rating (Scale) or community comments (Comments).\n- RollupRows: Compare one metric across entities. Pick: Same metric, period and unit for each entity, with breakdowns. Not unrelated totals (Stats) or one record (KeyValue).\n- Route: Follow a path between places, from the first stop to the last. Pick: Show places visited in travel order, with an optional total distance. Not events ordered by time (Timeline) or locations positioned on a map without a visiting order (MapPins).\n- Scale: Log a rating or feeling from one to five. Pick: Rate how something went, feels or looks on five ordered levels. Not switching views (Segmented) or entering information in a general input (Field).\n- Search: Find one thing among many by typing words from its name. Pick: Type a query above a list to find matching things. Not a few fixed filters (Chips), entering one piece of information (Field) or writing several lines (Composer).\n- SectionTitle: Label a group of content and offer one optional link to more. Pick: A short label just above a group within a screen. The host draws the screen title; a main message uses Hero.\n- Segmented: Switch between two to four views of the same screen. Pick: One active view of the same screen, such as today or week. Prefer Segmented over Chips for a one-of-two or one-of-three choice. Not independently combinable filters (Chips) or host-owned navigation between screens.\n- Sheet: A panel over the screen for more detail, a longer pick or a few extra actions. Pick: More about one thing without leaving the screen, picking from six or more options, or a few extra actions behind the header. Not a message that stays on the screen (Banner), two to five options shown inline (Choice, Chips), or a whole new task (a new screen).\n- SignInOptions: Choose a trusted way to log in or create an account. Pick: Offer account sign-in methods such as Apple, Google, email, or phone. Not ordinary screen shortcuts (Actions) or the main submit control for a completed form (Button).\n- Sparkline: See how one measurement is changing, alongside its latest value. Pick: One latest value with its recent rise or fall. Not separate amounts per day or category to compare (Bars), or several summary numbers (Stats).\n- Stats: Up to four known summary numbers, with their units, shared period and optional trends. Pick: Several independent summary measurements shown together, with an optional trend on each. Not amounts compared across days or categories (Bars), one latest measurement with its recent line (Sparkline), one record's details (KeyValue), one headline number (Hero), or one sum of money (Amount).\n- Steps: Know your current place in a short ordered flow. Pick: Show the current position in a short setup or booking flow. Not independent jobs to tick off (Checklist) or progress toward a numeric goal (Progress).\n- Streak: How many days in a row you kept a habit, with this week's completed days. Pick: Consecutive days of a habit with daily completion this week. Not several independent totals (Stats) or your position in an ordered flow (Steps).\n- Success: See a one-time result immediately after your own action. Pick: One-time result after Submit, pending with next owner and step, confirmed, or done. Not booking details (Appointment), warning (Banner), transfer tracking (HandoffReceipt) or empty (Empty).\n- SwipeStack: Choose between things one at a time, swiping the current one to keep or skip. Pick: Decide which of several things to keep or skip, one at a time. Swipe only the top choice. Not browsing several captioned pictures together (Gallery) or opening a single featured preview (Card).\n- Timeline: See timed events in order. Pick: Event schedules, hour blocks with gaps, or one record’s dated history. Not choosing dates (Calendar), browsing (List) or chores (Checklist).\n- Timer: Measure time remaining or elapsed, with controls to start and stop. Pick: Time remaining until an activity ends or elapsed since it began. Not a number manually nudged up or down (Counter) or an amount completed toward a goal (Progress).\n- WorkQueueRow: Find work waiting for a decision. Pick: Tasks by reference, status, owner, due time, priority and review action. Not browsing (List) or SLA inboxes (RequestQueue).\n- BagTracker: See where my checked bags were scanned and where to collect them. Pick: Track several checked bags by tag across airline scan checkpoints. Not guided steps (Steps), trip packing (PackingList), parcels (DeliveryTracker) or retail orders (OrderStatus).\n- CabinSeats: Choose or change a numbered seat on a flight or train. Pick: Pick or change a numbered seat on a flight or train using an aisle map, with optional upgrade fees. Not fare tier options (Choice), banquet tables (Seating), or cinema seats (SeatPicker).\n- Clocks: Compare local time in several places with the time back home. Pick: Current local clock times in two to four named time zones, with offsets from home. Not elapsed or remaining time (Timer) or scheduled events (Timeline).\n- Converter: Convert between home and local currencies by entering either amount. Pick: Convert two editable amounts between home and destination currencies with a swap control. Not displaying one sum (Amount) or entering an expense (AmountPad).\n- FlightStatus: Track one booked flight's live status, airport details and progress. Pick: Live operational status, gate updates and progress for one specific flight. Not static facts (KeyValue), a boarding pass (Reservation) or airport-wide boards (Departures).\n- Itinerary: See the whole trip day by day, including stops and travel between them. Pick: A whole trip grouped into foldable dated days with places, timed stops and travel legs. Not a single day's time order (Timeline), a path through places (Route), or a family week (Agenda).\n- PackingList: Pack by category or person, track quantities and see what remains. Pick: Items to put in luggage, grouped by category or traveller, with optional quantities and an overall packed share. Not everyday tasks (Checklist) or shopping for groceries (GroceryList).\n- Reservation: Keep a travel confirmation, reference and gate pass together. Pick: One travel or lodging confirmation, with a copyable reference, optional seat and optional scannable pass. Not simple label/value facts (KeyValue), booking a provider (Appointment), running an event (Ticket), or buying goods (OrderSummary).\n- TravelDocs: Keep travel documents together and see whether they expire near the trip. Pick: A travel document wallet with owners, masked numbers and expiry warnings. Not facts about one thing (KeyValue) or warranties for belongings (Warranties).\n- Weather: See the forecast or typical weather for the place and dates of a trip. Pick: A place's local weather or trip forecast, including conditions and rain chance. Not personal figures (Stats) or a series showing a trend (Sparkline).\n\nNeed, in the person's words: \"Give each date of our trip its own collapsible day, with timed visits and train legs inside\"\nReply with only the component id, nothing else.",
+    "reply": "Itinerary",
+    "replies": [
+      "Itinerary",
+      "Itinerary",
+      "Itinerary"
+    ]
+  },
   "Itinerary%2Fchoose%2FGive%20each%20date%20of%20our%20trip%20its%20own%20collapsible%20day%2C%20with%20timed%20visits%20and%20train%20legs%20inside/eca28555e106d25e/e4595b270f62800b": {
     "prompt": "You choose the one UI component that best fits a need on a phone app screen.\nComponents:\n- Actions: Two to four shortcuts to different things the person can do next. Pick: Two to four separate navigation shortcuts together, such as logging, adding and viewing a schedule. Not independent jobs to tick off (Checklist), one main action (Button), or records to browse (List).\n- Amount: One sum of money written properly, with its period, old price or change. Pick: One sum of money is the point: a balance, a price, a total or what is owed. Not several figures side by side (Stats), the screen's headline in words (Hero), or the price on each row of a list (List).\n- Article: Read a long piece with headings, paragraphs, quotes and links. Pick: A long article, guide, or policy with several paragraphs and structured text. Not one short supporting sentence (Note), expandable answers (List), a community post (Post), or terms to sign (Agreement).\n- Banner: Something important to notice now, with an optional link to act. Pick: A separate warning or status strip above the main content, such as a closure or cancellation. Not the screen's main headline even when it counts what needs attention (Hero), a supporting sentence (Note) or a panel with more detail (Sheet).\n- Bars: Compare counts or amounts across days or categories, using the actual counted or measured unit. Pick: Compare one amount across days or categories. Not a few separate summary numbers (Stats), a trend with its latest value (Sparkline) or progress toward targets (Progress).\n- Bubbles: A conversation between you and someone else, with each person's messages kept distinct. Pick: Show an exchange between you and another person, keeping who said each message clear. Not things to browse and tap (List) or one supporting sentence without a reply (Note).\n- Button: One main thing the person does next. Pick: One labelled action to press. Not two to four shortcuts (Actions) or a tappable summary of one thing (Card).\n- Calendar: See which dates have something planned and open a day. Pick: Days of a week or month, with dates marked for planned activity or a check-in and check-out range. Not events with times in order (Timeline) or separate things to browse (List).\n- Camera: Aim at something to take a photo, record video, or scan it. Pick: Aim at a subject to take a new picture, record video, scan a code or capture both sides of a document. Not showing an existing picture (Photo), or adding a picture to a labelled form value (Field).\n- Canvas: An idea no existing component can express, such as a game or a drawing tool. Pick: Only choose Canvas for an idea no other component can express, such as an interactive game or a drawing tool. Not a message about missing content (Empty), or an existing image to display (Photo).\n- Card: One thing with a little detail, optionally tappable to open it. Pick: A compact preview of one thing, with a title and short detail, optionally opening it. Not several separate things to scan (List) or the screen's main headline (Hero).\n- Checklist: Things to do, with each job ticked off when done. Pick: Tick off independent jobs. Not browsing and opening things (List) or following an ordered sequence (Steps).\n- Chips: Narrow a list by toggling visible labels, or pick one value from a few choices. Pick: One row of short options to tap directly: toggle several filters independently or choose one value. Not search with named filter pickers (FilterBar), switching views (Segmented), ticking off jobs (Checklist) or options that each need a sentence (Choice).\n- Choice: Choose among two to five options that each need a sentence to explain. Pick: Choosing among a few options that each carry a short explanation, such as a plan, an answer to a question or a way of doing something. Not one-word filters (Chips), a short value inside a form (Field), switching views of one screen (Segmented), or keep-or-skip one at a time (SwipeStack).\n- Composer: Write several lines of text: an entry, a note, a review or a reply. Pick: Writing more than one line, such as a journal entry, a note, a review or a reply under a conversation. Not one short value on a form (Field), or finding something by name (Search).\n- Counter: Increase or decrease one running count by a fixed step with each tap. Pick: One count whose plus button increments and minus button decrements the number by a fixed step. Not several read-only summary numbers (Stats) or a number entered in a form (Field).\n- Empty: A calm message on a screen that has no content yet. Pick: Only when there is no content or no results yet, explaining their absence. Not the screen's main statement about what exists or needs attention (Hero), a separate warning or status notice (Banner), or a supporting sentence (Note).\n- Field: Enter or change one labelled piece of information on a form. Pick: Enter one named value, such as a name, date, amount or form choice. Not finding things by typing a query (Search), standalone collection filters and quick choices (Chips), several lines of writing (Composer) or options that each need a sentence (Choice).\n- FileList: Show attached files and let people preview, download, or remove them. Pick: One to six non-image file attachments with names, formats and sizes, for example PDFs, contracts, spreadsheets, ZIPs or audio files. Not photos (Gallery or Photo), general list records (List), a file explorer (DriveTree or FileBrowser), or an ID vault (Documents).\n- FilterBar: Search records and narrow them by named fields, then clear the filters together. Pick: Search a list and filter it through named fields that each open their own option picker; show sort order and clear filters together. Not one row of visible labels toggled directly (Chips), switching views (Segmented) or search alone (Search).\n- Gallery: Browse several pictures together, optionally opening one. Pick: Several pictures to browse together, in a grid or sideways strip. Not one picture on its own (Photo) or text-led rows of separate things (List).\n- Header: Name the screen and offer one optional shortcut. Pick: The title at the top of a screen. Not a label above a group (SectionTitle) or the screen's main message (Hero).\n- Hero: The screen's main statement or headline number, including what needs attention today. Pick: The focal message of the whole screen: its main headline, photo-led introduction or headline number. A count of things needing attention can be the main headline, not an alert. Not a separate warning above other content (Banner), a supporting sentence (Note), several numbers (Stats) or one sum of money (Amount).\n- KeyValue: Label and value details of one single thing, like its room or schedule. Pick: Any need about one thing's details or settings. Not several separate things (List) or summary numbers (Stats).\n- List: Several things of the same kind, each one tappable. Pick: The person's separate records of one kind, in tappable rows to scan by name and open one. Photos can support the rows. Not browsing the photos themselves (Gallery), one featured thing (Card), details of one record (KeyValue), or jobs to tick off (Checklist).\n- MapPins: See where nearby places are and open a place. Pick: Places positioned on a map, with matching numbered labels and optional links. Not places visited in travel order (Route) or things to browse without their locations on a map (List).\n- Note: One short sentence of supporting information. Pick: Add a short supporting sentence. Not something to notice now (Banner), the screen's main statement (Hero) or text the person writes (Composer).\n- PassCard: Keep a membership, coupon, or transit pass ready to show and scan. Pick: A digital membership card, coupon, insurance ID or transit fare pass with a code to show or scan. Not ordinary details of one record without a pass (KeyValue), an event admission ticket (Ticket or EventPass), a travel itinerary (Reservation), or a full tier and reward wallet (RewardsWallet).\n- People: Who else is involved, with their names and roles. Pick: A plain roster of people: several participants, teammates, clients or family members, with names and optional photos or roles. Choose this even for just names and photos, without roles, links or turn controls. Not general non-person records (List) or one person's identity block (Profile).\n- Photo: Show one picture, with an optional caption. Pick: One picture on its own, optionally captioned. Not several pictures (Gallery) or a photo-led main message with a headline (Hero).\n- Player: Listen to or watch one recording, with play, skip and a scrubber. Pick: One recording to listen to or watch now, such as a meditation, a lesson, an episode, an exercise video or a voice memo. Not a list of recordings to choose from (List), one picture (Photo), or timing an activity with no recording (Timer).\n- Profile: Identify the person, pet or plant whose screen this is. Pick: An identity block with a name, short detail and optional portrait. Not a screen title or navigation (Header), or a summary to open another thing (Card).\n- Progress: See measured progress toward one or more targets. Pick: One or more measured amounts against their own targets, whether bars or a single circular goal. Not concentric daily goals (ActivityRings), amounts compared with each other (Bars), independent summary numbers (Stats), or position in an ordered flow (Steps).\n- Review: See what people rated and wrote about a service, item, book, or film. Pick: Customer, visitor, reader, or viewer feedback as an average with five bars or authored reviews and replies. Not logging one's own feeling or rating (Scale) or community comments (Comments).\n- Route: Follow a path between places, from the first stop to the last. Pick: Show places visited in travel order, with an optional total distance. Not events ordered by time (Timeline) or locations positioned on a map without a visiting order (MapPins).\n- Scale: Log a rating or feeling from one to five. Pick: Rate how something went, feels or looks on five ordered levels. Not switching views (Segmented) or entering information in a general input (Field).\n- Search: Find one thing among many by typing words from its name. Pick: Type a query above a list to find matching things. Not a few fixed filters (Chips), entering one piece of information (Field) or writing several lines (Composer).\n- SectionTitle: Label a group of content and offer one optional link to more. Pick: A short label just above a group within a screen. Not the screen's title at the top (Header) or its main message (Hero).\n- Segmented: Switch between two to four views of the same screen. Pick: One active view of the same screen, such as today or week. Not filters or choices among values (Chips), or navigation between screens (TabBar).\n- Sheet: A panel over the screen for more detail, a longer pick or a few extra actions. Pick: More about one thing without leaving the screen, picking from six or more options, or a few extra actions behind the header. Not a message that stays on the screen (Banner), two to five options shown inline (Choice, Chips), or a whole new task (a new screen).\n- Sparkline: See how one measurement is changing, alongside its latest value. Pick: One latest value with its recent rise or fall. Not separate amounts per day or category to compare (Bars), or several summary numbers (Stats).\n- Stats: Two to four independent summary numbers, with labels, units and optional change arrows. Pick: Several independent summary measurements shown together, with an optional change arrow on each. Not amounts compared across days or categories (Bars), one latest measurement with its recent line (Sparkline), one record's details (KeyValue), one headline number (Hero), or one sum of money (Amount).\n- Steps: Know your current place in a short ordered flow. Pick: Show the current position in a short setup or booking flow. Not independent jobs to tick off (Checklist) or progress toward a numeric goal (Progress).\n- Streak: How many days in a row you kept a habit, with this week's completed days. Pick: Consecutive days of a habit with daily completion this week. Not several independent totals (Stats) or your position in an ordered flow (Steps).\n- Success: Know an action worked, with its result and the saved item's details. Pick: A standalone moment after an action worked, with a result title and optional detail. Not an ongoing status or urgent warning at the top (Banner), or a screen with no content yet (Empty).\n- SwipeStack: Choose between things one at a time, swiping the current one to keep or skip. Pick: Decide which of several things to keep or skip, one at a time. Swipe only the top choice. Not browsing several captioned pictures together (Gallery) or opening a single featured preview (Card).\n- Timeline: Events in time order, or activities sized by duration on an hour rail. Pick: Dated or timed events in order. Use hours when start/end times, duration and free gaps matter. Not choosing dates (Calendar), things without times to browse (List), or independent jobs (Checklist).\n- Timer: Measure time remaining or elapsed, with controls to start and stop. Pick: Time remaining until an activity ends or elapsed since it began. Not a number manually nudged up or down (Counter) or an amount completed toward a goal (Progress).\n- BagTracker: See where my checked bags were scanned and where to collect them. Pick: Track several checked bags by tag across airline scan checkpoints. Not guided steps (Steps), trip packing (PackingList), parcels (DeliveryTracker) or retail orders (OrderStatus).\n- CabinSeats: Choose or change a numbered seat on a flight or train. Pick: Pick or change a numbered seat on a flight or train using an aisle map, with optional upgrade fees. Not fare tier options (Choice), banquet tables (Seating), or cinema seats (SeatPicker).\n- Clocks: Compare local time in several places with the time back home. Pick: Current local clock times in two to four named time zones, with offsets from home. Not elapsed or remaining time (Timer) or scheduled events (Timeline).\n- Converter: Convert between home and local currencies by entering either amount. Pick: Convert two editable amounts between home and destination currencies with a swap control. Not displaying one sum (Amount) or entering an expense (AmountPad).\n- FlightStatus: Track one booked flight's live status, airport details and progress. Pick: Live operational status, gate updates and progress for one specific flight. Not static facts (KeyValue), a boarding pass (Reservation) or airport-wide boards (Departures).\n- Itinerary: See the whole trip day by day, including stops and travel between them. Pick: A whole trip grouped into foldable dated days with places, timed stops and travel legs. Not a single day's time order (Timeline), a path through places (Route), or a family week (Agenda).\n- PackingList: Pack by category or person, track quantities and see what remains. Pick: Items to put in luggage, grouped by category or traveller, with optional quantities and an overall packed share. Not everyday tasks (Checklist) or shopping for groceries (GroceryList).\n- Reservation: Keep a travel confirmation, reference and gate pass together. Pick: One travel or lodging confirmation, with a copyable reference, optional seat and optional scannable pass. Not simple label/value facts (KeyValue), booking a provider (Appointment), running an event (Ticket), or buying goods (OrderSummary).\n- TravelDocs: Keep travel documents together and see whether they expire near the trip. Pick: A travel document wallet with owners, masked numbers and expiry warnings. Not facts about one thing (KeyValue) or warranties for belongings (Warranties).\n- Weather: See the forecast or typical weather for the place and dates of a trip. Pick: A place's local weather or trip forecast, including conditions and rain chance. Not personal figures (Stats) or a series showing a trend (Sparkline).\n\nNeed, in the person's words: \"Give each date of our trip its own collapsible day, with timed visits and train legs inside\"\nReply with only the component id, nothing else.",
     "reply": "Itinerary",
@@ -48822,6 +49447,15 @@
   },
   "Itinerary%2Fchoose%2FShow%20just%20Thursday's%20appointments%20in%20chronological%20order%2C%20with%20a%20time%20beside%20each/868ca480d25052b5/0482df4d91fdbafa": {
     "prompt": "You choose the one UI component that best fits a need on a phone app screen.\nComponents:\n- Actions: Two to four shortcuts to different things the person can do next. Pick: Two to four separate navigation shortcuts together, such as logging, adding and viewing a schedule. Not independent jobs to tick off (Checklist), one main action (Button), or records to browse (List).\n- Amount: One sum of money written properly, with its period, old price or change. Pick: One sum of money is the point: a balance, a price, a total or what is owed. Not several figures side by side (Stats), the screen's headline in words (Hero), or the price on each row of a list (List).\n- Article: Read a long piece with headings, paragraphs, quotes and links. Pick: A long article, guide, or policy with several paragraphs and structured text. Not one short supporting sentence (Note), expandable answers (List), a community post (Post), or terms to sign (Agreement).\n- Banner: Something important to notice now, with an optional link to act. Pick: A separate warning or status strip above the main content, such as a closure or cancellation. Not the screen's main headline even when it counts what needs attention (Hero), a supporting sentence (Note) or a panel with more detail (Sheet).\n- Bars: Compare counts or amounts across days or categories, using the actual counted or measured unit. Pick: Compare one amount across days or categories. Not a few separate summary numbers (Stats), a trend with its latest value (Sparkline) or progress toward targets (Progress).\n- Bubbles: A conversation between you and someone else, with each person's messages kept distinct. Pick: Show an exchange between you and another person, keeping who said each message clear. Not things to browse and tap (List) or one supporting sentence without a reply (Note).\n- Button: One main thing the person does next. Pick: One labelled action to press. Not two to four shortcuts (Actions) or a tappable summary of one thing (Card).\n- Calendar: See which dates have something planned and open a day. Pick: Days of a week or month, with dates marked for planned activity or a check-in and check-out range. Not events with times in order (Timeline) or separate things to browse (List).\n- Camera: Aim at something to take a photo, record video, or scan it. Pick: Aim at a subject to take a new picture, record video, scan a code or capture both sides of a document. Not showing an existing picture (Photo), or adding a picture to a labelled form value (Field).\n- Canvas: An idea no existing component can express, such as a game or a drawing tool. Pick: Only choose Canvas for an idea no other component can express, such as an interactive game or a drawing tool. Not a message about missing content (Empty), or an existing image to display (Photo).\n- Card: One thing with a little detail, optionally tappable to open it. Pick: A compact preview of one thing, with a title and short detail, optionally opening it. Not several separate things to scan (List) or the screen's main headline (Hero).\n- Checklist: Things to do, with each job ticked off when done. Pick: Tick off independent jobs. Not browsing and opening things (List) or following an ordered sequence (Steps).\n- Chips: Narrow a list by toggling visible labels, or pick one value from a few choices. Pick: One row of short options to tap directly: toggle several filters independently or choose one value. Not search with named filter pickers (FilterBar), switching views (Segmented), ticking off jobs (Checklist) or options that each need a sentence (Choice).\n- Choice: Choose among two to five options that each need a sentence to explain. Pick: Choosing among a few options that each carry a short explanation, such as a plan, an answer to a question or a way of doing something. Not one-word filters (Chips), a short value inside a form (Field), switching views of one screen (Segmented), or keep-or-skip one at a time (SwipeStack).\n- Composer: Write several lines of text: an entry, a note, a review or a reply. Pick: Writing more than one line, such as a journal entry, a note, a review or a reply under a conversation. Not one short value on a form (Field), or finding something by name (Search).\n- Counter: Increase or decrease one running count by a fixed step with each tap. Pick: One count whose plus button increments and minus button decrements the number by a fixed step. Not several read-only summary numbers (Stats) or a number entered in a form (Field).\n- Empty: A calm message on a screen that has no content yet. Pick: Only when there is no content or no results yet, explaining their absence. Not the screen's main statement about what exists or needs attention (Hero), a separate warning or status notice (Banner), or a supporting sentence (Note).\n- Field: Enter or change one labelled piece of information on a form. Pick: Enter one named value, such as a name, date, amount or form choice. Not finding things by typing a query (Search), standalone collection filters and quick choices (Chips), several lines of writing (Composer) or options that each need a sentence (Choice).\n- FileList: Show attached files and let people preview, download, or remove them. Pick: One to six non-image file attachments with names, formats and sizes, for example PDFs, contracts, spreadsheets, ZIPs or audio files. Not photos (Gallery or Photo), general list records (List), a file explorer (DriveTree or FileBrowser), or an ID vault (Documents).\n- FilterBar: Search records and narrow them by named fields, then clear the filters together. Pick: Search a list and filter it through named fields that each open their own option picker; show sort order and clear filters together. Not one row of visible labels toggled directly (Chips), switching views (Segmented) or search alone (Search).\n- Gallery: Browse several pictures together, optionally opening one. Pick: Several pictures to browse together, in a grid or sideways strip. Not one picture on its own (Photo) or text-led rows of separate things (List).\n- Header: Name the screen and offer one optional shortcut. Pick: The title at the top of a screen. Not a label above a group (SectionTitle) or the screen's main message (Hero).\n- Hero: The screen's main statement or headline number, including what needs attention today. Pick: The focal message of the whole screen: its main headline, photo-led introduction or headline number. A count of things needing attention can be the main headline, not an alert. Not a separate warning above other content (Banner), a supporting sentence (Note), several numbers (Stats) or one sum of money (Amount).\n- KeyValue: Label and value details of one single thing, like its room or schedule. Pick: Any need about one thing's details or settings. Not several separate things (List) or summary numbers (Stats).\n- List: Several things of the same kind, each one tappable. Pick: The person's separate records of one kind, in tappable rows to scan by name and open one. Photos can support the rows. Not browsing the photos themselves (Gallery), one featured thing (Card), details of one record (KeyValue), or jobs to tick off (Checklist).\n- MapPins: See where nearby places are and open a place. Pick: Places positioned on a map, with matching numbered labels and optional links. Not places visited in travel order (Route) or things to browse without their locations on a map (List).\n- Note: One short sentence of supporting information. Pick: Add a short supporting sentence. Not something to notice now (Banner), the screen's main statement (Hero) or text the person writes (Composer).\n- PassCard: Keep a membership, coupon, or transit pass ready to show and scan. Pick: A digital membership card, coupon, insurance ID or transit fare pass with a code to show or scan. Not ordinary details of one record without a pass (KeyValue), an event admission ticket (Ticket or EventPass), a travel itinerary (Reservation), or a full tier and reward wallet (RewardsWallet).\n- People: Who else is involved, with their names and roles. Pick: A plain roster of people: several participants, teammates, clients or family members, with names and optional photos or roles. Choose this even for just names and photos, without roles, links or turn controls. Not general non-person records (List) or one person's identity block (Profile).\n- Photo: Show one picture, with an optional caption. Pick: One picture on its own, optionally captioned. Not several pictures (Gallery) or a photo-led main message with a headline (Hero).\n- Player: Listen to or watch one recording, with play, skip and a scrubber. Pick: One recording to listen to or watch now, such as a meditation, a lesson, an episode, an exercise video or a voice memo. Not a list of recordings to choose from (List), one picture (Photo), or timing an activity with no recording (Timer).\n- Profile: Identify the person, pet or plant whose screen this is. Pick: An identity block with a name, short detail and optional portrait. Not a screen title or navigation (Header), or a summary to open another thing (Card).\n- Progress: See measured progress toward one or more targets. Pick: One or more measured amounts against their own targets, whether bars or a single circular goal. Not concentric daily goals (ActivityRings), amounts compared with each other (Bars), independent summary numbers (Stats), or position in an ordered flow (Steps).\n- Review: See what people rated and wrote about a service, item, book, or film. Pick: Customer, visitor, reader, or viewer feedback as an average with five bars or authored reviews and replies. Not logging one's own feeling or rating (Scale) or community comments (Comments).\n- Route: Follow a path between places, from the first stop to the last. Pick: Show places visited in travel order, with an optional total distance. Not events ordered by time (Timeline) or locations positioned on a map without a visiting order (MapPins).\n- Scale: Log a rating or feeling from one to five. Pick: Rate how something went, feels or looks on five ordered levels. Not switching views (Segmented) or entering information in a general input (Field).\n- Search: Find one thing among many by typing words from its name. Pick: Type a query above a list to find matching things. Not a few fixed filters (Chips), entering one piece of information (Field) or writing several lines (Composer).\n- SectionTitle: Label a group of content and offer one optional link to more. Pick: A short label just above a group within a screen. Not the screen's title at the top (Header) or its main message (Hero).\n- Segmented: Switch between two to four views of the same screen. Pick: One active view of the same screen, such as today or week. Not filters or choices among values (Chips), or navigation between screens (TabBar).\n- Sheet: A panel over the screen for more detail, a longer pick or a few extra actions. Pick: More about one thing without leaving the screen, picking from six or more options, or a few extra actions behind the header. Not a message that stays on the screen (Banner), two to five options shown inline (Choice, Chips), or a whole new task (a new screen).\n- Sparkline: See how one measurement is changing, alongside its latest value. Pick: One latest value with its recent rise or fall. Not separate amounts per day or category to compare (Bars), or several summary numbers (Stats).\n- Stats: Two to four independent summary numbers, with labels, units and optional change arrows. Pick: Several independent summary measurements shown together, with an optional change arrow on each. Not amounts compared across days or categories (Bars), one latest measurement with its recent line (Sparkline), one record's details (KeyValue), one headline number (Hero), or one sum of money (Amount).\n- Steps: Know your current place in a short ordered flow. Pick: Show the current position in a short setup or booking flow. Not independent jobs to tick off (Checklist) or progress toward a numeric goal (Progress).\n- Streak: How many days in a row you kept a habit, with this week's completed days. Pick: Consecutive days of a habit with daily completion this week. Not several independent totals (Stats) or your position in an ordered flow (Steps).\n- Success: Know an action worked, with its result and the saved item's details. Pick: A standalone moment after an action worked, with a result title and optional detail. Not an ongoing status or urgent warning at the top (Banner), or a screen with no content yet (Empty).\n- SwipeStack: Choose between things one at a time, swiping the current one to keep or skip. Pick: Decide which of several things to keep or skip, one at a time. Swipe only the top choice. Not browsing several captioned pictures together (Gallery) or opening a single featured preview (Card).\n- Timeline: Events in time order, or activities sized by duration on an hour rail. Pick: Dated or timed events in order. Use hours when start/end times, duration and free gaps matter. Not choosing dates (Calendar), things without times to browse (List), or independent jobs (Checklist).\n- Timer: Measure time remaining or elapsed, with controls to start and stop. Pick: Time remaining until an activity ends or elapsed since it began. Not a number manually nudged up or down (Counter) or an amount completed toward a goal (Progress).\n- BagTracker: See where my checked bags were scanned and where to collect them. Pick: Track several checked bags by tag across airline scan checkpoints. Not guided steps (Steps), trip packing (PackingList), parcels (DeliveryTracker) or retail orders (OrderStatus).\n- CabinSeats: Choose or change a numbered seat on a flight or train. Pick: Pick or change a numbered seat on a flight or train using an aisle map, with optional upgrade fees. Not fare tier options (Choice), banquet tables (Seating), or cinema seats (SeatPicker).\n- Clocks: Compare local time in several places with the time back home. Pick: Current local clock times in two to four named time zones, with offsets from home. Not elapsed or remaining time (Timer) or scheduled events (Timeline).\n- Converter: Convert between home and local currencies by entering either amount. Pick: Convert two editable amounts between home and destination currencies with a swap control. Not displaying one sum (Amount) or entering an expense (AmountPad).\n- FlightStatus: Track one booked flight's live status, airport details and progress. Pick: Live operational status, gate updates and progress for one specific flight. Not static facts (KeyValue), a boarding pass (Reservation) or airport-wide boards (Departures).\n- Itinerary: See the whole trip day by day, including stops and travel between them. Pick: A whole trip grouped into foldable dated days with places, timed stops and travel legs. Not a single day's time order (Timeline), a path through places (Route), or a family week (Agenda).\n- PackingList: Pack by category or person, track quantities and see what remains. Pick: Items to put in luggage, grouped by category or traveller, with optional quantities and an overall packed share. Not everyday tasks (Checklist) or shopping for groceries (GroceryList).\n- Reservation: Keep a travel confirmation, reference and gate pass together. Pick: One travel or lodging confirmation, with a copyable reference, optional seat and optional scannable pass. Not simple label/value facts (KeyValue), booking a provider (Appointment), running an event (Ticket), or buying goods (OrderSummary).\n- TravelDocs: Keep travel documents together and see whether they expire near the trip. Pick: A travel document wallet with owners, masked numbers and expiry warnings. Not facts about one thing (KeyValue) or warranties for belongings (Warranties).\n- Weather: See the forecast or typical weather for the place and dates of a trip. Pick: A place's local weather or trip forecast, including conditions and rain chance. Not personal figures (Stats) or a series showing a trend (Sparkline).\n\nNeed, in the person's words: \"Show just Thursday's appointments in chronological order, with a time beside each\"\nReply with only the component id, nothing else.",
+    "reply": "Timeline",
+    "replies": [
+      "Timeline",
+      "Timeline",
+      "Timeline"
+    ]
+  },
+  "Itinerary%2Fchoose%2FShow%20just%20Thursday's%20appointments%20in%20chronological%20order%2C%20with%20a%20time%20beside%20each/8955dc938b03418b/0d5cf5c794c79db2": {
+    "prompt": "You choose the one UI component that best fits a need on a phone app screen.\nComponents:\n- Actions: Two to four shortcuts to different things the person can do next. Pick: Two to four separate navigation shortcuts together, such as logging, adding and viewing a schedule. Not independent jobs to tick off (Checklist), one main action (Button), or records to browse (List).\n- Amount: One sum of money written properly, with its period, old price or change. Pick: One sum of money is the point: a balance, a price, a total or what is owed. Not several figures side by side (Stats), the screen's headline in words (Hero), or the price on each row of a list (List).\n- Article: Read a long piece with headings, paragraphs, quotes and links. Pick: A long article, guide, or policy with several paragraphs and structured text. Not one short supporting sentence (Note), expandable answers (List), a community post (Post), or terms to sign (Agreement).\n- Banner: Something important to notice now, with an optional link to act. Pick: A separate warning or status strip above the main content, such as a closure or cancellation. Not the screen's main headline even when it counts what needs attention (Hero), a supporting sentence (Note) or a panel with more detail (Sheet).\n- Bars: Compare counts or amounts across days or categories, using the actual counted or measured unit. Pick: Compare one amount across days or categories. Not a few separate summary numbers (Stats), a trend with its latest value (Sparkline) or progress toward targets (Progress).\n- Bubbles: A conversation between you and someone else, with each person's messages kept distinct. Pick: Show an exchange between you and another person, keeping who said each message clear. Not things to browse and tap (List) or one supporting sentence without a reply (Note).\n- Button: A screen's main task action or a quiet secondary action. Pick: One labelled action to press. Not two to four shortcuts (Actions), a tappable summary (Card), or a shortcut to one item in a list.\n- Calendar: See which dates have something planned and open a day. Pick: Days of a week or month, with dates marked for planned activity or a check-in and check-out range. Not events with times in order (Timeline) or separate things to browse (List).\n- Camera: Aim at something to take a photo, record video, or scan it. Pick: Aim at a subject to take a new picture, record video, scan a code or capture both sides of a document. Not showing an existing picture (Photo), or adding a picture to a labelled form value (Field).\n- Canvas: An idea no existing component can express, such as a game or a drawing tool. Pick: Only choose Canvas for an idea no other component can express, such as an interactive game or a drawing tool. Not a message about missing content (Empty), or an existing image to display (Photo).\n- Card: One thing with a little detail, optionally tappable to open it. Pick: A compact preview of one thing, with a title and short detail, optionally opening it. Not several separate things to scan (List) or the screen's main headline (Hero).\n- Checklist: Things to do, with each job ticked off when done. Pick: Tick off independent jobs. Not browsing and opening things (List) or following an ordered sequence (Steps).\n- Chips: Narrow a list by toggling visible labels, or pick one value from a few choices. Pick: One row of short options to tap directly: toggle several filters independently or choose one value from a longer set. Prefer Segmented for a one-of-two or one-of-three choice. Not search with named filter pickers (FilterBar), switching views (Segmented), ticking off jobs (Checklist) or options that each need a sentence (Choice).\n- Choice: Choose among two to five options that each need a sentence to explain. Pick: Choosing among a few options that each carry a short explanation, such as a plan, an answer to a question or a way of doing something. Not one-word filters (Chips), a short value inside a form (Field), switching views of one screen (Segmented), or keep-or-skip one at a time (SwipeStack).\n- Composer: Write several lines of text: an entry, a note, a review or a reply. Pick: Writing more than one line, such as a journal entry, a note, a review or a reply under a conversation. Not one short value on a form (Field), or finding something by name (Search).\n- Counter: Increase or decrease one running count by a fixed step with each tap. Pick: One count whose plus button increments and minus button decrements the number by a fixed step. Not several read-only summary numbers (Stats) or a number entered in a form (Field).\n- Empty: Explain missing content or completed work. Pick: Nothing added, no filter matches or all done. Not a headline (Hero), alert (Banner) or note (Note).\n- Field: Enter one form value. Pick: A labelled input or file picker. Not search (Search), attached files (FileList), filters (Chips), multiline writing (Composer) or explained choices (Choice).\n- FileList: Show attached files and let people preview, download, or remove them. Pick: One to six non-image file attachments with names, formats and sizes, for example PDFs, contracts, spreadsheets, ZIPs or audio files. Not photos (Gallery or Photo), general list records (List), a file explorer (DriveTree or FileBrowser), or an ID vault (Documents).\n- FilterBar: Search records and narrow them by named fields, then clear the filters together. Pick: Search a list and filter it through named fields that each open their own option picker; show sort order and clear filters together. Not one row of visible labels toggled directly (Chips), switching views (Segmented) or search alone (Search).\n- Gallery: Browse several pictures together, optionally opening one. Pick: Several pictures to browse together, in a grid or sideways strip. Not one picture on its own (Photo) or text-led rows of separate things (List).\n- HandoffReceipt: Know who received a shared record and whether the hand-off still needs attention. Pick: One record passed between roles, showing its subject, reference, sender, recipient and delivery outcome. Not a local action confirmation (Success), a conversation (Bubbles), or an audit of many changes (ActivityLog).\n- Hero: Give one important update, decision or measured number. Pick: Use only for one lead statement, decision or measured headline number that adds to the screen title, including an urgent one such as how many items need attention today. Skip it if the title, media, list or progress already leads. Not a separate warning (Banner), a supporting sentence (Note), several numbers (Stats) or one sum of money (Amount).\n- KeyValue: Read the facts of one record. Pick: Labelled facts for one record, not browsing (List, Gallery) or totals (Stats).\n- List: Several things of the same kind, each one tappable. Pick: Browse the person's collection as named, tappable records, even if they will open only one. Supporting photos do not turn records into a photo gallery. Not browsing images themselves (Gallery), one already-chosen featured record (Card), named facts such as the room and water interval of one record (KeyValue), or jobs to tick off (Checklist).\n- MapPins: See where nearby places are and open a place. Pick: Places positioned on a map, with matching numbered labels and optional links. Not places visited in travel order (Route) or things to browse without their locations on a map (List).\n- Note: One short sentence of supporting information. Pick: Add a short supporting sentence. Not something to notice now (Banner), the screen's main statement (Hero) or text the person writes (Composer).\n- PassCard: Keep a membership, coupon, or transit pass ready to show and scan. Pick: A digital membership card, coupon, insurance ID or transit fare pass with a code to show or scan. Not ordinary details of one record without a pass (KeyValue), an event admission ticket (Ticket or EventPass), a travel itinerary (Reservation), or a full tier and reward wallet (RewardsWallet).\n- People: Who else is involved, with their names and roles. Pick: A plain roster of people: several participants, teammates, clients or family members, with names and optional photos or roles. Choose this even for just names and photos, without roles, links or turn controls. Not general non-person records (List) or one person's identity block (Profile).\n- Photo: Show one picture, with an optional caption. Pick: One picture on its own, optionally captioned. Not several pictures (Gallery) or a photo-led main message with a headline (Hero).\n- Player: Listen to or watch one recording, with play, skip and a scrubber. Pick: One recording to listen to or watch now, such as a meditation, a lesson, an episode, an exercise video or a voice memo. Not a list of recordings to choose from (List), one picture (Photo), or timing an activity with no recording (Timer).\n- Profile: Identify the person, pet or plant whose screen this is. Pick: An identity block with a name, short detail and optional portrait. Not the host-drawn screen title or a summary to open another thing (Card).\n- Progress: See measured progress toward one or more targets. Pick: One or more measured amounts against their own targets, whether bars or a single circular goal. Not concentric daily goals (ActivityRings), amounts compared with each other (Bars), independent summary numbers (Stats), or position in an ordered flow (Steps).\n- Review: See what people rated and wrote about a service, item, book, or film. Pick: Customer, visitor, reader, or viewer feedback as an average with five bars or authored reviews and replies. Not logging one's own feeling or rating (Scale) or community comments (Comments).\n- RollupRows: Compare one metric across entities. Pick: Same metric, period and unit for each entity, with breakdowns. Not unrelated totals (Stats) or one record (KeyValue).\n- Route: Follow a path between places, from the first stop to the last. Pick: Show places visited in travel order, with an optional total distance. Not events ordered by time (Timeline) or locations positioned on a map without a visiting order (MapPins).\n- Scale: Log a rating or feeling from one to five. Pick: Rate how something went, feels or looks on five ordered levels. Not switching views (Segmented) or entering information in a general input (Field).\n- Search: Find one thing among many by typing words from its name. Pick: Type a query above a list to find matching things. Not a few fixed filters (Chips), entering one piece of information (Field) or writing several lines (Composer).\n- SectionTitle: Label a group of content and offer one optional link to more. Pick: A short label just above a group within a screen. The host draws the screen title; a main message uses Hero.\n- Segmented: Switch between two to four views of the same screen. Pick: One active view of the same screen, such as today or week. Prefer Segmented over Chips for a one-of-two or one-of-three choice. Not independently combinable filters (Chips) or host-owned navigation between screens.\n- Sheet: A panel over the screen for more detail, a longer pick or a few extra actions. Pick: More about one thing without leaving the screen, picking from six or more options, or a few extra actions behind the header. Not a message that stays on the screen (Banner), two to five options shown inline (Choice, Chips), or a whole new task (a new screen).\n- SignInOptions: Choose a trusted way to log in or create an account. Pick: Offer account sign-in methods such as Apple, Google, email, or phone. Not ordinary screen shortcuts (Actions) or the main submit control for a completed form (Button).\n- Sparkline: See how one measurement is changing, alongside its latest value. Pick: One latest value with its recent rise or fall. Not separate amounts per day or category to compare (Bars), or several summary numbers (Stats).\n- Stats: Up to four known summary numbers, with their units, shared period and optional trends. Pick: Several independent summary measurements shown together, with an optional trend on each. Not amounts compared across days or categories (Bars), one latest measurement with its recent line (Sparkline), one record's details (KeyValue), one headline number (Hero), or one sum of money (Amount).\n- Steps: Know your current place in a short ordered flow. Pick: Show the current position in a short setup or booking flow. Not independent jobs to tick off (Checklist) or progress toward a numeric goal (Progress).\n- Streak: How many days in a row you kept a habit, with this week's completed days. Pick: Consecutive days of a habit with daily completion this week. Not several independent totals (Stats) or your position in an ordered flow (Steps).\n- Success: See a one-time result immediately after your own action. Pick: One-time result after Submit, pending with next owner and step, confirmed, or done. Not booking details (Appointment), warning (Banner), transfer tracking (HandoffReceipt) or empty (Empty).\n- SwipeStack: Choose between things one at a time, swiping the current one to keep or skip. Pick: Decide which of several things to keep or skip, one at a time. Swipe only the top choice. Not browsing several captioned pictures together (Gallery) or opening a single featured preview (Card).\n- Timeline: See timed events in order. Pick: Event schedules, hour blocks with gaps, or one record’s dated history. Not choosing dates (Calendar), browsing (List) or chores (Checklist).\n- Timer: Measure time remaining or elapsed, with controls to start and stop. Pick: Time remaining until an activity ends or elapsed since it began. Not a number manually nudged up or down (Counter) or an amount completed toward a goal (Progress).\n- WorkQueueRow: Find work waiting for a decision. Pick: Tasks by reference, status, owner, due time, priority and review action. Not browsing (List) or SLA inboxes (RequestQueue).\n- BagTracker: See where my checked bags were scanned and where to collect them. Pick: Track several checked bags by tag across airline scan checkpoints. Not guided steps (Steps), trip packing (PackingList), parcels (DeliveryTracker) or retail orders (OrderStatus).\n- CabinSeats: Choose or change a numbered seat on a flight or train. Pick: Pick or change a numbered seat on a flight or train using an aisle map, with optional upgrade fees. Not fare tier options (Choice), banquet tables (Seating), or cinema seats (SeatPicker).\n- Clocks: Compare local time in several places with the time back home. Pick: Current local clock times in two to four named time zones, with offsets from home. Not elapsed or remaining time (Timer) or scheduled events (Timeline).\n- Converter: Convert between home and local currencies by entering either amount. Pick: Convert two editable amounts between home and destination currencies with a swap control. Not displaying one sum (Amount) or entering an expense (AmountPad).\n- FlightStatus: Track one booked flight's live status, airport details and progress. Pick: Live operational status, gate updates and progress for one specific flight. Not static facts (KeyValue), a boarding pass (Reservation) or airport-wide boards (Departures).\n- Itinerary: See the whole trip day by day, including stops and travel between them. Pick: A whole trip grouped into foldable dated days with places, timed stops and travel legs. Not a single day's time order (Timeline), a path through places (Route), or a family week (Agenda).\n- PackingList: Pack by category or person, track quantities and see what remains. Pick: Items to put in luggage, grouped by category or traveller, with optional quantities and an overall packed share. Not everyday tasks (Checklist) or shopping for groceries (GroceryList).\n- Reservation: Keep a travel confirmation, reference and gate pass together. Pick: One travel or lodging confirmation, with a copyable reference, optional seat and optional scannable pass. Not simple label/value facts (KeyValue), booking a provider (Appointment), running an event (Ticket), or buying goods (OrderSummary).\n- TravelDocs: Keep travel documents together and see whether they expire near the trip. Pick: A travel document wallet with owners, masked numbers and expiry warnings. Not facts about one thing (KeyValue) or warranties for belongings (Warranties).\n- Weather: See the forecast or typical weather for the place and dates of a trip. Pick: A place's local weather or trip forecast, including conditions and rain chance. Not personal figures (Stats) or a series showing a trend (Sparkline).\n\nNeed, in the person's words: \"Show just Thursday's appointments in chronological order, with a time beside each\"\nReply with only the component id, nothing else.",
     "reply": "Timeline",
     "replies": [
       "Timeline",
@@ -48865,6 +49499,15 @@
       "Timeline"
     ]
   },
+  "Itinerary%2Fread%2FOpen%20the%20Shinjuku%20Gyoen%20stop/25c92d857b8ab9fc/8164ed44b15223ff": {
+    "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\ni1 Itinerary Thu 4 Mar \"Tokyo\": 09:00 \"Shinjuku Gyoen\", 16:00 \"Train to Kyoto\" 2 h 10 min — Fri 5 Mar \"Kyoto\": 08:30 \"Nanzen-ji\", Time TBD \"Inn check-in\"\n  r1 \"Tokyo\" [i1/r1 toggle] [i1/r1/stop_1 press→garden] [i1/r1/stop_2 press→train]\n  r2 \"Kyoto\" [i1/r2 toggle] [i1/r2/stop_1 press→temple] [i1/r2/stop_2 press→inn]\n\nTask: Open the Shinjuku Gyoen stop\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
+    "reply": "{\"address\": \"i1/r1/stop_1\", \"action\": \"press\"}",
+    "replies": [
+      "{\"address\": \"i1/r1/stop_1\", \"action\": \"press\"}",
+      "{\"address\": \"i1/r1/stop_1\", \"action\": \"press\"}",
+      "{\"address\": \"i1/r1/stop_1\", \"action\": \"press\"}"
+    ]
+  },
   "Itinerary%2Fread%2FOpen%20the%20Shinjuku%20Gyoen%20stop/2821a81b082d3ae2/8164ed44b15223ff": {
     "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\ni1 Itinerary Thu 4 Mar \"Tokyo\": 09:00 \"Shinjuku Gyoen\", 16:00 \"Train to Kyoto\" 2 h 10 min — Fri 5 Mar \"Kyoto\": 08:30 \"Nanzen-ji\", Time TBD \"Inn check-in\"\n  r1 \"Tokyo\" [i1/r1 toggle] [i1/r1/stop_1 press→garden] [i1/r1/stop_2 press→train]\n  r2 \"Kyoto\" [i1/r2 toggle] [i1/r2/stop_1 press→temple] [i1/r2/stop_2 press→inn]\n\nTask: Open the Shinjuku Gyoen stop\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
     "reply": "{\"address\": \"i1/r1/stop_1\", \"action\": \"press\"}",
@@ -48899,6 +49542,156 @@
       "{\"address\": \"i1/r1/stop_1\", \"action\": \"press\"}",
       "{\"address\": \"i1/r1/stop_1\", \"action\": \"press\"}",
       "{\"address\": \"i1/r1/stop_1\", \"action\": \"press\"}"
+    ]
+  },
+  "Itinerary%2Fwrite%2FOn%202027-03-05%20in%20Kyoto%20show%20just%20the%2008%3A30%20train%20to%20Kyoto%2C%20linking%20to%20train.%20Keep%20its%20130-minute%20duration%20in%20the%20plan%20but%20hide%20the%20duration%20in%20the%20row.%20Leave%20the%20usual%20spacing%20and%20card%20appearance%20alone./566f5df9d361bcf7/8577da6eda498928": {
+    "prompt": "You write one UI component of a phone app as a single JSON line.\nUse only the listed props. Respect every limit (≤N is a maximum length, [a..b] an item count).\nUse null for an optional prop (name?) when you have nothing for it: never write an empty string.\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\nItinerary: See the whole trip day by day, including stops and travel between them.\nprops: { detail?: full|brief=\"full\", links?: boolean=true, days: [1..14 { date: date YYYY-MM-DD, place: text≤24, stops: [1..6 { time?: time HH:MM, title: text≤32, kind: stop|travel|stay|meal, minutes?: int 1..10080, goto?: id snake_case }] }] }\nRule: Use 1–14 dated days and 1–6 stops per day. Give each stop a title and a goto screen id. Only a travel stop may have minutes.\nRule: To hide travel durations, set only detail to \"brief\" and keep minutes on travel stops.\nexample: {\"c\":\"Itinerary\",\"days\":[{\"date\":\"2027-03-04\",\"place\":\"Tokyo\",\"stops\":[{\"time\":\"09:00\",\"title\":\"Shinjuku Gyoen\",\"kind\":\"stop\",\"goto\":\"garden\"},{\"time\":\"16:00\",\"title\":\"Train to Kyoto\",\"kind\":\"travel\",\"minutes\":130,\"goto\":\"train\"}]},{\"date\":\"2027-03-05\",\"place\":\"Kyoto\",\"stops\":[{\"time\":\"08:30\",\"title\":\"Nanzen-ji\",\"kind\":\"stop\",\"goto\":\"temple\"},{\"title\":\"Inn check-in\",\"kind\":\"stay\",\"goto\":\"inn\"}]}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\nBrief: On 2027-03-05 in Kyoto show just the 08:30 train to Kyoto, linking to train. Keep its 130-minute duration in the plan but hide the duration in the row. Leave the usual spacing and card appearance alone.",
+    "format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "writer_line",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "c": {
+              "type": "string",
+              "const": "Itinerary",
+              "enum": [
+                "Itinerary"
+              ]
+            },
+            "detail": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "brief"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "links": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "days": {
+              "minItems": 1,
+              "maxItems": 14,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "place": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "stops": {
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "time": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 32
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "stop",
+                            "travel",
+                            "stay",
+                            "meal"
+                          ]
+                        },
+                        "minutes": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 10080
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "goto": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]*$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "time",
+                        "title",
+                        "kind",
+                        "minutes",
+                        "goto"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "date",
+                  "place",
+                  "stops"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "c",
+            "detail",
+            "links",
+            "days"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply": "{\"c\":\"Itinerary\",\"detail\":\"brief\",\"links\":true,\"days\":[{\"date\":\"2027-03-04\",\"place\":\"Tokyo\",\"stops\":[{\"time\":\"09:00\",\"title\":\"Shinjuku Gyoen\",\"kind\":\"stop\",\"minutes\":null,\"goto\":\"garden\"}]},{\"date\":\"2027-03-05\",\"place\":\"Kyoto\",\"stops\":[{\"time\":\"08:30\",\"title\":\"Train to Kyoto\",\"kind\":\"travel\",\"minutes\":130,\"goto\":\"train\"}]}]}",
+    "replies": [
+      "{\"c\":\"Itinerary\",\"detail\":\"brief\",\"links\":true,\"days\":[{\"date\":\"2027-03-04\",\"place\":\"Tokyo\",\"stops\":[{\"time\":\"09:00\",\"title\":\"Shinjuku Gyoen\",\"kind\":\"stop\",\"minutes\":null,\"goto\":\"garden\"}]},{\"date\":\"2027-03-05\",\"place\":\"Kyoto\",\"stops\":[{\"time\":\"08:30\",\"title\":\"Train to Kyoto\",\"kind\":\"travel\",\"minutes\":130,\"goto\":\"train\"}]}]}",
+      "{\"c\":\"Itinerary\",\"detail\":\"brief\",\"links\":true,\"days\":[{\"date\":\"2027-03-05\",\"place\":\"Kyoto\",\"stops\":[{\"time\":\"08:30\",\"title\":\"Train to Kyoto\",\"kind\":\"travel\",\"minutes\":130,\"goto\":\"train\"}]}]}",
+      "{\"c\":\"Itinerary\",\"detail\":\"brief\",\"links\":true,\"days\":[{\"date\":\"2027-03-05\",\"place\":\"Kyoto\",\"stops\":[{\"time\":\"08:30\",\"title\":\"Train to Kyoto\",\"kind\":\"travel\",\"minutes\":130,\"goto\":\"train\"}]}]}"
     ]
   },
   "Itinerary%2Fwrite%2FOn%202027-03-05%20in%20Kyoto%20show%20just%20the%2008%3A30%20train%20to%20Kyoto%2C%20linking%20to%20train.%20Keep%20its%20130-minute%20duration%20in%20the%20plan%20but%20hide%20the%20duration%20in%20the%20row.%20Leave%20the%20usual%20spacing%20and%20card%20appearance%20alone./6f7d22d37679ac0c/d1b231a69b9b81d7": {
@@ -49487,6 +50280,156 @@
       "{\"c\":\"Itinerary\",\"density\":null,\"surface\":null,\"detail\":\"brief\",\"days\":[{\"date\":\"2027-03-04\",\"place\":\"Tokyo\",\"stops\":[{\"time\":\"09:00\",\"title\":\"Shinjuku Gyoen\",\"kind\":\"stop\",\"minutes\":null,\"goto\":\"garden\"}]},{\"date\":\"2027-03-05\",\"place\":\"Kyoto\",\"stops\":[{\"time\":\"08:30\",\"title\":\"Train to Kyoto\",\"kind\":\"travel\",\"minutes\":130,\"goto\":\"train\"}]}]}",
       "{\"c\":\"Itinerary\",\"density\":null,\"surface\":null,\"detail\":\"brief\",\"days\":[{\"date\":\"2027-03-04\",\"place\":\"Tokyo\",\"stops\":[{\"time\":\"09:00\",\"title\":\"Shinjuku Gyoen\",\"kind\":\"stop\",\"minutes\":null,\"goto\":\"garden\"}]},{\"date\":\"2027-03-05\",\"place\":\"Kyoto\",\"stops\":[{\"time\":\"08:30\",\"title\":\"Train to Kyoto\",\"kind\":\"travel\",\"minutes\":130,\"goto\":\"train\"}]}]}",
       "{\"c\":\"Itinerary\",\"density\":null,\"surface\":null,\"detail\":null,\"days\":[{\"date\":\"2027-03-04\",\"place\":\"Tokyo\",\"stops\":[{\"time\":\"09:00\",\"title\":\"Garden visit\",\"kind\":\"stop\",\"minutes\":null,\"goto\":\"garden\"}]},{\"date\":\"2027-03-05\",\"place\":\"Kyoto\",\"stops\":[{\"time\":\"08:30\",\"title\":\"Train to Kyoto\",\"kind\":\"travel\",\"minutes\":130,\"goto\":\"train\"}]}]}"
+    ]
+  },
+  "Itinerary%2Fwrite%2FPlan%20two%20collapsible%20days%3A%20Tokyo%20on%202027-03-04%2C%20garden%20visit%20at%2009%3A00%20linking%20to%20garden%3B%20Kyoto%20on%202027-03-05%2C%20130-minute%20train%20at%2008%3A30%20linking%20to%20train./782eebfd2353e0c5/93630905d70bbc41": {
+    "prompt": "You write one UI component of a phone app as a single JSON line.\nUse only the listed props. Respect every limit (≤N is a maximum length, [a..b] an item count).\nUse null for an optional prop (name?) when you have nothing for it: never write an empty string.\nSet shared axes, including item axes, only when explicitly requested; otherwise use null. At most one third of items per component get mark \"highlight\" (round down).\nemphasis: quiet|normal|hero\naspect: auto|square|wide|tall\ndetail: full|brief\nmedia: none|icon|thumb|cover\nfigures: exact|short\nlabels: key|none|all\narrange: rows|grid|strip\ngroup: none|sections|dates\noverflow: all|peek|page\nlead: none|icon|avatar|thumb|number|check\ntrail: none|chevron|value|badge|toggle|check\ntone: neutral|good|warn|bad\nmark: none|highlight|muted|new\nItinerary: See the whole trip day by day, including stops and travel between them.\nprops: { detail?: full|brief=\"full\", links?: boolean=true, days: [1..14 { date: date YYYY-MM-DD, place: text≤24, stops: [1..6 { time?: time HH:MM, title: text≤32, kind: stop|travel|stay|meal, minutes?: int 1..10080, goto?: id snake_case }] }] }\nRule: Use 1–14 dated days and 1–6 stops per day. Give each stop a title and a goto screen id. Only a travel stop may have minutes.\nRule: To hide travel durations, set only detail to \"brief\" and keep minutes on travel stops.\nexample: {\"c\":\"Itinerary\",\"days\":[{\"date\":\"2027-03-04\",\"place\":\"Tokyo\",\"stops\":[{\"time\":\"09:00\",\"title\":\"Shinjuku Gyoen\",\"kind\":\"stop\",\"goto\":\"garden\"},{\"time\":\"16:00\",\"title\":\"Train to Kyoto\",\"kind\":\"travel\",\"minutes\":130,\"goto\":\"train\"}]},{\"date\":\"2027-03-05\",\"place\":\"Kyoto\",\"stops\":[{\"time\":\"08:30\",\"title\":\"Nanzen-ji\",\"kind\":\"stop\",\"goto\":\"temple\"},{\"title\":\"Inn check-in\",\"kind\":\"stay\",\"goto\":\"inn\"}]}]}\n\nStart every shared variant on the component and its rows at JSON null. Set only the axes needed for the presentation the request calls for. An \"=value\" in the props list is a render default, not a value to output. Never copy a variant from an example. Leave emphasis null unless the request asks to change prominence, even if \"normal\" is listed.\n\nKeep requested content visible. Leave detail null when the default already shows the requested content, or when there is no extra content to hide. Set detail only if the request asks to hide or reveal existing content and the default does not do that. Read-only changes actions, not visibility.\nBrief: Plan two collapsible days: Tokyo on 2027-03-04, garden visit at 09:00 linking to garden; Kyoto on 2027-03-05, 130-minute train at 08:30 linking to train.",
+    "format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "writer_line",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "c": {
+              "type": "string",
+              "const": "Itinerary",
+              "enum": [
+                "Itinerary"
+              ]
+            },
+            "detail": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "brief"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "links": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "days": {
+              "minItems": 1,
+              "maxItems": 14,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "place": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "stops": {
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "time": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 32
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "stop",
+                            "travel",
+                            "stay",
+                            "meal"
+                          ]
+                        },
+                        "minutes": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 10080
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "goto": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]*$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "time",
+                        "title",
+                        "kind",
+                        "minutes",
+                        "goto"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "date",
+                  "place",
+                  "stops"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "c",
+            "detail",
+            "links",
+            "days"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply": "{\"c\":\"Itinerary\",\"detail\":\"brief\",\"links\":false,\"days\":[{\"date\":\"2027-03-04\",\"place\":\"Tokyo\",\"stops\":[{\"time\":\"09:00\",\"title\":\"Garden visit\",\"kind\":\"stop\",\"minutes\":null,\"goto\":\"garden\"}]},{\"date\":\"2027-03-05\",\"place\":\"Kyoto\",\"stops\":[{\"time\":\"08:30\",\"title\":\"Train to Kyoto\",\"kind\":\"travel\",\"minutes\":130,\"goto\":\"train\"}]}]}",
+    "replies": [
+      "{\"c\":\"Itinerary\",\"detail\":\"brief\",\"links\":false,\"days\":[{\"date\":\"2027-03-04\",\"place\":\"Tokyo\",\"stops\":[{\"time\":\"09:00\",\"title\":\"Garden visit\",\"kind\":\"stop\",\"minutes\":null,\"goto\":\"garden\"}]},{\"date\":\"2027-03-05\",\"place\":\"Kyoto\",\"stops\":[{\"time\":\"08:30\",\"title\":\"Train to Kyoto\",\"kind\":\"travel\",\"minutes\":130,\"goto\":\"train\"}]}]}",
+      "{\"c\":\"Itinerary\",\"detail\":\"brief\",\"links\":true,\"days\":[{\"date\":\"2027-03-04\",\"place\":\"Tokyo\",\"stops\":[{\"time\":\"09:00\",\"title\":\"Garden visit\",\"kind\":\"stop\",\"minutes\":null,\"goto\":\"garden\"}]},{\"date\":\"2027-03-05\",\"place\":\"Kyoto\",\"stops\":[{\"time\":\"08:30\",\"title\":\"Train to Kyoto\",\"kind\":\"travel\",\"minutes\":130,\"goto\":\"train\"}]}]}",
+      "{\"c\":\"Itinerary\",\"detail\":\"brief\",\"links\":true,\"days\":[{\"date\":\"2027-03-04\",\"place\":\"Tokyo\",\"stops\":[{\"time\":\"09:00\",\"title\":\"Garden visit\",\"kind\":\"stop\",\"minutes\":null,\"goto\":\"garden\"}]},{\"date\":\"2027-03-05\",\"place\":\"Kyoto\",\"stops\":[{\"time\":\"08:30\",\"title\":\"Train\",\"kind\":\"travel\",\"minutes\":130,\"goto\":\"train\"}]}]}"
     ]
   },
   "Itinerary%2Fwrite%2FPlan%20two%20collapsible%20days%3A%20Tokyo%20on%202027-03-04%2C%20garden%20visit%20at%2009%3A00%20linking%20to%20garden%3B%20Kyoto%20on%202027-03-05%2C%20130-minute%20train%20at%2008%3A30%20linking%20to%20train./8eecddbe340ec71c/0ba2b95fbacfaa50": {
