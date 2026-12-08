@@ -118,8 +118,10 @@ function shownTypes(model: PackModel, type: string, props: Readonly<Record<strin
       }
       return;
     }
-    for (const key of ["label", "map", "index", "one", "month"] as const)
-      if (key in source) visit((source as Record<string, string>)[key]!, at);
+    for (const key of ["label", "map", "index", "one", "month"] as const) {
+      const path = (source as Record<string, unknown>)[key];
+      if (typeof path === "string") visit(path, at);
+    }
     if ("join" in source) source.join.forEach((part) => visit(part, at));
     if ("fields" in source) source.fields.forEach((part) => visit(part, at));
     if ("object" in source) Object.values(source.object).forEach((inner) => visit(inner, at));

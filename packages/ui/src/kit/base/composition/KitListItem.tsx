@@ -151,7 +151,7 @@ function ShelfItem(props: ItemProps) {
     </KitRow>
   );
 }
-function itemLead({ row, style, index, lead, density, record }: ItemProps) {
+function itemLead({ row, style, index, lead, density }: ItemProps) {
   if (lead === "none") return null;
   if (lead === "number") return <KitRank place={index + 1} part="rank" density={density} />;
   if (lead === "check")
@@ -159,7 +159,6 @@ function itemLead({ row, style, index, lead, density, record }: ItemProps) {
       <KitCheck done={row.done} readonly label={row.title} part="icon" />
     );
   if (lead === "icon") return row.icon ? <KitIcon name={row.icon} part="icon" /> : null;
-  if (record && lead === "thumb" && !row.photo) return <KitRecordLead title={row.title} />;
   if (lead === "thumb" || lead === "avatar") {
     return (
       row.photo && <KitPhoto photo={row.photo} shape={lead === "avatar" ? "round" : "thumb"} part="icon" />
