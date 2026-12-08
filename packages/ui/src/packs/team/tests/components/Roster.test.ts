@@ -32,6 +32,19 @@ const split = {
   shifts: [{ ...shift, from: "13:00", to: "17:00", role: "Packing" }, shift, first.shifts[1]!],
 };
 
+it("accepts a generated member portrait and shows initials if it has not loaded", () => {
+  const input = {
+    ...first,
+    people: [
+      { name: "Anna Morales", photo: { kind: "avatar", subject: "A gardener" } },
+      { name: "Rae" },
+    ],
+  };
+  expect(props.safeParse(input).success).toBe(true);
+  expect(view(input)).toContain("AM");
+  expect(view(input)).not.toContain("data-kit-photo-pending");
+});
+
 function pathTo(root: AddressedElement, id: string): AddressedElement[] {
   if (root.attributes.includes(`data-testid="${id}"`)) return [root];
   for (const child of root.children) {

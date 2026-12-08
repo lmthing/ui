@@ -61,7 +61,7 @@ export const props = z
     week: c.isoDate.refine((date) => new Date(`${date}T00:00:00Z`).getUTCDay() === 1, "Use a Monday"),
     date: c.isoDate.optional().meta({ kind: undefined }),
     people: z
-      .array(z.strictObject({ name: c.text(20), photo: c.photo }))
+      .array(z.strictObject({ name: c.text(20), photo: c.photoOrImage(["avatar"]).optional() }))
       .min(1)
       .max(8),
     shifts: z

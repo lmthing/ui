@@ -1,4 +1,4 @@
-import { appointmentDate, timeOfDayLine, wordsFor } from "../../../catalog";
+import { appointmentDate, timeOfDayLine, wordsFor, type PhotoInput } from "../../../catalog";
 import { teamWordsFor } from "../lang";
 
 type Shift = {
@@ -13,8 +13,8 @@ type Shift = {
 type Schedule = { week: string; people: readonly { name: string }[]; shifts: readonly Shift[] };
 const oneLine = (value: string) => value.replace(/[\r\n\u2028\u2029]+/g, " ");
 
-export const rosterPortrait = (name: string, photo: string) =>
-  photo === "lib:people" ? { initials: Array.from(name)[0]! } : { photo };
+export const rosterPortrait = (name: string, photo: PhotoInput | undefined) =>
+  !photo || photo === "lib:people" ? { initials: Array.from(name)[0]! } : { photo, monogram: name };
 
 export const rosterWeek = (week: string, lang?: string) =>
   teamWordsFor(lang).roster.week(appointmentDate(week, lang));
