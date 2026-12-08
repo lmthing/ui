@@ -35,6 +35,7 @@ export const meta = {
   weight: 3,
   dense: true,
   tier: "people",
+  partTiers: { root: "phone" },
   realPath: "A manager edits the rota in a shared app.",
   variants: {
     detail: ["full", "brief"],
