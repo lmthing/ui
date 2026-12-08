@@ -85,7 +85,9 @@ export const props = z.strictObject({
   ...variantProps(meta.variants),
   links: z.boolean().default(true),
   days: z.array(day).min(1).max(14),
-}).overwrite((value) => ({
+}).refine(({ links, days }) => !links || days.every(({ stops }) => stops.every(({ goto }) => goto !== undefined)),
+  { path: ["days"], message: "Linked stops need a destination" },
+).overwrite((value) => ({
   ...value,
   days: value.links ? value.days : value.days.map((day) => ({
     ...day, stops: day.stops.map((stop) => ({ ...stop, goto: undefined })),

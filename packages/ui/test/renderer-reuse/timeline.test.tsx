@@ -30,7 +30,7 @@ const fixtures = [
     layout: "overview",
     id: "i1",
     c: "Itinerary",
-    fields: ["c", "days", "detail"],
+    fields: ["c", "days", "detail", "links"],
     part: "r4/duration_1",
     action: "[i1/r4/stop_1 press→pass]",
   },
