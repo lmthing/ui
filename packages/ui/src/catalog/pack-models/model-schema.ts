@@ -372,7 +372,8 @@ const rowsSchema: z.ZodType<Rows> = z.lazy(() =>
 
 /** What a declared component action does here: a job, opening the record, local looks, or nothing drawn. */
 export const actionUseSchema = z.union([
-  z.strictObject({ job: ref }),
+  // The same row can start a job or open the record without running that job.
+  z.strictObject({ job: ref, open: z.literal(true).optional() }),
   z.strictObject({ open: z.literal(true) }),
   /** A pick or entry that fills the named job's input; the job runs from its own control. */
   z.strictObject({ input: ref }),

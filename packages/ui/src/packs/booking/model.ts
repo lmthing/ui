@@ -463,7 +463,7 @@ export const model = {
           },
         },
       },
-      actions: { "root.press": { open: true }, "portfolio.press": { hidden: "no portfolio link is bound" } },
+      actions: { "root.press": { job: "book", open: true }, "portfolio.press": { hidden: "no portfolio link is bound" } },
     },
     {
       component: "Slots",
