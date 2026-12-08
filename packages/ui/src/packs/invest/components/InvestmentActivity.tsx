@@ -74,6 +74,7 @@ const entry = z
 export const props = z
   .strictObject({
     ...c.variantProps(meta.variants),
+    fromRecords: z.boolean().default(false),
     portfolioId: key,
     since: dateTime,
     openingCash: z.number().nonnegative(),
@@ -198,7 +199,7 @@ const exampleStatements: Portfolio[] = [
 );
 
 function projectActivity(context: c.RecordContext): c.Values {
-  if (!Object.hasOwn(context.data, portfolioKind))
+  if (context.props.fromRecords || !Object.hasOwn(context.data, portfolioKind))
     return {
       entries: [...(context.props.entries as ActivityRow[])].sort((a, b) => compareInstants(a.at, b.at)),
     };

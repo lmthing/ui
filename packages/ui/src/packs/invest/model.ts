@@ -241,8 +241,8 @@ export const model = {
           required: false,
           max: 24,
           names: "code",
-          gaps: 2,
-          sample: { pool: ["harbour_world", "harbour_world", "alder_utilities"], with: "name" },
+          cases: [{ when: { kind: ["deposit", "withdrawal", "fee"] }, empty: true }],
+          sample: { pool: ["harbour_world", "harbour_world", "alder_utilities", "alder_utilities"], with: "name" },
         },
         units: {
           kind: "number",
@@ -360,6 +360,7 @@ export const model = {
       shows: "one",
       type: "portfolio",
       props: {
+        fromRecords: { fixed: true, why: "activity comes from the graph portfolio's ledger" },
         portfolioId: { id: true },
         since: "since",
         openingCash: "opening_cash",
