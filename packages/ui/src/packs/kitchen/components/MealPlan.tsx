@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { z } from "zod";
 import * as c from "../../../catalog";
 import * as kit from "../../../kit";
@@ -62,7 +62,7 @@ export const props = z
       (!value.rows || (!value.cells.length && !value.showAdd)) &&
       new Date(`${value.week}T00:00:00Z`).getUTCDay() === 1 &&
       new Set(value.meals).size === value.meals.length &&
-      new Set(cells.map((cell) => `${cell.day}/${cell.meal}`)).size === cells.length &&
+      (value.rows !== undefined || new Set(cells.map((cell) => `${cell.day}/${cell.meal}`)).size === cells.length) &&
       cells.every((cell) => value.meals.includes(cell.meal) && (value.rows !== undefined || cell.goto !== undefined)),
     { message: "Use a Monday, unique columns and unique cells within those columns" },
   )
@@ -70,9 +70,9 @@ export const props = z
     ...value,
     cells,
     rows: Array.from({ length: 7 }, (_, day) =>
-      value.meals.map((meal) => {
-        const cell = cells.find((cell) => cell.day === day && cell.meal === meal);
-        return { day, meal, ...cell, filled: !!cell };
+      value.meals.flatMap<Partial<z.output<typeof mealCell>> & { filled: boolean }>((meal) => {
+        const matching = cells.filter((cell) => cell.day === day && cell.meal === meal);
+        return matching.length ? matching.map((cell) => ({ ...cell, filled: true })) : [{ day, meal, filled: false }];
       }),
     ).flat() as typeof cells,
   }));
@@ -157,7 +157,7 @@ function MealCell({ cell, compact, stackPhoto, showPhoto, agenda, showAdd = true
   );
   const leading = !stackPhoto && photo;
   const title = cell.filled && (
-    <kit.KitText part="title" role={compact && !leading ? "caption" : "body"} lines={2}>
+    <kit.KitText part="title" role={compact && !leading ? "caption" : "body"} {...(!agenda && { lines: 2 })}>
       {cell.title}
     </kit.KitText>
   );
@@ -226,7 +226,7 @@ function MealAgenda({ heading, days, rows, today, showPhoto, showAdd }: MealAgen
   return (
     <kit.KitRow part="meals" label={heading} role="group">
       <kit.KitGrid arrange="rows" list listRowGap="cards">
-        {days.map((day, index) => (
+        {days.map((day, index) => (!showAdd && !rows.some((row) => row.day === index && row.filled) ? null : (
           <kit.KitContent key={day.id} group="response">
             <kit.KitRow part={null} label={day.label} inline trailing={day.badge}>
               <kit.KitText
@@ -244,7 +244,7 @@ function MealAgenda({ heading, days, rows, today, showPhoto, showAdd }: MealAgen
                 <MealCell key={cell.id} cell={cell} agenda {...{ showPhoto, showAdd }} stackPhoto={false} />
               ))}
           </kit.KitContent>
-        ))}
+        )))}
       </kit.KitGrid>
     </kit.KitRow>
   );
@@ -255,6 +255,7 @@ export function MealPlan(input: MealPlanProps) {
   const { lang, words } = kit.useWords(kitchenWordsFor);
   const showPhoto = kit.useVariant("media", meta.variants.media, input.media) !== "none";
   const { state, thing } = kit.usePartContext();
+  const [width, setWidth] = useState<number>();
   if (state === "empty")
     return (
       <kit.KitCard part="root">
@@ -269,7 +270,12 @@ export function MealPlan(input: MealPlanProps) {
   const today = mealPlanToday(week);
   const days = MealPlanDayHeaders(input.cells, lang);
   const stackPhoto = meals.length > 2;
-  const columns = meals.map((meal) => ({
+  // A meal column needs room for the heading and at least one complete word
+  // beside a thumbnail. Use the measured card width, not the browser width.
+  const repeated = new Set(input.cells.map(({ day, meal }) => `${day}/${meal}`)).size !== input.cells.length;
+  const agenda = input.style === "day" || repeated ||
+    (width !== undefined && width < c.size.control.md * (2 + 3 * meals.length));
+  const columns = !agenda && meals.map((meal) => ({
     id: meal,
     label: words.mealPlanLabels[meal],
     heading: <MatrixLabel label={words.mealPlanLabels[meal]} />,
@@ -284,11 +290,11 @@ export function MealPlan(input: MealPlanProps) {
   }));
   const heading = mealPlanWeek(week, lang);
   return (
-    <kit.KitCard part="root">
+    <kit.KitCard part="root" onWidthChange={setWidth}>
       <kit.KitRow part="week" label={heading}>
         <kit.KitText role="heading" part={null} children={heading} />
       </kit.KitRow>
-      {input.style === "day" ? (
+      {columns === false ? (
         <MealAgenda {...{ heading, days, rows, today, showPhoto, showAdd }} />
       ) : (
         <kit.KitWeekMatrix

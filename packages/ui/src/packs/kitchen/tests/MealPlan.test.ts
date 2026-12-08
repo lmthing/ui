@@ -54,6 +54,20 @@ describe("MealPlan schema and boundaries", () => {
     expect(parsedRows(value)[7]).toMatchObject({ ...cell, filled: true });
     expect(parsedRows(value)[13]).toEqual({ day: 6, meal: "dinner", filled: false });
   });
+  it("keeps two separate bound dinner records in the same day and counts both", () => {
+    const value = {
+      week: input.week, meals: ["dinner"], showAdd: false,
+      rows: [{ ...cell, kcal: 300 }, { ...cell, title: "Garden salad", kcal: 200 }],
+    };
+    const parsed = props.parse(value);
+    expect(parsedRows(parsed).filter(({ filled }) => filled).map(({ title }) => title))
+      .toEqual(["Nonna's lasagne", "Garden salad"]);
+    const html = renderInstance("MealPlan", value, "filled", theme, { component: "m1" });
+    expect(html).toContain("Garden salad");
+    expect(html).toContain("500 kcal");
+    expect(html).toContain("Thursday");
+    expect(html).not.toContain("Monday");
+  });
   it.each([
     {},
     { ...input, week: "2026-11-17" },

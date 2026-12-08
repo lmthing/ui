@@ -61,6 +61,8 @@ type CardProps = {
   inset?: "md" | "none";
   swatch?: Swatch;
   orientation?: "opposing";
+  /** Measure the card in layout pixels, unaffected by stage scaling. */
+  onWidthChange?: (width: number) => void;
 };
 
 const swatchRoles = ["text", "muted", "accent", "good", "warn", "bad", "onAccent"];
@@ -158,7 +160,11 @@ export function KitCard(props: CardProps) {
       <Theme name={theme}>
         <Frame
           {...root}
-          onLayout={frameClip.onLayout}
+          onLayout={props.onWidthChange ? (event) => {
+            frameClip.onLayout?.(event);
+            const width = isWeb ? (root.ref.current as HTMLElement | null)?.offsetWidth : undefined;
+            props.onWidthChange?.(width ?? event.nativeEvent.layout.width);
+          } : frameClip.onLayout}
           cardStyle={style}
           {...finish}
           {...(props.orientation === "opposing" ? { rotate: "180deg" } : {})}
