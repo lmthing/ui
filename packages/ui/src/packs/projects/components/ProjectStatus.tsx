@@ -53,7 +53,10 @@ export const meta = {
     "update_label",
     "empty",
   ],
-  actions: { parts: { milestone: ["press"], update: ["press"] } },
+  actions: {
+    parts: { milestone: ["press"], update: ["press"] },
+    when: { milestone: { milestoneLinked: true }, update: { updateLinked: true } },
+  },
   states: ["filled", "empty", "loading"],
   emptyActions: [], // Opt into state-aware navigation planning.
   read: projectStatusReading,
@@ -80,6 +83,8 @@ export const props = z
   })
   .overwrite((input) => ({
     ...input,
+    milestoneLinked: input.detail === "full" && !!input.nextMilestone?.goto,
+    updateLinked: input.detail === "full" && !!input.postGoto,
     milestone:
       input.detail === "full" && input.nextMilestone?.goto ? { goto: input.nextMilestone.goto } : undefined,
     update: input.detail === "full" && input.postGoto ? { goto: input.postGoto } : undefined,

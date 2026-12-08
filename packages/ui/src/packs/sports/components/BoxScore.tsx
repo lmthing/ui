@@ -34,8 +34,18 @@ export const meta = {
   actions: {
     parts: { team: ["select"] },
     items: { root: ["press"] },
-    when: { team: { hasPlayers: true }, root: { linked: true } },
+    when: { team: { hasPlayers: true }, root: { playerLinks: true, linked: true } },
   },
+  localState: c.defineLocalState({
+    schema: z.strictObject({ team: z.enum(sides) }),
+    initial: (input) => ({ team: z.enum(sides).parse(input.team) }),
+    events: ["team.select"],
+    reduce: (state, { value }) => {
+      const team = z.enum(sides).safeParse(value);
+      return { state: team.success ? { team: team.data } : state };
+    },
+    project: ({ team }) => ({ team }),
+  }),
   read: (input, state, lang): string[] =>
     state === "empty"
       ? [sportsWordsFor(lang).boxScore.empty]
@@ -63,6 +73,7 @@ const schema = z
     homePlayers: players,
     awayPlayers: players,
     team: z.enum(sides).default("home"),
+    playerLinks: z.boolean().default(true),
     style: z.enum(["players", "linescore"]).default("players"),
   })
   .refine(
@@ -77,7 +88,7 @@ function withPlayers(input: z.output<typeof schema>) {
     (side === "home" ? input.homePlayers : input.awayPlayers).map((row) => ({
       ...row,
       pos: input.detail === "brief" ? undefined : row.pos,
-      linked: !!row.goto,
+      linked: input.playerLinks && !!row.goto,
       visible: hasPlayers && input.team === side,
     }));
   return {

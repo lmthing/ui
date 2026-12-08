@@ -26,7 +26,7 @@ export const meta = {
   states: ["filled", "empty"],
   actions: {
     items: { answer: ["select"], picked: ["check"] },
-    when: { answer: { $first: true }, picked: { coach: true } },
+    when: { answer: { $first: true, replyEnabled: true }, picked: { coach: true } },
   },
   selections: { "r1/answer": { prop: "own_answer", choices: replies, runtime: true } },
   live: { checks: { picked: "picked" }, derive: applyOwnAnswer },
@@ -50,6 +50,7 @@ export const props = z
       .min(1)
       .max(20),
     coach: z.boolean().default(false),
+    replyEnabled: z.boolean().default(true),
   })
   .overwrite((input) => {
     const answer = input.players[0]?.answer;
@@ -154,7 +155,7 @@ function SquadRows(squad: SquadProps, detail: SquadProps["detail"], density: Den
           {row.name}
         </kit.KitText>
         <kit.KitText
-          part={index === 0 ? null : "answer"}
+          part={index === 0 && squad.replyEnabled ? null : "answer"}
           role="label"
           density={density}
           tone={answerTones[row.answer]}
@@ -167,7 +168,7 @@ function SquadRows(squad: SquadProps, detail: SquadProps["detail"], density: Den
           </kit.KitText>
         )}
       </kit.KitRow>
-      {index === 0 && (
+      {index === 0 && squad.replyEnabled && (
         <kit.KitTrack part="answer" role="radiogroup" look="segments" label={words.reply}>
           {replies.map((value) => (
             <kit.KitChip

@@ -801,13 +801,14 @@ export const model = {
       props: {
         needed: "needed",
         coach: { fixed: true, why: "draw the captain's selection controls" },
+        replyEnabled: { fixed: false, why: "the first reply does not belong to the captain" },
         players: {
           rows: "reply",
           via: "fixture",
           cells: { name: "name", photo: "photo", answer: "reply", reason: "reason", picked: "picked" },
         },
       },
-      actions: { "answer.select": { job: "reply" }, "picked.check": { job: "pick" } },
+      actions: { "answer.select": { hidden: "players submit their own replies" }, "picked.check": { job: "pick" } },
     },
     {
       component: "Bracket",
@@ -913,6 +914,7 @@ export const model = {
           cells: { label: "label", home: "home", away: "away" },
         },
         columns: { labels: "stat_columns" },
+        playerLinks: { fixed: false, why: "player totals are shown without a separate player page" },
         homePlayers: {
           rows: "box_player",
           via: "match",
