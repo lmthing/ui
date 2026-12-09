@@ -51901,6 +51901,15 @@
       "{\"address\": \"r1/r3\", \"action\": \"press\"}"
     ]
   },
+  "Roster%2Fread%2FOpen%20Anna's%20Wednesday%20shift%20at%2008%3A00/4c344603855a80ac/c31470903d81258c": {
+    "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nr1 Roster Week of 16 Nov 2026\nStaff · Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday\nAnna: Mon 07:00–12:00 Watering (r1), Wed 08:00–14:00 (r3)\nRae: Mon 12:00–17:00 Potting (r2)\nNo cover: Tue, Thu, Fri, Sat, Sun\nScroll sideways for all seven days\n  r1 [r1/r1 press]\n  r2 [r1/r2 press]\n  r3 [r1/r3 press]\n\nTask: Open Anna's Wednesday shift at 08:00\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
+    "reply": "{\"address\": \"r1/r3\", \"action\": \"press\"}",
+    "replies": [
+      "{\"address\": \"r1/r3\", \"action\": \"press\"}",
+      "{\"address\": \"r1/r3\", \"action\": \"press\"}",
+      "{\"address\": \"r1/r3\", \"action\": \"press\"}"
+    ]
+  },
   "Roster%2Fread%2FOpen%20Anna's%20Wednesday%20shift%20at%2008%3A00/7a7afc5757344824/23ba735baadd2580": {
     "prompt": "You operate a phone app for a person. You see the screen as text: one line per component,\nitems indented. Text in quotes is content. Each action is in square brackets and starts with its\naddress: [l1/r2/trail toggle:off] means address l1/r2/trail, action toggle. Copy the address\nexactly. The action is the word written in that bracket (type, select, increment, press, …),\nnever a different action and never the → or : part.\n\nscreen home\nr1 Roster Week of 16 Nov 2026\nStaff · Mon, Tue, Wed, Thu, Fri, Sat, Sun\nAnna: Mon 07:00–12:00 Watering (r1), Wed 08:00–14:00 (r3)\nRae: Mon 12:00–17:00 Potting (r2)\nNo cover: Tue, Thu, Fri, Sat, Sun\nScroll sideways for all seven days\n  r1 [r1/r1 press !needs-people]\n  r2 [r1/r2 press !needs-people]\n  r3 [r1/r3 press !needs-people]\n\nTask: Open Anna's Wednesday shift at 08:00\nReply with only JSON: {\"address\": \"<address>\", \"action\": \"<action>\"}",
     "reply": "{\"address\": \"r1/r3\", \"action\": \"press\"}",
