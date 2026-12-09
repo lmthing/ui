@@ -151,7 +151,7 @@ describe("Turns states and parts", () => {
     const resolvePhoto = vi.fn(() => "https://example.test/sam.png");
     const people = [{ ...ledge.people[0]!, photo: "local:1" }, ...ledge.people.slice(1)];
     const html = renderInstance("Turns", { ...ledge, people }, "filled", theme, { resolvePhoto });
-    expect(resolvePhoto).toHaveBeenCalledExactlyOnceWith("local:1");
+    expect(resolvePhoto).toHaveBeenCalledExactlyOnceWith("local:1", "portrait");
     expect(html).not.toContain(">S</span>");
     expect(html).toContain(">A</span>");
     expect(elementAt(html, "home/c1/r2/photo").attributes).toContain('aria-label="Alex"');
