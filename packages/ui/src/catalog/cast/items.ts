@@ -24,11 +24,12 @@ export function textsOf(item: CastItem, thing?: CastThing): string[] {
     .map((value) => value.trim());
 }
 
-/** Clip at a word boundary; an overlong first word has no partial display. */
+/** Cut text to a prop's limit on a word boundary when possible. */
 export function clip(value: string, max: number): string {
   if (value.length <= max) return value;
-  const cut = value.slice(0, max + 1).search(/\s\S*$/u);
-  return cut > 0 ? value.slice(0, cut).trimEnd() : max > 0 ? "…" : "";
+  const cut = value.slice(0, max);
+  const space = cut.lastIndexOf(" ");
+  return (space > max / 2 ? cut.slice(0, space) : cut).trim();
 }
 
 /** First text of an item (its title) and the next one (its detail), each clipped. */
