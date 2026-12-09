@@ -140,7 +140,7 @@ export function rosterReading(input: unknown, _state: unknown, lang?: string): s
   });
   const heading = words.columnsReading(
     words.staff,
-    days.map(({ short }) => short),
+    days.map(({ label }) => label),
   );
   const cover = rosterCover(days, lang);
   // The shared reader appends actions, but staff summaries have their own lines.

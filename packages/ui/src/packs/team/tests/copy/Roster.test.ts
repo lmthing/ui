@@ -27,7 +27,7 @@ describe("Roster copy", () => {
     ]);
     expect(rosterReading({ week: "2026-11-16", people, shifts }, "filled")[0]?.split("\n")).toEqual([
       "Week of 16 Nov 2026",
-      "Staff · Mon, Tue, Wed, Thu, Fri, Sat, Sun",
+      "Staff · Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday",
       "Anna Lee: Mon 07:30–13:15 Front  desk (r3), Mon 09:30–13:15 Front  desk (r2), Sun 14:00–19:00 (r1)",
       "Rae",
       "No cover: Tue, Wed, Thu, Fri, Sat",

@@ -223,7 +223,8 @@ describe("Roster rendering and reading", () => {
       ...first,
       people: [{ name: "Celia Brook" }, { name: "Celia Birch" }],
     });
-    expect(visibleTexts(html)).toEqual(expect.arrayContaining(["Monday", "Wednesday", "Celia Brook", "Celia Birch", "CB"]));
+    expect(visibleTexts(html)).toEqual(expect.arrayContaining(["Monday", "Wednesday", "Celia Brook", "Celia Birch"]));
+    expect(html).toContain('data-kit-photo-initial="CB"');
     expect(html).not.toContain("Scroll sideways");
   });
 });
