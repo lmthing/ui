@@ -17,8 +17,6 @@ import { visibleTexts } from "../../../../../test/variants";
 import {
   addressedElements,
   renderInstance,
-  styleAt,
-  type AddressedElement,
 } from "../../../../../test/render";
 
 const { Roster: def } = components,
@@ -45,15 +43,6 @@ it("accepts a generated member portrait and shows initials if it has not loaded"
   expect(view(input)).toContain("AM");
   expect(view(input)).not.toContain("data-kit-photo-pending");
 });
-
-function pathTo(root: AddressedElement, id: string): AddressedElement[] {
-  if (root.attributes.includes(`data-testid="${id}"`)) return [root];
-  for (const child of root.children) {
-    const path = pathTo(child, id);
-    if (path.length) return [root, ...path];
-  }
-  return [];
-}
 
 describe("Roster schema and boundaries", () => {
   it.each(examples)("accepts a real application example", (input) => {
@@ -229,28 +218,20 @@ describe("Roster rendering and reading", () => {
     expect(readComponent(def, brief, "r1").join("\n")).not.toContain("Watering");
     expect(props.parse(brief).shifts[0]?.role).toBe("Watering");
   });
-  it("tints today's column only when the calendar date falls inside the roster week", () => {
-    const tinted = (html: string, id: string) =>
-      pathTo(addressedElements(html).get("home/c1/matrix")!, `home/c1/${id}/root`).some((element) =>
-        styleAt(html, element).includes("var(--accentSoft)"),
-      );
-    try {
-      vi.setSystemTime(new Date(2026, 10, 16, 12));
-      const thisWeek = view(first);
-      expect(tinted(thisWeek, "r1")).toBe(true);
-      expect(tinted(thisWeek, "r3")).toBe(false);
-      vi.setSystemTime(new Date(2026, 10, 23, 12));
-      expect(tinted(view(first), "r1")).toBe(false);
-    } finally {
-      vi.useRealTimers();
-    }
+  it("renders complete names and every scheduled day without the scroll hint", () => {
+    const html = view({
+      ...first,
+      people: [{ name: "Celia Brook" }, { name: "Celia Birch" }],
+    });
+    expect(visibleTexts(html)).toEqual(expect.arrayContaining(["Monday", "Wednesday", "Celia Brook", "Celia Birch", "CB"]));
+    expect(html).not.toContain("Scroll sideways");
   });
 });
 describe("Roster states and dispatch", () => {
   it("renders empty and loading without stale shift addresses or readings", () => {
     const addresses = (state: StateName) => [...addressedElements(view(first, state)).keys()];
     expect(addresses("empty")).toEqual(["home/c1/root", "home/c1/week", "home/c1/empty"]);
-    expect(addresses("loading")).toEqual(["home/c1/root", "home/c1/matrix"]);
+    expect(addresses("loading")).toEqual(["home/c1/root"]);
     expect(visibleTexts(view(first, "loading"))).not.toContain("Watering");
     expect(view({ ...first, shifts: [] })).toContain(">No shifts scheduled<");
     for (const state of ["empty", "loading"] as const)

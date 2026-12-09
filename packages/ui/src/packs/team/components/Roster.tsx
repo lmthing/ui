@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { z } from "zod";
 import * as c from "../../../catalog";
 import * as kit from "../../../kit";
 import {
   projectRosterDay,
+  rosterAgenda,
   rosterCover,
+  rosterFitsWeek,
   rosterDayHeading,
   rosterDateInWeek,
   rosterDays,
@@ -276,7 +279,7 @@ function RosterPersonHeading(
       }
     >
       <kit.KitRow inline label={name}>
-        <kit.KitText role="label" lines={1} part={null}>
+        <kit.KitText role="label" part={null}>
           {name}
         </kit.KitText>
       </kit.KitRow>
@@ -336,6 +339,55 @@ function RosterMatrix({ week, people, shifts, detail, density, loading }: Matrix
   );
 }
 
+function RosterAgenda({ week, people, shifts, detail, density }: MatrixProps) {
+  const { words: { roster: w }, lang } = kit.useWords(teamWordsFor);
+  const today = rosterToday(week, new Date());
+  const days = rosterAgenda(shifts, lang);
+  const context = kit.usePartContext();
+  const firstShifts = shiftsByPerson(people, shifts).map((rows) => rows[0]?.shift.id);
+  const cover = rosterCover(days, lang);
+  return (
+    <kit.KitRow part="matrix" label={rosterWeek(week, lang)} role="group">
+      <kit.KitRowGroup spacing="groups" separators={false} density={density}>
+        {days.filter((day) => !day.uncovered).map((day) => (
+          <kit.KitContent key={day.id} group="response" density={density}>
+            <kit.KitText role="label" emphasis="strong" tone={day.id === today ? "accent" : "text"} part={null}>
+              {day.label}
+            </kit.KitText>
+            {day.shifts.map((shift) => {
+              const { name, photo } = people[shift.person]!;
+              const { time, role } = rosterShift(shift, detail === "brief", lang);
+              return (
+                <kit.KitRow
+                  key={shift.id}
+                  item={shift.id}
+                  part="root"
+                  role="button"
+                  inline
+                  density={density}
+                  label={w.shiftLabel(name, day.label, w.shift(time, role))}
+                  leadingAlign="row"
+                  leading={
+                    <kit.PartContext.Provider value={context}>
+                      <kit.KitPhoto photo={photo} shape="round" monogram={name} label={name}
+                        part={firstShifts[shift.person] === shift.id ? portraits[shift.person]! : null} />
+                    </kit.PartContext.Provider>
+                  }
+                >
+                  <kit.KitText role="body" emphasis="strong" part={null}>{name}</kit.KitText>
+                  <kit.KitText role="label" tabular part={null}>{time}</kit.KitText>
+                  {role && <kit.KitText role="caption" tone="muted" part="role">{role}</kit.KitText>}
+                </kit.KitRow>
+              );
+            })}
+          </kit.KitContent>
+        ))}
+        {cover && <kit.KitText role="caption" part="cover" tone="warn">{cover}</kit.KitText>}
+      </kit.KitRowGroup>
+    </kit.KitRow>
+  );
+}
+
 export function Roster(input: ViewProps) {
   const state = kit.useComponentState();
   const thing = kit.useEmptyThing();
@@ -350,10 +402,14 @@ export function Roster(input: ViewProps) {
   const day = live.rosterDate;
   const heading = day ? rosterDayHeading(day, lang) : rosterWeek(input.week, lang);
   const loading = state === "loading";
+  const [width, setWidth] = useState<number>();
+  const matrix = rosterFitsWeek(width);
   const body = day ? (
     <RosterDay {...live} {...{ detail, density, loading }} />
+  ) : matrix ? (
+    <RosterMatrix {...live} {...{ detail, density, loading }} />
   ) : (
-    <RosterMatrix {...input} {...{ detail, density, loading }} />
+    <RosterAgenda {...live} {...{ detail, density, loading }} />
   );
   const empty = (
     <kit.KitEmpty
@@ -366,7 +422,7 @@ export function Roster(input: ViewProps) {
   );
   const loaded = !live.shifts.length ? empty : body;
   return (
-    <kit.KitCard padded {...{ density, surface }}>
+    <kit.KitCard padded onWidthChange={setWidth} {...{ density, surface }}>
       {loading ? (
         <kit.KitSkeleton shape="figure" inset="none" content={[["heading", heading]]} />
       ) : (
@@ -374,7 +430,7 @@ export function Roster(input: ViewProps) {
           {heading}
         </kit.KitText>
       )}
-      {loading && !day ? (
+      {loading && !day && matrix ? (
         body
       ) : (
         <kit.KitState

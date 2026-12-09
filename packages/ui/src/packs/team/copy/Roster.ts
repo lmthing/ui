@@ -1,4 +1,4 @@
-import { appointmentDate, timeOfDayLine, wordsFor, type PhotoInput } from "../../../catalog";
+import { appointmentDate, size, timeOfDayLine, wordsFor, type PhotoInput } from "../../../catalog";
 import { teamWordsFor } from "../lang";
 
 type Shift = {
@@ -13,8 +13,19 @@ type Shift = {
 type Schedule = { week: string; people: readonly { name: string }[]; shifts: readonly Shift[] };
 const oneLine = (value: string) => value.replace(/[\r\n\u2028\u2029]+/g, " ");
 
+/** Allow three controls for staff names and two per weekday. */
+export const rosterFitsWeek = (width: number | undefined) =>
+  width !== undefined && width >= size.control.md * (3 + 2 * 7);
+
+export function rosterAgenda<T extends Shift>(shifts: readonly T[], lang?: string) {
+  return rosterDays(shifts, lang).map((day, index) => ({
+    ...day,
+    shifts: shifts.filter((shift) => shift.day === index).sort((a, b) => a.from.localeCompare(b.from)),
+  }));
+}
+
 export const rosterPortrait = (name: string, photo: PhotoInput | undefined) =>
-  !photo || photo === "lib:people" ? { initials: Array.from(name)[0]! } : { photo, monogram: name };
+  ({ photo, monogram: name });
 
 export const rosterWeek = (week: string, lang?: string) =>
   teamWordsFor(lang).roster.week(appointmentDate(week, lang));

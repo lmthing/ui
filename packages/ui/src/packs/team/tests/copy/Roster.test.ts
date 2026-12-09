@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rosterDays, rosterReading, rosterShift, rosterToday, rosterWeek, shiftsByPerson } from "../../copy";
+import { rosterAgenda, rosterFitsWeek, rosterDays, rosterReading, rosterShift, rosterToday, rosterWeek, shiftsByPerson } from "../../copy";
 
 const monday = { person: 0, day: 0, from: "07:30", to: "13:15", role: "Front\n desk" };
 const sunday = { person: 0, day: 6, from: "14:00", to: "19:00" };
@@ -39,4 +39,14 @@ describe("Roster copy", () => {
     expect(rosterShift(monday, false, "ar-EG").time).toBe("٠٧:٣٠–١٣:١٥");
     expect(rosterShift(monday, true).role).toBeUndefined();
   });
+});
+
+it("uses a Monday-first agenda at phone width and keeps the original shift addresses", () => {
+  const late = { ...monday, from: "11:00", id: "r3" };
+  const agenda = rosterAgenda([{ ...sunday, id: "r1" }, late, { ...monday, id: "r2" }]);
+  expect(rosterFitsWeek(390)).toBe(false);
+  expect(rosterFitsWeek(1000)).toBe(true);
+  expect(agenda.map(({ shifts }) => shifts.map(({ id }) => id))).toEqual([
+    ["r2", "r3"], [], [], [], [], [], ["r1"],
+  ]);
 });
