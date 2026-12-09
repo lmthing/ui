@@ -39,9 +39,10 @@ function payLine({ min, max, per }: NonNullable<Job["pay"]>, currency?: AppCurre
 
 export function jobFeedCopy(job: Job, currency?: AppCurrency, lang?: string, now = new Date()) {
   const { jobFeed, jobPost } = hiringWordsFor(lang);
+  const workplace = jobPost.workplace[job.workplace];
   return {
-    workplace: jobPost.workplace[job.workplace],
-    place: job.place,
+    workplace,
+    place: job.place?.trim().toLowerCase() === workplace.toLowerCase() ? undefined : job.place,
     posted: job.posted && postedLine(job.posted, lang, now),
     pay: job.pay && payLine(job.pay, currency, lang),
     save: job.saved ? jobFeed.saved : jobFeed.save,

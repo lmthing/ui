@@ -25,11 +25,15 @@ export function fixtureCopy(row: Fixture, lang?: string) {
     .slice(0, 2)
     .map((word) => Array.from(word)[0])
     .join("");
+  const side = row.home ? words.fixtureHome : words.fixtureAway;
+  const venue = row.venue?.trim();
+  const generic = venue && (venue.toLowerCase() === side.toLowerCase() || /^(?:home|away) (?:ground|field|stadium|venue)$/iu.test(venue));
   return {
+    venue: generic ? undefined : venue,
     initials: initials.toLocaleUpperCase(localeOf(lang)),
     date: appointmentDate(row.date, lang),
     time: timeOfDayLine(row.time, lang),
-    side: row.home ? words.fixtureHome : words.fixtureAway,
+    side,
     meet: row.meet && words.fixtureMeet(timeOfDayLine(row.meet, lang)),
     clothing: row.kit && words.fixtureKit(row.kit),
     score:
@@ -62,7 +66,7 @@ export function fixtureReading(rows: readonly (Fixture & { id?: string })[], lan
       copy.date,
       copy.time,
       copy.side,
-      row.venue,
+      copy.venue,
       copy.score,
       copy.result?.label,
       row.live && words.fixtureLive,

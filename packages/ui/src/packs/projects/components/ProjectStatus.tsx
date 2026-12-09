@@ -223,11 +223,15 @@ export function ProjectStatus(input: View) {
         />
         <kit.KitTrail kind="badge" part="status" value={copy.status} tone={copy.tone} density={density} />
       </kit.KitGrid>
-      <kit.KitHeader
-        title={{ text: input.headline, part: "headline" }}
-        {...(full && input.author ? { meta: { text: input.author, part: "author" } } : {})}
-        density={density}
-      />
+      {copy.headline ? (
+        <kit.KitHeader
+          title={{ text: copy.headline, part: "headline" }}
+          {...(full && input.author ? { meta: { text: input.author, part: "author" } } : {})}
+          density={density}
+        />
+      ) : full && input.author ? (
+        <kit.KitLayoutText line={{ text: input.author, part: "author", role: "meta" }} density={density} />
+      ) : null}
       {full && (
         <>
           <StatusList title={words.wins} entries={copy.wins} part="wins" density={density} />

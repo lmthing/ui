@@ -33,3 +33,8 @@ it("uses local calendar days, including today and a date ahead of the local cloc
   expect(copy(21)).toBe("Posted 1 day ago");
   expect(copy(22)).toBe("Posted 2 days ago");
 });
+
+it("does not repeat a place that only says the workplace mode", () => {
+  expect(jobFeedCopy({ ...job, workplace: "remote", place: " remote " }).place).toBeUndefined();
+  expect(jobFeedCopy({ ...job, workplace: "remote", place: "Utrecht" }).place).toBe("Utrecht");
+});

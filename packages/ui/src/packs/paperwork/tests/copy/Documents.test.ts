@@ -24,3 +24,8 @@ describe("document copy", () => {
     expect(details.find(({ part }) => part === "expires")?.line).toMatch(/25 janv\./);
   });
 });
+
+it("deduplicates tags against the row's kind and folder without removing distinct tags", () => {
+  const row = { kind: "certificate" as const, folder: "Work", tags: ["work", "Training", "training"] };
+  expect(documentDetails(row, new Date()).find(({ part }) => part === "tags")?.line).toBe("Training");
+});

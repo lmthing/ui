@@ -48,7 +48,15 @@ export function documentDetails(row: DocumentDetails, now: Date, lang?: string):
     lines.push(...expiryWarning(row.expires, now, lang));
   }
   if (row.file) lines.push({ part: "file", line: words.privateFile });
-  if (row.tags.length) lines.push({ part: "tags", line: row.tags.join(words.separator) });
+  const fact = (value: string) => value.trim().toLocaleLowerCase(lang);
+  const known = new Set([...lines.map(({ line }) => fact(line)), ...(row.folder ? [fact(row.folder)] : [])]);
+  const tags = row.tags.filter((tag) => {
+    const key = fact(tag);
+    if (known.has(key)) return false;
+    known.add(key);
+    return true;
+  });
+  if (tags.length) lines.push({ part: "tags", line: tags.join(words.separator) });
   if (row.folder) lines.push({ part: "folder", line: row.folder });
   if (row.pages !== undefined) lines.push({ part: "pages", line: filePagesLine(row.pages, lang) });
   return lines;

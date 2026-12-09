@@ -199,7 +199,7 @@ function FixtureBadge(row: Match, initials: string, loading: boolean) {
 
 function TickerRow({ row, density, loading }: { row: Match; density: Density; loading: boolean }) {
   const { lang, words } = kit.useWords(sportsWordsFor);
-  const { date, time, side, score, result, initials } = fixtureCopy(row, lang);
+  const { date, time, side, venue, score, result, initials } = fixtureCopy(row, lang);
   return (
     <kit.KitRow
       item={row.id}
@@ -223,7 +223,7 @@ function TickerRow({ row, density, loading }: { row: Match; density: Density; lo
           />
           <FixtureKickoff {...{ time, side, density, loading }} separator={words.fixtureSeparator} />
           <kit.KitLayoutText
-            line={{ text: row.venue, part: "venue", role: "meta", tone: "muted" }}
+            line={{ text: venue, part: "venue", role: "meta", tone: "muted" }}
             density={density}
           />
         </kit.KitContent>
@@ -312,11 +312,12 @@ type MatchDetailsProps = {
   side: string;
   separator: string;
   kickoff: string;
+  venue?: string | undefined;
 };
 
 function MatchDetails(
   row: Match,
-  { role, badge, density, loading, date, time, side, separator, kickoff }: MatchDetailsProps,
+  { role, badge, density, loading, date, time, side, separator, kickoff, venue }: MatchDetailsProps,
 ) {
   return (
     <kit.KitContent density={density} lead={badge} leadingAlign="row" lineRole={role}>
@@ -339,7 +340,7 @@ function MatchDetails(
           <kit.KitText part="date" role="label" tone="muted" density={density} tabular>
             {date}
           </kit.KitText>
-          <FixtureKickoff {...{ time, side, density, loading }} venue={row.venue} separator={separator} />
+          <FixtureKickoff {...{ time, side, density, loading }} venue={venue} separator={separator} />
         </>
       )}
     </kit.KitContent>
@@ -424,10 +425,10 @@ function MatchRow({
   loading: boolean;
 }) {
   const { lang, words } = kit.useWords(sportsWordsFor);
-  const { date, time, side, meet, clothing, score, result, initials } = fixtureCopy(row, lang);
+  const { date, time, side, venue, meet, clothing, score, result, initials } = fixtureCopy(row, lang);
   const role = next ? "title" : "heading";
   const badge = FixtureBadge(row, initials, loading);
-  const kickoff = [time, side, row.venue].filter(Boolean).join(words.fixtureSeparator);
+  const kickoff = [time, side, venue].filter(Boolean).join(words.fixtureSeparator);
   const details = MatchDetails(row, {
     role,
     badge,
@@ -438,6 +439,7 @@ function MatchRow({
     side,
     separator: words.fixtureSeparator,
     kickoff,
+    venue,
   });
 
   return (

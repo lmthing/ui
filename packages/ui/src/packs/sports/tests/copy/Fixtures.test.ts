@@ -32,3 +32,9 @@ describe("fixture copy", () => {
     }
   });
 });
+
+it("suppresses a generic home ground but preserves a real venue name", () => {
+  const row = { date: "2026-12-25", time: "10:00", home: true, opponent: "Riverside" };
+  expect(fixtureCopy({ ...row, venue: "Home Ground" }).venue).toBeUndefined();
+  expect(fixtureCopy({ ...row, venue: "Ledge Park" }).venue).toBe("Ledge Park");
+});

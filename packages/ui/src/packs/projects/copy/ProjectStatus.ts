@@ -40,6 +40,8 @@ export function projectStatusCopy(input: Snapshot, lang?: string, data?: DeviceD
   const days = milestone && dayOf(milestone.due) - dayOf(todayFor(input.projectRef, data, now));
   return {
     status: w.status[input.status],
+    headline: input.headline.trim().toLowerCase() === w.status[input.status].trim().toLowerCase()
+      ? undefined : input.headline,
     tone: tones[input.status],
     updated: appointmentDate(input.updatedAt, lang),
     wins: input.wins.map(w.bullet),
@@ -64,7 +66,7 @@ export function projectStatusReading(input: unknown, state: StateName, lang?: st
   const copy = projectStatusCopy(snapshot, lang, data);
   const full = snapshot.detail === "full";
   return [
-    [copy.status, snapshot.headline, copy.updated, full && snapshot.author].filter(Boolean).join(w.separator),
+    [copy.status, copy.headline, copy.updated, full && snapshot.author].filter(Boolean).join(w.separator),
     full && copy.wins.length > 0 && w.group(w.wins, copy.wins),
     full && copy.blockers.length > 0 && w.group(w.blockers, copy.blockers),
     full &&
