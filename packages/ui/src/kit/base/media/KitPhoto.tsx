@@ -126,9 +126,9 @@ export function KitPhoto(props: PhotoProps) {
     ((fallbackShape === "round" || fallbackShape === "avatar") && Boolean(props.label ?? props.monogram)));
   const { layer, failed } = useAddressedPhotoLayer(loading ? undefined : photo, part, portrait);
   const mode = useThemeName().includes("_dark_") ? "dark" : "light";
-  const name = props.monogram ?? (portrait ? props.label : undefined) ?? (generated ? (props.label ?? photo.subject) : undefined);
+  const name = props.monogram ?? (portrait && !props.initials ? props.label : undefined) ?? (generated ? (props.label ?? photo.subject) : undefined);
   const fallback = !layer && !loading && name ? monogramOf(name) : undefined;
-  const initials = fallback?.initials ?? props.initials;
+  const initials = props.initials ?? fallback?.initials;
   const ks = useKitStyle();
   const address = usePart(part ?? undefined, part !== null);
   const shape =
@@ -165,7 +165,7 @@ export function KitPhoto(props: PhotoProps) {
         <PhotoInitials
           value={initials}
           avatar={shape === "avatar"}
-          decorative={decorative}
+          decorative={decorative || (portrait && !props.initials)}
           hasPhoto={Boolean(photo)}
         />
       )}

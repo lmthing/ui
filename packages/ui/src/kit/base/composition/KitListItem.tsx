@@ -164,7 +164,7 @@ function itemLead({ row, style, index, lead, density, record }: ItemProps) {
   if (lead === "avatar")
     return <KitPhoto photo={row.photo} shape="round" monogram={row.title} part="icon" decorative />;
   if (lead === "thumb")
-    return row.photo && <KitPhoto photo={row.photo} monogram={row.title} part="icon" decorative />;
+    return row.photo && <KitPhoto photo={row.photo} part="icon" />;
   if (style === "ranked") return <KitRank place={index + 1} density={density} />;
   if (row.photo) return <KitPhoto photo={row.photo} part="icon" />;
   return <KitIcon name={row.icon} part="icon" />;

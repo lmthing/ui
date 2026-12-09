@@ -122,7 +122,7 @@ describe("ActivityLog states and parts", () => {
     const input = { entries: [first, { ...ledge.entries[1]!, photo: "local:1" }] };
     const html = renderInstance("ActivityLog", input, "filled", theme, { resolvePhoto: () => image });
     const parts = addressedElements(html);
-    expect(parts.get("home/c1/r1/photo")?.children[0]?.text).toEqual(["A"]);
+    expect(html).toContain('data-kit-photo-initial="A"');
     expect(html).toContain(`src="${image}"`);
     expect(parts.has("home/c1/root")).toBe(true);
     ledge.entries.forEach(({ who, text, time }, index) => {
@@ -200,6 +200,6 @@ it("shows two initials if the host has no actual actor image", () => {
   const html = renderInstance("ActivityLog", input, "filled", theme, {
     resolvePhoto: (_ref: string, purpose?: "portrait") => purpose === "portrait" ? undefined : "landscape-placeholder",
   });
-  expect(addressedElements(html).get("home/c1/r1/photo")?.children[0]?.text).toEqual(["CB"]);
+  expect(html).toContain('data-kit-photo-initial="CB"');
   expect(html).not.toContain("landscape-placeholder");
 });

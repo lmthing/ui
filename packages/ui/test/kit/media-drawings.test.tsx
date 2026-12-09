@@ -59,7 +59,7 @@ it("keeps an unresolved portrait's address, label and supplied initials without 
   expect(filled).toContain(">BG<");
   const nonportrait = render(<KitPhoto {...props} shape="thumb" />);
   expect(nonportrait).not.toContain(">BG<");
-  expect(resolve).toHaveBeenCalledExactlyOnceWith("lib:portrait");
+  expect(resolve).toHaveBeenCalledExactlyOnceWith("lib:portrait", "portrait");
   const loading = render(<KitPhoto {...props} loading />, resolve);
   expect(loading).not.toMatch(/Bea Gray|>BG</);
   expect(resolve).toHaveBeenCalledTimes(1);
