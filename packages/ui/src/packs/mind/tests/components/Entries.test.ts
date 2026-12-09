@@ -89,7 +89,7 @@ describe("Entries fallback and metadata", () => {
     ]);
     expect(fallback({ cast: malformed }).entries[0]).toMatchObject({ text: "Item one", goto: "entry" });
     expect(fallback({ cast: many }).entries).toHaveLength(6);
-    expect(fallback({ cast: many }).entries[0]!.text).toHaveLength(160);
+    expect(fallback({ cast: many }).entries[0]!.text).toBe("…");
   });
   it("keeps the core-first probes, phone tier, density and pack readiness gate", () => {
     expect(meta).toMatchObject({
@@ -196,4 +196,10 @@ it("composes both journal overrides only for registries with an active Mind pack
     if (layout === "month") expect(screen.components[0]).toMatchObject({ c: "Calendar", style: "month" });
     expect(scoreComposition(JSON.stringify(screen), override, layout, defs).issues).toEqual([]);
   }
+});
+
+it("renders the complete bounded excerpt instead of clipping its last visible word", () => {
+  const text = "After lunch I finished the first draft, phoned a friend, and walked home along the river.";
+  const html = renderInstance("Entries", { ...examples[0], entries: [{ ...examples[0]!.entries[0], text }] }, "filled", theme);
+  expect(visibleTexts(html)).toContain(text);
 });

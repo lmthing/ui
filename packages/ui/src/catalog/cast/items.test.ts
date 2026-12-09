@@ -29,6 +29,8 @@ describe("cast helpers", () => {
   it("clips on a word boundary", () => {
     expect(clip("Riverside afternoon walk", 12)).toBe("Riverside");
     expect(clip("short", 12)).toBe("short");
+  expect(clip("Tea alongside dessert", 10)).toBe("Tea");
+  expect(clip("Uninterrupted", 4)).toBe("…");
   });
   it("writes empty lines without domain words of its own", () => {
     expect(emptyLine()).toBe("Nothing here yet");

@@ -204,7 +204,6 @@ function EntryRow({ entry, density, compact }: EntryRowProps) {
               role: "body",
               tone: "text",
               text: loading ? skeleton.excerpt : text,
-              lines: compact ? 1 : 2,
             },
             {
               part: "tags",

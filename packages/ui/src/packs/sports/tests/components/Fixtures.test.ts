@@ -73,7 +73,7 @@ describe("Fixtures fallback and metadata", () => {
     expect(fallback({ cast: malformed }).matches[0]?.opponent).toBe(placeholderTitle(0));
     const items = Array.from({ length: 8 }, (_, i) => ({ ...item, id: `team_${i}`, name: "x".repeat(60) }));
     expect(fallback({ cast: { ...cast, items } }).matches.map(({ opponent }) => opponent)).toEqual(
-      Array(3).fill("x".repeat(24)),
+      Array(3).fill("…"),
     );
   });
   it("preserves tiers, the pack gate and the core-first near miss", () => {
