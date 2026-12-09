@@ -93,7 +93,7 @@ export const props = z
     billing: z.strictObject({ charged: z.number().min(0), paid: z.number().min(0) }).optional(),
     email: z.boolean().optional(),
   })
-  .refine(({ media, photo }) => media === "none" || photo !== undefined, { path: ["photo"] })
+
   .overwrite((value) => ({
     ...value,
     ...(value.media === "none" ? { photo: undefined } : {}),

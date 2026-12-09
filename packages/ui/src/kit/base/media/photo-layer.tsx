@@ -15,13 +15,13 @@ export function usePhotoLayer(reference: string | undefined) {
   return useLayerSource(source);
 }
 
-export function useAddressedPhotoLayer(photo: PhotoInput | undefined, part: string | null) {
+export function useAddressedPhotoLayer(photo: PhotoInput | undefined, part: string | null, portrait = false) {
   const { resolvePhoto, resolveImage } = useKit();
   const { screen, component, item } = usePartContext();
   const generated = photo && typeof photo !== "string";
   const source =
     typeof photo === "string"
-      ? resolvePhoto?.(photo)
+      ? portrait ? resolvePhoto?.(photo, "portrait") : resolvePhoto?.(photo)
       : photo && part !== null
         ? resolveImage?.(formatAddress({ screen, component, ...(item ? { item } : {}), part }), photo)
         : undefined;

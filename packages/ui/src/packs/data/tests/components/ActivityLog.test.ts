@@ -194,3 +194,12 @@ describe("ActivityLog read and act", () => {
     }
   });
 });
+
+it("shows two initials if the host has no actual actor image", () => {
+  const input = { entries: [{ ...first, who: "Celia Brook", photo: "lib:avatar" }] };
+  const html = renderInstance("ActivityLog", input, "filled", theme, {
+    resolvePhoto: (_ref: string, purpose?: "portrait") => purpose === "portrait" ? undefined : "landscape-placeholder",
+  });
+  expect(addressedElements(html).get("home/c1/r1/photo")?.children[0]?.text).toEqual(["CB"]);
+  expect(html).not.toContain("landscape-placeholder");
+});

@@ -18,7 +18,7 @@ export type KitContextValue = {
   nativeHost?: NativeHost;
   controller?: ScreenController;
   onLink?: (goto: string, address: string) => void;
-  resolvePhoto?: (ref: string) => string | undefined;
+  resolvePhoto?: (ref: string, purpose?: "portrait") => string | undefined;
   resolveImage?: ImageResolver | undefined;
 };
 export const KitContext = createContext<KitContextValue | null>(null);

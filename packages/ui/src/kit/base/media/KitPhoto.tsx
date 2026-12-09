@@ -49,6 +49,8 @@ type PhotoProps = {
   initials?: string | undefined;
   /** Identity for a two-initial, name-tinted fallback when the host has no image. */
   monogram?: string;
+  /** Treat a non-round personal thumbnail as a portrait too. */
+  portrait?: boolean;
   /** When the adjacent title already names the item, the image or its monogram is decorative. */
   decorative?: boolean;
   ring?: "none" | "accent" | "muted";
@@ -119,10 +121,12 @@ export function KitPhoto(props: PhotoProps) {
   const { ring = "none", loading = false, decorative = false } = props;
   const inheritedBleed = useContext(EdgeMediaContext);
   const edge = props.bleed === undefined ? inheritedBleed : props.bleed === "edge";
-  const { layer, failed } = useAddressedPhotoLayer(loading ? undefined : photo, part);
   const generated = typeof photo === "object";
+  const portrait = props.portrait ?? (photo === "lib:people" || (generated && photo.kind === "avatar") ||
+    ((fallbackShape === "round" || fallbackShape === "avatar") && Boolean(props.label ?? props.monogram)));
+  const { layer, failed } = useAddressedPhotoLayer(loading ? undefined : photo, part, portrait);
   const mode = useThemeName().includes("_dark_") ? "dark" : "light";
-  const name = props.monogram ?? (generated ? (props.label ?? photo.subject) : undefined);
+  const name = props.monogram ?? (portrait ? props.label : undefined) ?? (generated ? (props.label ?? photo.subject) : undefined);
   const fallback = !layer && !loading && name ? monogramOf(name) : undefined;
   const initials = fallback?.initials ?? props.initials;
   const ks = useKitStyle();

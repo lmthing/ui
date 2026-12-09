@@ -264,12 +264,8 @@ type RowProps = {
 
 function ActivityRow({ entry, density, avatar, upgraded }: RowProps) {
   const { lang } = kit.useWords(dataWordsFor);
-  const { resolvePhoto } = kit.useKit();
   const loading = kit.useComponentState() === "loading";
   const { id, who, photo, text, time, goto } = entry;
-  // The library's generic people placeholder is not an actor's portrait.
-  const portrait =
-    avatar && photo !== "lib:people" && resolvePhoto?.(photo) ? { photo } : { initials: Array.from(who)[0]! };
   return (
     <kit.KitRow
       item={id}
@@ -282,7 +278,7 @@ function ActivityRow({ entry, density, avatar, upgraded }: RowProps) {
       leading={
         avatar ? (
           <kit.KitPhoto
-            {...portrait}
+            photo={photo === "lib:people" ? undefined : photo}
             shape="round"
             label={who}
             part={loading ? null : "photo"}

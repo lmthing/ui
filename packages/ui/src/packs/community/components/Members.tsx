@@ -166,17 +166,16 @@ type Row = Omit<View["members"][number], "joined"> & {
 };
 type Density = c.ThemeDensity;
 
-function MemberPortrait(row: Row, joined: ReturnType<typeof memberFacts>["joined"], loading: boolean) {
-  return row.photo || joined ? (
+function MemberPortrait(row: Row, loading: boolean) {
+  return (
     <kit.KitPhoto
       part={!loading && row.photo ? "photo" : null}
       shape="round"
       photo={row.photo}
       label={row.name}
-      initials={Array.from(row.name)[0]}
       loading={loading}
     />
-  ) : undefined;
+  );
 }
 
 function MemberRow({ row, density, loading }: { row: Row; density: Density; loading: boolean }) {
@@ -190,7 +189,7 @@ function MemberRow({ row, density, loading }: { row: Row; density: Density; load
     kit.useDeviceData(),
     lang,
   );
-  const photo = MemberPortrait(row, joined, loading);
+  const photo = MemberPortrait(row, loading);
   const duesBadge = dues && (
     <kit.KitTrail kind="badge" part="dues" tone={dues.tone} value={dues.label} density={density} />
   );

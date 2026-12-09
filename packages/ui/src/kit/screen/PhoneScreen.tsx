@@ -99,7 +99,7 @@ export type PhoneScreenProps = {
   privateValues?: PrivateValuesHost | undefined;
   resolveClipboardText?: ClipboardText | undefined;
   writeClipboard?: ClipboardWriter | undefined;
-  resolvePhoto?: ((reference: string) => string | undefined) | undefined;
+  resolvePhoto?: ((reference: string, purpose?: "portrait") => string | undefined) | undefined;
   /** Resolve a generated image for the current slot at its addressed part. */
   resolveImage?: import("../../catalog").ImageResolver | undefined;
   resolveMedia?: ((reference: string) => string | undefined) | undefined;
