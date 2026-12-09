@@ -8,10 +8,10 @@ it("groups shifts by person without changing their original action addresses", (
   expect(reading).toContain("Rae: Mon 12:00–17:00 Potting (r2)");
   expect(reading.filter((line) => line.includes("Watering"))).toHaveLength(1);
   expect(reading.filter((line) => line.includes("Potting"))).toHaveLength(1);
-  expect(reading.filter((line) => line.includes(" press "))).toEqual([
-    "  r1 [r1/r1 press !needs-people]",
-    "  r2 [r1/r2 press !needs-people]",
-    "  r3 [r1/r3 press !needs-people]",
+  expect(reading.filter((line) => / press\]/u.test(line))).toEqual([
+    "  r1 [r1/r1 press]",
+    "  r2 [r1/r2 press]",
+    "  r3 [r1/r3 press]",
   ]);
 });
 
